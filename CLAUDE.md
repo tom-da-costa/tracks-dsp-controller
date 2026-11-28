@@ -83,10 +83,12 @@ uv run ruff check . && uv run ruff format --check . && uv run mypy
 make dev                                           # UI hot reload on :5173 + backend --dsp demo on :8080
 make web                                           # rebuild the committed UI (CI fails if stale)
 make web-test                                      # svelte-check + vitest
+make apk                                           # Android app (JDK 17 + Android SDK, android/README.md)
 ```
 
 - Python ≥ 3.12, uv, hatchling. FastAPI + uvicorn, Pydantic v2.
 - UI: Svelte 5 + TypeScript + Vite.
+- Android app (`android/`): Kotlin, the committed UI in a WebView; APK attached to the releases.
 - mypy is strict on `protocol/` and `state/`. Coverage on `protocol/` must stay ≥ 90 %.
 
 ## Repository conventions

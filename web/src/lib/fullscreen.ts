@@ -1,9 +1,11 @@
+import { nativeApp } from "./native";
+
 // What the ⛶ button of the tab rail does in this browser.
 //
 // - "api": the Fullscreen API (Android, desktop browsers, iPad).
 // - "install": iPhone. Safari puts only videos in full screen; the way to lose its bars is to add
 //   the app to the home screen, so the button says how.
-// - "none": already an installed app (no browser bars), or no way at all: no button.
+// - "none": already an installed app or the Android app (no browser bars), or no way at all.
 
 export type FullscreenMode = "api" | "install" | "none";
 
@@ -27,7 +29,7 @@ export function fullscreenMode(env: FullscreenEnv): FullscreenMode {
 }
 
 export function browserFullscreenMode(): FullscreenMode {
-  if (typeof document === "undefined") return "none";
+  if (typeof document === "undefined" || nativeApp()) return "none";
   const nav = navigator as Navigator & { standalone?: boolean };
   return fullscreenMode({
     fullscreenEnabled: document.fullscreenEnabled === true,

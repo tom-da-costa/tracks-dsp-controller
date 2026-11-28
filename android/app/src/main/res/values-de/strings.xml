@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="cert_title">Nicht vertrauenswürdiges Zertifikat</string>
+    <string name="cert_message">Der Server %1$s zeigt ein Zertifikat, dem dieses Handy nicht vertraut (selbstsigniert?).\n\nSHA-256:\n%2$s\n\nFür diesen Server vertrauen? Die App fragt erneut, wenn es sich ändert.</string>
+    <string name="cert_changed">Das Zertifikat von %1$s hat sich GEÄNDERT, seit Sie ihm vertraut haben.\n\nSHA-256:\n%2$s\n\nDem neuen nur vertrauen, wenn Sie wissen, warum es sich geändert hat.</string>
+    <string name="cert_trust">Vertrauen</string>
+    <string name="cancel">Abbrechen</string>
+    <string name="saved">Gespeichert: %1$s</string>
+    <string name="save_failed">Die Datei konnte nicht gespeichert werden</string>
+</resources>

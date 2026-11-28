@@ -94,6 +94,19 @@ describe("the backend", () => {
     expect(b.label(b.backend())).toBe("");
   });
 
+  it("has none in the Android app, whose page is not a server", async () => {
+    vi.stubGlobal("TdspAndroid", { appVersion: () => "0.13.0", saveFile: () => undefined });
+    let b = await fresh();
+    expect(b.pageOrigin()).toBeNull();
+    expect(b.backend()).toBeNull();
+    b.setBackend("http://192.168.1.20:8080"); // even the address the page was loaded from
+    b.setToken("t");
+    expect(b.isRemote()).toBe(true);
+    expect(b.wsProtocols()).toEqual(["tdsp", "tdsp.token.t"]);
+    b = await fresh();
+    expect(b.backend()).toBe("http://192.168.1.20:8080");
+  });
+
   it("knows mixed content and versions", async () => {
     stubPage("https://dsp.example");
     const b = await fresh();

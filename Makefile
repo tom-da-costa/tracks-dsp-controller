@@ -47,6 +47,9 @@ web-test:  ## Type-check and unit-test the UI
 	$(NPM) run check
 	$(NPM) test
 
+apk:  ## Build the Android app (needs JDK 17 and the Android SDK; see android/README.md)
+	cd android && ./gradlew lintDebug assembleDebug assembleRelease
+
 web-dev:  ## Vite dev server only, hot reload on :5173 (start a backend on :8080 alongside)
 	$(NPM_DEV) run dev -- --host 0.0.0.0
 

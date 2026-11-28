@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="cert_title">Недоверенный сертификат</string>
+    <string name="cert_message">Сервер %1$s предъявляет сертификат, которому этот телефон не доверяет (самоподписанный?).\n\nSHA-256:\n%2$s\n\nДоверять ему для этого сервера? Приложение спросит снова, если он изменится.</string>
+    <string name="cert_changed">Сертификат %1$s ИЗМЕНИЛСЯ с тех пор, как вы ему доверились.\n\nSHA-256:\n%2$s\n\nПринимайте новый, только если знаете, почему он изменился.</string>
+    <string name="cert_trust">Доверять</string>
+    <string name="cancel">Отмена</string>
+    <string name="saved">Сохранено: %1$s</string>
+    <string name="save_failed">Не удалось сохранить файл</string>
+</resources>

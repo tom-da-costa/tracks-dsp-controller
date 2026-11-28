@@ -1,4 +1,5 @@
 import { apiUrl, fetchInit, isRemote, pageOrigin, setToken } from "./backend";
+import { nativeApp } from "./native";
 
 export interface Me {
   client_id: string;
@@ -74,11 +75,11 @@ async function healthVersion(url: string, init?: RequestInit): Promise<string | 
   }
 }
 
-/** The version of this frontend, when talking to another server than its own: the app's build
- * (VITE_APP_VERSION) or the server that served the page. Null when it cannot be known. */
+/** The version of this frontend, when talking to another server than its own: the Android
+ * app's, or the server that served the page. Null when it cannot be known. */
 export async function frontendVersion(): Promise<string | null> {
-  const built = import.meta.env.VITE_APP_VERSION as string | undefined;
-  if (built) return built;
+  const app = nativeApp();
+  if (app) return app.appVersion();
   const origin = pageOrigin();
   if (!isRemote() || origin === null) return null;
   return healthVersion(`${origin}/api/health`, { credentials: "same-origin" });

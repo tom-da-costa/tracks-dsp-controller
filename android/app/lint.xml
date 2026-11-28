@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Warnings that are choices, not oversights. -->
+<lint>
+    <!-- Servers on the LAN are plain http:// (no certificate for a LAN address). -->
+    <issue id="InsecureBaseConfiguration" severity="ignore" />
+    <!-- Only after the user trusted that server's certificate, pinned by its fingerprint
+         (CertificateTrust): the self-signed certificate of --tls-self-signed. -->
+    <issue id="WebViewClientOnReceivedSslError" severity="ignore" />
+    <!-- Dependencies are upgraded on purpose, not whenever a new version appears. -->
+    <issue id="GradleDependency" severity="ignore" />
+    <!-- No backup at all (allowBackup="false"): nothing to configure. -->
+    <issue id="DataExtractionRules" severity="ignore" />
+    <issue id="MonochromeLauncherIcon" severity="ignore" />
+</lint>

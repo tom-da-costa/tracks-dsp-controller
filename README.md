@@ -148,6 +148,9 @@ Invoke-WebRequest -OutFile tracks-dsp-controller-$VERSION-windows-amd64.exe `
 .\tracks-dsp-controller-$VERSION-windows-amd64.exe --dsp 192.168.1.50 --pin 1234
 ```
 
+On an Android phone or tablet, the app (`…-android.apk` in the same release) connects to the
+server: type its address on the login screen.
+
 The latest build of `main` is always available as the
 [**main** pre-release](https://github.com/tom-da-costa/tracks-dsp-controller/releases/tag/main-latest),
 with fixed file names (`tracks-dsp-controller-main-linux-amd64` …), rebuilt on every push.
@@ -258,10 +261,15 @@ Other commands, for diagnostics (`tracks-dsp-controller <command> --help` for th
 - **Full screen:** the ⛶ button at the bottom of the tab bar (Android, desktop browsers, iPad).
   Safari on an iPhone has no full screen for pages: there the button explains how to add the
   app to the home screen.
+- **Android app:** `tracks-dsp-controller-vX.Y.Z-android.apk` in each release. It contains the
+  same UI, in full screen with the screen kept on, and asks at login which server to use. It
+  reaches the server over Wi-Fi even when that network has no internet access (Chrome would go
+  through mobile data). It also opens and saves preset files, and trusts a self-signed
+  certificate once you accept it. Install the APK on the phone (allow *Install unknown apps*
+  when asked). See [android/README.md](android/README.md).
 - **Install on the home screen:** iPhone: Safari › Share › *Add to Home Screen*; it then opens
-  full screen without the browser bars. Android: Chrome installs web apps only over HTTPS (or
-  on localhost); over plain `http://` on the LAN, use the full-screen button, or put the app
-  behind an HTTPS reverse proxy with a valid certificate to get *Install app*.
+  full screen without the browser bars. Android: use the app above; Chrome installs web apps
+  only over HTTPS with a trusted certificate.
 
 ## Testing without a DSP
 

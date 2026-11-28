@@ -6,6 +6,8 @@
 // subprotocol "tdsp.token.<token>"; server/app.py). The choice, the recent servers and each
 // server's token are remembered in this browser.
 
+import { nativeApp } from "./native";
+
 const BACKEND_KEY = "dsp408.backend";
 const RECENT_KEY = "dsp408.backends";
 const TOKENS_KEY = "dsp408.tokens";
@@ -43,8 +45,9 @@ const isStrings = (v: unknown): v is string[] =>
 const isTokens = (v: unknown): v is Record<string, string> =>
   typeof v === "object" && v !== null && Object.values(v).every((s) => typeof s === "string");
 
-/** The page's origin when it is a web origin (not an app's file:// or custom scheme). */
+/** The page's origin when a server served it (not in the Android app, nor a file:// page). */
 export function pageOrigin(): string | null {
+  if (nativeApp()) return null;
   const origin = typeof location === "undefined" ? undefined : location.origin;
   return typeof origin === "string" && /^https?:\/\//.test(origin) ? origin : null;
 }

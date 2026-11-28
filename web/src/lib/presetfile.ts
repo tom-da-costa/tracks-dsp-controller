@@ -3,6 +3,7 @@
 // what the import dialog shows (docs/PROTOCOL.md §7.1).
 
 import { t } from "./i18n/index.svelte";
+import { nativeApp } from "./native";
 
 export const PRESET_FILE_MAX_BYTES = 16 * 1024;
 
@@ -43,6 +44,12 @@ export function fromBase64(data: string): Uint8Array<ArrayBuffer> {
 
 /** Let the browser save ``bytes`` as ``filename``. */
 export function download(bytes: Uint8Array<ArrayBuffer>, filename: string): void {
+  const app = nativeApp();
+  if (app) {
+    // The WebView ignores <a download> of a blob: URL.
+    app.saveFile(toBase64(bytes), filename, "application/octet-stream");
+    return;
+  }
   const url = URL.createObjectURL(new Blob([bytes], { type: "application/octet-stream" }));
   const link = document.createElement("a");
   link.href = url;

@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="cert_title">Certificat non reconnu</string>
+    <string name="cert_message">Le serveur %1$s présente un certificat que ce téléphone ne reconnaît pas (auto-signé ?).\n\nSHA-256 :\n%2$s\n\nLui faire confiance pour ce serveur ? L\'appli redemandera s\'il change.</string>
+    <string name="cert_changed">Le certificat de %1$s a CHANGÉ depuis que vous lui avez fait confiance.\n\nSHA-256 :\n%2$s\n\nN\'acceptez le nouveau que si vous savez pourquoi il a changé.</string>
+    <string name="cert_trust">Faire confiance</string>
+    <string name="cancel">Annuler</string>
+    <string name="saved">Enregistré : %1$s</string>
+    <string name="save_failed">Impossible d\'enregistrer le fichier</string>
+</resources>
