@@ -119,6 +119,15 @@ jobs:
       - name: Lint and build
         run: ./gradlew --no-daemon lintDebug assembleDebug
 
+      # To try a branch on a phone. Signed with this runner's throwaway debug key: uninstall
+      # the app before installing an APK signed with another key (another run, a release).
+      - name: Keep the debug APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: android-apk-debug
+          path: android/app/build/outputs/apk/debug/app-debug.apk
+          retention-days: 14
+
       - name: Keep the lint report of a failed run
         if: failure()
         uses: actions/upload-artifact@v4
