@@ -59,7 +59,7 @@ in [docs/release.md](../docs/release.md#android-signing-key).
   - `emulator -avd <name>`, then `adb install -r app/build/outputs/apk/debug/app-debug.apk`;
   - a server on the computer is reached at `10.0.2.2`, e.g. `10.0.2.2:8080` in the *Server* field.
 - Debug builds allow WebView debugging: open `chrome://inspect` in Chrome on the computer.
-- The CI keeps the debug APK of every run for 14 days: artifact `android-apk-debug` on the run's
+- The CI keeps the debug APK of every run for 2 days: artifact `android-apk-debug` on the run's
   page (Actions › the CI run › *Artifacts*). Each run signs it with a different debug key:
   uninstall the app before installing one from another run or a release.
 - On a phone: install the APK (allow *Install unknown apps* for the browser or file manager that

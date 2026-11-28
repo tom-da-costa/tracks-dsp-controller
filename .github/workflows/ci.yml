@@ -126,7 +126,7 @@ jobs:
         with:
           name: android-apk-debug
           path: android/app/build/outputs/apk/debug/app-debug.apk
-          retention-days: 14
+          retention-days: 2
 
       - name: Keep the lint report of a failed run
         if: failure()
