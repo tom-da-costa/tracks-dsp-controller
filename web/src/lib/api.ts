@@ -1,4 +1,5 @@
 import { apiUrl, fetchInit, isRemote, pageOrigin, setToken } from "./backend";
+import { nativeApp } from "./native";
 
 export interface Me {
   client_id: string;
@@ -16,8 +17,32 @@ export class LoginError extends Error {
   }
 }
 
+/** How long a request may wait for the server. A wrong address can otherwise leave it pending
+ * for minutes (no answer at all, rather than a refused connection). */
+export const REQUEST_TIMEOUT_MS = 8000;
+
+/** fetch, given up after `ms` or when `signal` aborts (the request then rejects). */
+export async function fetchWithin(
+  url: string,
+  init: RequestInit,
+  signal?: AbortSignal,
+  ms: number = REQUEST_TIMEOUT_MS,
+): Promise<Response> {
+  const controller = new AbortController();
+  const timer = setTimeout(() => controller.abort(new DOMException("timed out", "TimeoutError")), ms);
+  const cancel = () => controller.abort(signal?.reason);
+  if (signal?.aborted) cancel();
+  signal?.addEventListener("abort", cancel, { once: true });
+  try {
+    return await fetch(url, { ...init, signal: controller.signal });
+  } finally {
+    clearTimeout(timer);
+    signal?.removeEventListener("abort", cancel);
+  }
+}
+
 export async function currentSession(): Promise<Me | null> {
-  const response = await fetch(apiUrl("/api/session"), fetchInit());
+  const response = await fetchWithin(apiUrl("/api/session"), fetchInit());
   if (!response.ok) return null;
   return (await response.json()) as Me;
 }
@@ -25,7 +50,7 @@ export async function currentSession(): Promise<Me | null> {
 /** Whether the session cookie is still valid ("unreachable": no answer from the server). */
 export async function sessionState(): Promise<"valid" | "expired" | "unreachable"> {
   try {
-    const response = await fetch(apiUrl("/api/session"), fetchInit());
+    const response = await fetchWithin(apiUrl("/api/session"), fetchInit());
     if (response.ok) return "valid";
     return response.status === 401 ? "expired" : "unreachable";
   } catch {
@@ -33,14 +58,15 @@ export async function sessionState(): Promise<"valid" | "expired" | "unreachable
   }
 }
 
-export async function login(pin: string, name: string): Promise<Me> {
-  const response = await fetch(
+export async function login(pin: string, name: string, signal?: AbortSignal): Promise<Me> {
+  const response = await fetchWithin(
     apiUrl("/api/login"),
     fetchInit({
       method: "POST",
       headers: { "content-type": "application/json" },
       body: JSON.stringify({ pin, name: name || null }),
     }),
+    signal,
   );
   if (!response.ok) {
     const body = (await response.json().catch(() => ({}))) as {
@@ -57,7 +83,7 @@ export async function login(pin: string, name: string): Promise<Me> {
 
 export async function logout(): Promise<void> {
   try {
-    await fetch(apiUrl("/api/logout"), fetchInit({ method: "POST" }));
+    await fetchWithin(apiUrl("/api/logout"), fetchInit({ method: "POST" }));
   } finally {
     setToken(null);
   }
@@ -65,7 +91,7 @@ export async function logout(): Promise<void> {
 
 async function healthVersion(url: string, init?: RequestInit): Promise<string | null> {
   try {
-    const response = await fetch(url, init);
+    const response = await fetchWithin(url, init ?? {});
     if (!response.ok) return null;
     const body = (await response.json()) as { version?: unknown };
     return typeof body.version === "string" ? body.version : null;
@@ -74,11 +100,11 @@ async function healthVersion(url: string, init?: RequestInit): Promise<string | 
   }
 }
 
-/** The version of this frontend, when talking to another server than its own: the app's build
- * (VITE_APP_VERSION) or the server that served the page. Null when it cannot be known. */
+/** The version of this frontend, when talking to another server than its own: the Android
+ * app's, or the server that served the page. Null when it cannot be known. */
 export async function frontendVersion(): Promise<string | null> {
-  const built = import.meta.env.VITE_APP_VERSION as string | undefined;
-  if (built) return built;
+  const app = nativeApp();
+  if (app) return app.appVersion();
   const origin = pageOrigin();
   if (!isRemote() || origin === null) return null;
   return healthVersion(`${origin}/api/health`, { credentials: "same-origin" });

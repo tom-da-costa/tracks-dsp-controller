@@ -36,6 +36,10 @@ make dev DEV_BACKEND="--dsp 192.168.1.50"  # a real DSP (see Device safety below
 Against a real DSP, every change made in the UI is sent to the device: read
 [Device safety](#device-safety) first.
 
+The Android app (`android/`) needs JDK 17 and the Android SDK: see
+[android/README.md](android/README.md). It bundles the committed UI build, so run `make web`
+before `make apk` after a UI change.
+
 ## Checks
 
 Run what CI runs before opening a pull request:

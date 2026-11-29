@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name" translatable="false">t.racks DSP</string>
+    <string name="cert_title">Untrusted certificate</string>
+    <string name="cert_message">The server %1$s presents a certificate this phone does not trust (self-signed?).\n\nSHA-256:\n%2$s\n\nTrust it for this server? The app will ask again if it changes.</string>
+    <string name="cert_changed">The certificate of %1$s has CHANGED since you trusted it.\n\nSHA-256:\n%2$s\n\nTrust the new one only if you know why it changed.</string>
+    <string name="cert_trust">Trust</string>
+    <string name="cancel">Cancel</string>
+    <string name="saved">Saved: %1$s</string>
+    <string name="save_failed">Could not save the file</string>
+</resources>

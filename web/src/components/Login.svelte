@@ -36,6 +36,15 @@
     return kicked ? t("login.kicked", { name: kicked[1] ?? "" }) : app.loginNotice;
   });
   let busy = $state(false);
+  // The login in progress, aborted by Cancel or by editing the server (a wrong address may not
+  // answer at all: the request also gives up on its own, api.REQUEST_TIMEOUT_MS).
+  let attempt: AbortController | null = null;
+
+  function cancel() {
+    attempt?.abort();
+    attempt = null;
+    busy = false;
+  }
 
   function localStorageGet(key: string): string {
     try {
@@ -47,6 +56,7 @@
 
   async function submit(event: SubmitEvent) {
     event.preventDefault();
+    if (busy) return;
     busy = true;
     failure = null;
     app.loginNotice = "";
@@ -58,18 +68,24 @@
     }
     setBackend(origin);
     server = label(origin);
+    const mine = new AbortController();
+    attempt = mine;
     try {
       try {
         localStorage.setItem("dsp408.name", name);
       } catch {
         /* private mode: the name is just not remembered */
       }
-      await app.login(pin, name.trim());
+      await app.login(pin, name.trim(), mine.signal);
     } catch (exc) {
+      if (attempt !== mine) return; // cancelled: nothing to report
       failure = exc instanceof LoginError ? exc : "unreachable";
       pin = "";
     } finally {
-      busy = false;
+      if (attempt === mine) {
+        attempt = null;
+        busy = false;
+      }
     }
   }
 </script>
@@ -94,6 +110,9 @@
         placeholder="192.168.1.20:8080"
         list="login-servers"
         bind:value={server}
+        oninput={() => {
+          if (busy) cancel();
+        }}
         required
       />
       <datalist id="login-servers">
@@ -116,7 +135,12 @@
     </label>
     {#if notice}<p class="notice" role="status">{notice}</p>{/if}
     {#if error}<p class="error" role="alert">{error}</p>{/if}
-    <button class="primary" type="submit" disabled={busy || !pin || !server.trim()}>{t("login.connect")}</button>
+    {#if busy}
+      <p class="muted connecting" role="status">{t("app.connecting")}</p>
+      <button type="button" onclick={cancel}>{t("common.cancel")}</button>
+    {:else}
+      <button class="primary" type="submit" disabled={!pin || !server.trim()}>{t("login.connect")}</button>
+    {/if}
   </form>
 </main>
 
@@ -154,6 +178,9 @@
   }
   .error {
     color: var(--danger);
+    margin: 0;
+  }
+  .connecting {
     margin: 0;
   }
 </style>

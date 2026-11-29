@@ -43,6 +43,7 @@ src/tracks_dsp_controller/
   tools/      CLI sub-commands: probe, proxy (frame logger)
   web/        built UI, generated from /web and committed
 web/          Svelte 5 + TypeScript + Vite sources of the UI
+android/      Android app: the built UI in a full-screen WebView (Kotlin, android/README.md)
 ```
 
 Rules:
@@ -294,7 +295,7 @@ recent ones). On the page's own origin the cookie is used; on another one (a fro
 in an app, or served by another server) the login's token, kept per server in `localStorage`,
 goes in `Authorization: Bearer` and in the WebSocket subprotocol. The server answers CORS for
 any origin, without credentials, Private Network Access included. When the frontend's version
-(the build's `VITE_APP_VERSION`, else the page's own server) and the server's differ in their
+(the Android app's, else the page's own server) and the server's differ in their
 minor number, a toast says so; the login goes on. A page served over https cannot reach an
 http:// server (mixed content): the login says so.
 JSON messages `{type, ...}`:
@@ -406,3 +407,4 @@ tracks-dsp-controller sim [--model 408|206|204] [--host 0.0.0.0] [--port 9761] [
 | No database | Presets live in the DSP; nothing else needs to persist |
 | Simulator first, protocol profile for uncertain details | Development and CI without a DSP; hardware verification only adjusts the profile |
 | Standalone executables with PyInstaller (linux-amd64, linux-arm64, windows-amd64) | One downloadable file, no Python needed on the target machine |
+| Android app: the committed UI in a WebView, plain Kotlin, APK in the releases | A browser cannot keep Android on a Wi-Fi network without internet, go full screen over `http://`, or trust a self-signed certificate for good. The same UI build serves both, and the bridge (`window.TdspAndroid`) is only used when present. No cross-platform framework, no Play Store, no iOS (an iPhone adds the web app to its home screen). |
