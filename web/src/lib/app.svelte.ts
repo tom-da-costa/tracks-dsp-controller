@@ -176,8 +176,8 @@ class App {
     }
   }
 
-  async login(pin: string, name: string): Promise<void> {
-    this.me = await api.login(pin, name);
+  async login(pin: string, name: string, signal?: AbortSignal): Promise<void> {
+    this.me = await api.login(pin, name, signal);
     this.loginNotice = "";
     this.view = "app";
     this.stopped = false;
