@@ -33,8 +33,8 @@ In a web browser on a computer:
 | Live | Channel page |
 | :---: | :---: |
 | <img src="docs/screenshots/desktop-live.png" width="400" alt="Live view: meters, faders and mute for the 4 inputs and 8 outputs"> | <img src="docs/screenshots/desktop-channel.png" width="400" alt="Channel page of Out 1: frequency response graph, channel settings and parametric EQ"> |
-| **All-in-one** | **Routing matrix** |
-| <img src="docs/screenshots/desktop-all-in-one.png" width="400" alt="All-in-one view: one column per channel with name, link and filters"> | <img src="docs/screenshots/desktop-matrix.png" width="400" alt="Routing matrix: which inputs feed each output"> |
+| **All-in-one** | **Params: delay** |
+| <img src="docs/screenshots/desktop-all-in-one.png" width="400" alt="All-in-one view: one column per channel with name, link, routing and filters"> | <img src="docs/screenshots/desktop-delay.png" width="400" alt="Params view, delay: the delay of every channel in ms and metres"> |
 | **Presets** | **Limiter calculator** |
 | <img src="docs/screenshots/desktop-presets.png" width="400" alt="Presets: recall and store U01 to U20"> | <img src="docs/screenshots/desktop-limiter.png" width="400" alt="Limiter calculator: thresholds computed from the amplifier and speaker, applied to the selected outputs"> |
 
