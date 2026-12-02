@@ -28,17 +28,21 @@ Try it without a DSP: `uv run tracks-dsp-controller --dsp demo`, then open http:
 
 Taken with a simulated DSP 408 (`--dsp demo`).
 
-![Live view on a computer: meters, faders and mute for the 4 inputs and 8 outputs](docs/screenshots/desktop-live.png)
+In a web browser on a computer:
+
+| Live | Channel page |
+| :---: | :---: |
+| <img src="docs/screenshots/desktop-live.png" width="400" alt="Live view: meters, faders and mute for the 4 inputs and 8 outputs"> | <img src="docs/screenshots/desktop-channel.png" width="400" alt="Channel page of Out 1: frequency response graph, channel settings and parametric EQ"> |
+| **All-in-one** | **Routing matrix** |
+| <img src="docs/screenshots/desktop-all-in-one.png" width="400" alt="All-in-one view: one column per channel with name, link and filters"> | <img src="docs/screenshots/desktop-matrix.png" width="400" alt="Routing matrix: which inputs feed each output"> |
+| **Presets** | **Limiter calculator** |
+| <img src="docs/screenshots/desktop-presets.png" width="400" alt="Presets: recall and store U01 to U20"> | <img src="docs/screenshots/desktop-limiter.png" width="400" alt="Limiter calculator: thresholds computed from the amplifier and speaker, applied to the selected outputs"> |
 
 On a phone, in landscape:
 
-| Live | Params (gain strips) |
+| Live | Channel page |
 | :---: | :---: |
-| <img src="docs/screenshots/phone-live.png" width="400" alt="Live view on a phone: the 12 channels fitted to the screen, the channel picker folded into the 12/12 button"> | <img src="docs/screenshots/phone-params.png" width="400" alt="Params view: the gain of every channel as narrow vertical strips"> |
-| **Channel page** | **All-in-one** |
-| <img src="docs/screenshots/phone-channel.png" width="400" alt="Channel page of Out 1: frequency response graph and channel settings"> | <img src="docs/screenshots/phone-all-in-one.png" width="400" alt="All-in-one view: one column per channel with gain, delay and filters"> |
-| **Presets** | **Limiter calculator** |
-| <img src="docs/screenshots/phone-presets.png" width="400" alt="Presets: recall and store U01 to U20"> | <img src="docs/screenshots/phone-limiter.png" width="400" alt="Limiter calculator: thresholds computed from the amplifier and speaker"> |
+| <img src="docs/screenshots/phone-live.png" width="400" alt="Live view on a phone: the 12 channels fitted to the screen, the channel picker folded into the 12/12 button"> | <img src="docs/screenshots/phone-channel.png" width="400" alt="Channel page of In A on a phone: level meter and frequency response graph"> |
 
 ## Features
 
