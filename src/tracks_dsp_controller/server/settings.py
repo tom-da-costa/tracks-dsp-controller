@@ -4,7 +4,9 @@ from __future__ import annotations
 
 import re
 import secrets
-from dataclasses import dataclass, field
+from dataclasses import dataclass, field, replace
+
+from tracks_dsp_controller.protocol.codecs import normalise_device_code
 
 DEFAULT_PIN = "0000"
 VIEW_PIN_OFF = "off"  # --view-pin off: no read-only access
@@ -46,6 +48,8 @@ class DspSpec:
     port: int = DEFAULT_DSP_PORT
     device_id: int | None = None  # the ID number set on the DSP; None = search for it
     model: str = "auto"
+    # The code of a DSP locked with one (--dsp-code); never shown (repr) nor sent to clients.
+    code: str | None = field(default=None, repr=False)
 
     def __post_init__(self) -> None:
         if not DSP_NAME.fullmatch(self.name):
@@ -61,6 +65,11 @@ class DspSpec:
             raise ValueError(f"DSP {self.name}: the device ID must be 1-250")
         if self.model not in MODEL_CHOICES:
             raise ValueError(f"DSP {self.name}: the model must be auto, 408, 206 or 204")
+        if self.code is not None:
+            try:
+                object.__setattr__(self, "code", normalise_device_code(self.code))
+            except ValueError as exc:
+                raise ValueError(f"DSP {self.name}: {exc}") from None
 
     @property
     def demo(self) -> bool:
@@ -116,6 +125,32 @@ def parse_dsps(
                 name = DEFAULT_DSP_NAME if unnamed == 1 else f"{DEFAULT_DSP_NAME}{unnamed}"
             specs.append(parse_dsp(part, name=name, device_id=device_id, model=model))
     return specs
+
+
+def apply_codes(specs: list[DspSpec], items: list[str]) -> list[DspSpec]:
+    """Give the DSPs their codes (``--dsp-code [NAME=]CODE``, repeatable; one value may hold
+    several, separated by commas or spaces: ``TDSP_DSP_CODE``). A code without a name goes to
+    every DSP that has none of its own."""
+    named: dict[str, str] = {}
+    common: str | None = None
+    names = {spec.name.lower() for spec in specs}
+    for item in items:
+        for part in re.split(r"[,\s]+", item):
+            if not part:
+                continue
+            if "=" in part:
+                name, _, code = part.partition("=")
+                if name.lower() not in names:
+                    raise ValueError(f"--dsp-code: no DSP is named {name!r}")
+                named[name.lower()] = code
+            else:
+                common = part
+    return [
+        replace(spec, code=named.get(spec.name.lower(), common))
+        if spec.name.lower() in named or common is not None
+        else spec
+        for spec in specs
+    ]
 
 
 def _number(text: str, what: str) -> int:

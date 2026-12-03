@@ -71,6 +71,9 @@ On a phone, in landscape:
   *take control*: the others are read-only while it is active (released after 120 s idle).
 - **Master**: one client can disconnect another one and block new connections; the block ends
   with the role (released, logged out, or the app closed for 5 minutes).
+- **DSPs locked with a code**: a DSP protected with a code (set in the t.racks editor) is
+  unlocked with it, given at start-up (`TDSP_DSP_CODE`) or typed in the app; the code is only
+  kept in the server's memory. Not tested on a real DSP yet (it follows the 204 and the 4x4 Mini).
 - **Lock screen**: this browser becomes read-only on its current view until the access code is
   typed, for a computer or phone left unattended; a reload stays locked.
 - **Clean shutdown**: *Disconnect from DSP and shutdown* (Settings) frees the DSPs (each accepts
@@ -213,6 +216,7 @@ commands too.
 | `--dsp [NAME=][MODEL@]HOST[:PORT][/ID]` | `TDSP_DSP` | | A DSP to control (required); repeat it for several (in the variable, separate them with spaces). `HOST` is its address, or `demo` for a DSP simulated inside the app; port 9761 by default |
 | `--model auto\|408\|206\|204` | `TDSP_MODEL` | `auto` | Default model of every `--dsp`: `auto` detects it; a number enforces it (refused if the device differs) |
 | `--device-id N` | `TDSP_DEVICE_ID` | searched for | Default ID number (set on the DSP's front panel, 1-250) of every `--dsp`; setting it skips the search |
+| `--dsp-code [NAME=]CODE` | `TDSP_DSP_CODE` | | The code of a DSP locked with one (4 digits or letters A-Z); without `NAME`, for every DSP (in the variable, separate them with commas: `main=1234,delay=A1BA`). Prefer the variable: a command line can be read by other users. Without it, the app asks for the code |
 | `--pin CODE` | `TDSP_PIN` | `0000` | Access code asked by the web UI |
 | `--view-pin CODE` | `TDSP_VIEW_PIN` | generated | A second code, for read-only access: the server refuses every change from those sessions (writes, presets, control, settings). Unset: a random 6-digit code, new at each start, printed and shown in Settings; `off`: no read-only access |
 | `--host IP` | `TDSP_LISTEN_HOST` | `0.0.0.0` | Address the web server listens on |

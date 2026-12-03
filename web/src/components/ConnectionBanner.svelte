@@ -2,6 +2,7 @@
   // Banner above every tab when a link is down: this browser ↔ the server, or the server ↔ the
   // DSP. Values on screen are then the last known ones and every control is disabled. A short
   // grace delay keeps a quick reconnection (a missed update, one lost reply) from flashing it.
+  // A DSP locked with a code waits for it: the banner asks for it (full sessions only).
   import { app } from "../lib/app.svelte";
   import { t } from "../lib/i18n/index.svelte";
 
@@ -31,6 +32,24 @@
     return () => clearTimeout(timer);
   });
 
+  const locked = $derived(app.status?.status === "locked");
+  let code = $state("");
+  let busy = $state(false);
+  let codeError = $state<string | null>(null);
+  // The server's code (--dsp-code) was refused: say so before anyone typed one.
+  const shownError = $derived(
+    codeError ?? (app.status?.error === "wrong DSP code" ? t("banner.dsp_code_wrong") : null),
+  );
+
+  async function unlock(event: SubmitEvent) {
+    event.preventDefault();
+    if (busy) return;
+    busy = true;
+    codeError = await app.unlockDsp(code.trim());
+    busy = false;
+    if (codeError === null) code = "";
+  }
+
   const dspText = $derived.by(() => {
     switch (app.status?.status) {
       case "connecting":
@@ -55,6 +74,34 @@
       <span class="muted">{t("banner.stale")}</span>
     </span>
     <button onclick={() => app.reconnectNow()}>{t("banner.retry")}</button>
+  </div>
+{:else if showDsp && locked}
+  <div class="banner dsp" role="alert">
+    <span class="tag">DSP</span>
+    <span class="text">
+      <strong>{t("banner.dsp_locked")}</strong>
+      <span class="hint">
+        {app.viewOnly ? t("banner.dsp_locked_read_only") : t("banner.dsp_code_hint")}
+      </span>
+      {#if shownError}<strong class="error">{shownError}</strong>{/if}
+    </span>
+    {#if !app.viewOnly}
+      <form class="code" onsubmit={unlock}>
+        <input
+          type="text"
+          bind:value={code}
+          maxlength="4"
+          autocomplete="off"
+          autocapitalize="characters"
+          spellcheck="false"
+          aria-label={t("banner.dsp_code_label")}
+          placeholder={t("banner.dsp_code_label")}
+        />
+        <button type="submit" disabled={busy || code.trim().length !== 4}>
+          {t("banner.dsp_unlock")}
+        </button>
+      </form>
+    {/if}
   </div>
 {:else if showDsp}
   <div class="banner dsp" role="alert" title={app.status?.error ?? undefined}>
@@ -99,5 +146,24 @@
   button {
     min-height: 34px;
     padding: 0 10px;
+  }
+  .hint {
+    color: var(--muted);
+  }
+  .error {
+    color: var(--danger);
+    margin-left: 6px;
+  }
+  .code {
+    display: flex;
+    gap: 6px;
+  }
+  .code input {
+    width: 7.5rem;
+    min-height: 34px;
+    font-family: monospace;
+    font-size: 1rem;
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
   }
 </style>

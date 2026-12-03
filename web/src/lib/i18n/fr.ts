@@ -69,6 +69,7 @@ export const fr: Messages = {
   "error.master_taken": "{name} est le maître",
   "error.not_master": "Seul le maître peut faire cela",
   "error.wrong_code": "Code incorrect",
+  "error.not_locked": "Le DSP n'est pas verrouillé",
   "error.rate_limited": "Trop de tentatives : patientez un peu et réessayez",
   "error.logins_blocked": "Les nouvelles connexions sont bloquées par {name}",
   "error.device_offline": "Le DSP est injoignable",
@@ -110,6 +111,12 @@ export const fr: Messages = {
   "banner.dsp_reading": "Lecture de la configuration du DSP…",
   "banner.dsp_stopped": "Connexion au DSP arrêtée",
   "banner.dsp_unreachable": "DSP injoignable, le serveur se reconnecte…",
+  "banner.dsp_locked": "Le DSP est verrouillé par un code.",
+  "banner.dsp_code_label": "Code du DSP",
+  "banner.dsp_unlock": "Déverrouiller",
+  "banner.dsp_code_wrong": "Code du DSP incorrect",
+  "banner.dsp_code_hint": "4 caractères (chiffres ou lettres A–Z), comme réglé sur le DSP.",
+  "banner.dsp_locked_read_only": "Une personne avec un accès complet doit saisir son code.",
 
   // --- DSP status ---------------------------------------------------------------------------------
   "status.online": "en ligne",
@@ -117,6 +124,7 @@ export const fr: Messages = {
   "status.connecting": "connexion",
   "status.initialising": "lecture",
   "status.stopped": "arrêté",
+  "status.locked": "verrouillé",
 
   // --- tab rail -----------------------------------------------------------------------------------
   "rail.no_server": "pas de serveur",

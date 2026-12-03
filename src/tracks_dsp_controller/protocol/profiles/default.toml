@@ -10,6 +10,7 @@ name = "dsp408-default"
 
 [device]
 model = "DSP408"           # 408: identity "DSP408 V0104P"
+lock_flag_byte = 5         # SIB (4x4 Mini, 204; 206 capture): 0x2c reply byte, 1 = waits for its code
 
 [frame]
 host_dst = 0x01            # 408 (the 206 uses 0x02)

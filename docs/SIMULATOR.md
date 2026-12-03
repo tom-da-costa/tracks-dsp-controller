@@ -46,6 +46,7 @@ The options go after `sim`.
 | `--state-dir DIR` | | Keeps stored presets and the active preset across restarts (one `Uxx.bin` per preset, the format of `probe dump-config`) |
 | `--device-id N` | 1 (2 for a 206) | The front-panel ID number, 1-250: the simulated DSP only answers frames sent to it |
 | `--identity TEXT` | the model's | The reply to the identity request (`0x13`) |
+| `--device-code CODE` | none | Lock the simulated DSP with this code (4 digits or letters A-Z): on each connection it answers only the handshake, identity, status (lock flag set) and code (`0x2d`) requests until the right code is given (PROTOCOL.md §5.1) |
 | `--fast` | | Answers preset recall and store at once (a DSP 408 takes about 3 s and 7 s) |
 | `--second-client queue\|accept\|refuse\|kick` | `queue` | What a second TCP client gets. `queue` is what a DSP 408 does: the connection waits, unanswered, until the first client leaves |
 | `--latency-ms`, `--drop-rate`, `--corrupt-rate`, `--nan-rate` | 0 | Fault injection: delay every answer, drop, corrupt, or send meter frames without data |
