@@ -158,12 +158,12 @@ Request payloads are shown without the framing. `ch` is a channel index (§3).
 |---|---|---|---|---|
 | `10` | `10` | `10 13` | Handshake, always first | HW |
 | `13` | `13` | `13` + ASCII `DSP408 V0104P` | Device identification (lets us check that it is a 408) | HW |
-| `2c` | `2c` | `2c 00 27 0f 00 00 00` | Device info / lock status. 4x4 Mini: byte 6 = **lock flag**; the 408 meaning is unknown | HW (bytes) |
+| `2c` | `2c` | `2c 00 27 0f 00 00 00` | Device info / lock status. The last byte (data byte 5, after the opcode) is the **lock flag**: 1 while the DSP waits for its code (4x4 Mini, 204, and the 206 capture after a code was set); data bytes 0–4 belong to a time-based lock (204) | HW (bytes), SIB (flag) |
 | `22` | `22` | `22 ff ff` + zeros | Active preset header (part of the editor's init sequence) | 408 (sent) |
 | `14` | `14` | `14 slot` | Active preset index (0 = F00, 1 = U01 …) | HW |
 | `12` | `12` | ACK | "Activate / config load done", sent after a config read | 408 + SIB |
 | `40` | `40` | meters (§6) | Meter poll, also acts as keepalive | HW |
-| `2d` | `2d 00 p0 p1 p2 p3` (ASCII digits) | `2d 00 01` OK, `2d 00 00` wrong | Unlock a PIN-locked DSP | SIB |
+| `2d` | `2d 00 c0 c1 c2 c3` (the code in ASCII: digits on the 4x4 Mini, digits and upper-case letters on the 204, e.g. `A1BA`) | `2d 00 01` OK, `2d 00 00` wrong | Unlock a DSP locked with a code | SIB |
 | `2f` | `2f p0 p1 p2 p3` | ACK, then the device **locks** | Set the device PIN. **Out of scope: dangerous** | SIB |
 
 **Init sequence** (editor and dsp-408-ui):
@@ -173,6 +173,16 @@ Request payloads are shown without the framing. `ch` is a channel index (§3).
 (config pages) at all, and `40` is either not answered or returns stale, frozen levels. After the
 sequence above (up to the preset names) both work. Which request of the sequence unlocks them is
 not known; the simulator uses the handshake. Parameter writes work without it.
+
+**DSP locked with a code (SIB, not tested on a 408).** A code set with `2f` (the official
+editor's device lock; this app never sends `2f`) locks the DSP from the next connection on: the
+`2c` reply has the lock flag, and the DSP waits for `2d 00` + code before the rest of the init
+sequence (`22`, `14`, preset names, config) (BetterDSPControl on a 204; miniDSP-Linux on a 4x4
+Mini: reopening the device locks it again). The unlock holds for the connection only. What a
+locked DSP does with the other requests is not documented: the simulator stays silent. No
+command to remove the lock is known. The app gives the code after `2c` when the flag is set
+(`lock_flag_byte` in the profile) and never retries a refused code by itself
+(ARCHITECTURE.md §4).
 
 ### 5.2 Presets
 
@@ -404,7 +414,7 @@ with the ▶ choice as default. The hardware session of 2026-11-08 (firmware V01
 | Q5 | Slope table on the 408 and bypass | **Partly**: slope 0 = bypass and raw slopes are stored as sent (HW); the names of the 21 entries are still to compare with the editor |
 | Q6 | Gate, phase, names, link on the 408 | **Answered (HW)**, link included (2026-11-10): see `2a` / `3b` in §5.3 |
 | Q7 | Matrix crosspoint gain opcode | **Partly (204)**: `41 ch input u16 level` on a DSP 204 (§10); not tried on a 408 |
-| Q8 | `0x2c` and `0x10` responses; DSP PIN lock | **Answered (HW)** for the responses (§5.1); PIN lock not tested |
+| Q8 | `0x2c` and `0x10` responses; DSP locked with a code | **Answered (HW)** for the responses (§5.1). The code lock (`2c` flag, `2d`) follows the 204 and the 4x4 Mini; not tested on a 408 |
 | Q9 | Write ACK format; unsolicited frames | **Answered (HW)**: ACK = `01` (the `26` ACK echoes the name); no unsolicited frames seen |
 | Q10 | Second TCP client: refused, accepted, or kicks the first one? Idle timeout? | **Answered (HW)** (§1): one client; a second one waits until the first leaves. An idle connection stays open but stops answering reads after 5–7 s, until a handshake |
 | Q11 | Remaining config-blob fields | **Answered (HW)** (§7), except a few trailer bytes and bytes 135 / 99 of the records |

@@ -15,6 +15,7 @@ from tracks_dsp_controller.protocol.codecs import (
     encode_stored_name,
 )
 from tracks_dsp_controller.protocol.commands import Opcode
+from tracks_dsp_controller.protocol.profile import ProtocolProfile
 
 
 class ResponseError(ValueError):
@@ -115,9 +116,14 @@ class PresetHeader(_Opaque):
 
 @dataclass(frozen=True)
 class Status(_Opaque):
-    """0x2c reply. On the 4x4 Mini, data[5] is the device-lock flag (unverified on the 408)."""
+    """0x2c reply. data[5] is the device-lock flag (4x4 Mini, 204, 206; unverified on the 408)."""
 
     OPCODE = Opcode.STATUS
+
+    def locked(self, profile: ProtocolProfile) -> bool:
+        """Whether the DSP waits for its code (0x2d) before the rest of the init sequence."""
+        index = profile.lock_flag_byte
+        return index is not None and index < len(self.data) and self.data[index] != 0
 
 
 @dataclass(frozen=True)

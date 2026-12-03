@@ -142,6 +142,16 @@ records); `device.model_tested` tells the UI that this project has not tested th
 The device session goes through `connecting → initialising → online ↔ offline`. It reconnects
 with exponential backoff (1 s → 30 s) and re-reads the full state after reconnecting.
 
+**DSP locked with a code** (PROTOCOL.md §5.1). When the `0x2c` reply has the lock flag
+(`lock_flag_byte` of the profile), the init sequence gives the DSP its code (`0x2d`) before going
+on. The code comes from `--dsp-code` / `TDSP_DSP_CODE`, or from a client (`device.unlock`), and
+is then kept in memory for the reconnections. Without a code, or when the DSP refuses it, the
+session closes the connection (the DSP stays free for its editor) and waits in `locked`: it
+does not try again by itself, so a wrong code is never replayed in a loop. A code entered
+meanwhile starts a new connection with it; the request is answered once the DSP accepted it and
+the session is reading it, or with `wrong_code` after a 2 s delay (slows guessing). A refused
+`--dsp-code` is dropped. The code is never sent to clients nor logged.
+
 ### Unstable link to the DSP
 
 The DSP may sit behind a Wi-Fi bridge, a VPN or a congested network, where the round trip
@@ -306,7 +316,7 @@ JSON messages `{type, ...}`:
 | S→C | `snapshot` | `rev`, full `state` (device info, presets, channels, `modified`: the live setup changed since the last recall or store, `null` when unknown) |
 | S→C | `patch` | `rev`, `changes: [{path, value}]`, `origin` (client_id or `device`) |
 | S→C | `meters` | `seq`, `levels` (12 values in dB or `null`; the whole field is `null` when the poll failed), `clip` (12 bools), `limit` (8 bools or `null`), `comp` (8 bools or `null`), `input_clip` |
-| S→C | `device` | `status`, `error?`, `model`, `firmware`, `identity`, `model_tested` |
+| S→C | `device` | `status` (`connecting`, `initialising`, `online`, `offline`, `locked`: waits for its code, `stopped`), `error?`, `model`, `firmware`, `identity`, `model_tested` |
 | S→C | `devices` | every DSP: `{id, target, demo, status, error, model, active_slot, preset_name, modified}` (sent on connect and when one of these changes) |
 | S→C | `lock` | control: `owner_id?`, `owner_name?`, `idle_remaining_s?`, `idle_timeout_s` |
 | S→C | `shutdown` | `by`: the server was shut down from Settings; the UI stops reconnecting and shows it |
@@ -314,7 +324,7 @@ JSON messages `{type, ...}`:
 | S→C | `screen_lock` | `locked` (to every tab of the session) |
 | S→C | `settings` | `meter_rate_hz` (of this DSP), `lock_idle_timeout_s` (sent on change) |
 | S→C | `clients` | list of `{id, name, read_only, devices}` (the DSPs it has open) |
-| S→C | `result` | `req`, `ok`, extra fields of some requests (`preset.import`: `name`, `notes`; `preset.export`: `filename`, `data`, `notes`; `changes`: `known`, `changes`), `error?` (`locked`: another client has control, `screen_locked`, `read_only`: a read-only access (view code), `master_taken`, `not_master`, `wrong_code`, `rate_limited`, `invalid`, `experimental`, `device_offline`, `device_timeout`), `message?` |
+| S→C | `result` | `req`, `ok`, extra fields of some requests (`preset.import`: `name`, `notes`; `preset.export`: `filename`, `data`, `notes`; `changes`: `known`, `changes`), `error?` (`locked`: another client has control, `screen_locked`, `read_only`: a read-only access (view code), `master_taken`, `not_master`, `wrong_code` (also a DSP code the DSP refused), `not_locked`, `rate_limited`, `invalid`, `experimental`, `device_offline`, `device_timeout`), `message?` |
 | S→C | `pong` | `req` |
 | C→S | `set` | `req`, `path`, `value` |
 | C→S | `preset.recall` | `req`, `slot` |
@@ -331,6 +341,7 @@ JSON messages `{type, ...}`:
 | C→S | `activity` | no payload; user interaction, throttled to one every 10 s |
 | C→S | `settings.set` | `req`, `meter_rate_hz` (clamped to 1–10; this DSP's) |
 | C→S | `resync` | `req` |
+| C→S | `device.unlock` | `req`, `code` (4 digits or letters A-Z); gives this DSP its code while it is `locked` (§4). Any full session, without control (nothing is written to the DSP); answered when the DSP accepted it, or `wrong_code` / `not_locked` |
 | C→S | `link.set` | `req`, `side` (`inputs` / `outputs`), `groups` (lists of channel indices; channels in no group are unlinked) |
 | C→S | `ping` | heartbeat every 4 s; answered by `pong` (any message proves the link alive) |
 
@@ -367,8 +378,11 @@ The threat model is a trusted private LAN; the goal is to stop casual or acciden
   is peeked; `0x16` (a TLS handshake) goes to uvicorn over TLS, anything else gets a `308`
   redirect to the same URL in https (the `Host` header is only copied when it is a plain
   host[:port]). The session cookie is then `Secure`. A reverse proxy in front works too.
+- A DSP's code (`--dsp-code`, better `TDSP_DSP_CODE`) is kept in memory only, never sent to a
+  client, logged or shown (`DspSpec` hides it from its repr). Read-only sessions cannot enter
+  one; a refused code costs 2 s.
 - Device safety: no store to preset F00, no test-tone generator (`0x39`), no device-PIN setter
-  (`0x2f`).
+  (`0x2f`): this app gives a locked DSP its code, it never sets or changes one.
 
 ## 9. Command line
 

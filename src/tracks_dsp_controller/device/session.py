@@ -1,7 +1,8 @@
 """Device session: owns the DSP connection, mirrors its state, polls meters, reconnects.
 
-Lifecycle: ``connecting → initialising → online ↔ offline`` (docs/ARCHITECTURE.md §4). This is
-the only module that talks to the transport.
+Lifecycle: ``connecting → initialising → online ↔ offline`` (docs/ARCHITECTURE.md §4), and
+``locked`` while a DSP locked with a code waits for it. This is the only module that talks to the
+transport.
 
 With ``model="auto"`` the session reads the device's identity first and switches to the
 protocol profile of the model it reports (DSP 408, 206 or 204); with a model key it refuses a
@@ -34,7 +35,11 @@ from tracks_dsp_controller.protocol import commands as cmd
 from tracks_dsp_controller.protocol import config_map as cm
 from tracks_dsp_controller.protocol import preset_file as pf
 from tracks_dsp_controller.protocol import responses as rsp
-from tracks_dsp_controller.protocol.codecs import PRESET_NAME_LENGTH, validate_name
+from tracks_dsp_controller.protocol.codecs import (
+    PRESET_NAME_LENGTH,
+    normalise_device_code,
+    validate_name,
+)
 from tracks_dsp_controller.protocol.links import LinkError, link_requests, masks_for, normalise
 from tracks_dsp_controller.protocol.meters import MeterError, MeterReading, decode_meters
 from tracks_dsp_controller.protocol.profile import (
@@ -55,12 +60,14 @@ log = logging.getLogger(__name__)
 METER_RATE_MIN_HZ = 1.0
 METER_RATE_MAX_HZ = 10.0
 RESYNC_DELAY_S = 0.5  # after a write left unanswered: let the link settle, then re-read
+WRONG_CODE_DELAY_S = 2.0  # after a refused DSP code: slows down guessing
 
 # A multi-request sequence (recall, store, links, config read) can fail with these.
 SEQUENCE_ERRORS = (
     TransportError,
     TransportTimeoutError,
     reader.UnexpectedResponseError,
+    reader.DeviceLockedError,
     cm.ConfigError,
 )
 
@@ -71,10 +78,15 @@ class DeviceStatus(StrEnum):
     INITIALISING = "initialising"
     ONLINE = "online"
     OFFLINE = "offline"
+    LOCKED = "locked"  # the DSP is locked with a code: waits for it (``unlock``)
 
 
 class DeviceUnavailableError(RuntimeError):
     """The device is not online."""
+
+
+class NotLockedError(RuntimeError):
+    """A code was given for a DSP that does not wait for one."""
 
 
 class ModelError(RuntimeError):
@@ -125,11 +137,14 @@ class DeviceSession:
         model: str | None = None,
         profile_for: ProfileFactory | None = None,
         device_id: int | None = None,
+        device_code: str | None = None,
     ) -> None:
         """``model``: None = use ``profile`` as is (no identity check), "auto" = detect the
         model, or a model key ("408", "206", "204") the device must report.
         ``device_id``: the ID number set on the DSP (its address); None = search for it.
-        ``profile_for`` builds the profile of a model key (default: the built-in one)."""
+        ``device_code``: the code of a DSP locked with one (else it waits in ``locked`` until
+        ``unlock``). ``profile_for`` builds the profile of a model key (default: the built-in
+        one)."""
         if model is not None and model != AUTO and model not in MODELS:
             raise ValueError(f"unknown model {model!r}; choose from auto, {', '.join(MODELS)}")
         self.host = host
@@ -161,6 +176,11 @@ class DeviceSession:
         # quick edits of different fields of one band both survive.
         self._inflight: dict[str, dict[str, Any]] = {}
         self._resync_task: asyncio.Task[None] | None = None
+        # The DSP's code: given at start or accepted once; kept in memory only.
+        self._device_code = None if device_code is None else normalise_device_code(device_code)
+        self._code_entered = asyncio.Event()  # a code was entered while locked
+        self._pending_code: str | None = None  # that code, tried at the next connection
+        self._unlock_result: asyncio.Future[bool] | None = None
         # The stored preset of the active slot as the session last saw it (right after a recall
         # or a store), for the list of unsaved changes; None = not known (state/changes.py).
         self.reference: DeviceState | None = None
@@ -243,6 +263,8 @@ class DeviceSession:
         if self._task is not None:
             await cancel_and_wait(self._task)
             self._task = None
+        self._pending_code = None
+        self._unlock_done(DeviceUnavailableError("the session stopped"))
         await self._teardown()
         self._set_status(DeviceStatus.STOPPED)
 
@@ -268,13 +290,21 @@ class DeviceSession:
                 self._set_status(DeviceStatus.INITIALISING)
                 await self._identify(conn)
                 state = await self._read_state(conn, previous=None)
+            except reader.DeviceLockedError as exc:
+                # The connection is closed meanwhile: the DSP stays free for its editor.
+                await self._teardown()
+                await self._wait_for_code(exc)
+                delay = self.reconnect_min_s
+                continue
             except (TransportError, TransportTimeoutError, reader.UnexpectedResponseError,
                     cm.ConfigError, ModelError) as exc:  # fmt: skip
                 await self._teardown()
+                self._unlock_done(exc)
                 self._set_status(DeviceStatus.OFFLINE, str(exc) or type(exc).__name__)
                 await asyncio.sleep(delay)
                 delay = min(delay * 2, self.reconnect_max_s)
                 continue
+            self._unlock_done(True)
             self.store.replace(self._after_reconnect(state))
             delay = self.reconnect_min_s
             pipeline = CommandPipeline(
@@ -291,6 +321,54 @@ class DeviceSession:
             await self._teardown()
             self._set_status(DeviceStatus.OFFLINE, str(reason) or type(reason).__name__)
             await asyncio.sleep(delay)
+
+    # --- DSP code ---------------------------------------------------------------------------------
+    def _code_to_try(self) -> str | None:
+        return self._pending_code or self._device_code
+
+    async def _wait_for_code(self, exc: reader.DeviceLockedError) -> None:
+        """The DSP refused the code, or none is known: wait until one is entered (``unlock``),
+        rather than trying the same code again and again."""
+        if exc.wrong:
+            if self._pending_code is not None:
+                self._pending_code = None
+                await asyncio.sleep(WRONG_CODE_DELAY_S)
+                self._unlock_done(False)
+            else:
+                log.warning("the DSP refused its code (--dsp-code): enter it in the app")
+                self._device_code = None
+        self._set_status(
+            DeviceStatus.LOCKED, "wrong DSP code" if exc.wrong else "the DSP is locked with a code"
+        )
+        self._code_entered.clear()
+        await self._code_entered.wait()
+
+    def _unlock_done(self, outcome: bool | BaseException) -> None:
+        """End a pending ``unlock``: accepted, refused, or failed (the DSP did not answer)."""
+        if outcome is True and self._pending_code is not None:
+            self._device_code, self._pending_code = self._pending_code, None
+        waiter, self._unlock_result = self._unlock_result, None
+        if waiter is None or waiter.done():
+            return
+        if isinstance(outcome, BaseException):
+            waiter.set_exception(DeviceUnavailableError(f"the DSP did not answer: {outcome}"))
+        else:
+            waiter.set_result(outcome)
+
+    async def unlock(self, code: str) -> bool:
+        """Give a DSP waiting in ``locked`` its code. True once it is accepted (the session then
+        reads the DSP), False when refused; ``ValueError`` for a malformed code,
+        ``NotLockedError`` when the DSP does not wait for one."""
+        code = normalise_device_code(code)
+        if self.status is not DeviceStatus.LOCKED:
+            raise NotLockedError(f"the DSP is not locked (it is {self.status.value})")
+        if self._unlock_result is not None:
+            raise NotLockedError("a code is being tried")
+        self._pending_code = code
+        self._unlock_result = asyncio.get_running_loop().create_future()
+        waiter = self._unlock_result
+        self._code_entered.set()
+        return await waiter
 
     async def _identify(self, conn: reader.Requester) -> None:
         """Check the device's model and switch to its profile (``model`` "auto" or a key)."""
@@ -333,7 +411,7 @@ class DeviceSession:
     async def _read_state(
         self, conn: reader.Requester, previous: DeviceState | None
     ) -> DeviceState:
-        summary = await reader.read_info(conn)
+        summary = await reader.read_info(conn, self._code_to_try())
         raw = cm.decode_config(await reader.read_config_blob(conn), cm.layout_for(self.profile))
         await reader.activate(conn)
         self._raw = raw
@@ -602,6 +680,7 @@ __all__ = [
     "DeviceSession",
     "DeviceStatus",
     "DeviceUnavailableError",
+    "NotLockedError",
     "PipelineClosedError",
     "clamp_meter_rate",
 ]

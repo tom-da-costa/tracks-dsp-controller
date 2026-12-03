@@ -79,6 +79,7 @@ export const en = {
   "error.master_taken": "{name} is the master",
   "error.not_master": "Only the master can do this",
   "error.wrong_code": "Wrong code",
+  "error.not_locked": "The DSP is not locked",
   "error.rate_limited": "Too many attempts: wait a little and try again",
   "error.logins_blocked": "New connections are blocked by {name}",
   "error.device_offline": "The DSP is unreachable",
@@ -119,6 +120,12 @@ export const en = {
   "banner.dsp_reading": "Reading the DSP configuration…",
   "banner.dsp_stopped": "DSP connection stopped",
   "banner.dsp_unreachable": "DSP unreachable, the server is reconnecting…",
+  "banner.dsp_locked": "The DSP is locked with a code.",
+  "banner.dsp_code_label": "DSP code",
+  "banner.dsp_unlock": "Unlock",
+  "banner.dsp_code_wrong": "Wrong DSP code",
+  "banner.dsp_code_hint": "4 characters (digits or letters A–Z), as set on the DSP.",
+  "banner.dsp_locked_read_only": "Someone with full access must enter its code.",
 
   // --- DSP status ---------------------------------------------------------------------------------
   "status.online": "online",
@@ -126,6 +133,7 @@ export const en = {
   "status.connecting": "connecting",
   "status.initialising": "reading",
   "status.stopped": "stopped",
+  "status.locked": "locked",
 
   // --- tab rail -----------------------------------------------------------------------------------
   "rail.no_server": "no server",

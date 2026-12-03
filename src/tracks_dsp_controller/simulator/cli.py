@@ -94,6 +94,13 @@ def build_parser(prog: str = "tracks-dsp-sim") -> argparse.ArgumentParser:
     )
     p.add_argument("--identity", default=_env("IDENTITY"), help="0x13 reply (default: the model's)")
     p.add_argument(
+        "--device-code",
+        default=_env("DEVICE_CODE"),
+        metavar="CODE",
+        help="lock the simulated DSP with this code (4 digits or letters A-Z): each connection "
+        "must give it before the DSP answers anything else",
+    )
+    p.add_argument(
         "--fast",
         action="store_true",
         default=_env_flag("FAST"),
@@ -136,7 +143,9 @@ def build_device(
     args: argparse.Namespace, profile: ProtocolProfile
 ) -> tuple[SimulatedDevice, Faults, PresetStore | None]:
     model = SIM_MODELS[args.model]
-    device = SimulatedDevice(profile, model=model, identity=args.identity or "")
+    device = SimulatedDevice(
+        profile, model=model, identity=args.identity or "", device_code=args.device_code or None
+    )
     if not model.replies_observed:
         logging.getLogger(__name__).info(
             "DSP %s: the bytes of the init replies are copied from the 206", model.key

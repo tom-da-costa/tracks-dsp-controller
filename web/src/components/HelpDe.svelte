@@ -24,6 +24,9 @@
     <li>
       <strong>Server:</strong> Der Anmeldebildschirm verbindet sich mit dem Server, der diese Seite geliefert hat. Um einen anderen zu steuern (eine App oder ein anderer Computer mit dem Server), dort seine Adresse eingeben, z. B. <code>192.168.1.20:8080</code>; bereits benutzte Server werden vorgeschlagen.
     </li>
+    <li>
+      <strong>DSP mit Code gesperrt:</strong> Wurde am DSP ein Code eingestellt (im t.racks-Editor), fragt ein <em>DSP</em>-Banner danach. Seine 4 Zeichen (Ziffern oder Buchstaben) eingeben und <em>Entsperren</em> tippen. Der Server behält ihn bis zum Neustart; er kann ihm auch beim Start mitgegeben werden (<code>TDSP_DSP_CODE</code>). Ein Nur-Lese-Zugang kann ihn nicht eingeben.
+    </li>
   </ul>
 </section>
 

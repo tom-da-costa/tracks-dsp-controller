@@ -34,7 +34,15 @@ const REQUEST_TIMEOUT_MS = 10_000;
 // Preset recall (~3 s) and store (~7.5 s) on a DSP 408, plus re-reading the configuration
 // (~50 requests: 23 s in all behind a link with 300 ms of latency, measured).
 const SLOW_REQUEST_TIMEOUT_MS = 60_000;
-const SLOW_REQUESTS = new Set(["preset.recall", "preset.store", "preset.export", "resync", "link.set"]);
+// Unlocking a DSP (device.unlock): a new connection and the whole configuration read.
+const SLOW_REQUESTS = new Set([
+  "preset.recall",
+  "preset.store",
+  "preset.export",
+  "resync",
+  "link.set",
+  "device.unlock",
+]);
 // Loading a preset file: up to a few hundred writes, then maybe a store (~7.5 s).
 const IMPORT_TIMEOUT_MS = 180_000;
 const ACTIVITY_INTERVAL_MS = 10_000;
@@ -518,6 +526,14 @@ class App {
     return result.ok ? null : this.errorText(result);
   }
 
+  /** Give a DSP locked with a code its code; returns the error message, or null once the DSP
+   * accepted it (the server then reads it: the status goes back to online). */
+  async unlockDsp(code: string): Promise<string | null> {
+    const result = await this.request({ type: "device.unlock", code });
+    if (result.ok) return null;
+    return result.error === "wrong_code" ? t("banner.dsp_code_wrong") : this.errorText(result);
+  }
+
   /** A refused request in words: the server's error code in the UI's language (its English
    * message only for the details of `invalid` and of unknown codes). */
   errorText(result: { error?: string; message?: string; owner?: string | null }): string {
@@ -548,6 +564,8 @@ class App {
         return t("error.logins_blocked", { name: result.owner ?? "?" });
       case "device_offline":
         return t("error.device_offline");
+      case "not_locked":
+        return t("error.not_locked");
       case "device_timeout":
         return t("error.device_timeout");
       case "experimental":
