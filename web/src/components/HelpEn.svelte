@@ -22,6 +22,9 @@
     <li>
       <strong>Server:</strong> the login screen connects to the server that served this page. To control another one (an app, or another computer running the server), type its address there, e.g. <code>192.168.1.20:8080</code>; the servers used before are suggested.
     </li>
+    <li>
+      <strong>DSP locked with a code:</strong> if a code was set on the DSP (in the t.racks editor), a <em>DSP</em> banner asks for it. Type its 4 characters (digits or letters) and tap <em>Unlock</em>. The server keeps it until it restarts; it can also be given at start-up (<code>TDSP_DSP_CODE</code>). A read-only access cannot enter it.
+    </li>
   </ul>
 </section>
 

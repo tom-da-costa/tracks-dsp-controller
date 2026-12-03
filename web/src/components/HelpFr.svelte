@@ -24,6 +24,9 @@
     <li>
       <strong>Serveur :</strong> l'écran de connexion se connecte au serveur qui a servi cette page. Pour en piloter un autre (une appli, ou un autre ordinateur où tourne le serveur), tapez-y son adresse, par ex. <code>192.168.1.20:8080</code> ; les serveurs déjà utilisés sont proposés.
     </li>
+    <li>
+      <strong>DSP verrouillé par un code :</strong> si un code a été réglé sur le DSP (dans l'éditeur t.racks), un bandeau <em>DSP</em> le demande. Tapez ses 4 caractères (chiffres ou lettres) puis <em>Déverrouiller</em>. Le serveur le garde jusqu'à son redémarrage ; il peut aussi lui être donné au lancement (<code>TDSP_DSP_CODE</code>). Un accès en lecture seule ne peut pas le saisir.
+    </li>
   </ul>
 </section>
 

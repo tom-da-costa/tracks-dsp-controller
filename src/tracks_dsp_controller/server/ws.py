@@ -26,7 +26,7 @@ from fastapi import WebSocket, WebSocketDisconnect
 from tracks_dsp_controller import __version__
 from tracks_dsp_controller.aio import cancel_and_wait
 from tracks_dsp_controller.device.pipeline import CommandTimeoutError, PipelineClosedError
-from tracks_dsp_controller.device.session import DeviceUnavailableError
+from tracks_dsp_controller.device.session import DeviceUnavailableError, NotLockedError
 from tracks_dsp_controller.protocol import codecs as c
 from tracks_dsp_controller.protocol.meters import MeterReading
 from tracks_dsp_controller.server.auth import (
@@ -70,6 +70,7 @@ BACKGROUND_TYPES = {
     "preset.export",
     "link.set",
     "resync",
+    "device.unlock",  # a whole connection and init sequence (seconds, more on a wrong code)
 }
 PRESET_FILE_MAX_BYTES = 16 * 1024  # a DSP 408 preset file is 1452 bytes
 # State paths shown in the overview of every DSP (the `devices` message).
@@ -557,6 +558,20 @@ class Hub:
                     raise RequestError("invalid", "meter_rate_hz must be a number")
                 session.meter_rate_hz = rate
                 self.broadcast(self.settings_message(device), device=device)
+            case "device.unlock":
+                # Not a write to the DSP: any full session may give it its code, control or not.
+                code = message.get("code")
+                if not isinstance(code, str):
+                    raise RequestError("invalid", "code must be a string")
+                try:
+                    accepted = await session.unlock(code)
+                except ValueError as exc:
+                    raise RequestError("invalid", str(exc)) from exc
+                except NotLockedError as exc:
+                    raise RequestError("not_locked", str(exc)) from exc
+                if not accepted:
+                    raise RequestError("wrong_code", "wrong DSP code")
+                log.info("DSP %s unlocked with its code by %s", device.id, client.session.name)
             case "resync":
                 await session.resync()
             case _:

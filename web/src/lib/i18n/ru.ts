@@ -68,6 +68,7 @@ export const ru: Messages = {
   "error.master_taken": "{name} — мастер",
   "error.not_master": "Это может сделать только мастер",
   "error.wrong_code": "Неверный код",
+  "error.not_locked": "DSP не заблокирован",
   "error.rate_limited": "Слишком много попыток: подождите немного и попробуйте снова",
   "error.logins_blocked": "Новые подключения заблокированы пользователем {name}",
   "error.device_offline": "DSP недоступен",
@@ -109,6 +110,12 @@ export const ru: Messages = {
   "banner.dsp_reading": "Чтение конфигурации DSP…",
   "banner.dsp_stopped": "Подключение к DSP остановлено",
   "banner.dsp_unreachable": "DSP недоступен, сервер переподключается…",
+  "banner.dsp_locked": "DSP заблокирован кодом.",
+  "banner.dsp_code_label": "Код DSP",
+  "banner.dsp_unlock": "Разблокировать",
+  "banner.dsp_code_wrong": "Неверный код DSP",
+  "banner.dsp_code_hint": "4 символа (цифры или буквы A–Z), как задано на DSP.",
+  "banner.dsp_locked_read_only": "Код должен ввести пользователь с полным доступом.",
 
   // --- DSP status ---------------------------------------------------------------------------------
   "status.online": "в сети",
@@ -116,6 +123,7 @@ export const ru: Messages = {
   "status.connecting": "подключение",
   "status.initialising": "чтение",
   "status.stopped": "остановлен",
+  "status.locked": "заблокирован",
 
   // --- tab rail -----------------------------------------------------------------------------------
   "rail.no_server": "нет сервера",

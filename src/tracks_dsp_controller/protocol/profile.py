@@ -27,7 +27,7 @@ class ProfileError(ValueError):
 
 # TOML section -> field names, so that profile files stay readable.
 _SECTIONS: dict[str, tuple[str, ...]] = {
-    "device": ("model",),
+    "device": ("model", "lock_flag_byte"),
     "frame": ("host_dst",),
     "topology": (
         "input_count",
@@ -74,6 +74,9 @@ class ProtocolProfile:
     name: str = "builtin"
     # device
     model: str = "DSP408"  # model name, as at the start of the 0x13 identity string
+    # Byte of the 0x2c reply data that is non-zero while the DSP waits for its code (0x2d);
+    # None: never treat the DSP as locked.
+    lock_flag_byte: int | None = 5
     # frame
     host_dst: int = 0x01
     # topology
@@ -144,6 +147,8 @@ class ProtocolProfile:
             raise ProfileError("freq_min_hz must be < freq_max_hz")
         if not 0 < self.q_min < self.q_max:
             raise ProfileError("q range is invalid")
+        if self.lock_flag_byte is not None and self.lock_flag_byte < 0:
+            raise ProfileError("lock_flag_byte must be >= 0")
         for name in ("meter_tail_limit_byte", "meter_tail_comp_byte", "meter_tail_clip_byte"):
             value = getattr(self, name)
             if value is not None and not 0 <= value < self.meter_tail_length:

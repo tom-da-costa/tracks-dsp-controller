@@ -26,6 +26,14 @@ class UnexpectedResponseError(RuntimeError):
     """The device answered something unexpected."""
 
 
+class DeviceLockedError(RuntimeError):
+    """The DSP is locked with a code: none was given (``wrong`` False) or it was refused."""
+
+    def __init__(self, wrong: bool) -> None:
+        super().__init__("wrong DSP code" if wrong else "the DSP is locked with a code")
+        self.wrong = wrong
+
+
 READ_RETRIES = 2  # reads are idempotent: retry them on timeout
 
 
@@ -53,6 +61,7 @@ class DeviceSummary:
     status: bytes
     active_slot: int
     preset_names: list[str] = field(default_factory=list)
+    locked: bool = False  # the DSP was locked with a code (and the code was accepted)
 
 
 async def read_preset_names(conn: Requester) -> list[str]:
@@ -111,15 +120,29 @@ async def read_identity(conn: Requester, *, scan: bool = True) -> str:
     raise TransportTimeoutError("no DSP answered, on any device ID (1–250)")
 
 
-async def read_info(conn: Requester) -> DeviceSummary:
-    """The editor's init sequence up to the preset names."""
+async def unlock(conn: Requester, code: str | None) -> None:
+    """Give a locked DSP its code (0x2d). ``DeviceLockedError`` without one or when refused."""
+    if code is None:
+        raise DeviceLockedError(wrong=False)
+    # Not retried: a lost answer is a timeout, and the next connection tries again.
+    reply = expect(await ask(conn, cmd.SubmitPin(code), retries=0), rsp.PinResult)
+    if not reply.accepted:
+        raise DeviceLockedError(wrong=True)
+
+
+async def read_info(conn: Requester, code: str | None = None) -> DeviceSummary:
+    """The editor's init sequence up to the preset names. A DSP locked with a code gets
+    ``code`` after the status request, as the editor does (PROTOCOL.md §5.1)."""
     handshake = expect(await ask(conn, cmd.Handshake()), rsp.HandshakeReply)
     info = expect(await ask(conn, cmd.GetDeviceInfo()), rsp.DeviceInfo)
     status = expect(await ask(conn, cmd.GetStatus()), rsp.Status)
+    locked = status.locked(conn.profile)
+    if locked:
+        await unlock(conn, code)
     expect(await ask(conn, cmd.GetPresetHeader()), rsp.PresetHeader)
     active = await read_active_slot(conn)
     names = await read_preset_names(conn)
-    return DeviceSummary(info.text, handshake.data, status.data, active, names)
+    return DeviceSummary(info.text, handshake.data, status.data, active, names, locked)
 
 
 async def read_config_blob(conn: Requester) -> bytes:

@@ -196,7 +196,8 @@
     background: var(--danger);
   }
   .dot.connecting,
-  .dot.initialising {
+  .dot.initialising,
+  .dot.locked {
     background: var(--warn);
   }
   .backdrop {

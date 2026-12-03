@@ -156,6 +156,8 @@ export function statusText(status: string | undefined): string {
       return t("status.initialising");
     case "stopped":
       return t("status.stopped");
+    case "locked":
+      return t("status.locked");
     default:
       return status ?? "—";
   }

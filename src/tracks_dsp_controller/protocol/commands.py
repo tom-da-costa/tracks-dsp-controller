@@ -19,6 +19,7 @@ from tracks_dsp_controller.protocol.codecs import (
     PRESET_NAME_LENGTH,
     decode_name,
     encode_name,
+    normalise_device_code,
 )
 from tracks_dsp_controller.protocol.profile import CompressorLayout, ProtocolProfile
 
@@ -183,8 +184,12 @@ class SubmitPin(Request):
     pin: str
 
     def validate(self, profile: ProtocolProfile) -> None:
-        if len(self.pin) != 4 or not self.pin.isdigit() or not self.pin.isascii():
-            raise CommandError("device PIN must be 4 ASCII digits")
+        try:
+            valid = normalise_device_code(self.pin) == self.pin
+        except ValueError:
+            valid = False
+        if not valid:
+            raise CommandError("the DSP code must be 4 digits or upper-case letters")
 
     def _pack(self, profile: ProtocolProfile) -> bytes:
         return b"\x00" + self.pin.encode("ascii")

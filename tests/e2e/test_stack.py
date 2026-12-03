@@ -361,3 +361,62 @@ async def test_two_dsps_from_one_server(tmp_path: Path) -> None:
     finally:
         for proc in procs:
             _stop(proc)
+
+
+async def test_dsps_locked_with_a_code(tmp_path: Path) -> None:
+    """Two simulated DSPs locked with a code (``sim --device-code``): the app gets one code
+    from ``TDSP_DSP_CODE``, the other one from a client (``device.unlock``)."""
+    log_dir = Path(os.environ.get("TDSP_E2E_LOG_DIR") or tmp_path) / "locked"
+    log_dir.mkdir(parents=True, exist_ok=True)
+    ports = {"main": free_port(), "delay": free_port()}
+    app_port = free_port()
+    base_url = f"http://127.0.0.1:{app_port}"
+    procs: list[subprocess.Popen[bytes]] = []
+
+    def spawn(name: str, argv: list[str], env: dict[str, str] | None = None) -> None:
+        with (log_dir / f"{name}.log").open("wb") as log:
+            procs.append(subprocess.Popen(argv, stdout=log, stderr=subprocess.STDOUT,
+                                          stdin=subprocess.DEVNULL,
+                                          env={**os.environ, **(env or {})}))  # fmt: skip
+
+    for name in ports:
+        spawn(name, [
+            *command("TDSP_E2E_SIM_CMD", "sim"), "--device-code", "A1BA",
+            "--host", "127.0.0.1", "--port", str(ports[name]),
+            "--state-dir", str(tmp_path / name), "--fast", "--console", "off",
+            "--second-client", "accept",
+        ])  # fmt: skip
+    spawn("app", [
+        *command("TDSP_E2E_APP_CMD"),
+        "--dsp", f"main=127.0.0.1:{ports['main']}",
+        "--dsp", f"delay=127.0.0.1:{ports['delay']}",
+        "--host", "127.0.0.1", "--port", str(app_port), "--pin", PIN,
+    ], env={"TDSP_DSP_CODE": "main=a1ba"})  # fmt: skip
+
+    def statuses() -> list[str]:
+        try:
+            health = httpx.get(f"{base_url}/api/health", timeout=2).json()
+        except httpx.HTTPError:
+            return []
+        return [d["status"] for d in health["devices"]]
+
+    try:
+        deadline = time.monotonic() + STARTUP_S
+        while time.monotonic() < deadline and statuses() != ["online", "locked"]:
+            assert all(p.poll() is None for p in procs), [p.returncode for p in procs]
+            time.sleep(0.2)
+        assert statuses() == ["online", "locked"]
+        cookie = httpx.post(f"{base_url}/api/login", json={"pin": PIN}).cookies["dsp408_session"]
+        headers = {"Cookie": f"dsp408_session={cookie}", "Origin": base_url}
+        url = f"ws://127.0.0.1:{app_port}/ws?device=delay"
+        async with connect(url, additional_headers=headers) as ws:
+            client = Client(ws)
+            assert (await client.recv_until(is_type("device")))["status"] == "locked"
+            wrong = await client.request({"type": "device.unlock", "code": "1234"})
+            assert wrong["error"] == "wrong_code"
+            result = await client.request({"type": "device.unlock", "code": "A1BA"})
+            assert result["ok"], result  # answered once the DSP is online
+        assert statuses() == ["online", "online"]
+    finally:
+        for proc in procs:
+            _stop(proc)
