@@ -1,5 +1,7 @@
-"""Minimal asyncio TCP transport to the DSP: one request in flight.
+"""Minimal asyncio transport to the DSP: one request in flight.
 
+The DSP is reached over TCP (``DspConnection``) or USB (``device/usb.py``, ``UsbConnection``):
+both carry the same frames, so only how the byte stream is opened differs.
 The command pipeline and the device session are built on top of this.
 
 Responses carry no request tag, so an answer that comes after its request timed out could be
@@ -15,6 +17,7 @@ import contextlib
 import logging
 import time
 from collections.abc import Iterable
+from typing import Protocol
 
 from tracks_dsp_controller.device.rtt import RttEstimator
 from tracks_dsp_controller.protocol import commands as cmd
@@ -37,6 +40,41 @@ class TransportTimeoutError(TimeoutError):
     """No response arrived in time."""
 
 
+class ByteReader(Protocol):
+    """The reading half of a link to the DSP (an ``asyncio.StreamReader`` for TCP)."""
+
+    async def read(self, n: int = -1) -> bytes: ...
+
+
+class ByteWriter(Protocol):
+    """The writing half of a link to the DSP (an ``asyncio.StreamWriter`` for TCP)."""
+
+    def write(self, data: bytes) -> None: ...
+
+    async def drain(self) -> None: ...
+
+    def close(self) -> None: ...
+
+    def is_closing(self) -> bool: ...
+
+    async def wait_closed(self) -> None: ...
+
+
+def is_usb(host: str) -> bool:
+    """Whether ``host`` names a DSP on USB: ``usb`` or ``usb:SELECTOR`` (``device/usb.py``)."""
+    head, _, _ = host.partition(":")
+    return head.lower() == "usb"
+
+
+def connection_for(host: str, port: int, profile: ProtocolProfile) -> DspConnection:
+    """The connection to the DSP at ``host``: over USB for ``usb[:SELECTOR]``, else TCP."""
+    if is_usb(host):
+        from tracks_dsp_controller.device.usb import UsbConnection
+
+        return UsbConnection(host.partition(":")[2], profile)
+    return DspConnection(host, port, profile)
+
+
 class DspConnection:
     def __init__(
         self,
@@ -50,8 +88,8 @@ class DspConnection:
         self.port = port
         self.profile = profile
         self.connect_timeout = connect_timeout
-        self._reader: asyncio.StreamReader | None = None
-        self._writer: asyncio.StreamWriter | None = None
+        self._reader: ByteReader | None = None
+        self._writer: ByteWriter | None = None
         self._decoder = FrameDecoder()
         self._pending: list[Frame] = []
         self._lock = asyncio.Lock()
@@ -65,9 +103,15 @@ class DspConnection:
     def connected(self) -> bool:
         return self._writer is not None and not self._writer.is_closing()
 
-    async def connect(self) -> None:
+    @property
+    def target(self) -> str:
+        """Where the DSP is, for messages."""
+        return f"{self.host}:{self.port}"
+
+    async def _open(self) -> tuple[ByteReader, ByteWriter]:
+        """Open the byte stream to the DSP; raise ``TransportError`` if it cannot be opened."""
         try:
-            self._reader, self._writer = await asyncio.wait_for(
+            return await asyncio.wait_for(
                 asyncio.open_connection(self.host, self.port), self.connect_timeout
             )
         except TimeoutError as exc:
@@ -78,11 +122,14 @@ class DspConnection:
             ) from exc
         except OSError as exc:
             raise TransportError(f"cannot connect to {self.host}:{self.port}: {exc}") from exc
+
+    async def connect(self) -> None:
+        self._reader, self._writer = await self._open()
         self._decoder.reset()
         self._pending.clear()
         self._owed.clear()
         self.last_received = time.monotonic()
-        log.info("connected to %s:%d", self.host, self.port)
+        log.info("connected to %s", self.target)
 
     async def close(self) -> None:
         writer, self._writer, self._reader = self._writer, None, None

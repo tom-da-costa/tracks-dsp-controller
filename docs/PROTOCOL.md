@@ -45,6 +45,9 @@ Confidence tags used below:
 | Concurrent TCP clients | **One.** A second client's TCP connection is neither accepted nor refused: it waits until the first client disconnects, then completes at once (tested 2026-11-11: a connect pending for 6 s completed the instant the first client closed). The first client is not disturbed. So the official editor and this app cannot run at the same time: whichever connects second waits. | HW |
 | Keepalive | The client polls meters (`0x40`) continuously; the editor polls at ~150 ms, dsp-408-ui at 300 ms. The DSP keeps an idle socket open (it still holds the slot), but after **5–7 s without any request** it stops answering reads (`14`, `40` … all tried), until a handshake `10`, which is enough to bring them back (no full init needed). Writes are still acknowledged and applied meanwhile. | HW |
 | Flow control | **Strict request/response, one frame in flight.** Every request gets exactly one response frame (data or ACK). dsp-408-ui and miniDSP both serialise like this; dsp-408-ui unblocks after 500 ms without an answer. | 408 + SIB |
+| USB | A **HID device, VID `0168` / PID `0821`**, no driver; the same IDs on the 204 and the 4x4 Mini. Not yet tried on a 408 by this project. | 204 + SIB |
+| USB reports | 64 bytes, unnumbered: written with report ID `00` first (hidraw, hidapi), read without it. Each report carries **one complete frame from byte 0, the same bytes as over TCP**, padded with zeros. Every frame of the protocol fits in one (the longest, a config page, is 60 bytes); `device/usb.py` would join a longer one from the next reports. | 204 + SIB |
+| USB and TCP at once | Whether the DSP serves a USB client and a TCP client together is not known. | UNKNOWN |
 
 ---
 
@@ -410,6 +413,7 @@ with the ▶ choice as default. The hardware session of 2026-11-08 (firmware V01
 | Q11 | Remaining config-blob fields | **Answered (HW)** (§7), except a few trailer bytes and bytes 135 / 99 of the records |
 | Q12 | Input HPF/LPF and input delay | **Answered (HW)**: both are accepted and stored |
 | Q13 | Compressor ratio table (16 entries, index 15 = "Limit" from the 206) | Open: compare with the editor |
+| Q14 | USB on a DSP 408: same IDs and reports as the 204? Served together with a TCP client? | Open: `tracks-dsp-controller usb`, then `probe --dsp usb info` (read-only) |
 
 Capture method: Wireshark on the PC that runs the official editor (`tcp.port == 9761`), the
 built-in `proxy` sub-command, or a write + `probe dump-config` + `probe diff-config` cycle on a
