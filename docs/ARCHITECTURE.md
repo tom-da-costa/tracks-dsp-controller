@@ -5,13 +5,13 @@ the client/server API and the security model. The device protocol itself is in
 [PROTOCOL.md](PROTOCOL.md).
 
 ```
- phone ─┐                     ┌─────────────────────────────────────┐   TCP 9761   ┌─────────┐
+ phone ─┐                     ┌─────────────────────────────────────┐ TCP 9761/USB ┌─────────┐
  phone ─┼── HTTP + WebSocket ─┤  tracks-dsp-controller (1 process)  ├──────────────┤ DSP 408 │
  PC ────┘      (LAN only)     │  FastAPI · state · protocol         │ (sole client)└─────────┘
                               └─────────────────────────────────────┘
 ```
 
-Each `--dsp` is a DSP to control; repeated, the same process controls several, one TCP
+Each `--dsp` is a DSP to control; repeated, the same process controls several, one TCP or USB
 connection each (§2, "DSPs"). One DSP is just the case n = 1.
 
 ## 1. Constraints
@@ -20,7 +20,7 @@ connection each (§2, "DSPs"). One DSP is just the case n = 1.
 |---|---|
 | Private LAN, no internet access at the venue | No CDN, no external fonts, no telemetry: every asset ships in the package. |
 | Clients are computers, tablets and phones | Responsive layout, touch-safe controls, works at 360 px width. |
-| DSP connected to the network over Ethernet | TCP client only, no USB. |
+| DSP connected over Ethernet, or by USB to the server | TCP client, or USB HID (`device/usb.py`): the same frames either way, so only the transport differs. |
 | Start with one command | One process serves the API, the WebSocket and the static UI. |
 | No database | Presets live in the DSP; the server keeps only in-memory state. |
 | The DSP drives a real sound system | A protocol-accurate simulator is used for development and tests; parameters not verified on hardware stay behind `--experimental`. |
@@ -33,7 +33,7 @@ A single Python process, asyncio throughout.
 src/tracks_dsp_controller/
   protocol/   pure, I/O-free: framing, checksum, value codecs, command builders, response parsers,
               config-blob map (offsets → model), protocol profile
-  device/     asyncio TCP transport · CommandPipeline (queue, coalescing, ACK/timeout) ·
+  device/     asyncio transport (TCP, or USB HID in usb.py) · CommandPipeline (queue, coalescing, ACK/timeout) ·
               DeviceSession (init, polling, reconnect, resync)
   state/      Pydantic models of the device state · StateStore (authoritative mirror, revision
               counter, change events) · parameter registry (path → validator, encoder, opcode)
@@ -60,7 +60,7 @@ Rules:
 
 `DeviceManager` (`server/devices.py`) holds one `Device` per DSP, in the order of the `--dsp`
 options (at least one; one DSP is not a special case): its `DspSpec` (name, host, port,
-front-panel ID, model), `DeviceSession` and `StateStore`, and for a `demo` DSP (`demo` in place of
+front-panel ID, model; `usb[:SELECTOR]` in place of the host for a DSP on USB), `DeviceSession` and `StateStore`, and for a `demo` DSP (`demo` in place of
 the address) its own in-process simulator. Real and `demo` DSPs can be mixed. Each DSP has its
 own model detection, pipeline, reconnection and meter rate; a DSP that is offline does not
 affect the others.
@@ -161,6 +161,27 @@ varies and can exceed the 0.5 s that a DSP on the LAN needs.
   timeout floor does the pipeline give up and the session reconnect.
 - **Stopping**: cancelling a task never swallows the canceller's own cancellation
   (`aio.cancel_and_wait`), so a stop during a reconnection always ends.
+
+### USB
+
+A DSP on USB (`--dsp usb`, `device/usb.py`) is a HID device (VID `0168`, PID `0821`, no driver)
+whose 64-byte reports carry the same frames as TCP, one per report, padded with zeros
+([PROTOCOL.md §1](PROTOCOL.md)). `UsbConnection` is a `DspConnection` whose `_open()` returns a
+`ReportStream` instead of a socket: frames go out as reports (report ID 0, zero padding), the
+input reports come back as a byte stream without their padding, and the rest (framing on `LEN`,
+the pipeline, the session, the reconnection) does not know which link it uses. An unplugged
+cable reads as a closed connection, so the session reconnects as after a network drop, and
+finds the DSP again when it is plugged back in.
+
+- **Linux**: the `/dev/hidraw*` node, read from the event loop (`add_reader`, one `read` = one
+  report), with no extra package. It is opened with an exclusive `flock`, so a second instance
+  of the app gets "in use by another program" instead of interleaving its frames.
+- **Windows, macOS**: the `hidapi` package (a platform-gated dependency, bundled by PyInstaller
+  in the Windows executable); a thread reads the reports.
+- The DSPs are found from sysfs (Linux) or `hid.enumerate` and sorted by path, which gives the
+  numbers of `usb:N`; `tracks-dsp-controller usb` lists them.
+- The tests fake a hidraw node with a `SOCK_SEQPACKET` socket pair (it keeps report boundaries)
+  backed by the simulated device: the simulator itself has no USB side.
 
 ### Client behaviour
 
@@ -377,7 +398,8 @@ Every option also reads `TDSP_<NAME>` from the environment (the simulator: `TDSP
 
 ```
 tracks-dsp-controller [serve] --dsp 192.168.1.50 [options]   # "serve" is the default sub-command
-  --dsp [NAME=][MODEL@]HOST[:PORT][/ID]   (required, repeatable; HOST demo: simulated in-process)
+  --dsp [NAME=][MODEL@]HOST[:PORT][/ID]   (required, repeatable; HOST demo: simulated in-process;
+                                           HOST usb, usb:N, usb:PATH: a DSP on USB)
   --host 0.0.0.0           --port 8080
   --pin 0000               --view-pin CODE|off   (read-only access; default: generated)
   --meter-rate 5           (1–10 Hz)
@@ -388,7 +410,8 @@ tracks-dsp-controller [serve] --dsp 192.168.1.50 [options]   # "serve" is the de
   --demo-scenario demo      (of the demo DSPs: demo|silent|clipping|stress)
   --tls-cert cert.pem --tls-key key.pem  |  --tls-self-signed [--tls-names IP,name] [--tls-dir DIR]
   --log-level info
-tracks-dsp-controller probe --dsp IP {info|meters|dump-config|export-preset|diff-config|raw HEX}
+tracks-dsp-controller usb                                     # the DSPs on USB (usb:N)
+tracks-dsp-controller probe --dsp IP|usb {info|meters|dump-config|export-preset|diff-config|raw HEX}
 tracks-dsp-controller proxy --listen 0.0.0.0:9761 --dsp IP --log frames.jsonl
 
 tracks-dsp-controller sim [--model 408|206|204] [--host 0.0.0.0] [--port 9761] [--scenario demo]
@@ -407,4 +430,5 @@ tracks-dsp-controller sim [--model 408|206|204] [--host 0.0.0.0] [--port 9761] [
 | No database | Presets live in the DSP; nothing else needs to persist |
 | Simulator first, protocol profile for uncertain details | Development and CI without a DSP; hardware verification only adjusts the profile |
 | Standalone executables with PyInstaller (linux-amd64, linux-arm64, windows-amd64) | One downloadable file, no Python needed on the target machine |
+| USB through hidraw on Linux, `hidapi` elsewhere | Linux (servers, Docker, Raspberry Pi) needs no native package and keeps `flock`; Windows and macOS have no hidraw, and `hidapi` ships wheels for them |
 | Android app: the committed UI in a WebView, plain Kotlin, APK in the releases | A browser cannot keep Android on a Wi-Fi network without internet, go full screen over `http://`, or trust a self-signed certificate for good. The same UI build serves both, and the bridge (`window.TdspAndroid`) is only used when present. No cross-platform framework, no Play Store, no iOS (an iPhone adds the web app to its home screen). |
