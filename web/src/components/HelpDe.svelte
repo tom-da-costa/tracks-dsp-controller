@@ -105,7 +105,7 @@
     </dd>
     <dt>▥ Gesamtansicht</dt>
     <dd>
-      Eine Spalte pro Kanal mit den Einstellungen, die oben gewählt sind, in der Reihenfolge, in
+      Eine Spalte pro Kanal mit den Einstellungen, die mit der Taste oben rechts gewählt sind, in der Reihenfolge, in
       der man ein System einstellt: Name, Link, Matrix, Filter, Comp, Limiter, Gain, EQ, Delay,
       dann Gate und GEQ (nur Eingänge, anfangs ausgeblendet). Ein kleiner
       Frequenzgang (EQ und Filter) steht oben in jeder Spalte, <strong>Mute</strong> unter jeder
@@ -141,7 +141,9 @@
 <section id="help-channels">
   <h2>Angezeigte Kanäle wählen</h2>
   <p>
-    Live, Parameter und Gesamtansicht haben über den Kanälen eine Reihe von Tasten:
+    In Live, Parameter und Gesamtansicht zeigt eine kleine Taste oben rechts, wie viele Kanäle
+    angezeigt werden (z. B. 12/12). Antippen, um sie zu wählen, neben das Feld tippen, um es zu
+    schließen:
     <strong>Alle</strong>, <strong>In</strong> (nur Eingänge), <strong>Out</strong> (nur
     Ausgänge), dann eine Taste pro Kanal (A–D für die Eingänge, 1–8 für die Ausgänge, mit ihren
     Namen). Eine leuchtende Taste bedeutet, dass der Kanal angezeigt wird; einen Kanal antippen
@@ -149,14 +151,12 @@
   </p>
   <ul>
     <li>
-      Auf einem Smartphone klappt die Reihe in Live und in den Streifen-Ansichten von Parameter
-      zu einer kleinen Taste oben rechts über den Kanälen zusammen, die zeigt, wie viele
-      angezeigt werden (z. B. 12/12), damit die Kanäle oben am Bildschirm beginnen: antippen
-      öffnet die Tasten, daneben tippen schließt sie.
+      In der Gesamtansicht wählt dasselbe Feld auch die Einstellungen, die in den Spalten
+      angezeigt werden.
     </li>
     <li>
-      In diesem Feld stellt <strong>Breite</strong> die Breite der Kanäle ein (Live und die
-      Streifen-Ansichten von Parameter, in Prozent ihrer üblichen Breite), um mehr davon
+      In Live und in den Streifen-Ansichten von Parameter stellt <strong>Breite</strong> die
+      Breite der Kanäle ein (in Prozent ihrer üblichen Breite), um mehr davon
       gleichzeitig zu sehen; <strong>An Bildschirm anpassen</strong> teilt die Bildschirmbreite auf die
       angezeigten Kanäle auf (und folgt einer Drehung oder einer anderen Auswahl), ↺ stellt
       die Standardbreite wieder her. Wird auf diesem Gerät gespeichert.

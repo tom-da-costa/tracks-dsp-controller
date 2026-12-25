@@ -42,7 +42,7 @@ On a phone, in landscape:
 
 | Live | Channel page |
 | :---: | :---: |
-| <img src="docs/screenshots/phone-live.png" width="400" alt="Live view on a phone: the 12 channels fitted to the screen, the channel picker folded into the 12/12 button"> | <img src="docs/screenshots/phone-channel.png" width="400" alt="Channel page on a phone: level meter and level history"> |
+| <img src="docs/screenshots/phone-live.png" width="400" alt="Live view on a phone: the 12 channels fitted to the screen, the channel picker in the 12/12 button"> | <img src="docs/screenshots/phone-channel.png" width="400" alt="Channel page on a phone: level meter and level history"> |
 
 ## Features
 
@@ -299,8 +299,10 @@ Other commands, for diagnostics (`tracks-dsp-controller <command> --help` for th
 - **All-in-one** view: one column per channel with the settings you pick, in the order a system
   is set up (name, link, routing, filters, compressor, limiter, gain, EQ, delay, then the
   inputs' gate and GEQ), with a tiny EQ + filter curve on top and MUTE under each meter.
-- In Live, Params and All-in-one, a row picks the channels shown (all, inputs, outputs or any
-  set); each view remembers its choice in the browser (Params: one choice for every setting).
+- In Live, Params and All-in-one, a small button at the top right (`12/12`) opens a panel that
+  picks the channels shown (all, inputs, outputs or any set), the width of the strips (Live,
+  Params) and the settings shown (All-in-one). The choices are remembered in the browser; Live
+  and Params share theirs.
 - **Too loud** view: one indicator that fills the screen, for whoever sets the volume. It lights
   in the compressor's colour when at least one output's compressor or limiter acts (and names
   those outputs), and stays grey otherwise; its brightness is adjustable (per browser). Flashing

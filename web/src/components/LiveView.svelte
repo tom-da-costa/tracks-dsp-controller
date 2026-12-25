@@ -1,7 +1,7 @@
 <script lang="ts">
   import { t } from "../lib/i18n/index.svelte";
   // "Live" tab: one strip per channel for running a show (meters, gain, mute, indicators).
-  // The channels shown are picked in the top row and remembered in this browser, shared with
+  // The channels shown are picked in the panel of the mini button (ChannelPicker) and remembered in this browser, shared with
   // Params (same choice, same strip width).
   import { ChannelSelection } from "../lib/selection.svelte";
   import { stripSpace } from "../lib/stripfit";
@@ -12,7 +12,7 @@
 
   const selection = new ChannelSelection("dsp408.live.hidden");
   const shown = $derived(selection.shown);
-  // Strip width, set in the folded picker's panel on a phone: LiveStrip is 132 px, its content
+  // Strip width, set in the picker's panel: LiveStrip is 132 px, its content
   // narrows down to 60 px.
   const LIVE = { base: 132, min: 60 };
   let rowWidth = $state(0);
@@ -23,7 +23,7 @@
 </script>
 
 <div class="live">
-  <ChannelPicker {selection} fold width={stripWidth} />
+  <ChannelPicker {selection} width={stripWidth} />
 
   <div class="strips" style:--strip-w={px === undefined ? undefined : `${px}px`} bind:clientWidth={rowWidth}>
     {#each shown as path, i (path)}
@@ -39,11 +39,12 @@
 
 <style>
   .live {
+    position: relative; /* the picker's button floats over the strips */
     height: 100%;
     display: flex;
     flex-direction: column;
-    /* Picker + a strip with its fader at its minimum height: below that, the page scrolls. */
-    min-height: 590px;
+    /* A strip with its fader at its minimum height: below that, the page scrolls. */
+    min-height: 544px;
   }
   .strips {
     flex: 1;
@@ -53,14 +54,6 @@
     overscroll-behavior-x: contain;
     padding-bottom: 6px;
     min-height: 0;
-  }
-  /* Phone: the picker folds into a mini button over the strips (ChannelPicker), which then
-     start at the top and gain its height. */
-  @media (max-width: 699px), (max-height: 499px) {
-    .live {
-      position: relative;
-      min-height: 544px;
-    }
   }
   /* Short screen (a phone in landscape): the strips are tighter (LiveStrip, Strip, Fader). */
   @media (max-height: 499px) {

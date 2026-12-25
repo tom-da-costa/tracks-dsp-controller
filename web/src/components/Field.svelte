@@ -212,8 +212,10 @@
   }
   .label {
     grid-area: label;
-    overflow: hidden; /* a long word on a 360 px phone must not widen the page */
-    text-overflow: ellipsis;
+    /* a long word on a 360 px phone goes on two lines instead of widening the page */
+    overflow-wrap: anywhere;
+    hyphens: auto;
+    line-height: 1.15;
     color: var(--muted);
     font-size: 0.9rem;
   }
@@ -306,6 +308,19 @@
     .field:not(.noslider) {
       grid-template-columns: 120px 1fr 40px minmax(84px, auto) 40px;
       grid-template-areas: "label slide minus value plus" ". after after after after";
+    }
+  }
+  /* narrow cards (All-in-one on a phone): room for the label */
+  @container (width < 250px) {
+    .field {
+      grid-template-columns: minmax(0, 1fr) 34px minmax(72px, auto) 34px;
+      gap: 2px 4px;
+    }
+    .field .label {
+      font-size: 0.8rem;
+    }
+    .field .value {
+      padding: 0 4px;
     }
   }
   /* Short screen (a phone in landscape): smaller boxes, a shorter minimum slider. */

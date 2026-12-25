@@ -433,7 +433,7 @@ export const en = {
   "aio.not_linked": "Not linked",
   "aio.edit_links": "Edit links",
   "aio.matrix_slot": "Matrix · {slot}",
-  "aio.pick": "Pick the settings to show above.",
+  "aio.pick": "Pick the settings to show with the button at the top right.",
 
   // --- Too loud --------------------------------------------------------------------------------------
   "loud.title": "TOO LOUD",

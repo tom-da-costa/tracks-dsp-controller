@@ -415,7 +415,7 @@ export const zh: Messages = {
   "aio.not_linked": "未联动",
   "aio.edit_links": "编辑联动",
   "aio.matrix_slot": "矩阵 · {slot}",
-  "aio.pick": "请在上方选择要显示的设置。",
+  "aio.pick": "请用右上角的按钮选择要显示的设置。",
 
   // --- Too loud --------------------------------------------------------------------------------------
   "loud.title": "过响",

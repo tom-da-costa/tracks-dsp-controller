@@ -106,7 +106,7 @@
     </dd>
     <dt>▥ Tout-en-un</dt>
     <dd>
-      Une colonne par voie avec les réglages choisis dans la rangée du haut, dans l'ordre où l'on
+      Une colonne par voie avec les réglages choisis avec le bouton en haut à droite, dans l'ordre où l'on
       règle un système : Nom, Lien, Matrice, Filtres, Comp, Limiteur, Gain, EQ, Délai, puis Gate
       et GEQ (entrées seulement, masqués au départ). Une mini-courbe de
       fréquence (EQ et filtres) est en tête de chaque colonne et <strong>Mute</strong> est sous
@@ -141,22 +141,19 @@
 <section id="help-channels">
   <h2>Choisir les voies affichées</h2>
   <p>
-    Live, Paramètres et Tout-en-un ont une rangée de boutons au-dessus des voies :
+    Dans Live, Paramètres et Tout-en-un, un petit bouton en haut à droite indique combien de voies
+    sont affichées (par exemple 12/12). Touchez-le pour les choisir, touchez à côté du panneau
+    pour le refermer :
     <strong>Toutes</strong>, <strong>In</strong> (entrées seules), <strong>Out</strong>
     (sorties seules), puis un bouton par voie (A–D pour les entrées, 1–8 pour les sorties, avec
     leurs noms). Un bouton allumé signifie que la voie est affichée ; touchez une voie pour
     l'afficher ou la masquer.
   </p>
   <ul>
+    <li>Dans Tout-en-un, le même panneau choisit aussi les réglages affichés dans les colonnes.</li>
     <li>
-      Sur un téléphone, dans Live et dans les vues en tranches de Paramètres, la rangée se replie
-      en un petit bouton en haut à droite des voies, qui indique combien sont affichées (par
-      exemple 12/12), pour que les voies commencent en haut de l'écran : touchez-le pour
-      ouvrir les boutons, touchez à côté pour refermer.
-    </li>
-    <li>
-      Dans ce panneau, <strong>Largeur</strong> règle la largeur des voies (Live et les vues en
-      tranches de Paramètres, en pourcentage de leur largeur habituelle), pour en voir plus à la
+      Dans Live et dans les vues en tranches de Paramètres, <strong>Largeur</strong> règle la
+      largeur des voies (en pourcentage de leur largeur habituelle), pour en voir plus à la
       fois ; <strong>Ajuster à l'écran</strong> partage la largeur de l'écran entre les voies
       affichées (et suit une rotation ou un autre choix de voies), ↺ revient à la largeur par
       défaut. Mémorisé sur cet appareil.

@@ -429,7 +429,7 @@ export const fr: Messages = {
   "aio.not_linked": "Non liée",
   "aio.edit_links": "Modifier les liens",
   "aio.matrix_slot": "Matrice · {slot}",
-  "aio.pick": "Choisissez au-dessus les réglages à afficher.",
+  "aio.pick": "Choisissez les réglages à afficher avec le bouton en haut à droite.",
 
   // --- Too loud --------------------------------------------------------------------------------------
   "loud.title": "TROP FORT",

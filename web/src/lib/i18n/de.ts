@@ -428,7 +428,7 @@ export const de: Messages = {
   "aio.not_linked": "Nicht verlinkt",
   "aio.edit_links": "Verlinkungen bearbeiten",
   "aio.matrix_slot": "Matrix · {slot}",
-  "aio.pick": "Oben die anzuzeigenden Einstellungen wählen.",
+  "aio.pick": "Die anzuzeigenden Einstellungen mit der Taste oben rechts wählen.",
 
   // --- Too loud --------------------------------------------------------------------------------------
   "loud.title": "ZU LAUT",

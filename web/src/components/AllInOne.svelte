@@ -1,7 +1,7 @@
 <script lang="ts">
   import { t, type TextKey } from "../lib/i18n/index.svelte";
-  // "All-in-one" tab: one column per channel with the settings picked in the chip row, for the
-  // channels picked in the row below (as in the Live tab). Both are remembered in this browser.
+  // "All-in-one" tab: one column per channel with the settings and for the channels
+  // picked in the panel of the mini button (ChannelPicker). Both are remembered in this browser.
   // The blocks follow the order a system is set up in (name, link, routing, crossover, dynamics,
   // gain, EQ, delay, then the input-only gate and GEQ). MUTE sits under the meter of each column.
   import { app } from "../lib/app.svelte";
@@ -88,13 +88,16 @@
   }
 </script>
 
-<ChipBar
-  items={ITEMS.map(([key, label]) => ({ key, label: t(label) }))}
-  selected={shown}
-  onselect={toggle}
-  label={t("aio.shown")}
-/>
-<ChannelPicker {selection} />
+<div class="view">
+<ChannelPicker {selection}>
+  <h3>{t("aio.shown")}</h3>
+  <ChipBar
+    items={ITEMS.map(([key, label]) => ({ key, label: t(label) }))}
+    selected={shown}
+    onselect={toggle}
+    label={t("aio.shown")}
+  />
+</ChannelPicker>
 
 <div class="strips">
   {#each channels as { path, channel }, i (path)}
@@ -160,8 +163,13 @@
     <p class="muted">{t("aio.pick")}</p>
   {/if}
 </div>
+</div>
 
 <style>
+  .view {
+    position: relative; /* the picker's button floats over the columns */
+    min-height: 100%;
+  }
   .strips {
     display: flex;
     align-items: flex-start;

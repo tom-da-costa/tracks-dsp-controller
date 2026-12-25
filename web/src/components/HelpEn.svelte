@@ -90,7 +90,7 @@
     </dd>
     <dt>▥ All-in-one</dt>
     <dd>
-      One column per channel with the settings you pick in the top row, in the order a system is
+      One column per channel with the settings you pick with the button at the top right, in the order a system is
       set up: Name, Link, Matrix, Filters, Comp, Limit, Gain, EQ, Delay, then Gate and GEQ (inputs
       only, hidden at first). A tiny frequency curve (EQ and filters)
       heads each column and <strong>Mute</strong> sits under each meter. Handy on a computer to
@@ -121,20 +121,18 @@
 <section id="help-channels">
   <h2>Choosing the channels shown</h2>
   <p>
-    Live, Params and All-in-one have a row of buttons above the channels: <strong>All</strong>,
+    In Live, Params and All-in-one, a small button at the top right shows how many channels are
+    displayed (e.g. 12/12). Tap it to choose them, tap beside the panel to close it:
+    <strong>All</strong>,
     <strong>In</strong> (inputs only), <strong>Out</strong> (outputs only), then one button per
     channel (A–D for the inputs, 1–8 for the outputs, with their names). A lit button means the
     channel is shown; tap a channel to show or hide it.
   </p>
   <ul>
+    <li>In All-in-one, the same panel also chooses the settings shown in the columns.</li>
     <li>
-      On a phone, in Live and in the strip views of Params, the row folds into a small button
-      at the top right of the channels, showing how many are shown (e.g. 12/12), so that they
-      start at the top of the screen: tap it to open the buttons, tap beside them to close.
-    </li>
-    <li>
-      In that panel, <strong>Width</strong> sets the width of the channels (Live and the strip
-      views of Params, as a percentage of their usual width), to see more of them at once;
+      In Live and in the strip views of Params, <strong>Width</strong> sets the width of the channels (as a
+      percentage of their usual width), to see more of them at once;
       <strong>Fit screen</strong> shares the screen's width between the channels shown (and
       follows a rotation or another pick), ↺ goes back to the default. Remembered on this
       device.
