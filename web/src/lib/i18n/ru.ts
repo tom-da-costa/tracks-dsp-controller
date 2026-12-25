@@ -312,6 +312,7 @@ export const ru: Messages = {
   "strip.linked_title": "Связан: изменения применяются и к другим каналам группы",
   "strip.phase_title": "Инверсия фазы",
   "strip.sides": "Входы | Выходы",
+  "strip.thresholds": "Пороги компрессора / лимитера (dBu)",
   "meter.clip": "Перегрузка",
   "meter.signal": "Сигнал",
   "meter.compressor": "Компрессор",
@@ -345,6 +346,14 @@ export const ru: Messages = {
   "section.blocked_title":
     "Ещё не проверено на настоящем DSP 408: запустите сервер с --experimental, чтобы это менять",
   "delay.distance": "Расстояние",
+  "delay.range": "Диапазон",
+  "delay.auto": "Авто",
+  "delay.unit": "Единица",
+  "delay.beyond":
+    "Задержка вне диапазона ползунка: выберите больший или используйте − / + и поле значения.",
+  "history.title": "История уровня",
+  "history.window": "Показанный отрезок времени",
+  "history.max": "макс. {db} dBu",
   "routing.title": "Маршрутизация",
   "routing.title_slot": "Маршрутизация · {slot}",
   "routing.group": "Входы, направленные на этот выход",

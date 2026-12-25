@@ -9,14 +9,15 @@
   import { ChannelSelection } from "../lib/selection.svelte";
   import ChannelPicker from "./ChannelPicker.svelte";
   import ChipBar from "./ChipBar.svelte";
+  import DelayTimeline from "./DelayTimeline.svelte";
   import Mixer from "./Mixer.svelte";
   import ParamBlock from "./ParamBlock.svelte";
   import ParamStrips from "./ParamStrips.svelte";
   import ResponseGraph from "./ResponseGraph.svelte";
 
-  // Settings shown as one strip per channel, like the mixer; EQ as one response graph per
+  // Settings shown as one strip per channel, like the mixer; the delays on a common time axis; EQ as one response graph per
   // channel (bands dragged on it) with its band list (type, on / off, values); GEQ as cards.
-  const STRIPS = new Set(["delay", "filters", "comp", "limit", "gate"]);
+  const STRIPS = new Set(["filters", "comp", "limit", "gate"]);
 
   // The same choice as Live's.
   const selection = new ChannelSelection("dsp408.live.hidden");
@@ -39,6 +40,9 @@
 
 {#if nav.param === "gain"}
   <Mixer {selection} {paths} />
+{:else if nav.param === "delay"}
+  <ChannelPicker {selection} />
+  <DelayTimeline {paths} />
 {:else if nav.param === "eq"}
   <ChannelPicker {selection} />
   <div class="graphs">

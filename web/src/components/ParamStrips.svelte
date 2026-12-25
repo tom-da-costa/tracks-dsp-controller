@@ -1,6 +1,6 @@
 <script lang="ts">
   import { t } from "../lib/i18n/index.svelte";
-  // A setting of the Params tab (delay, filters, dynamics) as one strip per channel, like the
+  // A setting of the Params tab (filters, dynamics) as one strip per channel, like the
   // mixer: the fields stand up as vertical sliders (lib/layout.ts). With a strip width set in
   // the folded picker's panel on a phone (shared with Live), a strip gets that width and its
   // fields share it (`.sized`); unset, a strip follows its content.
@@ -34,7 +34,6 @@
   // and the narrowest its fields allow (about 40 px a column). On a short screen the four
   // fields of the compressor and the gate stand on one row (app.css).
   const WIDTHS: Partial<Record<Param, FixedStrips>> = {
-    delay: { base: 170, min: 100 },
     filters: { base: 260, min: 140 },
     comp: { base: 170, min: 100 },
     limit: { base: 252, min: 150 },

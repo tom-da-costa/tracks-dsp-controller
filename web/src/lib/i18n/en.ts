@@ -320,6 +320,7 @@ export const en = {
   "strip.linked_title": "Linked: changes also apply to the other channels of the group",
   "strip.phase_title": "Phase invert",
   "strip.sides": "Inputs | Outputs",
+  "strip.thresholds": "Compressor / limiter thresholds (dBu)",
   "meter.clip": "Clip",
   "meter.signal": "Signal",
   "meter.compressor": "Compressor",
@@ -353,6 +354,14 @@ export const en = {
   "section.blocked_title":
     "Not verified on a real DSP 408 yet: start the server with --experimental to edit it",
   "delay.distance": "Distance",
+  "delay.range": "Range",
+  "delay.auto": "Auto",
+  "delay.unit": "Unit",
+  "delay.beyond":
+    "The delay is beyond the slider's range: pick a longer one, or use − / + and the value.",
+  "history.title": "Level history",
+  "history.window": "Duration shown",
+  "history.max": "max {db} dBu",
   "routing.title": "Routing",
   "routing.title_slot": "Routing · {slot}",
   "routing.group": "Inputs routed to this output",

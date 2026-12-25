@@ -71,8 +71,11 @@
   <dl>
     <dt>🎛 Live</dt>
     <dd>
-      Pour faire tourner un concert : une tranche par voie avec de grands voyants CLIP / CMP /
-      LIM, un vumètre (avec des repères aux seuils du compresseur <em>C</em> et du limiteur
+      Pour faire tourner un concert : une tranche par voie. En haut, une mini-courbe de réponse
+      (EQ et filtres), le crossover (<em>XO</em>, par ex. 80→200 : de 80 à 200 Hz), le délai et
+      les seuils du compresseur / du limiteur en dBu (<em>C/L</em> ; « — » : compresseur
+      inactif). Sur un téléphone à l'horizontale, seule la courbe est affichée. En dessous, de
+      grands voyants CLIP / CMP / LIM, un vumètre (avec des repères aux seuils du compresseur <em>C</em> et du limiteur
       <em>L</em>, et un trait blanc de crête), le fader de gain et MUTE. Touchez le nom d'une
       voie pour ouvrir sa page.
     </dd>
@@ -87,12 +90,16 @@
     <dd>
       Un réglage à la fois, sur toutes les voies choisies : Gain, Délai, EQ, Filtres, Comp,
       Limiteur, Gate et GEQ. La plupart s'affichent en une tranche par voie, côte à côte, pour les
-      comparer et les régler ensemble. EQ affiche un graphique de fréquence par voie avec la
+      comparer et les régler ensemble. Délai montre toutes les voies sur un même axe de temps
+      (voir <em>Délai</em>). EQ affiche un graphique de fréquence par voie avec la
       liste de ses bandes.
     </dd>
     <dt>🔈 Voies</dt>
     <dd>
-      Tout ce qui concerne une voie sur une seule page : son vumètre avec CLIP / CMP / LIM, sa
+      Tout ce qui concerne une voie sur une seule page : son vumètre avec CLIP / CMP / LIM,
+      l'historique de son niveau (10 s, 1 min ou 5 min, depuis l'ouverture de la page ; les
+      marques de couleur en haut indiquent quand CLIP, LIM ou CMP se sont allumés, les
+      pointillés sont les seuils), sa
       courbe de réponse en fréquence (avec les courbes d'autres voies par-dessus si vous les
       choisissez sous <em>Comparer avec</em>), et tous ses réglages. Choisissez la voie dans la
       rangée du haut.
@@ -374,7 +381,9 @@
     <dd>
       Retarde le signal, réglé en millisecondes ou en mètres (la distance parcourue par le son
       pendant ce temps). Sert à aligner des enceintes placées à des distances différentes du
-      public, pour que leurs sons arrivent ensemble.
+      public, pour que leurs sons arrivent ensemble. <em>Plage</em> choisit où s'arrête le
+      curseur, pour un réglage fin : quelques ms, le maximum du DSP, ou <em>Auto</em> (suit les
+      délais réglés). Un délai au-delà de la plage (») se modifie avec − / + ou en le tapant.
     </dd>
     <dt>Filtres (passe-haut / passe-bas)</dt>
     <dd>

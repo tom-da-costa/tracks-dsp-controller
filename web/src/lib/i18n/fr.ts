@@ -315,6 +315,7 @@ export const fr: Messages = {
   "strip.linked_title": "Liée : les modifications s'appliquent aussi aux autres voies du groupe",
   "strip.phase_title": "Inversion de phase",
   "strip.sides": "Entrées | Sorties",
+  "strip.thresholds": "Seuils du compresseur / du limiteur (dBu)",
   "meter.clip": "Saturation",
   "meter.signal": "Signal",
   "meter.compressor": "Compresseur",
@@ -348,6 +349,14 @@ export const fr: Messages = {
   "section.blocked_title":
     "Pas encore vérifié sur un vrai DSP 408 : lancez le serveur avec --experimental pour le modifier",
   "delay.distance": "Distance",
+  "delay.range": "Plage",
+  "delay.auto": "Auto",
+  "delay.unit": "Unité",
+  "delay.beyond":
+    "Le délai dépasse la plage du curseur : choisissez-en une plus longue, ou utilisez − / + et la valeur.",
+  "history.title": "Historique du niveau",
+  "history.window": "Durée affichée",
+  "history.max": "max {db} dBu",
   "routing.title": "Routage",
   "routing.title_slot": "Routage · {slot}",
   "routing.group": "Entrées envoyées vers cette sortie",

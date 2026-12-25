@@ -314,6 +314,7 @@ export const de: Messages = {
   "strip.linked_title": "Verlinkt: Änderungen gelten auch für die anderen Kanäle der Gruppe",
   "strip.phase_title": "Phasenumkehr",
   "strip.sides": "Eingänge | Ausgänge",
+  "strip.thresholds": "Schwellen von Kompressor / Limiter (dBu)",
   "meter.clip": "Übersteuerung",
   "meter.signal": "Signal",
   "meter.compressor": "Kompressor",
@@ -347,6 +348,14 @@ export const de: Messages = {
   "section.blocked_title":
     "Noch nicht an einem echten DSP 408 geprüft: den Server mit --experimental starten, um es zu ändern",
   "delay.distance": "Entfernung",
+  "delay.range": "Bereich",
+  "delay.auto": "Auto",
+  "delay.unit": "Einheit",
+  "delay.beyond":
+    "Das Delay liegt außerhalb des Reglerbereichs: einen längeren wählen oder − / + und den Wert benutzen.",
+  "history.title": "Pegelverlauf",
+  "history.window": "Angezeigte Dauer",
+  "history.max": "max. {db} dBu",
   "routing.title": "Routing",
   "routing.title_slot": "Routing · {slot}",
   "routing.group": "Auf diesen Ausgang geroutete Eingänge",

@@ -43,7 +43,7 @@
     display: flex;
     flex-direction: column;
     /* Picker + a strip with its fader at its minimum height: below that, the page scrolls. */
-    min-height: 480px;
+    min-height: 590px;
   }
   .strips {
     flex: 1;
@@ -59,7 +59,7 @@
   @media (max-width: 699px), (max-height: 499px) {
     .live {
       position: relative;
-      min-height: 434px;
+      min-height: 544px;
     }
   }
   /* Short screen (a phone in landscape): the strips are tighter (LiveStrip, Strip, Fader). */

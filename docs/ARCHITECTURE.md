@@ -224,6 +224,14 @@ finds the DSP again when it is plugged back in.
   frozen during the drag. The mouse wheel over a marker steps its Q (not passive there, so the
   page does not scroll; elsewhere the wheel scrolls). Same optimistic scheme as the faders: a
   local preview, writes throttled to 10 Hz, back to the server's values once it has them.
+- **Level history** (`web/src/lib/history.ts`, `LevelHistory.svelte` on the channel page): each
+  browser keeps the meter frames it receives for 5 minutes, in memory, for every channel; the
+  server stores nothing. It starts empty when the page is loaded or another DSP is picked, and the
+  curve is cut where the meters stopped.
+- **Delay range** (`web/src/lib/delayrange.svelte.ts`): the delay sliders end at a range picked in
+  the browser (auto, 2, 10, 50, 200 ms or the DSP's maximum), not at the DSP's 680 ms. In auto the
+  axis does not move during a drag; a delay beyond the range disables its slider, so that touching
+  it cannot shorten the delay by accident. − / + and typed values keep the whole range.
 - **Channel colours** (`web/src/lib/colors.ts`): fixed by position (inputs and outputs have
   their own palettes), shown on strips, chips, headers, the response graph's overlays and the
   link groups. Linked channels take the colour of the lowest-numbered channel of their group.

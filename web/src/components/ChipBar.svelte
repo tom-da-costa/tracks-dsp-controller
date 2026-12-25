@@ -27,14 +27,17 @@
     return Array.isArray(selected) ? selected.includes(key) : selected === key;
   }
 
-  // Keep the selected tab visible (on a phone the row is wider than the screen).
+  // Keep the selected tab visible (on a phone the row is wider than the screen). Only the row
+  // scrolls: scrollIntoView would also scroll the page to a row further down.
   $effect(() => {
     if (toggles || !bar) return;
     const key = selected as string;
-    bar.querySelector<HTMLElement>(`[data-key="${CSS.escape(key)}"]`)?.scrollIntoView({
-      block: "nearest",
-      inline: "nearest",
-    });
+    const chip = bar.querySelector<HTMLElement>(`[data-key="${CSS.escape(key)}"]`);
+    if (!chip) return;
+    const row = bar.getBoundingClientRect();
+    const { left, right } = chip.getBoundingClientRect();
+    if (left < row.left) bar.scrollLeft -= row.left - left;
+    else if (right > row.right) bar.scrollLeft += right - row.right;
   });
 </script>
 

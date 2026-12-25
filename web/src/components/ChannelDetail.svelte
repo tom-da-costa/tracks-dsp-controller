@@ -11,6 +11,7 @@
   import DynamicsSection from "./DynamicsSection.svelte";
   import GeqSection from "./GeqSection.svelte";
   import LevelBar from "./LevelBar.svelte";
+  import LevelHistory from "./LevelHistory.svelte";
   import NameEditor from "./NameEditor.svelte";
   import PeqSection from "./PeqSection.svelte";
   import ResponseGraph from "./ResponseGraph.svelte";
@@ -65,6 +66,7 @@
       <p class="linked">{tn("channel.linked", channel.linked.length, { names: linkedNames })}</p>
     {/if}
 
+    <LevelHistory {path} />
     <ResponseGraph {path} />
 
     <div class="sections">

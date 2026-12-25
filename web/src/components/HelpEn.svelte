@@ -62,7 +62,10 @@
   <dl>
     <dt>🎛 Live</dt>
     <dd>
-      For running a show: one strip per channel with big CLIP / CMP / LIM lights, a meter
+      For running a show: one strip per channel. At its top, a tiny frequency curve (EQ and
+      filters), the crossover (<em>XO</em>, e.g. 80→200: from 80 to 200 Hz), the delay, and the
+      compressor / limiter thresholds in dBu (<em>C/L</em>; "—": the compressor is off). On a
+      phone held sideways, only the curve is shown. Below, big CLIP / CMP / LIM lights, a meter
       (with markers at the compressor <em>C</em> and limiter <em>L</em> thresholds and a white
       peak line), the gain fader and MUTE. Tap a channel's name to open its page.
     </dd>
@@ -74,11 +77,14 @@
     <dd>
       One setting at a time, on all the channels you pick: Gain, Delay, EQ, Filters, Comp,
       Limit, Gate and GEQ. Most are shown as one strip per channel, side by side, to compare and
-      adjust them together. EQ shows one frequency graph per channel with its band list.
+      adjust them together. Delay shows every channel on one time axis (see <em>Delay</em>). EQ
+      shows one frequency graph per channel with its band list.
     </dd>
     <dt>🔈 Channels</dt>
     <dd>
-      Everything about one channel on one page: its meter with CLIP / CMP / LIM, its frequency
+      Everything about one channel on one page: its meter with CLIP / CMP / LIM, the history of
+      its level (10 s, 1 min or 5 min, since this page was opened; the coloured marks on top
+      show when CLIP, LIM or CMP lit, the dashed lines are the thresholds), its frequency
       response graph (with other channels' curves on top if you pick them under
       <em>Compare with</em>), and all its settings. Pick the channel in the row at the top.
     </dd>
@@ -338,7 +344,9 @@
     <dd>
       Holds the signal back, set in milliseconds or in metres (the distance sound travels in
       that time). Used to align speakers placed at different distances from the listeners, so
-      that their sound arrives together.
+      that their sound arrives together. <em>Range</em> sets where the slider ends, for a fine
+      adjustment: a few ms, the DSP's maximum, or <em>Auto</em> (follows the delays set). A
+      delay beyond the range (») is changed with − / + or by typing it.
     </dd>
     <dt>Filters (high-pass / low-pass)</dt>
     <dd>

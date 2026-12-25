@@ -1,6 +1,6 @@
 <script lang="ts">
   import { t } from "../lib/i18n/index.svelte";
-  // One channel of the Live view: big CLIP / CMP / LIM indicators, a graduated meter with the
+  // One channel of the Live view: a summary of its settings (LiveSummary), big CLIP / CMP / LIM indicators, a graduated meter with the
   // dynamics thresholds, the gain fader with − / +, SIG (signal present) and MUTE.
   import { app } from "../lib/app.svelte";
   import { links } from "../lib/links.svelte";
@@ -10,6 +10,7 @@
   import type { InputChannel, OutputChannel } from "../lib/types";
   import BigMeter from "./BigMeter.svelte";
   import Fader from "./Fader.svelte";
+  import LiveSummary from "./LiveSummary.svelte";
 
   interface Props {
     path: string; // "inputs.0" / "outputs.3"
@@ -57,6 +58,8 @@
       <span class="slot">{links.slot(path)}{links.mark(path)}</span>
       <strong>{links.name(path)}</strong>
     </button>
+
+    <LiveSummary {channel} />
 
     <div class="leds">
       <span class="led" class:on={clip} style:--c="var(--danger)" title={t("meter.clip")}

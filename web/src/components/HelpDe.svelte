@@ -71,9 +71,12 @@
   <dl>
     <dt>🎛 Live</dt>
     <dd>
-      Für den Betrieb während einer Show: ein Kanalzug pro Kanal mit großen CLIP / CMP / LIM
-      Anzeigen, einer Pegelanzeige (mit Markierungen an den Schwellen von Kompressor <em>C</em>
-      und Limiter <em>L</em> und einer weißen Spitzenwertlinie), dem Gain-Fader und MUTE. Den
+      Für den Betrieb während einer Show: ein Kanalzug pro Kanal. Oben ein kleiner
+      Frequenzgang (EQ und Filter), die Trennfrequenzen (<em>XO</em>, z. B. 80→200: von 80 bis
+      200 Hz), das Delay und die Schwellen von Kompressor / Limiter in dBu (<em>C/L</em>; „—“:
+      Kompressor inaktiv). Auf einem quer gehaltenen Telefon erscheint nur die Kurve. Darunter
+      große CLIP / CMP / LIM Anzeigen, eine Pegelanzeige (mit Markierungen an den Schwellen von Kompressor <em>C</em>
+      und Limiter <em>L</em> und einer weißen Spitzenwertlinie), der Gain-Fader und MUTE. Den
       Kanalnamen antippen öffnet die Seite des Kanals.
     </dd>
     <dt>🔗 Link</dt>
@@ -87,12 +90,16 @@
     <dd>
       Eine Einstellung nach der anderen, auf allen gewählten Kanälen: Gain, Delay, EQ, Filter,
       Comp, Limiter, Gate und GEQ. Die meisten erscheinen als ein Kanalzug pro Kanal nebeneinander,
-      um sie zu vergleichen und gemeinsam einzustellen. EQ zeigt pro Kanal einen Frequenzgang mit
+      um sie zu vergleichen und gemeinsam einzustellen. Delay zeigt alle Kanäle auf einer
+      gemeinsamen Zeitachse (siehe <em>Delay</em>). EQ zeigt pro Kanal einen Frequenzgang mit
       seiner Bandliste.
     </dd>
     <dt>🔈 Kanäle</dt>
     <dd>
-      Alles zu einem Kanal auf einer Seite: Pegelanzeige mit CLIP / CMP / LIM, Frequenzgang (mit
+      Alles zu einem Kanal auf einer Seite: Pegelanzeige mit CLIP / CMP / LIM, Pegelverlauf
+      (10 s, 1 min oder 5 min, seit dem Öffnen dieser Seite; die farbigen Marken oben zeigen,
+      wann CLIP, LIM oder CMP geleuchtet haben, die gestrichelten Linien sind die Schwellen),
+      Frequenzgang (mit
       den Kurven anderer Kanäle darüber, wenn Sie sie unter <em>Vergleichen mit</em> wählen) und
       alle Einstellungen. Den Kanal in der oberen Reihe wählen.
     </dd>
@@ -370,7 +377,10 @@
     <dd>
       Verzögert das Signal, einstellbar in Millisekunden oder in Metern (die Strecke, die der
       Schall in dieser Zeit zurücklegt). Dient dazu, unterschiedlich weit vom Publikum entfernte
-      Lautsprecher so abzustimmen, dass ihr Schall gleichzeitig ankommt.
+      Lautsprecher so abzustimmen, dass ihr Schall gleichzeitig ankommt. <em>Bereich</em>
+      legt fest, wo der Regler endet, für eine feine Einstellung: wenige ms, das Maximum des
+      DSP oder <em>Auto</em> (folgt den eingestellten Delays). Ein Delay außerhalb des Bereichs
+      (») wird mit − / + oder durch Eintippen geändert.
     </dd>
     <dt>Filter (Hochpass / Tiefpass)</dt>
     <dd>

@@ -26,8 +26,13 @@
     origin?: number;
     format?: (value: number) => string;
     slider?: boolean;
+    /** End of the slider when it covers less than the whole range (− / + and a typed value
+     * still reach `max`). Beyond it, the slider is disabled. */
+    sliderMax?: number;
     disabled?: boolean;
     after?: Snippet;
+    /** The slider's local value while it is dragged, then null (see Slider). */
+    onpreview?: (value: number | null) => void;
     onchange: (value: number) => void;
   }
 
@@ -45,8 +50,10 @@
     origin,
     format,
     slider = true,
+    sliderMax,
     disabled = false,
     after,
+    onpreview,
     onchange,
   }: Props = $props();
 
@@ -152,15 +159,18 @@
     <Slider
       {value}
       {min}
-      {max}
+      max={sliderMax ?? max}
       {scale}
       {origin}
       {vertical}
-      {disabled}
+      disabled={disabled || (sliderMax !== undefined && value > sliderMax)}
       {quantize}
       {label}
       onstep={stepBy}
-      onpreview={(v) => (preview = v)}
+      onpreview={(v) => {
+        preview = v;
+        onpreview?.(v);
+      }}
       {onchange}
     />
   </div>
