@@ -128,6 +128,7 @@ def build_devices(
             model=spec.model,
             profile_for=model_profile,
             device_id=spec.device_id,
+            device_code=spec.code,
         )
         devices.append(Device(spec, session, store, simulator))
     return DeviceManager(devices)

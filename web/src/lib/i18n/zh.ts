@@ -68,6 +68,7 @@ export const zh: Messages = {
   "error.master_taken": "{name} 是主控",
   "error.not_master": "只有主控才能执行此操作",
   "error.wrong_code": "代码错误",
+  "error.not_locked": "DSP 未锁定",
   "error.rate_limited": "尝试次数过多：请稍候再试",
   "error.logins_blocked": "{name} 已阻止新的连接",
   "error.device_offline": "无法连接 DSP",
@@ -108,6 +109,12 @@ export const zh: Messages = {
   "banner.dsp_reading": "正在读取 DSP 配置…",
   "banner.dsp_stopped": "DSP 连接已停止",
   "banner.dsp_unreachable": "无法连接 DSP，服务器正在重新连接…",
+  "banner.dsp_locked": "DSP 已用密码锁定。",
+  "banner.dsp_code_label": "DSP 密码",
+  "banner.dsp_unlock": "解锁",
+  "banner.dsp_code_wrong": "DSP 密码错误",
+  "banner.dsp_code_hint": "4 个字符（数字或字母 A–Z），与 DSP 上设置的一致。",
+  "banner.dsp_locked_read_only": "需要由拥有完全访问权限的人输入密码。",
 
   // --- DSP status ---------------------------------------------------------------------------------
   "status.online": "在线",
@@ -115,6 +122,7 @@ export const zh: Messages = {
   "status.connecting": "连接中",
   "status.initialising": "读取中",
   "status.stopped": "已停止",
+  "status.locked": "已锁定",
 
   // --- tab rail -----------------------------------------------------------------------------------
   "rail.no_server": "无服务器",

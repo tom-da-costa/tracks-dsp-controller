@@ -153,7 +153,14 @@ export interface Meters {
   input_clip?: boolean | null;
 }
 
-export type DeviceStatus = "stopped" | "connecting" | "initialising" | "online" | "offline";
+/** "locked": the DSP is locked with a code and waits for it (the `device.unlock` request). */
+export type DeviceStatus =
+  | "stopped"
+  | "connecting"
+  | "initialising"
+  | "online"
+  | "offline"
+  | "locked";
 
 export interface DeviceMessage {
   status: DeviceStatus;

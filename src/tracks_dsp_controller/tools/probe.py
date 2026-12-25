@@ -31,6 +31,7 @@ def format_info(summary: DeviceSummary) -> str:
         f"identity   : {summary.identity!r}",
         f"handshake  : {summary.handshake.hex(' ')}",
         f"status     : {summary.status.hex(' ')}",
+        f"code lock  : {'yes (code accepted)' if summary.locked else 'no'}",
         f"active     : {active}",
         "presets    :",
     ]

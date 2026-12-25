@@ -19,7 +19,11 @@ from dataclasses import dataclass, field, replace
 from tracks_dsp_controller.protocol import commands as cmd
 from tracks_dsp_controller.protocol import config_map as cm
 from tracks_dsp_controller.protocol import responses as rsp
-from tracks_dsp_controller.protocol.codecs import PRESET_NAME_LENGTH, encode_stored_name
+from tracks_dsp_controller.protocol.codecs import (
+    PRESET_NAME_LENGTH,
+    encode_stored_name,
+    normalise_device_code,
+)
 from tracks_dsp_controller.protocol.profile import ProtocolProfile
 from tracks_dsp_controller.simulator.meters import MeterSimulator
 from tracks_dsp_controller.simulator.models import DEFAULT_MODEL, SIM_MODELS, SimModel
@@ -58,6 +62,7 @@ class Link:
     ready: bool = False
     expired: bool = False  # idle too long: reads unanswered until the next handshake
     last_request: float | None = None
+    unlocked: bool = False  # the DSP's code was given on this connection (0x2d)
 
 
 @dataclass
@@ -69,19 +74,25 @@ class SimulatedDevice:
     clock: Callable[[], float] | None = None  # for meters; defaults to time.monotonic
     # Called after a preset recall or store (the standalone simulator persists presets with it).
     on_preset_change: Callable[[], None] | None = None
+    # The code the DSP is locked with (4 digits or upper-case letters), None = not locked. A
+    # locked DSP answers only the handshake, identity, status and code requests on a connection
+    # until the right code is given on it (PROTOCOL.md §5.1, from the 4x4 Mini and the 204).
+    device_code: str | None = None
 
     presets: list[cm.RawConfig] = field(init=False)
     live: cm.RawConfig = field(init=False)
     active_slot: int = field(init=False, default=0)
     pending_name: str = field(init=False, default=EMPTY_PRESET_NAME)
     # Used by ``handle()`` calls without a link (tests, demo scenarios): already initialised.
-    default_link: Link = field(init=False, default_factory=lambda: Link(ready=True))
+    default_link: Link = field(init=False, default_factory=lambda: Link(ready=True, unlocked=True))
     meters: MeterSimulator = field(init=False)
     requests_handled: int = field(init=False, default=0)
 
     layout: cm.ConfigLayout = field(init=False)
 
     def __post_init__(self) -> None:
+        if self.device_code is not None:
+            self.device_code = normalise_device_code(self.device_code)
         self.layout = cm.check_layout(self.profile)
         self.identity = self.identity or self.model.identity
         factory = cm.default_config(EMPTY_PRESET_NAME, self.layout)
@@ -108,6 +119,18 @@ class SimulatedDevice:
         """Recall a preset (over the network, or from the front panel)."""
         self.load(slot)
         self._preset_changed()
+
+    def locked_on(self, link: Link) -> bool:
+        """Whether the DSP still waits for its code on ``link``."""
+        return self.device_code is not None and not link.unlocked
+
+    def status_reply(self, link: Link) -> bytes:
+        """0x2c reply data: the model's, with the lock flag while the DSP waits for its code."""
+        data = bytearray(self.model.status)
+        index = self.profile.lock_flag_byte
+        if index is not None and index < len(data):
+            data[index] = 1 if self.locked_on(link) else 0
+        return bytes(data)
 
     @property
     def config_blob(self) -> bytes:
@@ -147,6 +170,8 @@ class SimulatedDevice:
     def _dispatch(self, r: cmd.Request, link: Link) -> Reply:
         if link.expired and isinstance(r, _READS):
             return Reply(None)  # the 408 stays silent until the next handshake
+        if self.locked_on(link) and not isinstance(r, _BEFORE_CODE):
+            return Reply(None)  # a locked DSP waits for its code (not documented: silence)
         match r:
             case cmd.Handshake():
                 link.ready = True
@@ -155,7 +180,7 @@ class SimulatedDevice:
             case cmd.GetDeviceInfo():
                 return self._reply(rsp.DeviceInfo(self.identity))
             case cmd.GetStatus():
-                return self._reply(rsp.Status(self.model.status))
+                return self._reply(rsp.Status(self.status_reply(link)))
             case cmd.GetPresetHeader():
                 return self._reply(rsp.PresetHeader(self.model.preset_header))
             case cmd.GetActivePreset():
@@ -189,8 +214,12 @@ class SimulatedDevice:
                 self.active_slot = slot
                 self._preset_changed()
                 return self._ack(self.timing.store_s)
-            case cmd.SubmitPin():
-                return self._reply(rsp.PinResult(True))  # the simulated device is never locked
+            case cmd.SubmitPin(pin=code):
+                if self.device_code is not None and code != self.device_code:
+                    log.info("wrong DSP code")
+                    return self._reply(rsp.PinResult(False))
+                link.unlocked = True
+                return self._reply(rsp.PinResult(True))
             case _:
                 self._apply(r)
                 return self._ack()
@@ -284,6 +313,9 @@ class SimulatedDevice:
 def _fields(channel: cm.RawInput | cm.RawOutput) -> dict[str, object]:
     return {name: getattr(channel, name) for name in channel.__slots__}
 
+
+# What a locked DSP answers before its code was given (BetterDSPControl, 204).
+_BEFORE_CODE = (cmd.Handshake, cmd.GetDeviceInfo, cmd.GetStatus, cmd.SubmitPin)
 
 # Requests answered with data (not an ACK): unanswered on a connection left idle too long.
 _READS = (

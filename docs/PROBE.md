@@ -22,7 +22,7 @@ The standalone executables include it: `./tracks-dsp-controller-<version>-linux-
 
 | Option | Variable | Default | What it does |
 |---|---|---|---|
-| `--dsp [MODEL@]HOST[:PORT][/ID]` | `TDSP_DSP` | `127.0.0.1` (the simulator) | The DSP to query, written as for the app's `--dsp`: its address, port (9761 by default), model and front-panel ID. One DSP only, and not `demo` (for a simulated DSP, run `tracks-dsp-controller sim` and give `--dsp 127.0.0.1`) |
+| `--dsp [MODEL@]HOST[:PORT][/ID][#CODE]` | `TDSP_DSP` | `127.0.0.1` (the simulator) | The DSP to query, written as for the app's `--dsp`: its address, port (9761 by default), model, front-panel ID and code if it is locked with one. One DSP only, and not `demo` (for a simulated DSP, run `tracks-dsp-controller sim` and give `--dsp 127.0.0.1`) |
 | `--model auto\|408\|206\|204` | `TDSP_MODEL` | `auto` | `auto` detects the model from the device's identity; `MODEL@` in `--dsp` wins |
 | `--device-id N` | `TDSP_DEVICE_ID` | searched for | The ID number set on the DSP's front panel (1-250); `/ID` in `--dsp` wins |
 | `--timeout S` | | `0.5` | Floor of the adaptive response timeout, for a slow link |

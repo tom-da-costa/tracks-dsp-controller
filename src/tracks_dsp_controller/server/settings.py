@@ -7,6 +7,7 @@ import secrets
 from dataclasses import dataclass, field
 
 from tracks_dsp_controller.device.transport import is_usb
+from tracks_dsp_controller.protocol.codecs import normalise_device_code
 
 DEFAULT_PIN = "0000"
 VIEW_PIN_OFF = "off"  # --view-pin off: no read-only access
@@ -43,14 +44,16 @@ DSP_NAME = re.compile(r"[A-Za-z0-9][A-Za-z0-9_.-]{0,23}")
 
 @dataclass(frozen=True)
 class DspSpec:
-    """One DSP to control: ``--dsp [NAME=][MODEL@]HOST[:PORT][/ID]``; ``HOST`` may be ``demo``,
-    or ``usb[:SELECTOR]`` for a DSP on USB (then without a port)."""
+    """One DSP to control: ``--dsp [NAME=][MODEL@]HOST[:PORT][/ID][#CODE]``; ``HOST`` may be
+    ``demo``, or ``usb[:SELECTOR]`` for a DSP on USB (then without a port)."""
 
     name: str
     host: str
     port: int = DEFAULT_DSP_PORT
     device_id: int | None = None  # the ID number set on the DSP; None = search for it
     model: str = "auto"
+    # The code of a DSP locked with one (#CODE); never shown (repr) nor sent to clients.
+    code: str | None = field(default=None, repr=False)
 
     def __post_init__(self) -> None:
         if not DSP_NAME.fullmatch(self.name):
@@ -66,6 +69,11 @@ class DspSpec:
             raise ValueError(f"DSP {self.name}: the device ID must be 1-250")
         if self.model not in MODEL_CHOICES:
             raise ValueError(f"DSP {self.name}: the model must be auto, 408, 206 or 204")
+        if self.code is not None:
+            try:
+                object.__setattr__(self, "code", normalise_device_code(self.code))
+            except ValueError as exc:
+                raise ValueError(f"DSP {self.name}: {exc}") from None
 
     @property
     def demo(self) -> bool:
@@ -91,13 +99,14 @@ def parse_dsp(
     device_id: int | None = None,
     model: str = "auto",
 ) -> DspSpec:
-    """Parse ``[NAME=][MODEL@]HOST[:PORT][/ID]``; the keyword arguments are the defaults.
+    """Parse ``[NAME=][MODEL@]HOST[:PORT][/ID][#CODE]``; the keyword arguments are the defaults.
 
     ``usb[:SELECTOR][/ID]`` in place of ``HOST[:PORT]``: a DSP on USB; the selector is a
     number or a path (``usb:/dev/hidraw3``), so only a number after its last ``/`` is an ID."""
     rest = text.strip()
     if "=" in rest:
         name, _, rest = rest.partition("=")
+    rest, code = _split_code(rest)
     if "@" in rest:
         model, _, rest = rest.partition("@")
     if is_usb(rest):
@@ -106,7 +115,7 @@ def parse_dsp(
             rest, device_id = head, _number(id_text, f"DSP {name}: the device ID")
         selector = rest.partition(":")[2]
         host = f"{USB_HOST}:{selector}" if selector else USB_HOST
-        return DspSpec(name, host, DEFAULT_DSP_PORT, device_id, model or "auto")
+        return DspSpec(name, host, DEFAULT_DSP_PORT, device_id, model or "auto", code)
     if "/" in rest:
         rest, _, id_text = rest.partition("/")
         device_id = _number(id_text, f"DSP {name}: the device ID")
@@ -118,7 +127,19 @@ def parse_dsp(
     elif rest.count(":") == 1:  # not an IPv6 address without a port
         host, _, port_text = rest.partition(":")
         port = _number(port_text, f"DSP {name}: the port")
-    return DspSpec(name, host, port, device_id, model or "auto")
+    return DspSpec(name, host, port, device_id, model or "auto", code)
+
+
+def _split_code(text: str) -> tuple[str, str | None]:
+    """``text`` without its ``#CODE``, and the code (checked by ``DspSpec``).
+
+    The path of a USB device on Windows (``\\\\?\\hid#vid_0168…``) has ``#`` of its own: there,
+    only a last ``#`` followed by exactly 4 letters or digits starts a code."""
+    if "\\" in text:
+        match = re.fullmatch(r"(.*)#([0-9A-Za-z]{4})", text)
+        return (match[1], match[2]) if match else (text, None)
+    rest, separator, code = text.partition("#")
+    return rest, code if separator else None
 
 
 def parse_dsps(

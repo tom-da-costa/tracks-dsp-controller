@@ -185,6 +185,21 @@ def validate_name(name: str, max_length: int) -> str:
     return name
 
 
+# --- device code ------------------------------------------------------------------------------
+# The code a locked DSP waits for (0x2d, PROTOCOL.md §5.1): 4 characters, digits and upper-case
+# letters (SIB: digits on the 4x4 Mini, letters too on the 204).
+DEVICE_CODE_LENGTH = 4
+_DEVICE_CODE_CHARS = frozenset("0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZ")
+
+
+def normalise_device_code(code: str) -> str:
+    """The code as the DSP expects it (upper case, no surrounding blanks), else ``ValueError``."""
+    text = code.strip().upper()
+    if len(text) != DEVICE_CODE_LENGTH or not set(text) <= _DEVICE_CODE_CHARS:
+        raise ValueError("the DSP code has 4 characters: digits and letters A-Z")
+    return text
+
+
 def encode_name(name: str, length: int, pad: bytes = b"\x00") -> bytes:
     validate_name(name, length)
     return name.encode("ascii").ljust(length, pad)

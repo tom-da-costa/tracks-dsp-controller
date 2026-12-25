@@ -91,13 +91,16 @@ def build_parser() -> argparse.ArgumentParser:
     serve.add_argument(
         "--dsp",
         action="append",
-        metavar="[NAME=][MODEL@]HOST[:PORT][/ID]",
+        metavar="[NAME=][MODEL@]HOST[:PORT][/ID][#CODE]",
         default=None,  # TDSP_DSP (read in _serve: --dsp replaces it, not adds to it)
         help="a DSP to control (required; repeat it for several), e.g. --dsp 192.168.1.50, "
         "or --dsp main=192.168.1.50 --dsp delay=206@192.168.1.51:9761/2. "
         "HOST 'usb' controls a DSP on USB (usb: the first one, usb:N: the Nth one listed by "
         "the usb command, usb:PATH). "
-        "HOST 'demo' runs a simulated DSP inside this process (--dsp demo, --dsp 206@demo)",
+        "HOST 'demo' runs a simulated DSP inside this process (--dsp demo, --dsp 206@demo). "
+        "#CODE is the code of a DSP locked with one (4 digits or letters A-Z), e.g. "
+        "--dsp 192.168.1.50#A1BA; without it, the app asks for the code. A command line can be "
+        "read by other users: prefer the TDSP_DSP variable for it",
     )
     serve.add_argument("--host", default=_env("LISTEN_HOST", "0.0.0.0"), help="listen address")
     serve.add_argument("--port", type=int, default=int(_env("LISTEN_PORT") or 8080))
@@ -172,7 +175,7 @@ def build_parser() -> argparse.ArgumentParser:
     probe = sub.add_parser("probe", parents=[common], help="query a DSP or the simulator directly")
     probe.add_argument(
         "--dsp",
-        metavar="[MODEL@]HOST[:PORT][/ID]",
+        metavar="[MODEL@]HOST[:PORT][/ID][#CODE]",
         help="the DSP to query, as for serve, usb included "
         "(default: TDSP_DSP, else 127.0.0.1, the simulator)",
     )
@@ -336,9 +339,9 @@ async def _probe(args: argparse.Namespace, profile: ProtocolProfile) -> int:
         summary = None
         if args.action != "info" and not getattr(args, "no_init", False):
             # The 408 serves config pages and meters only after the init sequence.
-            summary = await probe.read_info(conn)
+            summary = await probe.read_info(conn, spec.code)
         if args.action == "info":
-            print(probe.format_info(await probe.read_info(conn)))
+            print(probe.format_info(await probe.read_info(conn, spec.code)))
         elif args.action == "meters":
             if args.watch:
                 await probe.watch_meters(conn, args.interval, args.count)
