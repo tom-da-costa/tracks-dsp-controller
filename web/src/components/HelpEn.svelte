@@ -64,7 +64,7 @@
     <dd>
       For running a show: one strip per channel. At its top, a tiny frequency curve (EQ and
       filters), the crossover (<em>XO</em>, e.g. 80→200: from 80 to 200 Hz), the delay, and the
-      compressor / limiter thresholds in dBu (<em>C/L</em>; "—": the compressor is off). On a
+      compressor / limiter thresholds in dBu (<em>CMP/LIM</em>; "—": the compressor is off). On a
       phone held sideways, only the curve is shown. Below, big CLIP / CMP / LIM lights, a meter
       (with markers at the compressor <em>C</em> and limiter <em>L</em> thresholds and a white
       peak line), the gain fader and MUTE. Tap a channel's name to open its page.
@@ -92,7 +92,8 @@
     <dd>
       One column per channel with the settings you pick in the top row, in the order a system is
       set up: Name, Link, Matrix, Filters, Comp, Limit, Gain, EQ, Delay, then Gate and GEQ (inputs
-      only, hidden at first). <strong>Mute</strong> sits under each meter. Handy on a computer to
+      only, hidden at first). A tiny frequency curve (EQ and filters)
+      heads each column and <strong>Mute</strong> sits under each meter. Handy on a computer to
       see a whole system.
     </dd>
     <dt>🚨 Too loud</dt>
@@ -344,9 +345,10 @@
     <dd>
       Holds the signal back, set in milliseconds or in metres (the distance sound travels in
       that time). Used to align speakers placed at different distances from the listeners, so
-      that their sound arrives together. <em>Range</em> sets where the slider ends, for a fine
-      adjustment: a few ms, the DSP's maximum, or <em>Auto</em> (follows the delays set). A
-      delay beyond the range (») is changed with − / + or by typing it.
+      that their sound arrives together. The − / + next to
+      <em>Auto</em> zoom the slider: they set where it ends, from 2 ms (fine adjustment) to the
+      DSP's maximum; <em>Auto</em> follows the delays set. A delay beyond the slider's end (») is
+      changed with its own − / + or by typing it.
     </dd>
     <dt>Filters (high-pass / low-pass)</dt>
     <dd>
@@ -373,7 +375,9 @@
       On the outputs. Above its <strong>threshold</strong>, it turns the level down by its
       <strong>ratio</strong> (e.g. 1:4: 4 dB more in gives 1 dB more out; <em>Limit</em> is the
       strongest). <strong>Attack</strong> is how fast it reacts, <strong>release</strong> how
-      fast it lets go, <strong>knee</strong> how gently it starts. CMP lights while it acts.
+      fast it lets go, <strong>knee</strong> how gently it starts. CMP lights while it acts. The
+      graph shows the level that comes out for each level that goes in (theoretical curve; the
+      DSP's knee may differ slightly), with the limiter dashed.
     </dd>
     <dt>Limiter</dt>
     <dd>

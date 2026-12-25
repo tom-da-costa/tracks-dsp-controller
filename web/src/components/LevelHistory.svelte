@@ -179,6 +179,16 @@
     padding: 0 10px;
     font-size: 0.8rem;
   }
+  /* Phone: beside the title, in every language. */
+  @media (max-width: 499px) {
+    .windows :global(.chips) {
+      gap: 3px;
+    }
+    .windows :global(.chips button) {
+      padding: 0 5px;
+      font-size: 0.75rem;
+    }
+  }
   .plot {
     width: 100%;
     overflow: hidden;

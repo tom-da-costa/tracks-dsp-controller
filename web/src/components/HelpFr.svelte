@@ -73,7 +73,7 @@
     <dd>
       Pour faire tourner un concert : une tranche par voie. En haut, une mini-courbe de réponse
       (EQ et filtres), le crossover (<em>XO</em>, par ex. 80→200 : de 80 à 200 Hz), le délai et
-      les seuils du compresseur / du limiteur en dBu (<em>C/L</em> ; « — » : compresseur
+      les seuils du compresseur / du limiteur en dBu (<em>CMP/LIM</em> ; « — » : compresseur
       inactif). Sur un téléphone à l'horizontale, seule la courbe est affichée. En dessous, de
       grands voyants CLIP / CMP / LIM, un vumètre (avec des repères aux seuils du compresseur <em>C</em> et du limiteur
       <em>L</em>, et un trait blanc de crête), le fader de gain et MUTE. Touchez le nom d'une
@@ -108,8 +108,9 @@
     <dd>
       Une colonne par voie avec les réglages choisis dans la rangée du haut, dans l'ordre où l'on
       règle un système : Nom, Lien, Matrice, Filtres, Comp, Limiteur, Gain, EQ, Délai, puis Gate
-      et GEQ (entrées seulement, masqués au départ). <strong>Mute</strong> est sous chaque
-      vu-mètre. Pratique sur un ordinateur pour voir tout un système.
+      et GEQ (entrées seulement, masqués au départ). Une mini-courbe de
+      fréquence (EQ et filtres) est en tête de chaque colonne et <strong>Mute</strong> est sous
+      chaque vu-mètre. Pratique sur un ordinateur pour voir tout un système.
     </dd>
     <dt>🚨 Trop fort</dt>
     <dd>
@@ -381,9 +382,10 @@
     <dd>
       Retarde le signal, réglé en millisecondes ou en mètres (la distance parcourue par le son
       pendant ce temps). Sert à aligner des enceintes placées à des distances différentes du
-      public, pour que leurs sons arrivent ensemble. <em>Plage</em> choisit où s'arrête le
-      curseur, pour un réglage fin : quelques ms, le maximum du DSP, ou <em>Auto</em> (suit les
-      délais réglés). Un délai au-delà de la plage (») se modifie avec − / + ou en le tapant.
+      public, pour que leurs sons arrivent ensemble. Les − / + à côté
+      d'<em>Auto</em> zooment le curseur : ils choisissent où il s'arrête, de 2 ms (réglage fin) au
+      maximum du DSP ; <em>Auto</em> suit les délais réglés. Un délai au-delà de la fin du curseur
+      (») se modifie avec ses propres − / + ou en le tapant.
     </dd>
     <dt>Filtres (passe-haut / passe-bas)</dt>
     <dd>
@@ -414,6 +416,8 @@
       plus en sortie ; <em>Limit</em> est le plus fort). L'<strong>attaque</strong> (attack) est
       sa vitesse de réaction, le <strong>relâchement</strong> (release) sa vitesse de retour, le
       <strong>knee</strong> la douceur de son entrée en action. CMP s'allume pendant qu'il agit.
+      Le graphique montre le niveau qui sort pour chaque niveau qui entre (courbe théorique ; le
+      knee du DSP peut différer légèrement), avec le limiteur en pointillés.
     </dd>
     <dt>Limiteur</dt>
     <dd>

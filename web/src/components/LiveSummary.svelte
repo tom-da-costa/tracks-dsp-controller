@@ -2,34 +2,16 @@
   import { t } from "../lib/i18n/index.svelte";
   // Top of a Live strip: a tiny frequency response (EQ + filters), then the crossover, the delay
   // and the compressor / limiter thresholds. Read-only; computed from the channel's settings.
-  import { app } from "../lib/app.svelte";
-  import { channelResponse, frequencies } from "../lib/response";
-  import { COMP_COLOR, formatHz, LIMIT_COLOR, toPos } from "../lib/scale";
+  import { COMP_COLOR, formatHz, LIMIT_COLOR } from "../lib/scale";
   import { compThreshold, crossoverText, delayText, thresholdText } from "../lib/summary";
   import type { InputChannel, OutputChannel } from "../lib/types";
+  import MiniResponse from "./MiniResponse.svelte";
 
   interface Props {
     channel: InputChannel | OutputChannel;
   }
 
   let { channel }: Props = $props();
-
-  // The graph's own coordinates, stretched to the strip's width.
-  const W = 100;
-  const H = 30;
-  const TOP_DB = 15;
-  const BOTTOM_DB = -24;
-  const FREQS = frequencies(80);
-  const y = (db: number) => H * (1 - toPos(db, BOTTOM_DB, TOP_DB));
-
-  const profile = $derived(app.hello?.profile);
-  const curve = $derived(
-    profile
-      ? channelResponse(channel, profile.peq_types, profile.slopes, FREQS)
-          .total.map((db, i) => `${i ? "L" : "M"}${((i / (FREQS.length - 1)) * W).toFixed(1)},${y(db).toFixed(1)}`)
-          .join("")
-      : "",
-  );
 
   const output = $derived("limiter" in channel ? channel : undefined);
   const xo = $derived(crossoverText(channel.crossover));
@@ -42,10 +24,7 @@
 </script>
 
 <div class="summary">
-  <svg viewBox={`0 0 ${W} ${H}`} preserveAspectRatio="none" role="img" aria-label={t("graph.aria")}>
-    <line x1="0" x2={W} y1={y(0)} y2={y(0)} />
-    <path d={curve} />
-  </svg>
+  <div class="mini"><MiniResponse {channel} /></div>
   <div class="row" title={xoTitle}>
     <span class="key">XO</span>
     <span class="val" class:none={xo === null}>{xo ?? "—"}</span>
@@ -59,7 +38,7 @@
   <!-- An empty line on the inputs, so that the strips stay aligned. -->
   <div class="row" title={output ? t("strip.thresholds") : undefined}>
     {#if output}
-      <span class="key">C/L</span>
+      <span class="key">CMP/LIM</span>
       <span class="val"
         ><span style:color={comp === null ? "var(--muted)" : COMP_COLOR}
           >{comp === null ? "—" : thresholdText(comp)}</span
@@ -75,24 +54,8 @@
     gap: 1px;
     min-width: 0;
   }
-  svg {
-    display: block;
-    width: 100%;
-    height: 32px;
+  .mini {
     margin-bottom: 2px;
-    border-radius: 4px;
-    background: #0b0c0f;
-  }
-  line {
-    stroke: rgba(255, 255, 255, 0.25);
-    vector-effect: non-scaling-stroke;
-  }
-  path {
-    fill: none;
-    stroke: var(--accent);
-    stroke-width: 1.5;
-    stroke-linejoin: round;
-    vector-effect: non-scaling-stroke;
   }
   .row {
     display: flex;
@@ -145,8 +108,8 @@
     .row {
       display: none;
     }
-    svg {
-      height: 18px;
+    .mini {
+      --mini-height: 18px;
       margin: 0;
     }
   }

@@ -204,7 +204,7 @@
   }
   .field {
     display: grid;
-    grid-template-columns: 1fr 40px minmax(84px, auto) 40px;
+    grid-template-columns: minmax(0, 1fr) 40px minmax(84px, auto) 40px;
     grid-template-areas: "label minus value plus" "slide slide slide slide" "after after after after";
     align-items: center;
     gap: 2px 6px;
@@ -212,6 +212,8 @@
   }
   .label {
     grid-area: label;
+    overflow: hidden; /* a long word on a 360 px phone must not widen the page */
+    text-overflow: ellipsis;
     color: var(--muted);
     font-size: 0.9rem;
   }

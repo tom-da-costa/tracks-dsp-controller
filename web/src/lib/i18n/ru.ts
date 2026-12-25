@@ -346,8 +346,11 @@ export const ru: Messages = {
   "section.blocked_title":
     "Ещё не проверено на настоящем DSP 408: запустите сервер с --experimental, чтобы это менять",
   "delay.distance": "Расстояние",
-  "delay.range": "Диапазон",
+  "delay.range": "Конец ползунка",
+  "delay.shorter": "Меньший диапазон (точнее)",
+  "delay.longer": "Больший диапазон",
   "delay.auto": "Авто",
+  "delay.auto_title": "По заданным задержкам",
   "delay.unit": "Единица",
   "delay.beyond":
     "Задержка вне диапазона ползунка: выберите больший или используйте − / + и поле значения.",
@@ -380,6 +383,7 @@ export const ru: Messages = {
   "dyn.hold": "Удержание",
   "dyn.release": "Восстановление",
   "dyn.active": "Активен (по индикаторам)",
+  "dyn.curve": "Уровень на входе → уровень на выходе (dBu)",
   "geq.title": "Графический EQ · 31 полоса",
   "geq.flat": "Сбросить",
   "geq.reset": "Обнулить все?",

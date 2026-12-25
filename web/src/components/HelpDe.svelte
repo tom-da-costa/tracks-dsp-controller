@@ -73,7 +73,7 @@
     <dd>
       Für den Betrieb während einer Show: ein Kanalzug pro Kanal. Oben ein kleiner
       Frequenzgang (EQ und Filter), die Trennfrequenzen (<em>XO</em>, z. B. 80→200: von 80 bis
-      200 Hz), das Delay und die Schwellen von Kompressor / Limiter in dBu (<em>C/L</em>; „—“:
+      200 Hz), das Delay und die Schwellen von Kompressor / Limiter in dBu (<em>CMP/LIM</em>; „—“:
       Kompressor inaktiv). Auf einem quer gehaltenen Telefon erscheint nur die Kurve. Darunter
       große CLIP / CMP / LIM Anzeigen, eine Pegelanzeige (mit Markierungen an den Schwellen von Kompressor <em>C</em>
       und Limiter <em>L</em> und einer weißen Spitzenwertlinie), der Gain-Fader und MUTE. Den
@@ -107,8 +107,9 @@
     <dd>
       Eine Spalte pro Kanal mit den Einstellungen, die oben gewählt sind, in der Reihenfolge, in
       der man ein System einstellt: Name, Link, Matrix, Filter, Comp, Limiter, Gain, EQ, Delay,
-      dann Gate und GEQ (nur Eingänge, anfangs ausgeblendet). <strong>Mute</strong> steht unter
-      jeder Pegelanzeige. Praktisch am Computer, um ein ganzes System zu überblicken.
+      dann Gate und GEQ (nur Eingänge, anfangs ausgeblendet). Ein kleiner
+      Frequenzgang (EQ und Filter) steht oben in jeder Spalte, <strong>Mute</strong> unter jeder
+      Pegelanzeige. Praktisch am Computer, um ein ganzes System zu überblicken.
     </dd>
     <dt>🚨 Zu laut</dt>
     <dd>
@@ -377,10 +378,11 @@
     <dd>
       Verzögert das Signal, einstellbar in Millisekunden oder in Metern (die Strecke, die der
       Schall in dieser Zeit zurücklegt). Dient dazu, unterschiedlich weit vom Publikum entfernte
-      Lautsprecher so abzustimmen, dass ihr Schall gleichzeitig ankommt. <em>Bereich</em>
-      legt fest, wo der Regler endet, für eine feine Einstellung: wenige ms, das Maximum des
-      DSP oder <em>Auto</em> (folgt den eingestellten Delays). Ein Delay außerhalb des Bereichs
-      (») wird mit − / + oder durch Eintippen geändert.
+      Lautsprecher so abzustimmen, dass ihr Schall gleichzeitig ankommt. Die − / +
+      neben <em>Auto</em> zoomen den Regler: Sie legen fest, wo er endet, von 2 ms (feine
+      Einstellung) bis zum Maximum des DSP; <em>Auto</em> folgt den eingestellten Delays. Ein
+      Delay jenseits des Reglerendes (») wird mit seinen eigenen − / + oder durch Eintippen
+      geändert.
     </dd>
     <dt>Filter (Hochpass / Tiefpass)</dt>
     <dd>
@@ -411,6 +413,8 @@
       ergeben 1 dB mehr am Ausgang; <em>Limit</em> ist das stärkste). <strong>Attack</strong>
       ist, wie schnell er reagiert, <strong>Release</strong>, wie schnell er wieder loslässt,
       <strong>Knee</strong>, wie sanft er einsetzt. CMP leuchtet, solange er arbeitet.
+      Die Grafik zeigt den Ausgangspegel zu jedem Eingangspegel (theoretische Kurve; das Knee des
+      DSP kann leicht abweichen), mit dem Limiter gestrichelt.
     </dd>
     <dt>Limiter</dt>
     <dd>

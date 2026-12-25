@@ -98,8 +98,8 @@
       <CrossoverSection {channel} {path} />
       <PeqSection {channel} {path} />
       {#if output}
-        <DynamicsSection kind="compressor" {path} values={{ ...output.compressor }} reduction={comp} />
-        <DynamicsSection kind="limiter" {path} values={{ ...output.limiter }} reduction={limit} />
+        <DynamicsSection kind="compressor" {path} values={{ ...output.compressor }} {output} reduction={comp} />
+        <DynamicsSection kind="limiter" {path} values={{ ...output.limiter }} {output} reduction={limit} />
       {/if}
       {#if input}
         <DynamicsSection kind="gate" {path} values={{ ...input.gate }} />

@@ -1,7 +1,7 @@
 <script lang="ts">
   import { t } from "../lib/i18n/index.svelte";
   // Params › Delay: when each channel plays. One horizontal fader per channel on a common time
-  // axis, whose end is picked above it (lib/delayrange), with the exact value beside it in ms or
+  // axis, whose end is set at its right (DelayZoom), with the exact value beside it in ms or
   // in metres.
   import { app } from "../lib/app.svelte";
   import { delayRange, delayTicks, type DelayUnit } from "../lib/delayrange.svelte";
@@ -10,7 +10,7 @@
   import { sampleStep } from "../lib/scale";
   import type { Channel } from "../lib/types";
   import ChipBar from "./ChipBar.svelte";
-  import DelayRangeChips from "./DelayRangeChips.svelte";
+  import DelayZoom from "./DelayZoom.svelte";
   import Field from "./Field.svelte";
   import Slider from "./Slider.svelte";
 
@@ -70,32 +70,30 @@
   const metresLabel = (ms: number) => Number(toMetres(ms).toPrecision(2)).toString();
 </script>
 
-<div class="tools">
-  <DelayRangeChips />
-  <div class="unit">
-    <ChipBar
-      items={[
-        { key: "ms", label: "ms" },
-        { key: "m", label: "m" },
-      ]}
-      selected={delayRange.unit}
-      onselect={(key) => delayRange.setUnit(key as DelayUnit)}
-      label={t("delay.unit")}
-    />
-  </div>
-</div>
-
 {#if rows.length}
   <div class="timeline card">
-    <div class="row axis" aria-hidden="true">
-      <div class="slide">
+    <div class="row axis">
+      <div class="unit">
+        <ChipBar
+          items={[
+            { key: "ms", label: "ms" },
+            { key: "m", label: "m" },
+          ]}
+          selected={delayRange.unit}
+          onselect={(key) => delayRange.setUnit(key as DelayUnit)}
+          label={t("delay.unit")}
+        />
+      </div>
+      <div class="slide" aria-hidden="true">
         <div class="ticks">
           {#each ticks as ms (ms)}
             <span style:left={place(ms)}>{metres ? metresLabel(ms) : ms}</span>
           {/each}
         </div>
       </div>
-      <span class="axis-unit">{delayRange.unit}</span>
+      <div class="end">
+        <DelayZoom {end} text={metres ? `${metresLabel(end)} m` : `${end} ms`} />
+      </div>
     </div>
     {#each rows as { path, ms }, i (path)}
       {@const shown = previews[path] ?? ms}
@@ -161,17 +159,6 @@
 {/if}
 
 <style>
-  .tools {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    justify-content: space-between;
-    gap: 8px;
-    margin-bottom: 10px;
-  }
-  .tools > :global(.range) {
-    min-width: 0;
-  }
   .unit :global(.chips) {
     padding: 0;
   }
@@ -208,15 +195,17 @@
   .axis .slide {
     height: 20px;
   }
-  .axis span {
-    line-height: 20px;
+  .unit {
+    grid-area: name;
+  }
+  .end {
+    grid-area: num / num / other / other;
+    justify-self: start;
   }
   .axis .ticks span {
+    line-height: 20px;
     position: absolute;
     transform: translateX(-50%);
-  }
-  .axis-unit {
-    grid-area: num;
   }
   .name {
     grid-area: name;
@@ -304,17 +293,39 @@
       font-size: 0.85rem;
     }
     .num :global(.field) {
-      grid-template-columns: 36px 1fr 36px;
+      grid-template-columns: 36px minmax(0, 1fr) 36px;
       gap: 2px 4px;
+    }
+    .num :global(.field .value) {
+      padding: 0 2px;
     }
     .other {
       padding-left: 10px;
     }
     .axis {
-      padding: 0;
+      grid-template-columns: auto minmax(0, 1fr);
+      grid-template-areas: "name num" "slide slide";
     }
-    .axis-unit {
-      display: none; /* the unit picked is just above */
+    .end {
+      grid-area: num;
+      justify-self: end;
+    }
+    /* Unit and zoom on one line. */
+    .unit :global(.chips) {
+      gap: 4px;
+    }
+    .unit :global(.chips button) {
+      padding: 0 8px;
+    }
+    .end :global(.zoom) {
+      gap: 2px;
+    }
+    .end :global(.zoom button) {
+      min-width: 32px;
+      padding: 0 5px;
+    }
+    .end :global(.zoom output) {
+      min-width: 46px;
     }
   }
 </style>

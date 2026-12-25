@@ -6,25 +6,36 @@
 const STORAGE_KEY = "dsp408.delayRange";
 const UNIT_KEY = "dsp408.delayUnit";
 
-/** Ranges offered, in ms; the DSP's own maximum is added to them. */
-export const DELAY_RANGES = [2, 10, 50, 200] as const;
-/** Ranges "auto" picks from, up to the DSP's maximum. */
-const AUTO_RANGES = [2, 5, 10, 20, 50, 100, 200, 500];
+/** Ranges to zoom through, in ms; the DSP's own maximum is the last one. */
+const DELAY_RANGES = [2, 5, 10, 20, 50, 100, 200, 500] as const;
 
 /** "max" = the DSP's whole range. */
 export type DelayRangeChoice = "auto" | "max" | (typeof DELAY_RANGES)[number];
 export type DelayUnit = "ms" | "m";
 
-/** The choice named by a chip's key or a saved value; "auto" when it is unknown. */
+/** The choice named by a saved value; "auto" when it is unknown. */
 export function parseRange(text: string | null): DelayRangeChoice {
   if (text === "max") return "max";
   return DELAY_RANGES.find((ms) => String(ms) === text) ?? "auto";
 }
 
+/** Every range up to the DSP's maximum, which ends them. */
+export function delayRanges(maxMs: number): number[] {
+  return [...DELAY_RANGES.filter((ms) => ms < maxMs), maxMs];
+}
+
+/** The range next to the one that ends at `end`: shorter (−1), longer (1) or the same (0). */
+export function nextRange(end: number, direction: -1 | 0 | 1, maxMs: number): DelayRangeChoice {
+  const ranges = delayRanges(maxMs);
+  const at = ranges.findIndex((ms) => ms >= end);
+  const ms = ranges[Math.min(ranges.length - 1, Math.max(0, at + direction))];
+  return DELAY_RANGES.find((r) => r === ms && r < maxMs) ?? "max";
+}
+
 /** The shortest range that shows every delay with some room to increase it. */
 export function autoRange(delaysMs: readonly number[], maxMs: number): number {
   const longest = Math.max(0, ...delaysMs);
-  return Math.min(maxMs, AUTO_RANGES.find((ms) => longest <= ms * 0.8) ?? maxMs);
+  return delayRanges(maxMs).find((ms) => longest <= ms * 0.8) ?? maxMs;
 }
 
 /** Graduations from 0 to `max`, at most 6 of them, on a 1-2-5 step. */

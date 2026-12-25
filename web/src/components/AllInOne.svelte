@@ -11,6 +11,7 @@
   import ChannelPicker from "./ChannelPicker.svelte";
   import ChipBar from "./ChipBar.svelte";
   import LevelBar from "./LevelBar.svelte";
+  import MiniResponse from "./MiniResponse.svelte";
   import NameEditor from "./NameEditor.svelte";
   import ParamBlock from "./ParamBlock.svelte";
   import Section from "./Section.svelte";
@@ -105,6 +106,7 @@
         <span class="slot">{links.slot(path)}{links.mark(path)}</span>
         <strong>{links.name(path)}</strong>
       </button>
+      <MiniResponse {channel} />
       <LevelBar {path} compact indicators />
       <button
         class="switch danger mute"
@@ -170,6 +172,7 @@
     padding-bottom: 8px;
   }
   .strip {
+    --mini-height: 48px;
     flex: 0 0 min(300px, calc(100vw - 110px));
     scroll-snap-align: start;
     display: grid;

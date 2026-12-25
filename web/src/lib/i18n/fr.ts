@@ -349,8 +349,11 @@ export const fr: Messages = {
   "section.blocked_title":
     "Pas encore vérifié sur un vrai DSP 408 : lancez le serveur avec --experimental pour le modifier",
   "delay.distance": "Distance",
-  "delay.range": "Plage",
+  "delay.range": "Fin du curseur",
+  "delay.shorter": "Plage plus courte (curseur plus fin)",
+  "delay.longer": "Plage plus longue",
   "delay.auto": "Auto",
+  "delay.auto_title": "Suivre les délais réglés",
   "delay.unit": "Unité",
   "delay.beyond":
     "Le délai dépasse la plage du curseur : choisissez-en une plus longue, ou utilisez − / + et la valeur.",
@@ -383,6 +386,7 @@ export const fr: Messages = {
   "dyn.hold": "Maintien",
   "dyn.release": "Relâchement",
   "dyn.active": "Actif (d'après les vumètres)",
+  "dyn.curve": "Niveau d'entrée → niveau de sortie (dBu)",
   "geq.title": "EQ graphique · 31 bandes",
   "geq.flat": "À plat",
   "geq.reset": "Tout remettre à 0 ?",

@@ -354,8 +354,11 @@ export const en = {
   "section.blocked_title":
     "Not verified on a real DSP 408 yet: start the server with --experimental to edit it",
   "delay.distance": "Distance",
-  "delay.range": "Range",
+  "delay.range": "Slider end",
+  "delay.shorter": "Shorter range (finer slider)",
+  "delay.longer": "Longer range",
   "delay.auto": "Auto",
+  "delay.auto_title": "Follow the delays set",
   "delay.unit": "Unit",
   "delay.beyond":
     "The delay is beyond the slider's range: pick a longer one, or use − / + and the value.",
@@ -388,6 +391,7 @@ export const en = {
   "dyn.hold": "Hold",
   "dyn.release": "Release",
   "dyn.active": "Active (from the meters)",
+  "dyn.curve": "Level in → level out (dBu)",
   "geq.title": "Graphic EQ · 31 bands",
   "geq.flat": "Flat",
   "geq.reset": "Reset all?",

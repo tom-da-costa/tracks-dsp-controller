@@ -34,7 +34,7 @@ In a web browser on a computer:
 | :---: | :---: |
 | <img src="docs/screenshots/desktop-live.png" width="400" alt="Live view: settings summary, meters, faders and mute for the inputs and outputs"> | <img src="docs/screenshots/desktop-channel.png" width="400" alt="Channel page of Out 1: level history, frequency response graph and settings"> |
 | **All-in-one** | **Params: delay** |
-| <img src="docs/screenshots/desktop-all-in-one.png" width="400" alt="All-in-one view: one column per channel with name, link, routing and filters"> | <img src="docs/screenshots/desktop-delay.png" width="400" alt="Params view, delay: every channel on one time axis, in ms and metres"> |
+| <img src="docs/screenshots/desktop-all-in-one.png" width="400" alt="All-in-one view: one column per channel with a tiny frequency curve, the routing and the compressor with its curve"> | <img src="docs/screenshots/desktop-delay.png" width="400" alt="Params view, delay: every channel on one time axis, in ms and metres"> |
 | **Presets** | **Limiter calculator** |
 | <img src="docs/screenshots/desktop-presets.png" width="400" alt="Presets: recall and store U01 to U20"> | <img src="docs/screenshots/desktop-limiter.png" width="400" alt="Limiter calculator: thresholds computed from the amplifier and speaker, applied to the selected outputs"> |
 
@@ -291,13 +291,14 @@ Other commands, for diagnostics (`tracks-dsp-controller <command> --help` for th
   for the whole system at once.
 - **Params** view: one setting on the channels you pick. Gain, filters, compressor,
   limiter and gate are shown as one strip per channel, with vertical faders; the delays as
-  horizontal faders on one time axis whose range is adjustable (auto, 2 ms … 680 ms); EQ as one frequency
-  response graph per channel, on which the bands are edited.
+  horizontal faders on one time axis that zooms (2 ms … 680 ms, or auto); EQ as one frequency
+  response graph per channel, on which the bands are edited. The compressor and the limiter show
+  their curve (level in → level out, with the knee), here and in the next two views.
 - **Channels** view: every setting of one channel, with its frequency response and the history
   of its level (last 10 s, 1 min or 5 min).
 - **All-in-one** view: one column per channel with the settings you pick, in the order a system
   is set up (name, link, routing, filters, compressor, limiter, gain, EQ, delay, then the
-  inputs' gate and GEQ), with MUTE under each meter.
+  inputs' gate and GEQ), with a tiny EQ + filter curve on top and MUTE under each meter.
 - In Live, Params and All-in-one, a row picks the channels shown (all, inputs, outputs or any
   set); each view remembers its choice in the browser (Params: one choice for every setting).
 - **Too loud** view: one indicator that fills the screen, for whoever sets the volume. It lights

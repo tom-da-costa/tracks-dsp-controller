@@ -1,9 +1,11 @@
 <script lang="ts">
   import { t, type TextKey } from "../lib/i18n/index.svelte";
-  // Compressor, limiter or noise gate: a ratio choice plus numeric fields.
+  // Compressor, limiter or noise gate: a ratio choice plus numeric fields, under the curve of
+  // the compressor or the limiter.
   import { app } from "../lib/app.svelte";
   import { inStrip } from "../lib/layout";
-  import type { Limits } from "../lib/types";
+  import type { Limits, OutputChannel } from "../lib/types";
+  import DynamicsGraph from "./DynamicsGraph.svelte";
   import Field from "./Field.svelte";
   import Section from "./Section.svelte";
 
@@ -15,12 +17,14 @@
     path: string;
     /** Current values (Compressor, Limiter or Gate). */
     values: Record<string, number>;
+    /** The output, to draw the curve of its compressor or limiter. */
+    output?: OutputChannel;
     reduction?: boolean | null; // LIM / COMP activity from the meters, when known
     id?: string;
     title?: string;
   }
 
-  let { kind, path, values, reduction = null, id, title }: Props = $props();
+  let { kind, path, values, output, reduction = null, id, title }: Props = $props();
 
   const TITLES = {
     compressor: "dyn.compressor",
@@ -66,6 +70,9 @@
       >
     {/if}
   {/snippet}
+  {#if output && kind !== "gate"}
+    <DynamicsGraph {kind} compressor={output.compressor} limiter={output.limiter} />
+  {/if}
   {#if limits}
     {#if kind === "compressor"}
       <div class="bare-ratio">

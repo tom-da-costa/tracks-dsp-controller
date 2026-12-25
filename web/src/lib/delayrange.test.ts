@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { autoRange, delayRange, delayTicks, parseRange } from "./delayrange.svelte";
+import { autoRange, delayRange, delayRanges, delayTicks, nextRange, parseRange } from "./delayrange.svelte";
 
 describe("delay range", () => {
   it("auto: the shortest range with room to increase the longest delay", () => {
@@ -20,6 +20,17 @@ describe("delay range", () => {
     expect(delayRange.resolve([0], 680)).toBe(680);
     delayRange.set("auto");
     expect(delayRange.resolve([3], 680)).toBe(5);
+  });
+
+  it("zooms one range at a time, up to the DSP's maximum", () => {
+    expect(delayRanges(680)).toEqual([2, 5, 10, 20, 50, 100, 200, 500, 680]);
+    expect(delayRanges(100)).toEqual([2, 5, 10, 20, 50, 100]);
+    expect([-1, 0, 1].map((d) => nextRange(10, d as -1 | 0 | 1, 680))).toEqual([5, 10, 20]);
+    expect(nextRange(2, -1, 680)).toBe(2);
+    expect(nextRange(500, 1, 680)).toBe("max");
+    expect(nextRange(680, 1, 680)).toBe("max");
+    expect(nextRange(680, -1, 680)).toBe(500);
+    expect(nextRange(50, 1, 100)).toBe("max");
   });
 
   it("reads saved choices, auto when unknown", () => {

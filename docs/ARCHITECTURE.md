@@ -228,10 +228,14 @@ finds the DSP again when it is plugged back in.
   browser keeps the meter frames it receives for 5 minutes, in memory, for every channel; the
   server stores nothing. It starts empty when the page is loaded or another DSP is picked, and the
   curve is cut where the meters stopped.
-- **Delay range** (`web/src/lib/delayrange.svelte.ts`): the delay sliders end at a range picked in
-  the browser (auto, 2, 10, 50, 200 ms or the DSP's maximum), not at the DSP's 680 ms. In auto the
+- **Delay range** (`web/src/lib/delayrange.svelte.ts`): the delay sliders end at a range set in
+  the browser with a zoom (`DelayZoom.svelte`: − / + from 2 ms to the DSP's maximum on a 1-2-5
+  scale, or auto), not always at the DSP's 680 ms. In auto the
   axis does not move during a drag; a delay beyond the range disables its slider, so that touching
   it cannot shorten the delay by accident. − / + and typed values keep the whole range.
+- **Dynamics curves** (`web/src/lib/dynamics.ts`, `DynamicsGraph.svelte`): level in → level out of
+  the compressor and the limiter, computed from the settings with a textbook soft knee. The DSP's
+  own knee has not been measured, and attack and release do not show on a static curve.
 - **Channel colours** (`web/src/lib/colors.ts`): fixed by position (inputs and outputs have
   their own palettes), shown on strips, chips, headers, the response graph's overlays and the
   link groups. Linked channels take the colour of the lowest-numbered channel of their group.

@@ -1,12 +1,12 @@
 <script lang="ts">
   import { t } from "../lib/i18n/index.svelte";
-  // Delay of one channel, in milliseconds and as a distance. The slider covers the range picked
+  // Delay of one channel, in milliseconds and as a distance. The slider covers the range set
   // under it (lib/delayrange), − / + and a typed value the DSP's whole range.
   import { app } from "../lib/app.svelte";
   import { delayRange } from "../lib/delayrange.svelte";
   import { sampleStep } from "../lib/scale";
   import type { Channel } from "../lib/types";
-  import DelayRangeChips from "./DelayRangeChips.svelte";
+  import DelayZoom from "./DelayZoom.svelte";
   import Field from "./Field.svelte";
   import Section from "./Section.svelte";
 
@@ -46,7 +46,10 @@
       onpreview={(v) => (frozen = v === null ? null : end)}
       onchange={(v) => app.set(`${path}.delay_ms`, v)}
     />
-    <DelayRangeChips />
+    <div class="range">
+      <span class="muted">{t("delay.range")}</span>
+      <DelayZoom {end} text={`${end} ms`} />
+    </div>
     {#if channel.delay_ms > end}<p class="hint muted">{t("delay.beyond")}</p>{/if}
     <Field
       label={t("delay.distance")}
@@ -64,6 +67,18 @@
 </Section>
 
 <style>
+  .range {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 4px 8px;
+    font-size: 0.8rem;
+  }
+  /* At the right end, as the slider's, even when it wraps under the label. */
+  .range > :global(.zoom) {
+    margin-left: auto;
+  }
   .hint {
     font-size: 0.8rem;
     margin: 6px 0 0;

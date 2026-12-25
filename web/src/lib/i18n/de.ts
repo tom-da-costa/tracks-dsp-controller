@@ -348,8 +348,11 @@ export const de: Messages = {
   "section.blocked_title":
     "Noch nicht an einem echten DSP 408 geprüft: den Server mit --experimental starten, um es zu ändern",
   "delay.distance": "Entfernung",
-  "delay.range": "Bereich",
+  "delay.range": "Reglerende",
+  "delay.shorter": "Kürzerer Bereich (feinerer Regler)",
+  "delay.longer": "Längerer Bereich",
   "delay.auto": "Auto",
+  "delay.auto_title": "Den eingestellten Delays folgen",
   "delay.unit": "Einheit",
   "delay.beyond":
     "Das Delay liegt außerhalb des Reglerbereichs: einen längeren wählen oder − / + und den Wert benutzen.",
@@ -383,6 +386,7 @@ export const de: Messages = {
   "dyn.hold": "Hold",
   "dyn.release": "Release",
   "dyn.active": "Aktiv (laut Pegelanzeige)",
+  "dyn.curve": "Eingangspegel → Ausgangspegel (dBu)",
   "geq.title": "Grafischer EQ · 31 Bänder",
   "geq.flat": "Linear",
   "geq.reset": "Alle zurücksetzen?",
