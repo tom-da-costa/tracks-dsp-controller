@@ -365,7 +365,7 @@ async def test_two_dsps_from_one_server(tmp_path: Path) -> None:
 
 async def test_dsps_locked_with_a_code(tmp_path: Path) -> None:
     """Two simulated DSPs locked with a code (``sim --device-code``): the app gets one code
-    from ``TDSP_DSP_CODE``, the other one from a client (``device.unlock``)."""
+    from ``TDSP_DSP`` (``#CODE``), the other one from a client (``device.unlock``)."""
     log_dir = Path(os.environ.get("TDSP_E2E_LOG_DIR") or tmp_path) / "locked"
     log_dir.mkdir(parents=True, exist_ok=True)
     ports = {"main": free_port(), "delay": free_port()}
@@ -386,12 +386,11 @@ async def test_dsps_locked_with_a_code(tmp_path: Path) -> None:
             "--state-dir", str(tmp_path / name), "--fast", "--console", "off",
             "--second-client", "accept",
         ])  # fmt: skip
+    dsps = f"main=127.0.0.1:{ports['main']}#a1ba delay=127.0.0.1:{ports['delay']}"
     spawn("app", [
         *command("TDSP_E2E_APP_CMD"),
-        "--dsp", f"main=127.0.0.1:{ports['main']}",
-        "--dsp", f"delay=127.0.0.1:{ports['delay']}",
         "--host", "127.0.0.1", "--port", str(app_port), "--pin", PIN,
-    ], env={"TDSP_DSP_CODE": "main=a1ba"})  # fmt: skip
+    ], env={"TDSP_DSP": dsps})  # fmt: skip
 
     def statuses() -> list[str]:
         try:

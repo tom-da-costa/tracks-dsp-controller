@@ -7,7 +7,7 @@ from tracks_dsp_controller.protocol import commands as cmd
 from tracks_dsp_controller.protocol import responses as rsp
 from tracks_dsp_controller.protocol.codecs import normalise_device_code
 from tracks_dsp_controller.protocol.profile import DEFAULT_PROFILE, ProfileError
-from tracks_dsp_controller.server.settings import DspSpec, apply_codes, parse_dsps
+from tracks_dsp_controller.server.settings import parse_dsp, parse_dsps
 from tracks_dsp_controller.simulator import SimulatedDevice
 from tracks_dsp_controller.simulator.device import Link
 
@@ -82,17 +82,45 @@ def test_simulated_dsp_without_a_code_is_never_locked() -> None:
     assert ask(device, cmd.SubmitPin("1234"), link) == rsp.PinResult(True)
 
 
-def test_codes_of_the_dsps() -> None:
-    specs = parse_dsps(["main=10.0.0.1", "delay=10.0.0.2", "mon=10.0.0.3"])
-    # a named code for its DSP; a code without a name for every other one
-    coded = apply_codes(specs, ["main=1234, a1ba"])
-    assert [s.code for s in coded] == ["1234", "A1BA", "A1BA"]
-    assert [s.code for s in apply_codes(specs, ["delay=0000"])] == [None, "0000", None]
-    assert apply_codes(specs, [""]) == specs
-    assert "1234" not in repr(coded[0])  # never printed
-    with pytest.raises(ValueError, match="no DSP is named"):
-        apply_codes(specs, ["other=1234"])
-    with pytest.raises(ValueError, match="DSP main: the DSP code"):
-        apply_codes(specs, ["main=12"])
-    with pytest.raises(ValueError, match="4 characters"):
-        DspSpec("a", "h", code="toolong")
+WINDOWS_PATH = r"\\?\hid#vid_0168&pid_0821#6&1a2b&0&0000#{4d1e55b2-f16f-11cf-88cb-001111000030}"
+
+
+@pytest.mark.parametrize(
+    ("text", "host", "device_id", "code"),
+    [
+        ("10.0.0.1#1234", "10.0.0.1", None, "1234"),
+        ("10.0.0.1", "10.0.0.1", None, None),
+        ("main=206@10.0.0.1:9762/2#a1ba", "10.0.0.1", 2, "A1BA"),
+        ("[fe80::1]:9761#1234", "fe80::1", None, "1234"),
+        ("fe80::1#1234", "fe80::1", None, "1234"),
+        ("demo#1234", "demo", None, "1234"),
+        ("usb#A1BA", "usb", None, "A1BA"),
+        ("usb:2/3#A1BA", "usb:2", 3, "A1BA"),
+        ("usb:/dev/hidraw3#A1BA", "usb:/dev/hidraw3", None, "A1BA"),
+        # the "#" of a Windows path are not a code
+        (f"usb:{WINDOWS_PATH}", f"usb:{WINDOWS_PATH}", None, None),
+        (f"usb:{WINDOWS_PATH}#A1BA", f"usb:{WINDOWS_PATH}", None, "A1BA"),
+    ],
+)
+def test_code_in_dsp(text: str, host: str, device_id: int | None, code: str | None) -> None:
+    spec = parse_dsp(text)
+    assert (spec.host, spec.device_id, spec.code) == (host, device_id, code)
+
+
+def test_codes_of_several_dsps() -> None:
+    specs = parse_dsps(["main=10.0.0.1#1234 delay=10.0.0.2,10.0.0.3#a1ba"])
+    assert [(s.name, s.code) for s in specs] == [("main", "1234"), ("delay", None), ("dsp", "A1BA")]
+
+
+def test_the_code_is_never_shown() -> None:
+    spec = parse_dsp("main=10.0.0.1#A1BA")
+    assert "A1BA" not in repr(spec)
+    assert "A1BA" not in spec.target
+
+
+@pytest.mark.parametrize("code", ["", "123", "S3CRET", "12-4", "A1BA/2"])
+@pytest.mark.parametrize("host", ["10.0.0.1", "usb", "demo"])
+def test_a_bad_code_is_refused_without_showing_it(host: str, code: str) -> None:
+    with pytest.raises(ValueError, match="DSP main: the DSP code has 4 characters") as error:
+        parse_dsp(f"main={host}#{code}")
+    assert not code or code not in str(error.value)

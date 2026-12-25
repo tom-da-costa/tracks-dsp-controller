@@ -36,7 +36,7 @@
   let code = $state("");
   let busy = $state(false);
   let codeError = $state<string | null>(null);
-  // The server's code (--dsp-code) was refused: say so before anyone typed one.
+  // The server's code (--dsp HOST#CODE) was refused: say so before anyone typed one.
   const shownError = $derived(
     codeError ?? (app.status?.error === "wrong DSP code" ? t("banner.dsp_code_wrong") : null),
   );

@@ -144,13 +144,13 @@ with exponential backoff (1 s → 30 s) and re-reads the full state after reconn
 
 **DSP locked with a code** (PROTOCOL.md §5.1). When the `0x2c` reply has the lock flag
 (`lock_flag_byte` of the profile), the init sequence gives the DSP its code (`0x2d`) before going
-on. The code comes from `--dsp-code` / `TDSP_DSP_CODE`, or from a client (`device.unlock`), and
+on. The code comes from `#CODE` in `--dsp` / `TDSP_DSP`, or from a client (`device.unlock`), and
 is then kept in memory for the reconnections. Without a code, or when the DSP refuses it, the
 session closes the connection (the DSP stays free for its editor) and waits in `locked`: it
 does not try again by itself, so a wrong code is never replayed in a loop. A code entered
 meanwhile starts a new connection with it; the request is answered once the DSP accepted it and
 the session is reading it, or with `wrong_code` after a 2 s delay (slows guessing). A refused
-`--dsp-code` is dropped. The code is never sent to clients nor logged.
+`#CODE` is dropped. The code is never sent to clients nor logged.
 
 ### Unstable link to the DSP
 
@@ -399,9 +399,9 @@ The threat model is a trusted private LAN; the goal is to stop casual or acciden
   is peeked; `0x16` (a TLS handshake) goes to uvicorn over TLS, anything else gets a `308`
   redirect to the same URL in https (the `Host` header is only copied when it is a plain
   host[:port]). The session cookie is then `Secure`. A reverse proxy in front works too.
-- A DSP's code (`--dsp-code`, better `TDSP_DSP_CODE`) is kept in memory only, never sent to a
-  client, logged or shown (`DspSpec` hides it from its repr). Read-only sessions cannot enter
-  one; a refused code costs 2 s.
+- A DSP's code (`#CODE` in `--dsp`, better in `TDSP_DSP`: not in `ps`) is kept in memory only,
+  never sent to a client, logged or shown (`DspSpec` hides it from its repr). Read-only sessions
+  cannot enter one; a refused code costs 2 s.
 - Device safety: no store to preset F00, no test-tone generator (`0x39`), no device-PIN setter
   (`0x2f`): this app gives a locked DSP its code, it never sets or changes one.
 
@@ -412,8 +412,9 @@ Every option also reads `TDSP_<NAME>` from the environment (the simulator: `TDSP
 
 ```
 tracks-dsp-controller [serve] --dsp 192.168.1.50 [options]   # "serve" is the default sub-command
-  --dsp [NAME=][MODEL@]HOST[:PORT][/ID]   (required, repeatable; HOST demo: simulated in-process;
-                                           HOST usb, usb:N, usb:PATH: a DSP on USB)
+  --dsp [NAME=][MODEL@]HOST[:PORT][/ID][#CODE]   (required, repeatable; HOST demo: simulated
+                            in-process; HOST usb, usb:N, usb:PATH: a DSP on USB; #CODE: the
+                            code of a locked DSP)
   --host 0.0.0.0           --port 8080
   --pin 0000               --view-pin CODE|off   (read-only access; default: generated)
   --meter-rate 5           (1–10 Hz)

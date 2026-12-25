@@ -72,7 +72,7 @@ On a phone, in landscape:
 - **Master**: one client can disconnect another one and block new connections; the block ends
   with the role (released, logged out, or the app closed for 5 minutes).
 - **DSPs locked with a code**: a DSP protected with a code (set in the t.racks editor) is
-  unlocked with it, given at start-up (`TDSP_DSP_CODE`) or typed in the app; the code is only
+  unlocked with it, given at start-up (`--dsp HOST#CODE`) or typed in the app; the code is only
   kept in the server's memory. Not tested on a real DSP yet (it follows the 204 and the 4x4 Mini).
 - **Lock screen**: this browser becomes read-only on its current view until the access code is
   typed, for a computer or phone left unattended; a reload stays locked.
@@ -187,10 +187,15 @@ uv run tracks-dsp-controller --dsp 192.168.1.50 --pin 1234
 uv run tracks-dsp-controller --dsp demo   # demo without a DSP
 ```
 
-Each DSP is a `--dsp [NAME=][MODEL@]HOST[:PORT][/ID]`, repeated for several. The name is the
+Each DSP is a `--dsp [NAME=][MODEL@]HOST[:PORT][/ID][#CODE]`, repeated for several. The name is the
 DSP's label in the app (default `dsp`, then `dsp2`…); the model, port and front-panel ID are
 optional (default: `--model`, i.e. detected; 9761; `--device-id`, i.e. searched for). `demo` in
 place of the address runs a simulated DSP inside the app, `usb` a DSP on USB ([USB](#usb)).
+
+For a DSP locked with a code (4 digits or letters A-Z), add `#CODE` at the end:
+`--dsp main=206@192.168.1.51:9761/2#A1BA`, `--dsp usb#1234`. Without it, the app asks for the
+code. Other users of the machine can read a command line: to keep the code out of it, use the
+variable (`TDSP_DSP="main=192.168.1.50#1234 delay=192.168.1.51#A1BA"`).
 
 ```bash
 uv run tracks-dsp-controller --dsp main=192.168.1.50 --dsp delay=192.168.1.51 --pin 1234
@@ -245,10 +250,9 @@ commands too.
 
 | Option | Variable | Default | What it does |
 |---|---|---|---|
-| `--dsp [NAME=][MODEL@]HOST[:PORT][/ID]` | `TDSP_DSP` | | A DSP to control (required); repeat it for several (in the variable, separate them with spaces). `HOST` is its address, `usb` (or `usb:N`, `usb:PATH`) for a DSP on USB, or `demo` for a DSP simulated inside the app; port 9761 by default |
+| `--dsp [NAME=][MODEL@]HOST[:PORT][/ID][#CODE]` | `TDSP_DSP` | | A DSP to control (required); repeat it for several (in the variable, separate them with spaces). `HOST` is its address, `usb` (or `usb:N`, `usb:PATH`) for a DSP on USB, or `demo` for a DSP simulated inside the app; port 9761 by default. `#CODE`: the code of a DSP locked with one |
 | `--model auto\|408\|206\|204` | `TDSP_MODEL` | `auto` | Default model of every `--dsp`: `auto` detects it; a number enforces it (refused if the device differs) |
 | `--device-id N` | `TDSP_DEVICE_ID` | searched for | Default ID number (set on the DSP's front panel, 1-250) of every `--dsp`; setting it skips the search |
-| `--dsp-code [NAME=]CODE` | `TDSP_DSP_CODE` | | The code of a DSP locked with one (4 digits or letters A-Z); without `NAME`, for every DSP (in the variable, separate them with commas: `main=1234,delay=A1BA`). Prefer the variable: a command line can be read by other users. Without it, the app asks for the code |
 | `--pin CODE` | `TDSP_PIN` | `0000` | Access code asked by the web UI |
 | `--view-pin CODE` | `TDSP_VIEW_PIN` | generated | A second code, for read-only access: the server refuses every change from those sessions (writes, presets, control, settings). Unset: a random 6-digit code, new at each start, printed and shown in Settings; `off`: no read-only access |
 | `--host IP` | `TDSP_LISTEN_HOST` | `0.0.0.0` | Address the web server listens on |

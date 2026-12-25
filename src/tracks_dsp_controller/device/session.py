@@ -336,7 +336,7 @@ class DeviceSession:
                 await asyncio.sleep(WRONG_CODE_DELAY_S)
                 self._unlock_done(False)
             else:
-                log.warning("the DSP refused its code (--dsp-code): enter it in the app")
+                log.warning("the DSP refused its code (--dsp …#CODE): enter it in the app")
                 self._device_code = None
         self._set_status(
             DeviceStatus.LOCKED, "wrong DSP code" if exc.wrong else "the DSP is locked with a code"
