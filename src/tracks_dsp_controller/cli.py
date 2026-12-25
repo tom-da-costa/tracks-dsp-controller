@@ -1,8 +1,9 @@
 """Command-line entry point (``tracks-dsp-controller``).
 
 ``serve`` (the default) runs the web application; ``sim`` runs a simulated DSP on the network
-(``simulator/cli.py``, also installed as ``tracks-dsp-sim``); ``probe`` and ``proxy`` are
-developer tools. Every option can also come from a ``TDSP_<NAME>`` environment variable.
+(``simulator/cli.py``, also installed as ``tracks-dsp-sim``); ``usb`` lists the DSPs on USB;
+``probe`` and ``proxy`` are developer tools. Every option can also come from a ``TDSP_<NAME>``
+environment variable.
 """
 
 from __future__ import annotations
@@ -11,6 +12,7 @@ import argparse
 import asyncio
 import contextlib
 import logging
+import os
 import sys
 from collections.abc import Sequence
 from dataclasses import replace
@@ -93,6 +95,8 @@ def build_parser() -> argparse.ArgumentParser:
         default=None,  # TDSP_DSP (read in _serve: --dsp replaces it, not adds to it)
         help="a DSP to control (required; repeat it for several), e.g. --dsp 192.168.1.50, "
         "or --dsp main=192.168.1.50 --dsp delay=206@192.168.1.51:9761/2. "
+        "HOST 'usb' controls a DSP on USB (usb: the first one, usb:N: the Nth one listed by "
+        "the usb command, usb:PATH). "
         "HOST 'demo' runs a simulated DSP inside this process (--dsp demo, --dsp 206@demo)",
     )
     serve.add_argument("--host", default=_env("LISTEN_HOST", "0.0.0.0"), help="listen address")
@@ -169,7 +173,8 @@ def build_parser() -> argparse.ArgumentParser:
     probe.add_argument(
         "--dsp",
         metavar="[MODEL@]HOST[:PORT][/ID]",
-        help="the DSP to query, as for serve (default: TDSP_DSP, else 127.0.0.1, the simulator)",
+        help="the DSP to query, as for serve, usb included "
+        "(default: TDSP_DSP, else 127.0.0.1, the simulator)",
     )
     probe.add_argument("--timeout", type=float, help="response timeout in seconds")
     actions = probe.add_subparsers(dest="action", metavar="ACTION", required=True)
@@ -206,6 +211,9 @@ def build_parser() -> argparse.ArgumentParser:
     )
     proxy.add_argument("--listen", default="0.0.0.0:9761", help="HOST:PORT to listen on")
     proxy.add_argument("--log", type=Path, required=True, help="JSONL frame log file")
+
+    # usb
+    sub.add_parser("usb", parents=[common], help="list the DSPs connected over USB")
 
     # sim: only listed here; main() hands everything after "sim" to the simulator's own parser
     sim = sub.add_parser(
@@ -292,7 +300,7 @@ async def _serve(args: argparse.Namespace, profile: ProtocolProfile) -> int:
 
 
 async def _probe(args: argparse.Namespace, profile: ProtocolProfile) -> int:
-    from tracks_dsp_controller.device.transport import DspConnection
+    from tracks_dsp_controller.device.transport import connection_for
     from tracks_dsp_controller.protocol import preset_file
     from tracks_dsp_controller.tools import probe
 
@@ -314,7 +322,7 @@ async def _probe(args: argparse.Namespace, profile: ProtocolProfile) -> int:
     if device_id is not None:
         profile = replace(profile, host_dst=device_id)
     spec = args.dsp_spec
-    async with DspConnection(spec.host, spec.port, profile) as conn:
+    async with connection_for(spec.host, spec.port, profile) as conn:
         if args.model == "auto" and args.action != "raw":
             identity = await probe.read_identity(conn, scan=device_id is None)
             key = detect_model(identity)
@@ -358,6 +366,8 @@ async def _proxy(args: argparse.Namespace, profile: ProtocolProfile) -> int:
     from tracks_dsp_controller.tools.proxy import ProxyServer
 
     spec = args.dsp_spec
+    if spec.usb:
+        raise ValueError("proxy relays a DSP on the network, not on USB")
     host, _, port = args.listen.rpartition(":")
     frame_log = FrameLog(args.log, profile)
     proxy = ProxyServer(
@@ -381,7 +391,22 @@ async def _proxy(args: argparse.Namespace, profile: ProtocolProfile) -> int:
     return 0
 
 
-COMMANDS = {"serve": _serve, "probe": _probe, "proxy": _proxy}
+async def _usb(args: argparse.Namespace, profile: ProtocolProfile) -> int:
+    from tracks_dsp_controller.device import usb
+
+    devices = await asyncio.to_thread(usb.list_devices)
+    if not devices:
+        print("No DSP found on USB (VID 0168, PID 0821).")
+        return 1
+    for number, device in enumerate(devices, 1):
+        about = " ".join(part for part in (device.product, device.serial) if part)
+        print(f"--dsp usb:{number}  {device.path}" + (f"  ({about})" if about else ""))
+    if usb.LINUX and not all(os.access(d.path, os.R_OK | os.W_OK) for d in devices):
+        print(f"\nThis user cannot open every one: {usb.UDEV_HINT}")
+    return 0
+
+
+COMMANDS = {"serve": _serve, "probe": _probe, "proxy": _proxy, "usb": _usb}
 # Options and variables replaced by --dsp (0.10): what to use instead.
 REMOVED_OPTIONS = {
     "--dsp-host": "--dsp HOST",
@@ -424,7 +449,7 @@ def _one_dsp(args: argparse.Namespace, default: str | None) -> DspSpec:
         raise ValueError(f"{args.command} talks to one DSP: pick it with --dsp")
     if specs[0].demo:
         raise ValueError(
-            f"{args.command} talks to a DSP on the network: for a simulated one, run "
+            f"{args.command} talks to a real DSP: for a simulated one, run "
             "'tracks-dsp-controller sim' and give --dsp 127.0.0.1"
         )
     return specs[0]
@@ -434,10 +459,16 @@ SIM_COMMAND = "sim"
 
 
 def _with_default_command(argv: Sequence[str]) -> list[str]:
-    """``tracks-dsp-controller --dsp X`` means ``tracks-dsp-controller serve --dsp X``."""
+    """``tracks-dsp-controller --dsp X`` means ``tracks-dsp-controller serve --dsp X``.
+
+    A command name right after an option is that option's value (``--dsp usb``), not the
+    command: the options before a command all take a value."""
     args = list(argv)
-    if any(a in (*COMMANDS, SIM_COMMAND, "-h", "--help", "--version") for a in args):
+    if any(a in ("-h", "--help", "--version") for a in args):
         return args
+    for i, arg in enumerate(args):
+        if arg in (*COMMANDS, SIM_COMMAND) and (i == 0 or not args[i - 1].startswith("-")):
+            return args
     return ["serve", *args] if args else args
 
 

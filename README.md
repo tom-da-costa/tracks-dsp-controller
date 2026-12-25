@@ -105,9 +105,14 @@ On a phone, in landscape:
 | t.racks DSP 206, DSP 204 (V0104P) | 🟡 same commands as the 408, checked against captures of a real 206 and notes from a real 204 ([PROTOCOL.md §10](docs/PROTOCOL.md)) |
 | Other t.racks / Musicrown models (DSP 4x4 Mini…) | ❌ other channel counts and config layouts |
 
-The model is detected automatically. The DSP is reached over Ethernet (TCP port 9761, no USB)
-and accepts one program at a time: the app **or** the official editor. Reports on untested
+The model is detected automatically. The DSP is reached over Ethernet (TCP port 9761) or over
+USB, and accepts one program at a time: the app **or** the official editor. Reports on untested
 devices are welcome.
+
+| Link to the DSP | |
+|---|---|
+| Ethernet (TCP 9761) | ✅ |
+| USB (HID, no driver) | 🟡 the same frames as Ethernet, from a project that uses it on a real DSP 204; not yet tested on a DSP 408 by this project ([USB](#usb)) |
 
 | Server | |
 |---|---|
@@ -182,7 +187,7 @@ uv run tracks-dsp-controller --dsp demo   # demo without a DSP
 Each DSP is a `--dsp [NAME=][MODEL@]HOST[:PORT][/ID]`, repeated for several. The name is the
 DSP's label in the app (default `dsp`, then `dsp2`…); the model, port and front-panel ID are
 optional (default: `--model`, i.e. detected; 9761; `--device-id`, i.e. searched for). `demo` in
-place of the address runs a simulated DSP inside the app.
+place of the address runs a simulated DSP inside the app, `usb` a DSP on USB ([USB](#usb)).
 
 ```bash
 uv run tracks-dsp-controller --dsp main=192.168.1.50 --dsp delay=192.168.1.51 --pin 1234
@@ -199,6 +204,33 @@ cp .env.example .env   # set TDSP_DSP, TDSP_PIN …
 docker compose up -d
 ```
 
+### USB
+
+A DSP plugged into the server's USB port needs no driver: give `--dsp usb` in place of its
+address (the first DSP found on USB), `--dsp usb:2` for the second one, or `--dsp usb:PATH`.
+`tracks-dsp-controller usb` lists the DSPs found on USB with the value to give. The model,
+name and ID work as with an address: `--dsp main=206@usb`. Unplugging the cable is like a
+network drop: the app reconnects when it is plugged in again.
+
+```bash
+uv run tracks-dsp-controller usb              # --dsp usb:1  /dev/hidraw3  (…)
+uv run tracks-dsp-controller --dsp usb --pin 1234
+```
+
+- **Linux**: only root may open the DSP (`/dev/hidraw*`) until a udev rule lets your user do it.
+  Create `/etc/udev/rules.d/60-tracks-dsp.rules` with
+  `SUBSYSTEM=="hidraw", ATTRS{idVendor}=="0168", ATTRS{idProduct}=="0821", MODE="0660", TAG+="uaccess"`,
+  run `sudo udevadm control --reload`, then unplug and plug the DSP again. For a service user
+  without a login session (a Raspberry Pi), use `MODE="0666"` or `GROUP="plugdev"`.
+- **Docker** (Linux): pass the DSP's node to the container (`docker run --device /dev/hidraw3 …
+  --dsp usb`, or `devices:` in `compose.yaml`). The container runs as an unprivileged user, so
+  the node must be open to it: `MODE="0666"` in the udev rule, or `--group-add` with the node's
+  group. The number of the node can change when the DSP is plugged in again: then start the
+  container with the new one.
+- **Windows, macOS**: nothing to set up (the `hidapi` package, bundled in the executable).
+
+The official editor and the app cannot use the same DSP at the same time over USB either.
+
 ### Command-line options
 
 `tracks-dsp-controller [options]` runs the web app (the `serve` command, the default). Most
@@ -210,7 +242,7 @@ commands too.
 
 | Option | Variable | Default | What it does |
 |---|---|---|---|
-| `--dsp [NAME=][MODEL@]HOST[:PORT][/ID]` | `TDSP_DSP` | | A DSP to control (required); repeat it for several (in the variable, separate them with spaces). `HOST` is its address, or `demo` for a DSP simulated inside the app; port 9761 by default |
+| `--dsp [NAME=][MODEL@]HOST[:PORT][/ID]` | `TDSP_DSP` | | A DSP to control (required); repeat it for several (in the variable, separate them with spaces). `HOST` is its address, `usb` (or `usb:N`, `usb:PATH`) for a DSP on USB, or `demo` for a DSP simulated inside the app; port 9761 by default |
 | `--model auto\|408\|206\|204` | `TDSP_MODEL` | `auto` | Default model of every `--dsp`: `auto` detects it; a number enforces it (refused if the device differs) |
 | `--device-id N` | `TDSP_DEVICE_ID` | searched for | Default ID number (set on the DSP's front panel, 1-250) of every `--dsp`; setting it skips the search |
 | `--pin CODE` | `TDSP_PIN` | `0000` | Access code asked by the web UI |
@@ -235,7 +267,8 @@ Other commands, for diagnostics (`tracks-dsp-controller <command> --help` for th
 
 | Command | What it does |
 |---|---|
-| `probe --dsp IP ACTION` | Query a DSP without the web app: identity, meters, config dump, preset file export ([docs/PROBE.md](docs/PROBE.md)) |
+| `usb` | List the DSPs connected over USB, with the `--dsp usb:N` of each |
+| `probe --dsp IP ACTION` | Query a DSP without the web app (`--dsp usb` too): identity, meters, config dump, preset file export ([docs/PROBE.md](docs/PROBE.md)) |
 | `proxy --dsp IP --listen HOST:PORT --log FILE` | Sit between the official editor and the DSP and log every frame ([docs/captures.md](docs/captures.md)) |
 
 ## Using the app
@@ -309,8 +342,8 @@ for BetterDSPControl). [docs/PROTOCOL.md §0](docs/PROTOCOL.md) says how much ea
 | [Aeternitaas/dsp-408-ui](https://github.com/Aeternitaas/dsp-408-ui) | DSP 408 | TCP 9761 | The only prior source tested on a DSP 408 (Flutter app): framing, gain, mute, matrix, GEQ, presets, meter poll |
 | [juli303/t-dsp-ui](https://github.com/juli303/t-dsp-ui) | DSP 408 | TCP 9761 | Identical fork of dsp-408-ui |
 | [FlexiFlizz/t.racks-DSP-control](https://github.com/FlexiFlizz/t.racks-DSP-control) | DSP 206 | TCP + USB HID | Python driver: delay, phase, dynamics, slopes; its Wireshark captures of a real 206 define the simulated 206 |
-| [Givou/BetterDSPControl](https://git.thiemoo.at/Givou/BetterDSPControl) (MIT) | DSP 204, DSP 408 | TCP + USB HID | A control app tested on a real DSP 204: its protocol notes define the simulated 204 |
-| [IMBArator/miniDSP-Linux](https://github.com/IMBArator/miniDSP-Linux) | DSP 4x4 Mini | USB HID | The most rigorous documentation of the protocol family: framing, ACKs, presets, link, meter tail |
+| [Givou/BetterDSPControl](https://git.thiemoo.at/Givou/BetterDSPControl) (MIT) | DSP 204, DSP 408 | TCP + USB HID | A control app tested on a real DSP 204: its protocol notes define the simulated 204, its USB notes the USB link |
+| [IMBArator/miniDSP-Linux](https://github.com/IMBArator/miniDSP-Linux) | DSP 4x4 Mini | USB HID | The most rigorous documentation of the protocol family: framing, ACKs, presets, link, meter tail; USB HID reports and the hidraw lock |
 
 The **Limiter calc** tab (`web/src/lib/limiter.ts`) implements the method of **Marc.O**'s
 "Intelligent limiter threshold" calculator ([hornplans.free.fr/limiteur.html](http://hornplans.free.fr/limiteur.html)),

@@ -29,6 +29,7 @@ from tracks_dsp_controller.device.transport import (
     DspConnection,
     TransportError,
     TransportTimeoutError,
+    connection_for,
 )
 from tracks_dsp_controller.protocol import commands as cmd
 from tracks_dsp_controller.protocol import config_map as cm
@@ -167,7 +168,7 @@ class DeviceSession:
 
     def _default_connection(self) -> DspConnection:
         # Built at each attempt, so host/port can change (embedded simulator, reconfiguration).
-        return DspConnection(self.host, self.port, self.profile)
+        return connection_for(self.host, self.port, self.profile)
 
     # --- listeners ------------------------------------------------------------------------------
     def on_status(self, listener: StatusListener) -> Callable[[], None]:

@@ -6,6 +6,8 @@ import re
 import secrets
 from dataclasses import dataclass, field
 
+from tracks_dsp_controller.device.transport import is_usb
+
 DEFAULT_PIN = "0000"
 VIEW_PIN_OFF = "off"  # --view-pin off: no read-only access
 VIEW_PIN_DIGITS = 6
@@ -31,6 +33,8 @@ DEFAULT_DSP_PORT = 9761
 MODEL_CHOICES = ("auto", "408", "206", "204")
 # In place of a DSP's address: a simulated DSP runs inside this process.
 DEMO_HOST = "demo"
+# In place of a DSP's address: the DSP is on USB (usb, usb:N, usb:PATH; device/usb.py).
+USB_HOST = "usb"
 # The name of a DSP given without one: "dsp", then "dsp2", "dsp3"…
 DEFAULT_DSP_NAME = "dsp"
 # A DSP's name is its id in the API (/ws?device=NAME) and its label in the UI.
@@ -39,7 +43,8 @@ DSP_NAME = re.compile(r"[A-Za-z0-9][A-Za-z0-9_.-]{0,23}")
 
 @dataclass(frozen=True)
 class DspSpec:
-    """One DSP to control: ``--dsp [NAME=][MODEL@]HOST[:PORT][/ID]``; ``HOST`` may be ``demo``."""
+    """One DSP to control: ``--dsp [NAME=][MODEL@]HOST[:PORT][/ID]``; ``HOST`` may be ``demo``,
+    or ``usb[:SELECTOR]`` for a DSP on USB (then without a port)."""
 
     name: str
     host: str
@@ -68,8 +73,15 @@ class DspSpec:
         return self.host.lower() == DEMO_HOST
 
     @property
+    def usb(self) -> bool:
+        """A DSP on USB (``usb`` or ``usb:SELECTOR`` in place of the address)."""
+        return is_usb(self.host)
+
+    @property
     def target(self) -> str:
-        return DEMO_HOST if self.demo else f"{self.host}:{self.port}"
+        if self.demo:
+            return DEMO_HOST
+        return self.host if self.usb else f"{self.host}:{self.port}"
 
 
 def parse_dsp(
@@ -79,12 +91,22 @@ def parse_dsp(
     device_id: int | None = None,
     model: str = "auto",
 ) -> DspSpec:
-    """Parse ``[NAME=][MODEL@]HOST[:PORT][/ID]``; the keyword arguments are the defaults."""
+    """Parse ``[NAME=][MODEL@]HOST[:PORT][/ID]``; the keyword arguments are the defaults.
+
+    ``usb[:SELECTOR][/ID]`` in place of ``HOST[:PORT]``: a DSP on USB; the selector is a
+    number or a path (``usb:/dev/hidraw3``), so only a number after its last ``/`` is an ID."""
     rest = text.strip()
     if "=" in rest:
         name, _, rest = rest.partition("=")
     if "@" in rest:
         model, _, rest = rest.partition("@")
+    if is_usb(rest):
+        head, _, id_text = rest.rpartition("/")
+        if head and id_text.isdigit() and head.lower() != USB_HOST + ":":
+            rest, device_id = head, _number(id_text, f"DSP {name}: the device ID")
+        selector = rest.partition(":")[2]
+        host = f"{USB_HOST}:{selector}" if selector else USB_HOST
+        return DspSpec(name, host, DEFAULT_DSP_PORT, device_id, model or "auto")
     if "/" in rest:
         rest, _, id_text = rest.partition("/")
         device_id = _number(id_text, f"DSP {name}: the device ID")
