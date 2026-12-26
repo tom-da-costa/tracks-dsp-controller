@@ -121,8 +121,9 @@ export interface Hello {
   type: "hello";
   client_id: string;
   name: string;
-  /** The DSP this connection controls (an id of the `devices` message). */
-  device_id: string;
+  /** The DSP this connection controls (an id of the `devices` message); null while the server
+   * has none: another `hello` comes with the first one added. */
+  device_id: string | null;
   /** This browser session's screen is locked (see App.lockScreen). */
   screen_locked: boolean;
   /** Logged in with the view code (`--view-pin`): sees everything, changes nothing. */

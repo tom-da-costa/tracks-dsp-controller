@@ -8,6 +8,7 @@
   import LimiterCalc from "./components/LimiterCalc.svelte";
   import LiveView from "./components/LiveView.svelte";
   import Login from "./components/Login.svelte";
+  import NoDsp from "./components/NoDsp.svelte";
   import ParamView from "./components/ParamView.svelte";
   import Presets from "./components/Presets.svelte";
   import Settings from "./components/Settings.svelte";
@@ -81,6 +82,11 @@
     else nav.selectTool(key as Tool);
     foldOnPhone();
   }
+
+  // The views that also work while the server has no DSP.
+  const worksWithoutDsp = $derived(
+    nav.tab === "settings" || nav.tab === "help" || (nav.tab === "more" && nav.tool === "limiter"),
+  );
 
   // Keeps the sub-tabs, then the one selected, in sight in the rail (it scrolls on a short screen).
   function reveal(node: HTMLElement) {
@@ -171,9 +177,11 @@
       <button class="scrim" aria-label={t("app.rail_collapse")} onclick={toggleRail}></button>
     {/if}
     <div class="page">
-      {#if app.device}<ConnectionBanner />{/if}
+      {#if app.device || app.noDsp}<ConnectionBanner />{/if}
       <main>
-        {#if !app.device}
+        {#if app.noDsp && !worksWithoutDsp}
+          <NoDsp />
+        {:else if !app.device && !app.noDsp}
           <p class="muted center">
             {#if !app.connected}
               {app.deviceId ? t("app.connecting_dsp", { dsp: app.deviceId }) : t("app.connecting")}

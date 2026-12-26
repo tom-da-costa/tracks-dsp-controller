@@ -236,6 +236,41 @@ describe("several DSPs on one server", () => {
     expect(app.toasts.at(-1)?.text).toBe("delay was removed from the server");
   });
 
+  it("has no DSP, gets the first one added, loses the last one, on the same connection", async () => {
+    const app = await freshApp();
+    const ws = FakeSocket.last();
+    ws.open();
+    expect(app.noDsp).toBe(false); // not known yet
+    const none = { type: "hello", device_id: null, settings: {}, screen_locked: false };
+    ws.receive(none);
+    ws.receive({ type: "devices", devices: [] });
+    expect(app.noDsp).toBe(true);
+    expect(app.readOnly).toBe(true);
+    expect(app.canManageDsps).toBe(true);
+    expect(fakeDocument.title).toBe("DSP");
+
+    const added = app.addDsp({ address: "demo", name: "", model: "auto", code: "" });
+    ws.receive({ ...none, device_id: "main" });
+    ws.receive({ type: "devices", devices: devices.slice(0, 1) });
+    ws.receive({ type: "snapshot", rev: 3, state: { outputs: [] } });
+    ws.receive({ type: "device", status: "online", model: "DSP408" });
+    ws.receive({ type: "result", req: ws.sent.at(-1)!.req, ok: true, id: "main" });
+    expect(await added).toBeNull();
+    expect(app.noDsp).toBe(false);
+    expect(app.deviceId).toBe("main");
+    expect(app.readOnly).toBe(false);
+    expect(fakeDocument.title).toBe("main · DSP 408");
+    expect(app.toasts).toEqual([]);
+
+    ws.receive(none);
+    ws.receive({ type: "devices", devices: [] });
+    expect(app.noDsp).toBe(true);
+    expect([app.deviceId, app.device, app.status, app.rev]).toEqual([null, null, null, 0]);
+    expect(app.toasts.at(-1)?.text).toBe("main was removed from the server");
+    expect(fakeDocument.title).toBe("DSP");
+    expect(FakeSocket.last()).toBe(ws); // never reconnected
+  });
+
   it("lets nobody but the holder of Control or the master manage the DSPs", async () => {
     const app = await freshApp();
     const ws = FakeSocket.last();

@@ -200,7 +200,8 @@ def _number(text: str, what: str) -> int:
 
 @dataclass
 class ServerConfig:
-    # The DSPs to control, in the order given (--dsp, repeatable): at least one.
+    # The DSPs to control, in the order given (--dsp, repeatable). None: the server waits for a
+    # client to add one (device.add).
     dsps: list[DspSpec] = field(default_factory=list)
     host: str = "0.0.0.0"
     port: int = 8080
@@ -216,8 +217,6 @@ class ServerConfig:
     tls: bool = False  # served over HTTPS: the session cookie is Secure
 
     def __post_init__(self) -> None:
-        if not self.dsps:
-            raise ValueError("--dsp is required: the DSP's address, or demo (repeatable)")
         if not self.pin:
             raise ValueError("the access code must not be empty")
         if self.view_pin == "":

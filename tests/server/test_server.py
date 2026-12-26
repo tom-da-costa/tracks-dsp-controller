@@ -127,8 +127,6 @@ def test_master_role_block_and_absence() -> None:
 
 
 def test_server_config_validation() -> None:
-    with pytest.raises(ValueError, match="--dsp"):
-        ServerConfig()
     with pytest.raises(ValueError, match="code"):
         ServerConfig(DEMO, pin="")
     with pytest.raises(ValueError, match="lock"):

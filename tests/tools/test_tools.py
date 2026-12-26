@@ -115,7 +115,9 @@ def test_proxy_bound_port_requires_running() -> None:
 
 # --- CLI -------------------------------------------------------------------------------------
 def test_cli_help_and_version(capsys: pytest.CaptureFixture[str]) -> None:
-    assert cli.main([]) == 0
+    with pytest.raises(SystemExit) as stopped:
+        cli.main(["--help"])
+    assert stopped.value.code == 0
     assert "probe" in capsys.readouterr().out
     with pytest.raises(SystemExit):
         cli.main(["--version"])
@@ -180,7 +182,7 @@ def test_serve_is_the_default_command() -> None:
     assert cli._with_default_command(["--dsp", "demo"]) == ["serve", "--dsp", "demo"]
     assert cli._with_default_command(["probe", "info"]) == ["probe", "info"]
     assert cli._with_default_command(["--version"]) == ["--version"]
-    assert cli._with_default_command([]) == []
+    assert cli._with_default_command([]) == ["serve"]
     args = cli.build_parser().parse_args(["serve", "--dsp", "demo", "--log-level", "debug"])
     assert args.dsp == ["demo"]
     assert args.log_level == "debug"
@@ -214,11 +216,6 @@ def test_options_replaced_by_dsp_say_what_to_use(
     monkeypatch.setenv("TDSP_HOST", "10.0.0.9")
     assert cli.main(["--port", "0"]) == 1
     assert "TDSP_HOST is no longer read: use TDSP_DSP=HOST" in capsys.readouterr().err
-
-
-def test_serve_requires_a_dsp(capsys: pytest.CaptureFixture[str]) -> None:
-    assert cli.main(["--port", "0"]) == 1
-    assert "--dsp is required" in capsys.readouterr().err
 
 
 def test_options_read_tracks_dsp_environment_variables(monkeypatch: pytest.MonkeyPatch) -> None:

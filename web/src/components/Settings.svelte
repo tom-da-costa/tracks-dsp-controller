@@ -20,7 +20,9 @@
   });
 
   const RATE_RANGE = [1, 10] as const;
-  const rateLocked = $derived(app.viewOnly || app.lockedByOther || app.screenLocked);
+  const rateLocked = $derived(
+    app.viewOnly || app.lockedByOther || app.screenLocked || app.noDsp,
+  );
 
   async function saveRate(hz: number) {
     rate = hz;
