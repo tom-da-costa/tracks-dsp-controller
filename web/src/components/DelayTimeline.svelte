@@ -115,6 +115,7 @@
             value={ms}
             min={0}
             max={end}
+            graduations="none"
             label={`${links.slot(path)} ${t("param.delay")}`}
             disabled={!editable || beyond}
             onstep={(count) => step(path, ms, count)}
