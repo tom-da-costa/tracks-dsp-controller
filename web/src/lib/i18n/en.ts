@@ -142,7 +142,7 @@ export const en = {
   "rail.unsaved_changes": "unsaved changes",
   "rail.demo": "demo (simulated DSP)",
   "rail.unsaved": "● unsaved",
-  "rail.preset_slot": "Preset {slot}",
+  "rail.preset_label": "Preset",
   "rail.you_are": 'You are "{name}"',
   "rail.read_only": "Read-only access",
   "rail.read_only_title": "Read-only access: logged in with the view code",

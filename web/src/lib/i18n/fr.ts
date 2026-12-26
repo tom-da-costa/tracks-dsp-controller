@@ -133,7 +133,7 @@ export const fr: Messages = {
   "rail.unsaved_changes": "modifications non enregistrées",
   "rail.demo": "démo (DSP simulé)",
   "rail.unsaved": "● non enregistré",
-  "rail.preset_slot": "Preset {slot}",
+  "rail.preset_label": "Preset",
   "rail.you_are": "Vous êtes « {name} »",
   "rail.read_only": "Accès en lecture seule",
   "rail.read_only_title": "Accès en lecture seule : connecté avec le code de consultation",

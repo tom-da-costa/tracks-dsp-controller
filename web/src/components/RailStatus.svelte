@@ -1,6 +1,6 @@
 <script lang="ts">
-  // Top of the tab rail: the DSP picker (the DSP this tab controls: status dot, name, model;
-  // the server's other DSPs, if any) and the active preset (unsaved changes, demo).
+  // Top of the tab rail: the DSP picker (the DSP this tab controls: status dot, name, model,
+  // demo; the server's other DSPs, if any) and the active preset (unsaved changes).
   // Folded, it shows the preset slot; expanded, the full text.
   import { app } from "../lib/app.svelte";
   import { t } from "../lib/i18n/index.svelte";
@@ -23,7 +23,6 @@
       `DSP ${app.deviceId ?? ""}`,
       device ? t("rail.preset", { slot, name: device.preset_name }) : "",
       device?.modified ? t("rail.unsaved_changes") : "",
-      app.hello?.demo ? t("rail.demo") : "",
     ]
       .filter(Boolean)
       .join(" · "),
@@ -45,9 +44,11 @@
     <span class="text">
       <strong>{device?.preset_name || "—"}</strong>
       <small>
-        {#if device?.modified}<span class="unsaved">{t("rail.unsaved")}</span>{/if}
-        {#if app.hello?.demo}<span class="demo">DEMO</span>{/if}
-        <span class="muted">{t("rail.preset_slot", { slot })}</span>
+        {#if device?.modified}
+          <span class="unsaved">{t("rail.unsaved")}</span>
+        {:else}
+          <span class="muted">{t("rail.preset_label")}</span>
+        {/if}
       </small>
     </span>
   </button>
@@ -119,12 +120,5 @@
   .unsaved {
     color: var(--warn);
     font-weight: 600;
-  }
-  .demo {
-    padding: 0 4px;
-    border-radius: 4px;
-    background: var(--info);
-    color: #000;
-    font-weight: 700;
   }
 </style>

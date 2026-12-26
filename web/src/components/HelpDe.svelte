@@ -38,13 +38,13 @@
     <dd>Klappt die Leiste auf, um die Namen der Tabs zu zeigen; nochmals tippen zum Einklappen.</dd>
     <dt>DSP (Punkt, Name und Modell)</dt>
     <dd>
-      Der DSP, den dieser Tab steuert. Der Punkt ist grün, wenn er online ist, und rot, wenn der DSP oder der Server nicht erreichbar ist: Ein Banner oben zeigt dann, welcher (<em>SERVER</em> oder <em>DSP</em>). Die angezeigten Werte sind die zuletzt bekannten, und die Bedienelemente sind gesperrt, bis die Verbindung von selbst zurückkommt (<em>Jetzt erneut versuchen</em> versucht es sofort). Antippen öffnet die Liste der DSPs des Servers (etwa ein Hauptsystem und eine Delay-Line): Status, Preset und ungespeicherte Änderungen; einen antippen wechselt zu ihm. Jeder Browser-Tab kann einen anderen DSP zeigen. <em>Kontrolle übernehmen</em> gilt für alle DSPs des Servers.
+      Der DSP, den dieser Tab steuert. Der Punkt ist grün, wenn er online ist, und rot, wenn der DSP oder der Server nicht erreichbar ist: Ein Banner oben zeigt dann, welcher (<em>SERVER</em> oder <em>DSP</em>). Die angezeigten Werte sind die zuletzt bekannten, und die Bedienelemente sind gesperrt, bis die Verbindung von selbst zurückkommt (<em>Jetzt erneut versuchen</em> versucht es sofort). <em>DEMO</em> bedeutet, dass der DSP vom Server simuliert wird (kein Gerät). Antippen öffnet die Liste der DSPs des Servers (etwa ein Hauptsystem und eine Delay-Line): Status, Preset und ungespeicherte Änderungen; einen antippen wechselt zu ihm. Jeder Browser-Tab kann einen anderen DSP zeigen. <em>Kontrolle übernehmen</em> gilt für alle DSPs des Servers.
     </dd>
     <dt>Preset</dt>
     <dd>
       Das aktuell im DSP geladene Preset (U01…U20 oder F00). Ein kleiner orangefarbener Punkt
       bedeutet <em>ungespeicherte Änderungen</em>: Die Einstellungen weichen vom gespeicherten
-      Preset ab. <em>DEMO</em> bedeutet, dass der DSP vom Server simuliert wird (kein Gerät).
+      Preset ab.
       Antippen öffnet <em>Presets</em>.
     </dd>
     <dt>Die Tabs</dt>

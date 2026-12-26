@@ -132,7 +132,7 @@ export const ru: Messages = {
   "rail.unsaved_changes": "несохранённые изменения",
   "rail.demo": "демо (симулированный DSP)",
   "rail.unsaved": "● не сохранено",
-  "rail.preset_slot": "Пресет {slot}",
+  "rail.preset_label": "Пресет",
   "rail.you_are": "Вы — «{name}»",
   "rail.read_only": "Только чтение",
   "rail.read_only_title": "Доступ только для чтения: вход с кодом просмотра",

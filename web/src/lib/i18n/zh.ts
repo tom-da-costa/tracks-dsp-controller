@@ -131,7 +131,7 @@ export const zh: Messages = {
   "rail.unsaved_changes": "有未保存的更改",
   "rail.demo": "演示（模拟 DSP）",
   "rail.unsaved": "● 未保存",
-  "rail.preset_slot": "预设 {slot}",
+  "rail.preset_label": "预设",
   "rail.you_are": "您是“{name}”",
   "rail.read_only": "只读访问",
   "rail.read_only_title": "只读访问：使用查看码登录",

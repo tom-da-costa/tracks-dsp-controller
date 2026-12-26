@@ -133,7 +133,7 @@ export const de: Messages = {
   "rail.unsaved_changes": "ungespeicherte Änderungen",
   "rail.demo": "Demo (simulierter DSP)",
   "rail.unsaved": "● ungespeichert",
-  "rail.preset_slot": "Preset {slot}",
+  "rail.preset_label": "Preset",
   "rail.you_are": "Sie sind „{name}“",
   "rail.read_only": "Nur-Lese-Zugang",
   "rail.read_only_title": "Nur-Lese-Zugang: mit dem Ansichtscode angemeldet",
