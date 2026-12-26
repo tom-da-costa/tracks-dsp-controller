@@ -50,14 +50,11 @@ def _system(name: str, device: SimulatedDevice) -> cm.RawConfig:
 
 
 def demo(device: SimulatedDevice, faults: Faults) -> None:
-    """Music-like signals, a few named user presets, U01 active."""
+    """Music on every input, a few named user presets, U01 active."""
     device.set_preset(1, _system(_system_name(device), device))
     mono = replace(cm.default_config("Mono Sub", device.layout), marker=cm.MARKER_MODIFIED)
     device.set_preset(2, replace(mono, image=cm.encode_config(mono)))
     device.load(1)
-    if device.layout.inputs >= 4:
-        device.meters.sources[2] = Source(Shape.STEADY, -30.0)
-        device.meters.sources[3] = Source(Shape.SILENCE)
 
 
 def silent(device: SimulatedDevice, faults: Faults) -> None:

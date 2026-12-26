@@ -303,6 +303,8 @@ def test_scenarios(name: str) -> None:
     if name == "demo":
         assert device.active_slot == 1
         assert read_config(device).preset_name == "Demo 3-way"
+        assert all(src.shape is Shape.MUSIC for src in device.meters.sources)
+        assert levels[2:4] == pytest.approx(levels[:2], abs=0.1)  # In C/D play what In A/B play
 
 
 def test_unknown_scenario() -> None:
