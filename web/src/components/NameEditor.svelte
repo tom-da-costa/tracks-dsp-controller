@@ -82,9 +82,10 @@
 {#if hint}<p class="hint muted">{t("name.hint", { n: maxLength })}</p>{/if}
 
 <style>
+  /* --name-w: width of the field (default: all the room). */
   .rename {
     display: grid;
-    grid-template-columns: auto 1fr auto;
+    grid-template-columns: auto var(--name-w, 1fr) auto;
     align-items: center;
     gap: 8px;
   }

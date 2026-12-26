@@ -67,20 +67,32 @@
     {/if}
 
     <LevelHistory {path} />
+    <Section id="channel" title={t("channel.channel")}>
+      <ChannelMain {channel} {path}>
+        {#snippet names()}
+          {#if merged}
+            <div class="names">
+              {#each members as member, i (member)}
+                {@const memberChannel = channelAt(member)}
+                {#if memberChannel}
+                  <NameEditor
+                    channel={memberChannel}
+                    path={member}
+                    label={slotLabel(member)}
+                    hint={i === members.length - 1}
+                  />
+                {/if}
+              {/each}
+            </div>
+          {:else}
+            <NameEditor {channel} {path} />
+          {/if}
+        {/snippet}
+      </ChannelMain>
+    </Section>
     <ResponseGraph {path} />
 
     <div class="sections">
-      <Section id="channel" title={t("channel.channel")}>
-        <ChannelMain {channel} {path} rename={!merged} />
-        {#if merged}
-          {#each members as member (member)}
-            {@const memberChannel = channelAt(member)}
-            {#if memberChannel}
-              <NameEditor channel={memberChannel} path={member} label={slotLabel(member)} />
-            {/if}
-          {/each}
-        {/if}
-      </Section>
       <DelaySection {channel} {path} />
       {#if output}
         {#each members as member (member)}
@@ -96,7 +108,7 @@
         {/each}
       {/if}
       <CrossoverSection {channel} {path} />
-      <PeqSection {channel} {path} />
+      <div class="full"><PeqSection {channel} {path} horizontal /></div>
       {#if output}
         <DynamicsSection kind="compressor" {path} values={{ ...output.compressor }} {output} reduction={comp} />
         <DynamicsSection kind="limiter" {path} values={{ ...output.limiter }} {output} reduction={limit} />
@@ -144,5 +156,21 @@
   .sections {
     columns: 2 420px;
     column-gap: 10px;
+  }
+  .full {
+    column-span: all;
+    container-type: inline-size;
+  }
+  /* On two columns, the margin of the cards above ends with their column. */
+  @container (min-width: 850px) {
+    .full::before {
+      content: "";
+      display: block;
+      height: 10px;
+    }
+  }
+  .names {
+    display: grid;
+    gap: 6px;
   }
 </style>
