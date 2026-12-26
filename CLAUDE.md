@@ -100,6 +100,9 @@ make apk                                           # Android app (JDK 17 + Andro
 - **Releases: no PR.** The version bump (`pyproject.toml` + `uv lock`) is committed as
   `chore: release X.Y.Z` directly on `main` and pushed, then the `vX.Y.Z` tag is pushed
   (`docs/release.md`). Other changes still go through a PR.
+- **Merging a PR** (when the owner asks for it, CI green): squash, then delete its branch on GitHub
+  and locally (`git push origin --delete <branch>`, `git branch -D <branch>`: after a squash, `-d`
+  refuses), and update the local `main`.
 - Upstream projects (README, "Sources and credits") can be cloned for reference **outside the repo**, in a
   scratch directory. Never vendor them. Copied code or test vectors keep their origin and
   copyright notice in the file itself (its header, or the `.meta.toml` of a fixture).
