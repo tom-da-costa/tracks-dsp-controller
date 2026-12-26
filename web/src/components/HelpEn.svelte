@@ -102,7 +102,7 @@
     <dt>⋯ More › DJ light</dt>
     <dd>
       One big indicator, <em>TOO LOUD</em>, for whoever sets the volume. It lights when at least one output's
-      compressor or limiter is acting, and says which. Flashing now and then is fine; if it
+      compressor or limiter is acting, and says which; otherwise it shows <em>VOLUME OK</em>. Flashing now and then is fine; if it
       stays lit, turn the volume down. Its brightness is set at the bottom.
     </dd>
     <dt>⋯ More › Limiter calc</dt>

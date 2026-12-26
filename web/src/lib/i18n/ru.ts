@@ -442,6 +442,7 @@ export const ru: Messages = {
 
   // --- DJ light --------------------------------------------------------------------------------------
   "loud.title": "СЛИШКОМ ГРОМКО",
+  "loud.ok": "УРОВЕНЬ ОК",
   "loud.compressor": "Компрессор: {names}",
   "loud.no_compressor": "Компрессоры не работают",
   "loud.limiter": "Лимитер: {names}",
@@ -449,7 +450,6 @@ export const ru: Messages = {
   "loud.no_data": "Нет данных индикаторов",
   "loud.no_data_long": "Нет данных индикаторов: DSP или сервер недоступен",
   "loud.aria_lit": "Слишком громко. {comp}. {limit}.",
-  "loud.fine": "Уровень в норме",
   "loud.hint": "Изредка мигает — нормально. Если горит постоянно, убавьте громкость.",
   "loud.brightness": "Яркость",
 

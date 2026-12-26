@@ -432,6 +432,7 @@ export const zh: Messages = {
 
   // --- DJ light --------------------------------------------------------------------------------------
   "loud.title": "过响",
+  "loud.ok": "音量正常",
   "loud.compressor": "压缩器：{names}",
   "loud.no_compressor": "没有压缩器在作用",
   "loud.limiter": "限幅器：{names}",
@@ -439,7 +440,6 @@ export const zh: Messages = {
   "loud.no_data": "没有电平数据",
   "loud.no_data_long": "没有电平数据：无法连接 DSP 或服务器",
   "loud.aria_lit": "过响。{comp}。{limit}。",
-  "loud.fine": "电平正常",
   "loud.hint": "偶尔闪烁没关系。如果一直亮着，请调低音量。",
   "loud.brightness": "亮度",
 

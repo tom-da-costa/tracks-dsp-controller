@@ -2,9 +2,9 @@
   import { t } from "../lib/i18n/index.svelte";
   // "DJ light" tab: one indicator that fills the screen, for whoever sets the volume. It lights
   // in the compressor's colour when at least one output's compressor or limiter acts (a single
-  // colour, so that it does not flash between two), and stays grey otherwise. The outputs
-  // concerned are listed with their names. How bright it lights is set at the bottom (from
-  // nearly grey to the full colour), remembered in this browser.
+  // colour, so that it does not flash between two) and says TOO LOUD; otherwise it stays grey
+  // and says VOLUME OK. The outputs concerned are listed with their names. How bright it lights
+  // is set at the bottom (from nearly grey to the full colour), remembered in this browser.
   import { app } from "../lib/app.svelte";
   import { slotLabel } from "../lib/nav.svelte";
   import { COMP_COLOR } from "../lib/scale";
@@ -44,7 +44,7 @@
   const litColor = $derived(`color-mix(in srgb, ${COMP_COLOR} ${brightness}%, var(--panel))`);
 
   // Without live meters (server or DSP unreachable) it must not claim that all is fine.
-  const live = $derived(!!app.meters?.levels);
+  const live = $derived(!!app.meters?.levels && !!app.meters.limit && !!app.meters.comp);
   const limiting = $derived(acting(app.meters?.limit));
   const compressing = $derived(acting(app.meters?.comp));
   const lit = $derived(limiting.length > 0 || compressing.length > 0);
@@ -72,9 +72,14 @@
       ? t("loud.no_data")
       : lit
         ? t("loud.aria_lit", { comp: compLine, limit: limitLine })
-        : t("loud.fine")}
+        : t("loud.ok")}
   >
-    <strong>{t("loud.title")}</strong>
+    <!-- Both texts keep their place, so that nothing moves when it flashes. -->
+    <strong>
+      <span class:shown={live && lit}>{t("loud.title")}</span>
+      <span class:shown={live && !lit}>{t("loud.ok")}</span>
+      <span class:shown={!live}>–</span>
+    </strong>
     {#if live}
       <span class="detail">{compLine}</span>
       <span class="detail">{limitLine}</span>
@@ -129,17 +134,23 @@
     color: #fff; /* black would not read on a dim colour */
   }
   strong {
-    font-size: clamp(3rem, 14vw, 12rem);
+    display: grid;
+    align-items: center;
+    font-size: clamp(3rem, 12vw, 12rem);
     font-weight: 900;
     line-height: 1;
     letter-spacing: 0.02em;
   }
+  strong span {
+    grid-area: 1 / 1;
+    visibility: hidden;
+  }
+  strong .shown {
+    visibility: visible;
+  }
   /* A longer word in Russian: it must fit a narrow phone. */
   :global(html[lang="ru"]) strong {
     font-size: clamp(2rem, 11vw, 12rem);
-  }
-  .light:not(.lit) strong {
-    opacity: 0.35;
   }
   .detail {
     font-size: clamp(1rem, 3vw, 1.6rem);

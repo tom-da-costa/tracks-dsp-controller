@@ -118,7 +118,7 @@
     <dt>⋯ Mehr › DJ-Licht</dt>
     <dd>
       Eine große Anzeige, <em>ZU LAUT</em>, für die Person, die die Lautstärke regelt. Sie leuchtet, sobald
-      mindestens ein Kompressor oder Limiter eines Ausgangs arbeitet, und nennt welche.
+      mindestens ein Kompressor oder Limiter eines Ausgangs arbeitet, und nennt welche; sonst zeigt sie <em>PEGEL OK</em>.
       Gelegentliches Aufblinken ist in Ordnung; bleibt sie an, die Lautstärke senken. Die
       Helligkeit wird unten eingestellt.
     </dd>

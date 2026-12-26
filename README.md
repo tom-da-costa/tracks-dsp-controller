@@ -307,7 +307,7 @@ Other commands, for diagnostics (`tracks-dsp-controller <command> --help` for th
   and Params share theirs.
 - **…** tab (*More*): **DJ light** and **Limiter calc**, as sub-tabs. DJ light is one indicator, *TOO LOUD*, that
   fills the screen, for whoever sets the volume. It lights in the compressor's colour when at least
-  one output's compressor or limiter acts (and names those outputs), and stays grey otherwise; its
+  one output's compressor or limiter acts (and names those outputs); otherwise it stays grey and says *VOLUME OK*. Its
   brightness is adjustable (per browser). Flashing now and then is fine; if it stays lit, turn the
   volume down.
 - **Help** view (in the app's language): how to use the app (tabs, buttons, control, screen

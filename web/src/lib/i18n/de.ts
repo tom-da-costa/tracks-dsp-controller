@@ -445,6 +445,7 @@ export const de: Messages = {
 
   // --- DJ light --------------------------------------------------------------------------------------
   "loud.title": "ZU LAUT",
+  "loud.ok": "PEGEL OK",
   "loud.compressor": "Kompressor: {names}",
   "loud.no_compressor": "Kein Kompressor greift",
   "loud.limiter": "Limiter: {names}",
@@ -452,7 +453,6 @@ export const de: Messages = {
   "loud.no_data": "Keine Pegeldaten",
   "loud.no_data_long": "Keine Pegeldaten: der DSP oder der Server ist nicht erreichbar",
   "loud.aria_lit": "Zu laut. {comp}. {limit}.",
-  "loud.fine": "Pegel in Ordnung",
   "loud.hint":
     "Gelegentliches Aufblinken ist in Ordnung. Bleibt es an, die Lautstärke verringern.",
   "loud.brightness": "Helligkeit",
