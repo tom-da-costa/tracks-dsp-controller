@@ -8,7 +8,6 @@ from dataclasses import replace
 from tracks_dsp_controller.protocol import config_map as cm
 from tracks_dsp_controller.protocol.codecs import (
     freq_hz_to_raw,
-    gain_db_to_raw,
     threshold_db_to_raw,
 )
 from tracks_dsp_controller.simulator.device import SimulatedDevice
@@ -59,7 +58,7 @@ def _system(name: str, device: SimulatedDevice) -> cm.RawConfig:
         )
     if device.layout.outputs >= 8 and device.layout.inputs >= 4:
         outputs[6] = replace(outputs[6], name="Mon L", matrix=IN_C)
-        outputs[7] = replace(outputs[7], name="Mon R", matrix=IN_D, gain=gain_db_to_raw(-6.0))
+        outputs[7] = replace(outputs[7], name="Mon R", matrix=IN_D)
     config = replace(base, marker=cm.MARKER_MODIFIED, outputs=tuple(outputs))
     return replace(config, image=cm.encode_config(config))
 

@@ -325,6 +325,7 @@ def test_demo_system() -> None:
         for out in read_config(device).outputs
     ]
     assert [way[:2] for way in ways[6:]] == [("Mon L", 0b0100), ("Mon R", 0b1000)]
+    assert all(out.gain == cm.UNITY_GAIN_RAW for out in read_config(device).outputs)
     assert ways[:2] == [
         ("Sub", 0b0011, 30, "BW-24", 80, "LR-24"),
         ("Kick", 0b0011, 80, "LR-24", 180, "LR-24"),
