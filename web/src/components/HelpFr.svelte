@@ -85,7 +85,7 @@
       <em>Liens</em> plus bas).
     </dd>
     <dt>🔀 Matrice</dt>
-    <dd>La grille de routage : quelles entrées vont vers chaque sortie.</dd>
+    <dd>Le routage : les entrées à gauche, les sorties à droite, reliées par des câbles.</dd>
     <dt>🎚 Paramètres</dt>
     <dd>
       Un réglage à la fois, sur toutes les voies choisies : Gain, Délai, EQ, Filtres, Comp,
@@ -430,8 +430,9 @@
     </dd>
     <dt>Matrice (routage)</dt>
     <dd>
-      Quelles entrées alimentent chaque sortie. Touchez une case pour connecter ou déconnecter
-      une entrée d'une sortie.
+      Quelles entrées alimentent chaque sortie. Faites glisser une entrée (à gauche) sur une
+      sortie (à droite), ou l'inverse, pour les relier ; toucher l'une puis l'autre fait la même
+      chose. Pour débrancher, touchez le câble, puis ✕.
     </dd>
     <dt>Liens</dt>
     <dd>

@@ -424,6 +424,9 @@ export const fr: Messages = {
     "Touchez des voies pour les sélectionner. La première voie sélectionnée (le plus petit numéro) est la maîtresse. Les voies liées gardent leur nom et leur routage.",
   "matrix.title": "Matrice de routage",
   "matrix.cell": "{input} vers {output}",
+  "matrix.hint":
+    "Faites glisser une entrée sur une sortie pour les relier (ou touchez l'une, puis l'autre). Pour débrancher, touchez le câble, puis ✕.",
+  "matrix.disconnect": "Débrancher {cell}",
   "aio.shown": "Réglages affichés",
   "aio.linked_with": "🔗 Liée avec {names}",
   "aio.not_linked": "Non liée",

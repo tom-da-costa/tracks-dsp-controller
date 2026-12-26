@@ -233,6 +233,10 @@ finds the DSP again when it is plugged back in.
   scale, or auto), not always at the DSP's 680 ms. In auto the
   axis does not move during a drag; a delay beyond the range disables its slider, so that touching
   it cannot shorten the delay by accident. − / + and typed values keep the whole range.
+- **Matrix** (`Matrix.svelte`, geometry in `web/src/lib/patchbay.ts`): a patch bay, drawn from
+  computed positions. A drag or two taps connect; disconnecting takes two steps (the cable, then
+  its ✕) because it cuts the sound. The DSP takes an output's whole mask, so a change made before
+  the previous one is confirmed starts from the mask already sent.
 - **Dynamics curves** (`web/src/lib/dynamics.ts`, `DynamicsGraph.svelte`): level in → level out of
   the compressor and the limiter, computed from the settings with a textbook soft knee. The DSP's
   own knee has not been measured, and attack and release do not show on a static curve.

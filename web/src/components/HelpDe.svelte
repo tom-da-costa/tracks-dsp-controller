@@ -85,7 +85,7 @@
       <em>Link</em> unten).
     </dd>
     <dt>🔀 Matrix</dt>
-    <dd>Das Routing-Raster: welche Eingänge auf welchen Ausgang gehen.</dd>
+    <dd>Das Routing: Eingänge links, Ausgänge rechts, mit Kabeln verbunden.</dd>
     <dt>🎚 Parameter</dt>
     <dd>
       Eine Einstellung nach der anderen, auf allen gewählten Kanälen: Gain, Delay, EQ, Filter,
@@ -432,8 +432,9 @@
     </dd>
     <dt>Matrix (Routing)</dt>
     <dd>
-      Welche Eingänge jeden Ausgang speisen. Ein Feld antippen, um einen Eingang mit einem
-      Ausgang zu verbinden oder zu trennen.
+      Welche Eingänge jeden Ausgang speisen. Einen Eingang (links) auf einen Ausgang (rechts)
+      ziehen oder umgekehrt, um sie zu verbinden; erst den einen, dann den anderen antippen geht
+      auch. Zum Trennen das Kabel antippen, dann ✕.
     </dd>
     <dt>Link (Verlinkung)</dt>
     <dd>

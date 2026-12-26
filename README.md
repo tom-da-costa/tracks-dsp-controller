@@ -287,8 +287,9 @@ Other commands, for diagnostics (`tracks-dsp-controller <command> --help` for th
   (signal above a threshold set in Settings, −60 dBu by default) and MUTE. The meters' range
   (−40 to +20 dBu by default) and LED-style segments (continuous by default) are set in
   Settings.
-- **Link** and **Matrix** tabs: channel links (with each channel's name) and the routing grid,
-  for the whole system at once.
+- **Link** and **Matrix** tabs: channel links (with each channel's name) and the routing, for
+  the whole system at once. The routing is a patch bay: inputs on the left, outputs on the right;
+  drag one onto the other to connect them.
 - **Params** view: one setting on the channels you pick. Gain, filters, compressor,
   limiter and gate are shown as one strip per channel, with vertical faders; the delays as
   horizontal faders on one time axis that zooms (2 ms … 680 ms, or auto); EQ as one frequency

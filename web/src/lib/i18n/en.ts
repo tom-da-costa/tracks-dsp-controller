@@ -428,6 +428,9 @@ export const en = {
     "Tap channels to select them. The first selected channel (lowest number) is the master. Linked channels keep their own name and routing.",
   "matrix.title": "Routing matrix",
   "matrix.cell": "{input} to {output}",
+  "matrix.hint":
+    "Drag an input onto an output to connect them (or tap one, then the other). To disconnect, tap the cable, then ✕.",
+  "matrix.disconnect": "Disconnect {cell}",
   "aio.shown": "Settings shown",
   "aio.linked_with": "🔗 Linked with {names}",
   "aio.not_linked": "Not linked",

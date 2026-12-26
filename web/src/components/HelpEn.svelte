@@ -72,7 +72,7 @@
     <dt>🔗 Link</dt>
     <dd>Groups channels so that they move together, and renames them (see <em>Link</em> below).</dd>
     <dt>🔀 Matrix</dt>
-    <dd>The routing grid: which inputs go to each output.</dd>
+    <dd>The routing: inputs on the left, outputs on the right, joined by cables.</dd>
     <dt>🎚 Params</dt>
     <dd>
       One setting at a time, on all the channels you pick: Gain, Delay, EQ, Filters, Comp,
@@ -391,8 +391,9 @@
     </dd>
     <dt>Matrix (routing)</dt>
     <dd>
-      Which inputs feed each output. Tap a square to connect or disconnect an input from an
-      output.
+      Which inputs feed each output. Drag an input (left) onto an output (right), or the other way
+      round, to connect them; tapping one, then the other does the same. To disconnect, tap the
+      cable, then ✕.
     </dd>
     <dt>Link</dt>
     <dd>

@@ -423,6 +423,9 @@ export const de: Messages = {
     "Kanäle antippen, um sie auszuwählen. Der zuerst ausgewählte Kanal (kleinste Nummer) ist der Master. Verlinkte Kanäle behalten ihren eigenen Namen und ihr Routing.",
   "matrix.title": "Routing-Matrix",
   "matrix.cell": "{input} auf {output}",
+  "matrix.hint":
+    "Einen Eingang auf einen Ausgang ziehen, um sie zu verbinden (oder erst den einen, dann den anderen antippen). Zum Trennen das Kabel antippen, dann ✕.",
+  "matrix.disconnect": "{cell} trennen",
   "aio.shown": "Angezeigte Einstellungen",
   "aio.linked_with": "🔗 Verlinkt mit {names}",
   "aio.not_linked": "Nicht verlinkt",

@@ -410,6 +410,9 @@ export const zh: Messages = {
     "点击通道以选择。第一个选中的通道（编号最小）为主通道。联动的通道保留各自的名称和路由。",
   "matrix.title": "路由矩阵",
   "matrix.cell": "{input} 到 {output}",
+  "matrix.hint":
+    "将输入拖到输出上即可连接（也可先点击其中一个，再点击另一个）。要断开，请点击连线，再点击 ✕。",
+  "matrix.disconnect": "断开 {cell}",
   "aio.shown": "显示的设置",
   "aio.linked_with": "🔗 与 {names} 联动",
   "aio.not_linked": "未联动",
