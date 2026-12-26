@@ -100,9 +100,9 @@
     <dd>Meter refresh rate, display options, who is connected, the device (see <em>Settings</em>).</dd>
     <dt>❓ Help</dt>
     <dd>This page.</dd>
-    <dt>⋯ More › Too loud</dt>
+    <dt>⋯ More › DJ light</dt>
     <dd>
-      One big indicator for whoever sets the volume. It lights when at least one output's
+      One big indicator, <em>TOO LOUD</em>, for whoever sets the volume. It lights when at least one output's
       compressor or limiter is acting, and says which. Flashing now and then is fine; if it
       stays lit, turn the volume down. Its brightness is set at the bottom.
     </dd>
@@ -409,7 +409,7 @@
   <ul>
     <li>Store your setup in a preset once it sounds right; keep a spare preset to experiment on.</li>
     <li>Turn the volume down before big changes to filters, EQ or routing.</li>
-    <li>Watch the Too loud tab or the LIM lights: a limiter that stays lit means turn it down.</li>
+    <li>Watch the DJ light tab or the LIM lights: a limiter that stays lit means turn it down.</li>
     <li>Lock the screen of a device you leave unattended, or take control while you tune.</li>
   </ul>
 </section>

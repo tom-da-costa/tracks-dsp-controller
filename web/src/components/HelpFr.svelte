@@ -117,9 +117,9 @@
     </dd>
     <dt>❓ Aide</dt>
     <dd>Cette page.</dd>
-    <dt>⋯ Plus › Trop fort</dt>
+    <dt>⋯ Plus › Témoin DJ</dt>
     <dd>
-      Un grand voyant pour la personne qui règle le volume. Il s'allume dès qu'au moins un
+      Un grand voyant, <em>TROP FORT</em>, pour la personne qui règle le volume. Il s'allume dès qu'au moins un
       compresseur ou un limiteur de sortie agit, et indique lesquels. Qu'il clignote de temps
       en temps, ça va ; s'il reste allumé, baissez le volume. Sa luminosité se règle en bas.
     </dd>
@@ -451,7 +451,7 @@
     </li>
     <li>Baissez le volume avant de gros changements de filtres, d'EQ ou de routage.</li>
     <li>
-      Surveillez l'onglet Trop fort ou les voyants LIM : un limiteur qui reste allumé veut dire
+      Surveillez l'onglet Témoin DJ ou les voyants LIM : un limiteur qui reste allumé veut dire
       qu'il faut baisser.
     </li>
     <li>

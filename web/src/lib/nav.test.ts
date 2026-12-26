@@ -43,7 +43,7 @@ describe("navigation", () => {
     }
   });
 
-  it("Too loud and Limiter calc are sub-tabs of …, their old addresses included", async () => {
+  it("DJ light and Limiter calc are sub-tabs of …, their old addresses included", async () => {
     for (const key of ["loud", "limiter"]) {
       const nav = await load(`#more/${key}`);
       expect([nav.tab, nav.tool]).toEqual(["more", key]);

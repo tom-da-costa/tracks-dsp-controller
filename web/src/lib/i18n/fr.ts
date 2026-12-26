@@ -21,7 +21,7 @@ export const fr: Messages = {
   "tab.params": "Paramètres",
   "tab.channels": "Voies",
   "tab.aio": "Tout-en-un",
-  "tab.loud": "Trop fort",
+  "tab.loud": "Témoin DJ",
   "tab.limiter": "Calcul limiteur",
   "tab.presets": "Presets",
   "tab.settings": "Réglages",
@@ -431,7 +431,7 @@ export const fr: Messages = {
   "aio.edit_links": "Modifier les liens",
   "aio.pick": "Choisissez les réglages à afficher avec le bouton en haut à droite.",
 
-  // --- Too loud --------------------------------------------------------------------------------------
+  // --- DJ light --------------------------------------------------------------------------------------
   "loud.title": "TROP FORT",
   "loud.compressor": "Compresseur : {names}",
   "loud.no_compressor": "Aucun compresseur n'agit",

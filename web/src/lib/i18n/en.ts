@@ -32,7 +32,7 @@ export const en = {
   "tab.params": "Params",
   "tab.channels": "Channels",
   "tab.aio": "All-in-one",
-  "tab.loud": "Too loud",
+  "tab.loud": "DJ light",
   "tab.limiter": "Limiter calc",
   "tab.presets": "Presets",
   "tab.settings": "Settings",
@@ -435,7 +435,7 @@ export const en = {
   "aio.edit_links": "Edit links",
   "aio.pick": "Pick the settings to show with the button at the top right.",
 
-  // --- Too loud --------------------------------------------------------------------------------------
+  // --- DJ light --------------------------------------------------------------------------------------
   "loud.title": "TOO LOUD",
   "loud.compressor": "Compressor: {names}",
   "loud.no_compressor": "No compressor acting",

@@ -24,8 +24,8 @@
     gate: "M3 3v18h18M6 17.5h6V11l7-7",
     // sliders side by side
     geq: "M5 4v16M12 4v16M19 4v16M3 9h4M10 15h4M17 7h4",
-    // a loudspeaker and an exclamation mark
-    loud: "M3 9h4l6-4v14l-6-4H3zM18.5 7v6M18.5 17v.01",
+    // a warning beacon
+    loud: "M7 17v-4a5 5 0 0 1 10 0v4M4 17h16v4H4zM12 2v2M4 5l1.5 1.5M20 5l-1.5 1.5",
     // a calculator
     limiter: "M6 3h12v18H6zM9 7h6M9 12v.01M12 12v.01M15 12v.01M9 16v.01M12 16v.01M15 16v.01",
   };

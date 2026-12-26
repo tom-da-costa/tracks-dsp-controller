@@ -21,7 +21,7 @@ export const de: Messages = {
   "tab.params": "Parameter",
   "tab.channels": "Kanäle",
   "tab.aio": "Gesamtansicht",
-  "tab.loud": "Zu laut",
+  "tab.loud": "DJ-Licht",
   "tab.limiter": "Limiter-Rechner",
   "tab.presets": "Presets",
   "tab.settings": "Einstellungen",
@@ -430,7 +430,7 @@ export const de: Messages = {
   "aio.edit_links": "Verlinkungen bearbeiten",
   "aio.pick": "Die anzuzeigenden Einstellungen mit der Taste oben rechts wählen.",
 
-  // --- Too loud --------------------------------------------------------------------------------------
+  // --- DJ light --------------------------------------------------------------------------------------
   "loud.title": "ZU LAUT",
   "loud.compressor": "Kompressor: {names}",
   "loud.no_compressor": "Kein Kompressor greift",

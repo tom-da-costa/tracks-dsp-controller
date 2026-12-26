@@ -1,6 +1,6 @@
 <script lang="ts">
   import { t } from "../lib/i18n/index.svelte";
-  // "Too loud" tab: one indicator that fills the screen, for whoever sets the volume. It lights
+  // "DJ light" tab: one indicator that fills the screen, for whoever sets the volume. It lights
   // in the compressor's colour when at least one output's compressor or limiter acts (a single
   // colour, so that it does not flash between two), and stays grey otherwise. The outputs
   // concerned are listed with their names. How bright it lights is set at the bottom (from

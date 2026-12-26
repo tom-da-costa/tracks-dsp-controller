@@ -304,7 +304,7 @@ Other commands, for diagnostics (`tracks-dsp-controller <command> --help` for th
   picks the channels shown (all, inputs, outputs or any set), the width of the strips (Live,
   Params) and the settings shown (All-in-one). The choices are remembered in the browser; Live
   and Params share theirs.
-- **…** tab (*More*): **Too loud** and **Limiter calc**, as sub-tabs. Too loud is one indicator that
+- **…** tab (*More*): **DJ light** and **Limiter calc**, as sub-tabs. DJ light is one indicator, *TOO LOUD*, that
   fills the screen, for whoever sets the volume. It lights in the compressor's colour when at least
   one output's compressor or limiter acts (and names those outputs), and stays grey otherwise; its
   brightness is adjustable (per browser). Flashing now and then is fine; if it stays lit, turn the

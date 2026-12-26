@@ -21,7 +21,7 @@ export const zh: Messages = {
   "tab.params": "参数",
   "tab.channels": "通道",
   "tab.aio": "总览",
-  "tab.loud": "过响",
+  "tab.loud": "DJ 指示灯",
   "tab.limiter": "限幅计算",
   "tab.presets": "预设",
   "tab.settings": "设置",
@@ -417,7 +417,7 @@ export const zh: Messages = {
   "aio.edit_links": "编辑联动",
   "aio.pick": "请用右上角的按钮选择要显示的设置。",
 
-  // --- Too loud --------------------------------------------------------------------------------------
+  // --- DJ light --------------------------------------------------------------------------------------
   "loud.title": "过响",
   "loud.compressor": "压缩器：{names}",
   "loud.no_compressor": "没有压缩器在作用",

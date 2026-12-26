@@ -115,9 +115,9 @@
     </dd>
     <dt>❓ Hilfe</dt>
     <dd>Diese Seite.</dd>
-    <dt>⋯ Mehr › Zu laut</dt>
+    <dt>⋯ Mehr › DJ-Licht</dt>
     <dd>
-      Eine große Anzeige für die Person, die die Lautstärke regelt. Sie leuchtet, sobald
+      Eine große Anzeige, <em>ZU LAUT</em>, für die Person, die die Lautstärke regelt. Sie leuchtet, sobald
       mindestens ein Kompressor oder Limiter eines Ausgangs arbeitet, und nennt welche.
       Gelegentliches Aufblinken ist in Ordnung; bleibt sie an, die Lautstärke senken. Die
       Helligkeit wird unten eingestellt.
@@ -452,7 +452,7 @@
     </li>
     <li>Senken Sie die Lautstärke vor größeren Änderungen an Filtern, EQ oder Routing.</li>
     <li>
-      Achten Sie auf den Tab Zu laut oder die LIM-Anzeigen: Ein Limiter, der dauerhaft
+      Achten Sie auf den Tab DJ-Licht oder die LIM-Anzeigen: Ein Limiter, der dauerhaft
       leuchtet, heißt leiser machen.
     </li>
     <li>
