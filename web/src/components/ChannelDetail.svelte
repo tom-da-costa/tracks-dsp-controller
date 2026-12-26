@@ -111,7 +111,7 @@
       <CrossoverSection {channel} {path} />
       {#if input}
         <DynamicsSection kind="gate" {path} values={{ ...input.gate }} />
-        <GeqSection channel={input} {path} />
+        <GeqSection channel={input} {path} startOpen={false} />
       {/if}
     </div>
     {#if output}
