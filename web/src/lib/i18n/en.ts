@@ -329,7 +329,6 @@ export const en = {
   "meter.level_dbu": "Level in dBu",
   "meter.comp_threshold": "Compressor threshold {db} dBu",
   "meter.limit_threshold": "Limiter threshold {db} dBu",
-  "params.setting": "Setting",
 
   // --- controls ---------------------------------------------------------------------------------------
   "field.down": "{label} down (hold to repeat)",

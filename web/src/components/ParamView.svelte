@@ -1,15 +1,14 @@
 <script lang="ts">
   import { t } from "../lib/i18n/index.svelte";
-  // "Params" tab: one sub-tab per setting, each showing that setting on the channels picked with
-  // the button beside them (one choice for every setting, the same as Live's, remembered in
-  // this browser). Link and Matrix have tabs of their own.
+  // "Params" tab: one setting, picked in the sub-tabs of the rail (App.svelte), on the channels
+  // picked with the button at the top right (one choice for every setting, the same as Live's,
+  // remembered in this browser). Link and Matrix have tabs of their own.
   import { app } from "../lib/app.svelte";
   import { links } from "../lib/links.svelte";
   import { nav, PARAM_SCOPE, PARAM_TABS } from "../lib/nav.svelte";
   import { ChannelSelection } from "../lib/selection.svelte";
   import { stripWidth } from "../lib/stripwidth.svelte";
   import ChannelPicker from "./ChannelPicker.svelte";
-  import ChipBar from "./ChipBar.svelte";
   import DelayTimeline from "./DelayTimeline.svelte";
   import Mixer from "./Mixer.svelte";
   import ParamBlock from "./ParamBlock.svelte";
@@ -23,6 +22,7 @@
   // The same choice as Live's.
   const selection = new ChannelSelection("dsp408.live.hidden");
   const scope = $derived(PARAM_SCOPE[nav.param]);
+  const heading = $derived(PARAM_TABS.find(([key]) => key === nav.param)![1]);
   /** The setting exists on one side only (compressor on outputs, gate on inputs…). */
   const side = $derived(scope === "all" ? undefined : scope);
   const paths = $derived(selection.shown.filter((p) => !side || p.startsWith(`${side}.`)));
@@ -33,14 +33,7 @@
 </script>
 
 <div class="bar">
-  <div class="tabs">
-    <ChipBar
-      items={PARAM_TABS.map(([key, label]) => ({ key, label: t(label) }))}
-      selected={nav.param}
-      onselect={(k) => nav.selectParam(k as typeof nav.param)}
-      label={t("params.setting")}
-    />
-  </div>
+  <h2>{t(heading)}</h2>
   <ChannelPicker
     {selection}
     {side}
@@ -81,16 +74,20 @@
 {/if}
 
 <style>
-  /* The settings (46 px: the strip views take the rest of the page), then the picker's button. */
+  /* The setting's name, then the picker's button: 46 px with the margin (the strip views take
+     the rest of the page). */
   .bar {
     position: relative; /* the picker's panel opens under it */
     display: flex;
-    align-items: flex-start;
+    align-items: center;
     gap: 8px;
+    height: 36px;
+    margin-bottom: 10px;
   }
-  .tabs {
+  .bar h2 {
     flex: 1;
     min-width: 0;
+    margin: 0;
   }
   .graphs {
     /* one graph per row, the whole width (never wider than the page) */

@@ -323,7 +323,6 @@ export const de: Messages = {
   "meter.level_dbu": "Pegel in dBu",
   "meter.comp_threshold": "Kompressor-Schwelle {db} dBu",
   "meter.limit_threshold": "Limiter-Schwelle {db} dBu",
-  "params.setting": "Einstellung",
 
   // --- controls ---------------------------------------------------------------------------------------
   "field.down": "{label} verringern (halten zum Wiederholen)",

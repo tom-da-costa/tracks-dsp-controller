@@ -75,7 +75,7 @@
     <dd>The routing: inputs on the left, outputs on the right, joined by cables.</dd>
     <dt>🎚 Params</dt>
     <dd>
-      One setting at a time, on all the channels you pick: Gain, Delay, EQ, Filters, Comp,
+      One setting at a time, on all the channels you pick. Its sub-tabs open under it in the tab bar: Gain, Delay, EQ, Filters, Comp,
       Limit, Gate and GEQ. Most are shown as one strip per channel, side by side, to compare and
       adjust them together. Delay shows every channel on one time axis (see <em>Delay</em>). EQ
       shows one frequency graph per channel with its band list.

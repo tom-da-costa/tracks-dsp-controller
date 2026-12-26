@@ -321,7 +321,6 @@ export const ru: Messages = {
   "meter.level_dbu": "Уровень в dBu",
   "meter.comp_threshold": "Порог компрессора {db} dBu",
   "meter.limit_threshold": "Порог лимитера {db} dBu",
-  "params.setting": "Параметр",
 
   // --- controls ---------------------------------------------------------------------------------------
   "field.down": "{label}: уменьшить (удерживайте для повтора)",

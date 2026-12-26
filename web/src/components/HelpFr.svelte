@@ -88,7 +88,7 @@
     <dd>Le routage : les entrées à gauche, les sorties à droite, reliées par des câbles.</dd>
     <dt>🎚 Paramètres</dt>
     <dd>
-      Un réglage à la fois, sur toutes les voies choisies : Gain, Délai, EQ, Filtres, Comp,
+      Un réglage à la fois, sur toutes les voies choisies. Ses sous-onglets s'ouvrent en dessous, dans la barre d'onglets : Gain, Délai, EQ, Filtres, Comp,
       Limiteur, Gate et GEQ. La plupart s'affichent en une tranche par voie, côte à côte, pour les
       comparer et les régler ensemble. Délai montre toutes les voies sur un même axe de temps
       (voir <em>Délai</em>). EQ affiche un graphique de fréquence par voie avec la

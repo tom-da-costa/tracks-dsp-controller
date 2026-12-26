@@ -313,7 +313,6 @@ export const zh: Messages = {
   "meter.level_dbu": "电平（dBu）",
   "meter.comp_threshold": "压缩器阈值 {db} dBu",
   "meter.limit_threshold": "限幅器阈值 {db} dBu",
-  "params.setting": "设置项",
 
   // --- controls ---------------------------------------------------------------------------------------
   "field.down": "{label} 减小（按住可连续）",

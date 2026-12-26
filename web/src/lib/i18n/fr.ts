@@ -324,7 +324,6 @@ export const fr: Messages = {
   "meter.level_dbu": "Niveau en dBu",
   "meter.comp_threshold": "Seuil du compresseur {db} dBu",
   "meter.limit_threshold": "Seuil du limiteur {db} dBu",
-  "params.setting": "Réglage",
 
   // --- controls ---------------------------------------------------------------------------------------
   "field.down": "{label} moins (maintenir pour répéter)",

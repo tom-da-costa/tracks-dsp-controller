@@ -58,7 +58,7 @@
   /* Short screen (a phone in landscape): the strips are tighter (LiveStrip, Strip, Fader). */
   @media (max-height: 499px) {
     .live {
-      min-height: 300px;
+      min-height: 274px;
     }
   }
 </style>

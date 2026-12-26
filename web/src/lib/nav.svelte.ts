@@ -39,7 +39,7 @@ export const PARAMS = [
 ] as const satisfies readonly (readonly [string, TextKey])[];
 export type Param = (typeof PARAMS)[number][0];
 
-/** The sub-tabs of "Params": every setting but Matrix and Link, which have their own tabs. */
+/** The sub-tabs of "Params", in the rail: every setting but Matrix and Link, which have their own tabs. */
 export type ParamTab = Exclude<Param, "matrix" | "link">;
 type ParamTabEntry = Extract<(typeof PARAMS)[number], readonly [ParamTab, string]>;
 export const PARAM_TABS = PARAMS.filter(

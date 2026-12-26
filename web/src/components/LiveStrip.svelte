@@ -1,7 +1,8 @@
 <script lang="ts">
   import { t } from "../lib/i18n/index.svelte";
-  // One channel of the Live view: a summary of its settings (LiveSummary), big CLIP / CMP / LIM indicators, a graduated meter with the
-  // dynamics thresholds, the gain fader with − / +, SIG (signal present) and MUTE.
+  // One channel of the Live view: a summary of its settings
+  // (LiveSummary), CLIP / CMP / LIM indicators, a graduated meter with the dynamics thresholds and
+  // SIG (signal present) under it, the gain fader with − / +, and MUTE.
   import { app } from "../lib/app.svelte";
   import { links } from "../lib/links.svelte";
   import { COMP_COLOR, LIMIT_COLOR } from "../lib/scale";
@@ -76,14 +77,18 @@
     </div>
 
     <div class="body">
-      <BigMeter
-        {level}
-        {clip}
-        {comp}
-        {limit}
-        compThreshold={output && output.compressor.ratio > 0 ? output.compressor.threshold_db : null}
-        limitThreshold={output ? output.limiter.threshold_db : null}
-      />
+      <div class="vu">
+        <BigMeter
+          {level}
+          {clip}
+          {comp}
+          {limit}
+          compThreshold={output && output.compressor.ratio > 0 ? output.compressor.threshold_db : null}
+          limitThreshold={output ? output.limiter.threshold_db : null}
+        />
+        <!-- Is anything coming in / going out? Level with the fader's −. -->
+        <span class="led sig" class:on={sig.lit} style:--c={SIGNAL_COLOR} title={t("meter.signal")}>SIG</span>
+      </div>
       <Fader
         value={channel.gain_db}
         label={links.name(path)}
@@ -91,9 +96,6 @@
         onchange={(db) => app.set(`${path}.gain_db`, db)}
       />
     </div>
-
-    <!-- SIG between the meter and MUTE: is anything coming in / going out? -->
-    <span class="led sig" class:on={sig.lit} style:--c={SIGNAL_COLOR} title={t("meter.signal")}>SIG</span>
 
     <button
       class="mute"
@@ -179,6 +181,18 @@
     justify-content: center;
     gap: 6px;
   }
+  .vu {
+    display: grid;
+    grid-template-rows: minmax(0, 1fr) auto;
+    gap: 8px;
+  }
+  /* As wide as one of an output's three indicators, centred on the meter's bar, and centred on
+     the fader's − (Fader `.step`: 32 px high, 28 px on a short screen). */
+  .sig {
+    justify-self: end;
+    width: 36px;
+    margin: 0 4px 1px 0;
+  }
   .mute {
     min-height: 52px;
     font-weight: 800;
@@ -196,6 +210,10 @@
     }
     .body {
       gap: 2px;
+    }
+    .sig {
+      width: 100%;
+      margin-right: 0;
     }
   }
   .mute.on {
@@ -216,6 +234,12 @@
     }
     .led {
       height: 22px;
+    }
+    .vu {
+      gap: 5px;
+    }
+    .sig {
+      margin-bottom: 3px;
     }
     .mute {
       min-height: 36px;

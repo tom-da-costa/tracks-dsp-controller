@@ -20,7 +20,7 @@
   import { app } from "./lib/app.svelte";
   import { browserFullscreenMode } from "./lib/fullscreen";
   import { t } from "./lib/i18n/index.svelte";
-  import { nav, TABS, type Tab } from "./lib/nav.svelte";
+  import { nav, PARAM_TABS, TABS, type ParamTab, type Tab } from "./lib/nav.svelte";
 
   // The tab rail is always on the left; expanded it shows the labels (remembered per browser).
   const RAIL_KEY = "dsp408.rail.expanded";
@@ -68,7 +68,20 @@
 
   function select(tab: Tab) {
     nav.select(tab);
+    if (tab !== "params") foldOnPhone(); // Params: its sub-tabs open, to pick one
+  }
+
+  function selectParam(param: ParamTab) {
+    nav.selectParam(param);
     foldOnPhone();
+  }
+
+  // Keeps the sub-tabs, then the one selected, in sight in the rail (it scrolls on a short screen).
+  function reveal(node: HTMLElement) {
+    node.scrollIntoView({ block: "nearest" });
+    $effect(() => {
+      node.querySelector(`[data-param="${nav.param}"]`)?.scrollIntoView({ block: "nearest" });
+    });
   }
 
   onMount(() => {
@@ -119,6 +132,20 @@
           <span class="icon" aria-hidden="true">{icon}</span>
           <span class="text">{text}</span>
         </button>
+        {#if key === "params" && nav.tab === "params"}
+          <div class="subs" role="group" aria-label={text} {@attach reveal}>
+            {#each PARAM_TABS as [param, paramKey] (param)}
+              <button
+                data-param={param}
+                class:selected={nav.param === param}
+                onclick={() => selectParam(param)}
+                aria-current={nav.param === param}
+                disabled={app.screenLocked && nav.param !== param}
+                title={t(paramKey)}>{t(paramKey)}</button
+              >
+            {/each}
+          </div>
+        {/if}
       {/each}
       <RailLock {expanded} onpick={foldOnPhone} />
       {#if fullscreenMode !== "none"}
@@ -234,6 +261,47 @@
   nav button.selected {
     color: var(--accent);
     background: var(--panel-2);
+  }
+  /* Sub-tabs of Params: their names also show in the folded rail. */
+  .subs {
+    display: grid;
+    gap: 2px;
+    margin: 0 2px 6px;
+  }
+  .subs button {
+    display: block;
+    min-height: 40px;
+    min-width: 0;
+    margin: 0;
+    padding: 0 1px;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    font-size: 0.72rem;
+    text-align: center;
+  }
+  .expanded .subs {
+    margin: 0 6px 6px 22px;
+    padding-left: 8px;
+    border-left: 1px solid var(--line);
+  }
+  .expanded .subs button {
+    padding: 0 10px;
+    font-size: 0.9rem;
+    text-align: left;
+  }
+  /* Russian names are longer: smaller, to be read whole in the folded rail. */
+  :global(html[lang="ru"]) .layout:not(.expanded) .subs button {
+    font-size: 0.55rem;
+    letter-spacing: -0.04em;
+  }
+  /* Mouse: tighter, so that the sub-tabs fit with the tabs on a usual screen. */
+  @media (hover: hover) and (pointer: fine) {
+    nav > button {
+      min-height: 44px;
+    }
+    .subs button {
+      min-height: 32px;
+    }
   }
   nav .fold {
     min-height: 44px;

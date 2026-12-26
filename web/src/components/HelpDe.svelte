@@ -88,7 +88,7 @@
     <dd>Das Routing: Eingänge links, Ausgänge rechts, mit Kabeln verbunden.</dd>
     <dt>🎚 Parameter</dt>
     <dd>
-      Eine Einstellung nach der anderen, auf allen gewählten Kanälen: Gain, Delay, EQ, Filter,
+      Eine Einstellung nach der anderen, auf allen gewählten Kanälen. Die Unter-Tabs öffnen sich darunter in der Tab-Leiste: Gain, Delay, EQ, Filter,
       Comp, Limiter, Gate und GEQ. Die meisten erscheinen als ein Kanalzug pro Kanal nebeneinander,
       um sie zu vergleichen und gemeinsam einzustellen. Delay zeigt alle Kanäle auf einer
       gemeinsamen Zeitachse (siehe <em>Delay</em>). EQ zeigt pro Kanal einen Frequenzgang mit
