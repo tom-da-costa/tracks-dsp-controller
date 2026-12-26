@@ -12,14 +12,16 @@
     title: string;
     /** Parameter kind (registry name) used for the verification badge. */
     kind?: string;
+    /** Unfolded until the user folds it (default), or the reverse. */
+    startOpen?: boolean;
     actions?: Snippet;
     children: Snippet;
   }
 
-  let { id, title, kind, actions, children }: Props = $props();
+  let { id, title, kind, startOpen = true, actions, children }: Props = $props();
 
   const bare = inStrip();
-  const open = $derived(nav.isOpen(id));
+  const open = $derived(nav.isOpen(id, startOpen));
   const unverified = $derived(kind !== undefined && !app.verified(kind));
   const blocked = $derived(unverified && !app.hello?.experimental);
 </script>
@@ -45,7 +47,7 @@
 {:else}
 <section class="card">
   <header>
-    <button class="title" onclick={() => nav.toggle(id)} aria-expanded={open}>
+    <button class="title" onclick={() => nav.toggle(id, startOpen)} aria-expanded={open}>
       <span class="chevron" class:open aria-hidden="true">›</span>{title}
     </button>
     {@render badge()}

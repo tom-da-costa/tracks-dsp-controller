@@ -303,10 +303,11 @@
     display: flex;
     justify-content: center;
   }
-  /* wide containers: slider on the same row */
+  /* wide containers: slider on the same row. The labels share a width so that the sliders of a
+     card line up; a field on its own can set --label-w. */
   @container (min-width: 460px) {
     .field:not(.noslider) {
-      grid-template-columns: 120px 1fr 40px minmax(84px, auto) 40px;
+      grid-template-columns: var(--label-w, 120px) 1fr 40px minmax(84px, auto) 40px;
       grid-template-areas: "label slide minus value plus" ". after after after after";
     }
   }

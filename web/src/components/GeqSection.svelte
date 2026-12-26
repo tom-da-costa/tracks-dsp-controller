@@ -12,9 +12,10 @@
     path: string;
     id?: string;
     title?: string;
+    startOpen?: boolean;
   }
 
-  let { channel, path, id = "geq", title }: Props = $props();
+  let { channel, path, id = "geq", title, startOpen = true }: Props = $props();
 
   let selected = $state(17); // 1 kHz
   let confirmFlat = $state(false);
@@ -37,7 +38,7 @@
   }
 </script>
 
-<Section {id} title={title ?? t("geq.title")} kind="geq">
+<Section {id} title={title ?? t("geq.title")} kind="geq" {startOpen}>
   {#snippet actions()}
     {#if confirmFlat}
       <button class="small danger" onclick={resetFlat}>{t("geq.reset")}</button>

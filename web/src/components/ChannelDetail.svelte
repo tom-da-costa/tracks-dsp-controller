@@ -67,20 +67,33 @@
     {/if}
 
     <LevelHistory {path} />
+    <Section id="channel" title={t("channel.channel")}>
+      <ChannelMain {channel} {path}>
+        {#snippet names()}
+          {#if merged}
+            <div class="names">
+              {#each members as member, i (member)}
+                {@const memberChannel = channelAt(member)}
+                {#if memberChannel}
+                  <NameEditor
+                    channel={memberChannel}
+                    path={member}
+                    label={slotLabel(member)}
+                    hint={i === members.length - 1}
+                  />
+                {/if}
+              {/each}
+            </div>
+          {:else}
+            <NameEditor {channel} {path} />
+          {/if}
+        {/snippet}
+      </ChannelMain>
+    </Section>
     <ResponseGraph {path} />
+    <PeqSection {channel} {path} horizontal />
 
     <div class="sections">
-      <Section id="channel" title={t("channel.channel")}>
-        <ChannelMain {channel} {path} rename={!merged} />
-        {#if merged}
-          {#each members as member (member)}
-            {@const memberChannel = channelAt(member)}
-            {#if memberChannel}
-              <NameEditor channel={memberChannel} path={member} label={slotLabel(member)} />
-            {/if}
-          {/each}
-        {/if}
-      </Section>
       <DelaySection {channel} {path} />
       {#if output}
         {#each members as member (member)}
@@ -96,16 +109,19 @@
         {/each}
       {/if}
       <CrossoverSection {channel} {path} />
-      <PeqSection {channel} {path} />
-      {#if output}
-        <DynamicsSection kind="compressor" {path} values={{ ...output.compressor }} {output} reduction={comp} />
-        <DynamicsSection kind="limiter" {path} values={{ ...output.limiter }} {output} reduction={limit} />
-      {/if}
       {#if input}
         <DynamicsSection kind="gate" {path} values={{ ...input.gate }} />
-        <GeqSection channel={input} {path} />
+        <GeqSection channel={input} {path} startOpen={false} />
       {/if}
     </div>
+    {#if output}
+      <div class="dynamics">
+        <div class="pair">
+          <DynamicsSection kind="compressor" {path} values={{ ...output.compressor }} {output} reduction={comp} />
+          <DynamicsSection kind="limiter" {path} values={{ ...output.limiter }} {output} reduction={limit} />
+        </div>
+      </div>
+    {/if}
   </div>
 {/if}
 
@@ -144,5 +160,22 @@
   .sections {
     columns: 2 420px;
     column-gap: 10px;
+  }
+  /* Compressor and limiter side by side, on the same width as the two columns above. */
+  .dynamics {
+    container-type: inline-size;
+  }
+  @container (min-width: 850px) {
+    .pair {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      column-gap: 10px;
+      align-items: start;
+      margin-top: 10px; /* the margin of the cards above ends with their column */
+    }
+  }
+  .names {
+    display: grid;
+    gap: 6px;
   }
 </style>

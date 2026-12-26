@@ -55,4 +55,12 @@ describe("navigation", () => {
       expect(replaced.at(-1)).toBe(`#more/${key}`);
     }
   });
+
+  it("folds and unfolds a section from its starting state", async () => {
+    const nav = await load("#channels/inputs.0");
+    expect([nav.isOpen("peq"), nav.isOpen("geq", false)]).toEqual([true, false]);
+    nav.toggle("peq");
+    nav.toggle("geq", false);
+    expect([nav.isOpen("peq"), nav.isOpen("geq", false)]).toEqual([false, true]);
+  });
 });
