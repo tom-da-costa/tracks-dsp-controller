@@ -91,6 +91,7 @@
       </ChannelMain>
     </Section>
     <ResponseGraph {path} />
+    <PeqSection {channel} {path} horizontal />
 
     <div class="sections">
       <DelaySection {channel} {path} />
@@ -108,7 +109,6 @@
         {/each}
       {/if}
       <CrossoverSection {channel} {path} />
-      <div class="full"><PeqSection {channel} {path} horizontal /></div>
       {#if output}
         <DynamicsSection kind="compressor" {path} values={{ ...output.compressor }} {output} reduction={comp} />
         <DynamicsSection kind="limiter" {path} values={{ ...output.limiter }} {output} reduction={limit} />
@@ -156,18 +156,6 @@
   .sections {
     columns: 2 420px;
     column-gap: 10px;
-  }
-  .full {
-    column-span: all;
-    container-type: inline-size;
-  }
-  /* On two columns, the margin of the cards above ends with their column. */
-  @container (min-width: 850px) {
-    .full::before {
-      content: "";
-      display: block;
-      height: 10px;
-    }
   }
   .names {
     display: grid;
