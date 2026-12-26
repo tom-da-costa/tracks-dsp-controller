@@ -46,10 +46,9 @@
 {/if}
 
 <style>
-  /* The page minus the setting row above (as in ParamStrips). Below the minimum height (a
-     strip with its fader at its minimum height), the page scrolls. */
+  /* Below the minimum height (a strip with its fader at its minimum height), the page scrolls. */
   .view {
-    height: calc(100% - 46px);
+    height: 100%;
     min-height: 438px;
     display: flex;
     flex-direction: column;

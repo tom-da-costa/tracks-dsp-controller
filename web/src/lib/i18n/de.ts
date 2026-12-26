@@ -18,8 +18,6 @@ export const de: Messages = {
 
   // --- tabs and settings (nav) ----------------------------------------------------------------
   "tab.live": "Live",
-  "tab.link": "Link",
-  "tab.matrix": "Matrix",
   "tab.params": "Parameter",
   "tab.channels": "Kanäle",
   "tab.aio": "Gesamtansicht",
@@ -37,7 +35,7 @@ export const de: Messages = {
   "param.limit": "Limiter",
   "param.gate": "Gate",
   "param.geq": "GEQ",
-  "param.matrix": "Matrix",
+  "param.matrix": "Routing",
   "param.link": "Link",
 
   // --- app frame --------------------------------------------------------------------------------
@@ -165,7 +163,7 @@ export const de: Messages = {
   "settings.display": "Anzeige",
   "settings.merge": "Verlinkte Kanäle zusammenfassen",
   "settings.merge_help":
-    "Verlinkte Kanäle erscheinen als einer (z. B. „Out 1+5“) in allen Ansichten außer den Tabs Matrix und Link: eine Änderung gilt für alle, wie beim DSP. Namen und Routing bleiben pro Kanal; die Anzeigen zeigen den lautesten. Nur dieser Browser.",
+    "Verlinkte Kanäle erscheinen als einer (z. B. „Out 1+5“) in allen Ansichten außer Link und Routing: eine Änderung gilt für alle, wie beim DSP. Namen und Routing bleiben pro Kanal; die Anzeigen zeigen den lautesten. Nur dieser Browser.",
   "settings.signal": "Signalanzeige (SIG) über",
   "settings.signal_help":
     "SIG leuchtet, solange der Pegel eines Kanals darüber liegt (standardmäßig {db} dBu; ein unbelegter Eingang zeigt etwa −86 dBu). Nur dieser Browser.",
@@ -278,7 +276,7 @@ export const de: Messages = {
   "change.field.delay_ms": "Delay",
   "change.field.name": "Name",
   "change.field.peq_bypass": "PEQ-Bypass",
-  "change.field.matrix": "Matrix",
+  "change.field.matrix": "Routing",
   "change.field.linked": "Link",
   "change.field.crosspoints_db": "Matrix-Pegel",
   "change.part.gate": "Gate",
@@ -429,7 +427,6 @@ export const de: Messages = {
   "aio.linked_with": "🔗 Verlinkt mit {names}",
   "aio.not_linked": "Nicht verlinkt",
   "aio.edit_links": "Verlinkungen bearbeiten",
-  "aio.matrix_slot": "Matrix · {slot}",
   "aio.pick": "Die anzuzeigenden Einstellungen mit der Taste oben rechts wählen.",
 
   // --- Too loud --------------------------------------------------------------------------------------

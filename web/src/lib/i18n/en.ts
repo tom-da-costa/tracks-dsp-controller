@@ -29,8 +29,6 @@ export const en = {
 
   // --- tabs and settings (nav) ----------------------------------------------------------------
   "tab.live": "Live",
-  "tab.link": "Link",
-  "tab.matrix": "Matrix",
   "tab.params": "Params",
   "tab.channels": "Channels",
   "tab.aio": "All-in-one",
@@ -48,7 +46,7 @@ export const en = {
   "param.limit": "Limit",
   "param.gate": "Gate",
   "param.geq": "GEQ",
-  "param.matrix": "Matrix",
+  "param.matrix": "Routing",
   "param.link": "Link",
 
   // --- app frame --------------------------------------------------------------------------------
@@ -173,7 +171,7 @@ export const en = {
   "settings.display": "Display",
   "settings.merge": "Merge linked channels",
   "settings.merge_help":
-    'Linked channels show as one (e.g. "Out 1+5") in every view except the Matrix and Link tabs: a change applies to all of them, as the DSP does. Names and routing stay per channel; meters show the loudest. This browser only.',
+    'Linked channels show as one (e.g. "Out 1+5") in every view except Link and Routing: a change applies to all of them, as the DSP does. Names and routing stay per channel; meters show the loudest. This browser only.',
   "settings.signal": "Signal indicator (SIG) above",
   "settings.signal_help":
     "SIG lights while a channel's level is above this ({db} dBu by default; an unconnected input reads about −86 dBu). This browser only.",
@@ -284,7 +282,7 @@ export const en = {
   "change.field.delay_ms": "Delay",
   "change.field.name": "Name",
   "change.field.peq_bypass": "PEQ bypass",
-  "change.field.matrix": "Matrix",
+  "change.field.matrix": "Routing",
   "change.field.linked": "Link",
   "change.field.crosspoints_db": "Matrix levels",
   "change.part.gate": "Gate",
@@ -434,7 +432,6 @@ export const en = {
   "aio.linked_with": "🔗 Linked with {names}",
   "aio.not_linked": "Not linked",
   "aio.edit_links": "Edit links",
-  "aio.matrix_slot": "Matrix · {slot}",
   "aio.pick": "Pick the settings to show with the button at the top right.",
 
   // --- Too loud --------------------------------------------------------------------------------------

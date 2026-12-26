@@ -79,16 +79,12 @@
       <em>L</em>, et un trait blanc de crête), le fader de gain et MUTE. Touchez le nom d'une
       voie pour ouvrir sa page.
     </dd>
-    <dt>🔗 Liens</dt>
-    <dd>
-      Regroupe des voies pour qu'elles bougent ensemble, et permet de les renommer (voir
-      <em>Liens</em> plus bas).
-    </dd>
-    <dt>🔀 Matrice</dt>
-    <dd>Le routage : les entrées à gauche, les sorties à droite, reliées par des câbles.</dd>
     <dt>🎚 Paramètres</dt>
     <dd>
-      Un réglage à la fois, sur toutes les voies choisies. Ses sous-onglets s'ouvrent en dessous, dans la barre d'onglets : Gain, Délai, EQ, Filtres, Comp,
+      Un réglage à la fois ; ses sous-onglets s'ouvrent en dessous, dans la barre d'onglets.
+      <em>Liens</em> regroupe des voies pour qu'elles bougent ensemble, et permet de les renommer ;
+      <em>Routage</em> relie les entrées, à gauche, aux sorties, à droite, par des câbles (voir
+      les deux plus bas). Les autres montrent les voies choisies : Gain, Délai, EQ, Filtres, Comp,
       Limiteur, Gate et GEQ. La plupart s'affichent en une tranche par voie, côte à côte, pour les
       comparer et les régler ensemble. Délai montre toutes les voies sur un même axe de temps
       (voir <em>Délai</em>). EQ affiche un graphique de fréquence par voie avec la
@@ -107,7 +103,7 @@
     <dt>▥ Tout-en-un</dt>
     <dd>
       Une colonne par voie avec les réglages choisis avec le bouton en haut à droite, dans l'ordre où l'on
-      règle un système : Nom, Lien, Matrice, Filtres, Comp, Limiteur, Gain, EQ, Délai, puis Gate
+      règle un système : Nom, Liens, Routage, Filtres, Comp, Limiteur, Gain, EQ, Délai, puis Gate
       et GEQ (entrées seulement, masqués au départ). Une mini-courbe de
       fréquence (EQ et filtres) est en tête de chaque colonne et <strong>Mute</strong> est sous
       chaque vu-mètre. Pratique sur un ordinateur pour voir tout un système.
@@ -321,7 +317,7 @@
     <dt>Affichage · Fusionner les voies liées</dt>
     <dd>
       Affiche chaque groupe de voies liées comme une seule voie dans toutes les vues (sauf
-      Matrice et Liens). Un changement s'applique à tout le groupe ; les noms et le
+      Liens et Routage). Un changement s'applique à tout le groupe ; les noms et le
       routage restent par voie. Cet appareil uniquement.
     </dd>
     <dt>Affichage · Voyant de signal (SIG)</dt>
@@ -428,7 +424,7 @@
       pour supprimer le bruit de fond d'un micro entre deux phrases. Attack, hold et release
       règlent la vitesse d'ouverture, la durée d'ouverture minimale et la vitesse de fermeture.
     </dd>
-    <dt>Matrice (routage)</dt>
+    <dt>Routage</dt>
     <dd>
       Quelles entrées alimentent chaque sortie. Faites glisser une entrée (à gauche) sur une
       sortie (à droite), ou l'inverse, pour les relier ; toucher l'une puis l'autre fait la même

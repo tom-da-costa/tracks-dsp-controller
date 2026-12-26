@@ -5,7 +5,7 @@
   // on inputs or outputs only). With `width`, the panel also sets the width of the strips (Live
   // and the Params strips share it); `children` go on top of it (All-in-one's settings).
   // The button floats over the top right corner of the view, so that the channels keep the whole
-  // page; with `inline` it stands at the end of a row instead (Params, beside the settings).
+  // page; with `inline` it takes its place in a row instead (Params › Delay, EQ, GEQ).
   // Either way the parent is the positioning box (position: relative) and sets the panel's width.
   import type { Snippet } from "svelte";
   import { app } from "../lib/app.svelte";

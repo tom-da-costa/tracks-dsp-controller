@@ -239,7 +239,7 @@ finds the DSP again when it is plugged back in.
   scale, or auto), not always at the DSP's 680 ms. In auto the
   axis does not move during a drag; a delay beyond the range disables its slider, so that touching
   it cannot shorten the delay by accident. − / + and typed values keep the whole range.
-- **Matrix** (`Matrix.svelte`, geometry in `web/src/lib/patchbay.ts`): a patch bay, drawn from
+- **Routing** (Params › Routing, `Matrix.svelte`, geometry in `web/src/lib/patchbay.ts`): a patch bay, drawn from
   computed positions. A drag or two taps connect; disconnecting takes two steps (the cable, then
   its ✕) because it cuts the sound, or a right or middle click with a mouse. The DSP takes an output's whole mask, so a change made before
   the previous one is confirmed starts from the mask already sent.
@@ -260,7 +260,7 @@ finds the DSP again when it is plugged back in.
   terms (PEQ, HPF, dBu, CLIP, U01) and user data (channel and preset names) are not translated.
   The in-app help (`HelpXx.svelte`) names buttons and tabs as that language's UI does.
 - **Merge linked channels** (Settings, per browser; `web/src/lib/links.svelte.ts`): every view
-  except the Matrix and Link tabs shows a link group as its lowest-numbered member, labelled with
+  except Params › Link and Routing shows a link group as its lowest-numbered member, labelled with
   all members ("Out 1+5", "SubL / SubR"). Writes go to that member and the DSP applies them to
   the group; names and routing, which links do not share, keep one control per member. Meters
   show the loudest member; an indicator is lit if any member's is.

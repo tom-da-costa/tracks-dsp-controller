@@ -69,14 +69,12 @@
       (with markers at the compressor <em>C</em> and limiter <em>L</em> thresholds and a white
       peak line), the gain fader and MUTE. Tap a channel's name to open its page.
     </dd>
-    <dt>🔗 Link</dt>
-    <dd>Groups channels so that they move together, and renames them (see <em>Link</em> below).</dd>
-    <dt>🔀 Matrix</dt>
-    <dd>The routing: inputs on the left, outputs on the right, joined by cables.</dd>
     <dt>🎚 Params</dt>
     <dd>
-      One setting at a time, on all the channels you pick. Its sub-tabs open under it in the tab bar: Gain, Delay, EQ, Filters, Comp,
-      Limit, Gate and GEQ. Most are shown as one strip per channel, side by side, to compare and
+      One setting at a time; its sub-tabs open under it in the tab bar. <em>Link</em> groups
+      channels so that they move together, and renames them; <em>Routing</em> joins the inputs, on
+      the left, to the outputs, on the right, with cables (see both below). The others show the
+      channels you pick: Gain, Delay, EQ, Filters, Comp, Limit, Gate and GEQ. Most are shown as one strip per channel, side by side, to compare and
       adjust them together. Delay shows every channel on one time axis (see <em>Delay</em>). EQ
       shows one frequency graph per channel with its band list.
     </dd>
@@ -91,7 +89,7 @@
     <dt>▥ All-in-one</dt>
     <dd>
       One column per channel with the settings you pick with the button at the top right, in the order a system is
-      set up: Name, Link, Matrix, Filters, Comp, Limit, Gain, EQ, Delay, then Gate and GEQ (inputs
+      set up: Name, Link, Routing, Filters, Comp, Limit, Gain, EQ, Delay, then Gate and GEQ (inputs
       only, hidden at first). A tiny frequency curve (EQ and filters)
       heads each column and <strong>Mute</strong> sits under each meter. Handy on a computer to
       see a whole system.
@@ -289,8 +287,8 @@
     </dd>
     <dt>Display · Merge linked channels</dt>
     <dd>
-      Shows each group of linked channels as one channel in every view (except Matrix
-      and Link). A change applies to the whole group; names and routing stay per channel.
+      Shows each group of linked channels as one channel in every view (except Link
+      and Routing). A change applies to the whole group; names and routing stay per channel.
       This device only.
     </dd>
     <dt>Display · Signal indicator (SIG)</dt>
@@ -389,7 +387,7 @@
       e.g. to cut a microphone's background noise between phrases. Attack, hold and release
       set how fast it opens, how long it stays open, and how fast it closes.
     </dd>
-    <dt>Matrix (routing)</dt>
+    <dt>Routing</dt>
     <dd>
       Which inputs feed each output. Drag an input (left) onto an output (right), or the other way
       round, to connect them; tapping one, then the other does the same. To disconnect, tap the

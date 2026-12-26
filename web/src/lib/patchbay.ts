@@ -1,4 +1,4 @@
-// Geometry of the Matrix tab: inputs in a column on the left, outputs on the right, a cable for
+// Geometry of the routing patch bay (Matrix.svelte): inputs in a column on the left, outputs on the right, a cable for
 // each routing. Positions are computed (not measured), so the cables always meet the boxes.
 
 export interface Box {

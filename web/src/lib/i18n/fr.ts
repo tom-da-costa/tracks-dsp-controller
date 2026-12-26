@@ -18,8 +18,6 @@ export const fr: Messages = {
 
   // --- tabs and settings (nav) ----------------------------------------------------------------
   "tab.live": "Live",
-  "tab.link": "Liens",
-  "tab.matrix": "Matrice",
   "tab.params": "Paramètres",
   "tab.channels": "Voies",
   "tab.aio": "Tout-en-un",
@@ -37,8 +35,8 @@ export const fr: Messages = {
   "param.limit": "Limiteur",
   "param.gate": "Gate",
   "param.geq": "GEQ",
-  "param.matrix": "Matrice",
-  "param.link": "Lien",
+  "param.matrix": "Routage",
+  "param.link": "Liens",
 
   // --- app frame --------------------------------------------------------------------------------
   "app.views": "Vues",
@@ -165,7 +163,7 @@ export const fr: Messages = {
   "settings.display": "Affichage",
   "settings.merge": "Fusionner les voies liées",
   "settings.merge_help":
-    "Les voies liées s'affichent comme une seule (par ex. « Out 1+5 ») dans toutes les vues sauf les onglets Matrice et Liens : une modification s'applique à toutes, comme le fait le DSP. Les noms et le routage restent par voie ; les vumètres montrent la plus forte. Ce navigateur seulement.",
+    "Les voies liées s'affichent comme une seule (par ex. « Out 1+5 ») dans toutes les vues sauf Liens et Routage : une modification s'applique à toutes, comme le fait le DSP. Les noms et le routage restent par voie ; les vumètres montrent la plus forte. Ce navigateur seulement.",
   "settings.signal": "Voyant de signal (SIG) au-dessus de",
   "settings.signal_help":
     "SIG s'allume tant que le niveau d'une voie dépasse ce seuil ({db} dBu par défaut ; une entrée non branchée lit environ −86 dBu). Ce navigateur seulement.",
@@ -279,7 +277,7 @@ export const fr: Messages = {
   "change.field.delay_ms": "Délai",
   "change.field.name": "Nom",
   "change.field.peq_bypass": "Bypass PEQ",
-  "change.field.matrix": "Matrice",
+  "change.field.matrix": "Routage",
   "change.field.linked": "Lien",
   "change.field.crosspoints_db": "Niveaux de la matrice",
   "change.part.gate": "Gate",
@@ -430,7 +428,6 @@ export const fr: Messages = {
   "aio.linked_with": "🔗 Liée avec {names}",
   "aio.not_linked": "Non liée",
   "aio.edit_links": "Modifier les liens",
-  "aio.matrix_slot": "Matrice · {slot}",
   "aio.pick": "Choisissez les réglages à afficher avec le bouton en haut à droite.",
 
   // --- Too loud --------------------------------------------------------------------------------------

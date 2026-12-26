@@ -84,9 +84,9 @@
 </div>
 
 <style>
-  /* The page minus the setting row above: the strips take all the height, like the mixer's. */
+  /* The strips take all the height, like the mixer's. */
   .view {
-    height: calc(100% - 46px);
+    height: 100%;
     min-height: 414px;
     display: flex;
     flex-direction: column;

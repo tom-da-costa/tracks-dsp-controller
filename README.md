@@ -51,7 +51,7 @@ On a phone, in landscape:
   noise gate and 31-band GEQ on inputs, channel names.
 - **Channel links**: linked channels follow each other, as on the DSP. Optionally (Settings ›
   *Merge linked channels*), a link group shows as one channel ("Out 1+5") in every view except
-  the Matrix and Link tabs.
+  Link and Routing.
 - **Channel colours**: one colour per channel, the same in every view; a link group takes the
   colour of its lowest-numbered channel.
 - **Frequency response graph**: on each channel page (filters, PEQ, GEQ), with other channels'
@@ -287,11 +287,10 @@ Other commands, for diagnostics (`tracks-dsp-controller <command> --help` for th
   (signal above a threshold set in Settings, −60 dBu by default), the gain fader with − / + and MUTE. The meters' range
   (−40 to +20 dBu by default) and LED-style segments (continuous by default) are set in
   Settings.
-- **Link** and **Matrix** tabs: channel links (with each channel's name) and the routing, for
-  the whole system at once. The routing is a patch bay: inputs on the left, outputs on the right;
-  drag one onto the other to connect them.
-- **Params** view: one setting on the channels you pick, each in a sub-tab that opens under Params
-  in the tab bar. Gain, filters, compressor,
+- **Params** view: one setting at a time, each in a sub-tab that opens under Params in the tab
+  bar. **Link** (channel links, with each channel's name) and **Routing** cover the whole system
+  at once; the routing is a patch bay: inputs on the left, outputs on the right, drag one onto the
+  other to connect them. The others show the channels you pick: gain, filters, compressor,
   limiter and gate are shown as one strip per channel, with vertical faders; the delays as
   horizontal faders on one time axis that zooms (2 ms … 680 ms, or auto); EQ as one frequency
   response graph per channel, on which the bands are edited. The compressor and the limiter show

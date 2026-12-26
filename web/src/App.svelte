@@ -6,10 +6,8 @@
   import ShutdownScreen from "./components/ShutdownScreen.svelte";
   import Help from "./components/Help.svelte";
   import LimiterCalc from "./components/LimiterCalc.svelte";
-  import LinkEditor from "./components/LinkEditor.svelte";
   import LiveView from "./components/LiveView.svelte";
   import Login from "./components/Login.svelte";
-  import Matrix from "./components/Matrix.svelte";
   import ParamView from "./components/ParamView.svelte";
   import Presets from "./components/Presets.svelte";
   import Settings from "./components/Settings.svelte";
@@ -20,7 +18,7 @@
   import { app } from "./lib/app.svelte";
   import { browserFullscreenMode } from "./lib/fullscreen";
   import { t } from "./lib/i18n/index.svelte";
-  import { nav, PARAM_TABS, TABS, type ParamTab, type Tab } from "./lib/nav.svelte";
+  import { nav, PARAMS, TABS, type Param, type Tab } from "./lib/nav.svelte";
 
   // The tab rail is always on the left; expanded it shows the labels (remembered per browser).
   const RAIL_KEY = "dsp408.rail.expanded";
@@ -71,7 +69,7 @@
     if (tab !== "params") foldOnPhone(); // Params: its sub-tabs open, to pick one
   }
 
-  function selectParam(param: ParamTab) {
+  function selectParam(param: Param) {
     nav.selectParam(param);
     foldOnPhone();
   }
@@ -134,7 +132,7 @@
         </button>
         {#if key === "params" && nav.tab === "params"}
           <div class="subs" role="group" aria-label={text} {@attach reveal}>
-            {#each PARAM_TABS as [param, paramKey] (param)}
+            {#each PARAMS as [param, paramKey] (param)}
               <button
                 data-param={param}
                 class:selected={nav.param === param}
@@ -180,10 +178,6 @@
           </p>
         {:else if nav.tab === "live"}
           <LiveView />
-        {:else if nav.tab === "link"}
-          <LinkEditor />
-        {:else if nav.tab === "matrix"}
-          <Matrix />
         {:else if nav.tab === "params"}
           <ParamView />
         {:else if nav.tab === "channels"}

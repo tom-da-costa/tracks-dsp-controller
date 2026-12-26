@@ -18,8 +18,6 @@ export const zh: Messages = {
 
   // --- tabs and settings (nav) ----------------------------------------------------------------
   "tab.live": "实时",
-  "tab.link": "联动",
-  "tab.matrix": "矩阵",
   "tab.params": "参数",
   "tab.channels": "通道",
   "tab.aio": "总览",
@@ -37,7 +35,7 @@ export const zh: Messages = {
   "param.limit": "限幅",
   "param.gate": "噪声门",
   "param.geq": "GEQ",
-  "param.matrix": "矩阵",
+  "param.matrix": "路由",
   "param.link": "联动",
 
   // --- app frame --------------------------------------------------------------------------------
@@ -162,7 +160,7 @@ export const zh: Messages = {
   "settings.display": "显示",
   "settings.merge": "合并联动通道",
   "settings.merge_help":
-    "联动的通道在除“矩阵”和“联动”标签页之外的所有视图中显示为一个（例如“Out 1+5”）：更改会应用到所有通道，与 DSP 的做法相同。名称和路由仍按通道设置；电平表显示最响的那个。仅限此浏览器。",
+    "联动的通道在除“联动”和“路由”之外的所有视图中显示为一个（例如“Out 1+5”）：更改会应用到所有通道，与 DSP 的做法相同。名称和路由仍按通道设置；电平表显示最响的那个。仅限此浏览器。",
   "settings.signal": "信号指示（SIG）高于",
   "settings.signal_help":
     "通道电平高于此值时 SIG 亮起（默认 {db} dBu；未连接的输入约为 −86 dBu）。仅限此浏览器。",
@@ -268,7 +266,7 @@ export const zh: Messages = {
   "change.field.delay_ms": "延时",
   "change.field.name": "名称",
   "change.field.peq_bypass": "PEQ 旁通",
-  "change.field.matrix": "矩阵",
+  "change.field.matrix": "路由",
   "change.field.linked": "联动",
   "change.field.crosspoints_db": "矩阵电平",
   "change.part.gate": "噪声门",
@@ -416,7 +414,6 @@ export const zh: Messages = {
   "aio.linked_with": "🔗 与 {names} 联动",
   "aio.not_linked": "未联动",
   "aio.edit_links": "编辑联动",
-  "aio.matrix_slot": "矩阵 · {slot}",
   "aio.pick": "请用右上角的按钮选择要显示的设置。",
 
   // --- Too loud --------------------------------------------------------------------------------------

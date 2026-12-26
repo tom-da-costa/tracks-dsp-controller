@@ -79,17 +79,12 @@
       und Limiter <em>L</em> und einer weißen Spitzenwertlinie), der Gain-Fader und MUTE. Den
       Kanalnamen antippen öffnet die Seite des Kanals.
     </dd>
-    <dt>🔗 Link</dt>
-    <dd>
-      Gruppiert Kanäle, damit sie sich gemeinsam bewegen, und benennt sie um (siehe
-      <em>Link</em> unten).
-    </dd>
-    <dt>🔀 Matrix</dt>
-    <dd>Das Routing: Eingänge links, Ausgänge rechts, mit Kabeln verbunden.</dd>
     <dt>🎚 Parameter</dt>
     <dd>
-      Eine Einstellung nach der anderen, auf allen gewählten Kanälen. Die Unter-Tabs öffnen sich darunter in der Tab-Leiste: Gain, Delay, EQ, Filter,
-      Comp, Limiter, Gate und GEQ. Die meisten erscheinen als ein Kanalzug pro Kanal nebeneinander,
+      Eine Einstellung nach der anderen; die Unter-Tabs öffnen sich darunter in der Tab-Leiste.
+      <em>Link</em> gruppiert Kanäle, damit sie sich gemeinsam bewegen, und benennt sie um;
+      <em>Routing</em> verbindet die Eingänge links über Kabel mit den Ausgängen rechts (beides
+      siehe unten). Die übrigen zeigen die gewählten Kanäle: Gain, Delay, EQ, Filter, Comp, Limiter, Gate und GEQ. Die meisten erscheinen als ein Kanalzug pro Kanal nebeneinander,
       um sie zu vergleichen und gemeinsam einzustellen. Delay zeigt alle Kanäle auf einer
       gemeinsamen Zeitachse (siehe <em>Delay</em>). EQ zeigt pro Kanal einen Frequenzgang mit
       seiner Bandliste.
@@ -106,7 +101,7 @@
     <dt>▥ Gesamtansicht</dt>
     <dd>
       Eine Spalte pro Kanal mit den Einstellungen, die mit der Taste oben rechts gewählt sind, in der Reihenfolge, in
-      der man ein System einstellt: Name, Link, Matrix, Filter, Comp, Limiter, Gain, EQ, Delay,
+      der man ein System einstellt: Name, Link, Routing, Filter, Comp, Limiter, Gain, EQ, Delay,
       dann Gate und GEQ (nur Eingänge, anfangs ausgeblendet). Ein kleiner
       Frequenzgang (EQ und Filter) steht oben in jeder Spalte, <strong>Mute</strong> unter jeder
       Pegelanzeige. Praktisch am Computer, um ein ganzes System zu überblicken.
@@ -323,8 +318,8 @@
     </dd>
     <dt>Anzeige · Verlinkte Kanäle zusammenfassen</dt>
     <dd>
-      Zeigt jede Gruppe verlinkter Kanäle als einen Kanal in allen Ansichten (außer Matrix und
-      Link). Eine Änderung gilt für die ganze Gruppe; Namen und Routing bleiben pro
+      Zeigt jede Gruppe verlinkter Kanäle als einen Kanal in allen Ansichten (außer Link und
+      Routing). Eine Änderung gilt für die ganze Gruppe; Namen und Routing bleiben pro
       Kanal. Nur dieses Gerät.
     </dd>
     <dt>Anzeige · Signalanzeige (SIG)</dt>
@@ -430,7 +425,7 @@
       Attack, Hold und Release bestimmen, wie schnell es öffnet, wie lange es mindestens offen
       bleibt und wie schnell es schließt.
     </dd>
-    <dt>Matrix (Routing)</dt>
+    <dt>Routing</dt>
     <dd>
       Welche Eingänge jeden Ausgang speisen. Einen Eingang (links) auf einen Ausgang (rechts)
       ziehen oder umgekehrt, um sie zu verbinden; erst den einen, dann den anderen antippen geht

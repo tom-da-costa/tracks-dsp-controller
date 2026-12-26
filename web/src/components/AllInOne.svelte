@@ -135,7 +135,7 @@
             {/each}
           </Section>
         {:else if item === "link"}
-          <!-- Links are edited for a whole side at once, in the Link tab. -->
+          <!-- Links are edited for a whole side at once, in Params › Link. -->
           <Section id={`link@${path}`} title={t("param.link")} kind="link">
             <div class="link">
               <span class:muted={!channel.linked.length}>
@@ -143,13 +143,13 @@
                   ? t("aio.linked_with", { names: linkedWith(path) })
                   : t("aio.not_linked")}
               </span>
-              <button onclick={() => nav.select("link")}>{t("aio.edit_links")}</button>
+              <button onclick={() => nav.selectParam("link")}>{t("aio.edit_links")}</button>
             </div>
           </Section>
         {:else if item === "matrix" && members.length > 1}
           <!-- So does the routing: one block per member. -->
           {#each members as member (member)}
-            <ParamBlock param="matrix" path={member} title={t("aio.matrix_slot", { slot: slotLabel(member) })} />
+            <ParamBlock param="matrix" path={member} title={t("routing.title_slot", { slot: slotLabel(member) })} />
           {/each}
         {:else}
           <ParamBlock param={item} {path} mute={false} />
