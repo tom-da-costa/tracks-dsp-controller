@@ -17,9 +17,10 @@
     selected: string | string[];
     onselect: (key: string) => void;
     label: string; // accessible name of the group
+    centered?: boolean; // in the middle when the row is wider than its chips
   }
 
-  let { items, selected, onselect, label }: Props = $props();
+  let { items, selected, onselect, label, centered = false }: Props = $props();
 
   const toggles = $derived(Array.isArray(selected));
   let bar = $state<HTMLDivElement>();
@@ -43,7 +44,13 @@
   });
 </script>
 
-<div class="chips" bind:this={bar} role={toggles ? "group" : "tablist"} aria-label={label}>
+<div
+  class="chips"
+  class:centered
+  bind:this={bar}
+  role={toggles ? "group" : "tablist"}
+  aria-label={label}
+>
   {#each items as item (item.key)}
     <button
       data-key={item.key}
@@ -72,6 +79,13 @@
     overscroll-behavior-x: contain;
     scrollbar-width: none;
     padding: 0 0 10px;
+  }
+  /* Auto margins, not justify-content: when the row scrolls, its first chips stay reachable. */
+  .centered > :first-child {
+    margin-left: auto;
+  }
+  .centered > :last-child {
+    margin-right: auto;
   }
   .chips::-webkit-scrollbar {
     display: none;

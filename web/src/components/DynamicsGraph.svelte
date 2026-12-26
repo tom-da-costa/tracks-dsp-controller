@@ -1,27 +1,35 @@
 <script lang="ts">
   import { t } from "../lib/i18n/index.svelte";
-  // Level in → level out of an output's compressor or limiter (lib/dynamics), with the other of
-  // the two behind it, dashed. Read-only.
+  // Level in → level out (lib/dynamics) of an output's compressor or limiter, with the other of
+  // the two behind it, dashed, or of an input's noise gate. Read-only.
   import { app } from "../lib/app.svelte";
-  import { compressorCurve, DYN_TOP, dynBottom, ratioSlope } from "../lib/dynamics";
+  import { compressorCurve, DYN_TOP, dynBottom, GATE_BOTTOM, gateCurve, ratioSlope } from "../lib/dynamics";
   import { inStrip } from "../lib/layout";
   import { COMP_COLOR, LIMIT_COLOR, toPos } from "../lib/scale";
-  import type { Compressor, Limiter } from "../lib/types";
+  import type { Compressor, Gate, Limiter } from "../lib/types";
 
-  interface Props {
-    kind: "compressor" | "limiter";
-    compressor: Compressor;
-    limiter: Limiter;
+  type Props =
+    | { kind: "compressor" | "limiter"; compressor: Compressor; limiter: Limiter }
+    | { kind: "gate"; gate: Pick<Gate, "threshold_db"> };
+  interface Stage {
+    d: string;
+    color: string;
+    threshold: number;
+    active: boolean;
   }
 
-  let { kind, compressor, limiter }: Props = $props();
+  const props: Props = $props();
 
   const strip = inStrip();
   const HEIGHT = strip ? 96 : 150;
   const PAD = { left: 24, right: 4, top: 4, bottom: 13 };
 
   let width = $state(140);
-  const bottom = $derived(dynBottom([compressor.threshold_db, limiter.threshold_db]));
+  const bottom = $derived(
+    props.kind === "gate"
+      ? GATE_BOTTOM
+      : dynBottom([props.compressor.threshold_db, props.limiter.threshold_db]),
+  );
   const x = (db: number) =>
     PAD.left + Math.max(1, width - PAD.left - PAD.right) * toPos(db, bottom, DYN_TOP);
   const y = (db: number) =>
@@ -35,31 +43,31 @@
 
   const path = (points: [number, number][]) =>
     points.map(([i, o], n) => `${n ? "L" : "M"}${x(i).toFixed(1)},${y(o).toFixed(1)}`).join("");
-  const stages = $derived({
-    compressor: {
-      d: path(
-        compressorCurve(
-          compressor,
-          ratioSlope(app.hello?.profile.ratios[compressor.ratio]),
-          bottom,
-          DYN_TOP,
-        ),
-      ),
+  /** The curve of `kind`, then the one drawn behind it. */
+  const [own, other] = $derived.by((): [Stage, Stage?] => {
+    if (props.kind === "gate") {
+      const threshold = props.gate.threshold_db;
+      const d = path(gateCurve(threshold, bottom, DYN_TOP));
+      return [{ d, color: "var(--accent)", threshold, active: true }];
+    }
+    const { kind, compressor, limiter } = props;
+    const slope = ratioSlope(app.hello?.profile.ratios[compressor.ratio]);
+    const comp: Stage = {
+      d: path(compressorCurve(compressor, slope, bottom, DYN_TOP)),
       color: COMP_COLOR,
       threshold: compressor.threshold_db,
       active: compressor.ratio > 0,
-    },
-    limiter: {
+    };
+    const limit: Stage = {
       d: path(
         compressorCurve({ threshold_db: limiter.threshold_db, knee_db: 0 }, 0, bottom, DYN_TOP),
       ),
       color: LIMIT_COLOR,
       threshold: limiter.threshold_db,
       active: true,
-    },
+    };
+    return kind === "compressor" ? [comp, limit] : [limit, comp];
   });
-  const own = $derived(stages[kind]);
-  const other = $derived(stages[kind === "compressor" ? "limiter" : "compressor"]);
 </script>
 
 <div class="graph" class:strip bind:clientWidth={width}>
@@ -73,7 +81,7 @@
     {/each}
     <!-- Unchanged level: out = in. -->
     <line class="unity" x1={x(bottom)} y1={y(bottom)} x2={x(DYN_TOP)} y2={y(DYN_TOP)} />
-    {#if other.active}<path class="other" d={other.d} stroke={other.color} />{/if}
+    {#if other?.active}<path class="other" d={other.d} stroke={other.color} />{/if}
     {#if own.active}
       <line class="threshold" stroke={own.color} x1={x(own.threshold)} x2={x(own.threshold)} y1={PAD.top} y2={HEIGHT - PAD.bottom} />
     {/if}

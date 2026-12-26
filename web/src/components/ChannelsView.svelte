@@ -24,5 +24,11 @@
   const current = $derived(links.lead(nav.channel));
 </script>
 
-<ChipBar {items} selected={current} onselect={(p) => nav.selectChannel(p)} label={t("channel.channel")} />
+<ChipBar
+  {items}
+  selected={current}
+  onselect={(p) => nav.selectChannel(p)}
+  label={t("channel.channel")}
+  centered
+/>
 <ChannelDetail path={current} />

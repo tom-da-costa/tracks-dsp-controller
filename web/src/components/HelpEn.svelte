@@ -384,7 +384,9 @@
     <dd>
       On the inputs: closes (silences) the channel while its level is below the threshold,
       e.g. to cut a microphone's background noise between phrases. Attack, hold and release
-      set how fast it opens, how long it stays open, and how fast it closes.
+      set how fast it opens, how long it stays open, and how fast it closes. The graph shows
+      the level that comes out for each level that goes in: nothing below the threshold, no
+      change above (theoretical curve).
     </dd>
     <dt>Routing</dt>
     <dd>

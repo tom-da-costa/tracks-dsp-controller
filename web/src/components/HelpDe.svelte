@@ -423,7 +423,8 @@
       Auf den Eingängen: schließt (stummt) den Kanal, solange sein Pegel unter der Schwelle
       liegt, z. B. um das Grundrauschen eines Mikrofons zwischen zwei Sätzen zu entfernen.
       Attack, Hold und Release bestimmen, wie schnell es öffnet, wie lange es mindestens offen
-      bleibt und wie schnell es schließt.
+      bleibt und wie schnell es schließt. Die Grafik zeigt den Ausgangspegel zu jedem
+      Eingangspegel: unter der Schwelle nichts, darüber unverändert (theoretische Kurve).
     </dd>
     <dt>Routing</dt>
     <dd>

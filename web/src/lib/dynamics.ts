@@ -1,6 +1,8 @@
-// Static curves of the output dynamics (level in → level out, in dBu), for DynamicsGraph. They
-// use the textbook soft knee (a parabola centred on the threshold, as wide as the knee); the
-// DSP's own knee has not been measured. Attack and release do not show on a static curve.
+// Static curves of the dynamics (level in → level out, in dBu), for DynamicsGraph. The output
+// compressor and limiter use the textbook soft knee (a parabola centred on the threshold, as wide
+// as the knee); the DSP's own knee has not been measured. The input gate lets nothing out below
+// its threshold: the DSP has no depth setting, and what a closed gate still lets through has not
+// been measured. Attack, hold and release do not show on a static curve.
 
 import type { Compressor } from "./types";
 
@@ -37,6 +39,21 @@ export function compressorCurve(
     compress(db, threshold_db, slope, knee_db),
   ]);
 }
+
+/** Points [in, out] of a noise gate's curve from `min` to `max`: closed (at the bottom of the graph)
+ * up to the threshold, then unchanged. */
+export function gateCurve(threshold: number, min: number, max: number): [number, number][] {
+  return [
+    [min, min],
+    [threshold, min],
+    [threshold, threshold],
+    [max, max],
+  ];
+}
+
+/** Bottom of the gate's graph, below its lowest threshold (−90 dBu). Fixed, so that the gates of
+ * several inputs compare side by side. */
+export const GATE_BOTTOM = -100;
 
 /** Top of the graph: above the highest threshold (+20 dBu), so that its corner shows. */
 export const DYN_TOP = 30;

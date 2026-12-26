@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { compress, compressorCurve, dynBottom, ratioSlope } from "./dynamics";
+import { compress, compressorCurve, dynBottom, gateCurve, ratioSlope } from "./dynamics";
 
 describe("dynamics curves", () => {
   it("reads the DSP's ratio names", () => {
@@ -34,6 +34,15 @@ describe("dynamics curves", () => {
     expect(soft.every(([, out], i) => i === 0 || out >= soft[i - 1]![1])).toBe(true);
     // Threshold outside of the graph: a straight line.
     expect(compressorCurve({ ...comp, threshold_db: 40 }, 0, -40, 30)).toHaveLength(2);
+  });
+
+  it("gate: nothing below the threshold, unchanged above", () => {
+    expect(gateCurve(-50, -100, 30)).toEqual([
+      [-100, -100],
+      [-50, -100],
+      [-50, -50],
+      [30, 30],
+    ]);
   });
 
   it("keeps low thresholds in view", () => {

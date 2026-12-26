@@ -423,6 +423,8 @@
       Sur les entrées : ferme (coupe) la voie tant que son niveau est sous le seuil, par exemple
       pour supprimer le bruit de fond d'un micro entre deux phrases. Attack, hold et release
       règlent la vitesse d'ouverture, la durée d'ouverture minimale et la vitesse de fermeture.
+      Le graphique montre le niveau qui sort pour chaque niveau qui entre : rien sous le seuil,
+      aucun changement au-dessus (courbe théorique).
     </dd>
     <dt>Routage</dt>
     <dd>

@@ -244,8 +244,9 @@ finds the DSP again when it is plugged back in.
   its ✕) because it cuts the sound, or a right or middle click with a mouse. The DSP takes an output's whole mask, so a change made before
   the previous one is confirmed starts from the mask already sent.
 - **Dynamics curves** (`web/src/lib/dynamics.ts`, `DynamicsGraph.svelte`): level in → level out of
-  the compressor and the limiter, computed from the settings with a textbook soft knee. The DSP's
-  own knee has not been measured, and attack and release do not show on a static curve.
+  the compressor, the limiter (textbook soft knee) and the inputs' gate (nothing out below the
+  threshold), computed from the settings. The DSP's own knee and what its closed gate lets through
+  have not been measured, and attack, hold and release do not show on a static curve.
 - **Channel colours** (`web/src/lib/colors.ts`): fixed by position (inputs and outputs have
   their own palettes), shown on strips, chips, headers, the response graph's overlays and the
   link groups. Linked channels take the colour of the lowest-numbered channel of their group.

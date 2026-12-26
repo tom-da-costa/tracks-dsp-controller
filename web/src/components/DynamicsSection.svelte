@@ -1,7 +1,6 @@
 <script lang="ts">
   import { t, type TextKey } from "../lib/i18n/index.svelte";
-  // Compressor, limiter or noise gate: a ratio choice plus numeric fields, under the curve of
-  // the compressor or the limiter.
+  // Compressor, limiter or noise gate: a ratio choice plus numeric fields, under its curve.
   import { app } from "../lib/app.svelte";
   import { inStrip } from "../lib/layout";
   import type { Limits, OutputChannel } from "../lib/types";
@@ -70,7 +69,9 @@
       >
     {/if}
   {/snippet}
-  {#if output && kind !== "gate"}
+  {#if kind === "gate"}
+    <DynamicsGraph {kind} gate={{ threshold_db: values.threshold_db ?? 0 }} />
+  {:else if output}
     <DynamicsGraph {kind} compressor={output.compressor} limiter={output.limiter} />
   {/if}
   {#if limits}

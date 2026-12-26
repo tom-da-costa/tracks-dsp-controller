@@ -293,8 +293,8 @@ Other commands, for diagnostics (`tracks-dsp-controller <command> --help` for th
   other to connect them. The others show the channels you pick: gain, filters, compressor,
   limiter and gate are shown as one strip per channel, with vertical faders; the delays as
   horizontal faders on one time axis that zooms (2 ms … 680 ms, or auto); EQ as one frequency
-  response graph per channel, on which the bands are edited. The compressor and the limiter show
-  their curve (level in → level out, with the knee), here and in the next two views.
+  response graph per channel, on which the bands are edited. The compressor, the limiter and
+  the gate show their curve (level in → level out, with the compressor's knee), here and in the next two views.
 - **Channels** view: every setting of one channel, with its frequency response and the history
   of its level (last 10 s, 1 min or 5 min).
 - **All-in-one** view: one column per channel with the settings you pick, in the order a system
