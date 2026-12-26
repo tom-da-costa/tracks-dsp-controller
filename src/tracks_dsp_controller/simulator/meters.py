@@ -49,7 +49,7 @@ class Shape(StrEnum):
 @dataclass(slots=True)
 class Source:
     shape: Shape = Shape.MUSIC
-    level_db: float = -18.0  # MUSIC: the mean level of its loudest sections
+    level_db: float = -6.0  # MUSIC: the mean level of its loudest sections
     depth_db: float = 9.0  # NOISE: variation around the level
 
 
