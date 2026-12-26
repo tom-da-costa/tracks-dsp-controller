@@ -419,12 +419,16 @@ export const zh: Messages = {
   "link.names_hint": "最多 {n} 个字符，仅限普通 ASCII（英文字母）。联动不会复制名称：每个通道保留自己的名称。",
   "link.hint":
     "点击通道以选择。第一个选中的通道（编号最小）为主通道。联动的通道保留各自的名称和路由。",
+  "matrix.show": "显示",
+  "matrix.show_both": "两者",
+  "matrix.show_cables": "连线",
   "matrix.same":
     "矩阵和连线设置的是同一个路由：在其中一处修改，另一处会同步显示。使用您觉得方便的方式即可。",
   "matrix.cables": "连线",
   "matrix.grid": "矩阵",
+  "matrix.grid_same": "与下方连线是同一个路由。",
   "matrix.grid_hint":
-    "与下方连线是同一个路由。行为输入，列为输出：点击单元格即可连接，再次点击即可断开。",
+    "行为输入，列为输出：点击单元格即可连接，再次点击即可断开。",
   "matrix.cell": "{input} 到 {output}",
   "matrix.hint":
     "将输入拖到输出上即可连接（也可先点击其中一个，再点击另一个）。要断开，请点击连线，再点击 ✕，或右键单击连线。",

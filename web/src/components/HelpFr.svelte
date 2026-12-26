@@ -434,7 +434,8 @@
       clic molette sur le câble suffit. Les petites cases dans une sortie sont les entrées
       qu'elle reçoit. La matrice, au-dessus des câbles, règle le même routage, entrées en lignes et
       sorties en colonnes : touchez une case pour relier, encore une fois pour débrancher. Un
-      changement dans l'une se voit dans l'autre ; utilisez celle qui vous convient.
+      changement dans l'une se voit dans l'autre ; utilisez celle qui vous convient. Les boutons en
+      haut affichent les deux, ou une seule (choix retenu dans ce navigateur).
     </dd>
     <dt>Liens</dt>
     <dd>

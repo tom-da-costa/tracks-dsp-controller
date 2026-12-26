@@ -395,7 +395,8 @@
       cable, then ✕; with a mouse, a right or middle click on the cable is enough. The small boxes
       in an output are the inputs it receives. The matrix above the cables sets the same routing,
       with inputs in rows and outputs in columns: tap a cell to connect, again to disconnect. A
-      change in one shows in the other; use whichever suits you.
+      change in one shows in the other; use whichever suits you. The buttons at the top show both,
+      or only one of them (remembered in this browser).
     </dd>
     <dt>Link</dt>
     <dd>

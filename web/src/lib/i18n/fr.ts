@@ -433,12 +433,16 @@ export const fr: Messages = {
     "{n} caractères au plus, ASCII simple (sans accents). Les noms ne sont pas copiés par un lien : chaque voie garde le sien.",
   "link.hint":
     "Touchez des voies pour les sélectionner. La première voie sélectionnée (le plus petit numéro) est la maîtresse. Les voies liées gardent leur nom et leur routage.",
+  "matrix.show": "Afficher",
+  "matrix.show_both": "Les deux",
+  "matrix.show_cables": "Câbles",
   "matrix.same":
     "La matrice et les liaisons par câbles règlent le même routage : un changement dans l'une se voit dans l'autre. Utilisez celle qui vous convient.",
   "matrix.cables": "Liaisons par câbles",
   "matrix.grid": "Matrice",
+  "matrix.grid_same": "Le même routage que les câbles ci-dessous.",
   "matrix.grid_hint":
-    "Le même routage que les câbles ci-dessous. Entrées en lignes, sorties en colonnes : touchez une case pour relier, touchez-la encore pour débrancher.",
+    "Entrées en lignes, sorties en colonnes : touchez une case pour relier, touchez-la encore pour débrancher.",
   "matrix.cell": "{input} vers {output}",
   "matrix.hint":
     "Faites glisser une entrée sur une sortie pour les relier (ou touchez l'une, puis l'autre). Pour débrancher, touchez le câble, puis ✕, ou faites un clic droit dessus.",
