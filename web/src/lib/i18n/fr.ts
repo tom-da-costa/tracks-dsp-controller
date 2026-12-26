@@ -425,7 +425,7 @@ export const fr: Messages = {
   "matrix.title": "Matrice de routage",
   "matrix.cell": "{input} vers {output}",
   "matrix.hint":
-    "Faites glisser une entrée sur une sortie pour les relier (ou touchez l'une, puis l'autre). Pour débrancher, touchez le câble, puis ✕.",
+    "Faites glisser une entrée sur une sortie pour les relier (ou touchez l'une, puis l'autre). Pour débrancher, touchez le câble, puis ✕, ou faites un clic droit dessus.",
   "matrix.disconnect": "Débrancher {cell}",
   "aio.shown": "Réglages affichés",
   "aio.linked_with": "🔗 Liée avec {names}",

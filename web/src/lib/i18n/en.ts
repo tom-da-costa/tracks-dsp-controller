@@ -429,7 +429,7 @@ export const en = {
   "matrix.title": "Routing matrix",
   "matrix.cell": "{input} to {output}",
   "matrix.hint":
-    "Drag an input onto an output to connect them (or tap one, then the other). To disconnect, tap the cable, then ✕.",
+    "Drag an input onto an output to connect them (or tap one, then the other). To disconnect, tap the cable, then ✕, or right-click it.",
   "matrix.disconnect": "Disconnect {cell}",
   "aio.shown": "Settings shown",
   "aio.linked_with": "🔗 Linked with {names}",

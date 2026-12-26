@@ -432,7 +432,8 @@
     <dd>
       Quelles entrées alimentent chaque sortie. Faites glisser une entrée (à gauche) sur une
       sortie (à droite), ou l'inverse, pour les relier ; toucher l'une puis l'autre fait la même
-      chose. Pour débrancher, touchez le câble, puis ✕.
+      chose. Pour débrancher, touchez le câble, puis ✕ ; à la souris, un clic droit ou un
+      clic molette sur le câble suffit.
     </dd>
     <dt>Liens</dt>
     <dd>

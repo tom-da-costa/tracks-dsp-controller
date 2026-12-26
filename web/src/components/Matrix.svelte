@@ -2,7 +2,8 @@
   import { t } from "../lib/i18n/index.svelte";
   // "Matrix" tab: a patch bay. Inputs on the left, outputs on the right, a cable for each input
   // sent to an output. To connect: drag from a channel to one on the other side, or tap both. To
-  // disconnect: tap the cable (or both its ends), then its ✕ (two steps: it cuts the sound).
+  // disconnect: tap the cable (or both its ends), then its ✕ (two steps: it cuts the sound), or
+  // right- or middle-click it.
   import { MediaQuery } from "svelte/reactivity";
   import { app } from "../lib/app.svelte";
   import { slotLabel } from "../lib/nav.svelte";
@@ -156,6 +157,14 @@
     picked = null;
   }
 
+  /** Middle or right button of a mouse (a long press on a touch screen does not count). */
+  function auxClick(event: MouseEvent, input: number, output: number) {
+    if (event.button !== 1 && event.button !== 2) return;
+    event.preventDefault();
+    clear();
+    void route(input, output, false);
+  }
+
   function clear() {
     picked = null;
     armed = null;
@@ -213,7 +222,16 @@
   <div class="matrix">
     <h2>{t("matrix.title")}</h2>
     <p class="hint muted">{t("matrix.hint")}</p>
-    <div class="bay" bind:this={view} bind:clientWidth={width} style:height={`${bay.height}px`}>
+    <!-- The right and middle buttons disconnect a cable: no menu, no autoscroll here. -->
+    <!-- svelte-ignore a11y_no_static_element_interactions -->
+    <div
+      class="bay"
+      bind:this={view}
+      bind:clientWidth={width}
+      style:height={`${bay.height}px`}
+      oncontextmenu={(e) => e.preventDefault()}
+      onmousedown={(e) => e.button === 1 && e.preventDefault()}
+    >
       <!-- svelte-ignore a11y_click_events_have_key_events, a11y_no_static_element_interactions -->
       <svg {width} height={bay.height} onclick={clear}>
         {#each cables as c (c.key)}
@@ -233,6 +251,7 @@
               e.stopPropagation();
               pick(c.input, c.output);
             }}
+            onauxclick={(e) => auxClick(e, c.input, c.output)}
             onkeydown={(e) => {
               if (e.key === "Enter" || e.key === " ") {
                 e.preventDefault();

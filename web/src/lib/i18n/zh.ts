@@ -411,7 +411,7 @@ export const zh: Messages = {
   "matrix.title": "路由矩阵",
   "matrix.cell": "{input} 到 {output}",
   "matrix.hint":
-    "将输入拖到输出上即可连接（也可先点击其中一个，再点击另一个）。要断开，请点击连线，再点击 ✕。",
+    "将输入拖到输出上即可连接（也可先点击其中一个，再点击另一个）。要断开，请点击连线，再点击 ✕，或右键单击连线。",
   "matrix.disconnect": "断开 {cell}",
   "aio.shown": "显示的设置",
   "aio.linked_with": "🔗 与 {names} 联动",

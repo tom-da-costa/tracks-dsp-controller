@@ -424,7 +424,7 @@ export const de: Messages = {
   "matrix.title": "Routing-Matrix",
   "matrix.cell": "{input} auf {output}",
   "matrix.hint":
-    "Einen Eingang auf einen Ausgang ziehen, um sie zu verbinden (oder erst den einen, dann den anderen antippen). Zum Trennen das Kabel antippen, dann ✕.",
+    "Einen Eingang auf einen Ausgang ziehen, um sie zu verbinden (oder erst den einen, dann den anderen antippen). Zum Trennen das Kabel antippen, dann ✕, oder rechtsklicken.",
   "matrix.disconnect": "{cell} trennen",
   "aio.shown": "Angezeigte Einstellungen",
   "aio.linked_with": "🔗 Verlinkt mit {names}",

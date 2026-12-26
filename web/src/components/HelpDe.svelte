@@ -434,7 +434,8 @@
     <dd>
       Welche Eingänge jeden Ausgang speisen. Einen Eingang (links) auf einen Ausgang (rechts)
       ziehen oder umgekehrt, um sie zu verbinden; erst den einen, dann den anderen antippen geht
-      auch. Zum Trennen das Kabel antippen, dann ✕.
+      auch. Zum Trennen das Kabel antippen, dann ✕; mit der Maus genügt ein Rechts- oder
+      Mittelklick auf das Kabel.
     </dd>
     <dt>Link (Verlinkung)</dt>
     <dd>
