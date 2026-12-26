@@ -66,7 +66,8 @@ On a phone, in landscape:
   10 Hz (5 by default).
 - **Several DSPs**: one server controls one DSP or several (one `--dsp` each, models mixed, e.g. a
   main system and a delay line); the DSP picker shows each one's status and preset and switches
-  the browser tab to another.
+  the browser tab to another. DSPs can also be added (and removed) from the picker while the
+  server runs; it forgets those when it restarts.
 - **Several people at once**: every browser sees every change, the last writer wins. A client can
   *take control*: the others are read-only while it is active (released after 120 s idle).
 - **Master**: one client can disconnect another one and block new connections; the block ends

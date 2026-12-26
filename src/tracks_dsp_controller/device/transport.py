@@ -120,7 +120,7 @@ class DspConnection:
                 f"cannot connect to {self.host}:{self.port}: no answer (is another program, such "
                 "as the t.racks editor, connected to the DSP? It accepts one at a time)"
             ) from exc
-        except OSError as exc:
+        except (OSError, UnicodeError) as exc:  # UnicodeError: not a host name ("a..b")
             raise TransportError(f"cannot connect to {self.host}:{self.port}: {exc}") from exc
 
     async def connect(self) -> None:

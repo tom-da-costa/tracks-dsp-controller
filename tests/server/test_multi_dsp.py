@@ -9,13 +9,20 @@ from typing import Any
 
 import pytest
 from fastapi.testclient import TestClient
+from starlette.websockets import WebSocketDisconnect
 
 from tracks_dsp_controller import cli
 from tracks_dsp_controller.protocol.profile import DEFAULT_PROFILE
 from tracks_dsp_controller.server.app import AppContext, create_app
-from tracks_dsp_controller.server.settings import DspSpec, ServerConfig, parse_dsp, parse_dsps
+from tracks_dsp_controller.server.settings import (
+    DspSpec,
+    ServerConfig,
+    parse_client_dsp,
+    parse_dsp,
+    parse_dsps,
+)
 
-from .test_server import login, receive_until, request
+from .test_server import drain, login, receive_until, request
 
 
 # --- configuration -------------------------------------------------------------------------------
@@ -109,6 +116,7 @@ def two(tmp_path: Path) -> Iterator[TestClient]:
     config = ServerConfig(
         [DspSpec("main", "demo"), DspSpec("delay", "demo", model="206")],
         pin="4321",
+        view_pin="2468",
         meter_rate_hz=10,
     )
     app = create_app(config, DEFAULT_PROFILE, web_dir=tmp_path)
@@ -234,3 +242,118 @@ def test_logout_releases_control(two: TestClient) -> None:
     assert ctx.lock.state().owner_name == "Alice"
     assert two.post("/api/logout").json() == {"ok": True}
     assert ctx.lock.state().owner_id is None
+
+
+# --- adding and removing DSPs while the server runs ----------------------------------------------
+def test_parse_client_dsp() -> None:
+    assert parse_client_dsp("10.0.0.1") == DspSpec("dsp", "10.0.0.1")
+    assert parse_client_dsp("10.0.0.1", taken=["DSP", "dsp2"]).name == "dsp3"
+    spec = parse_client_dsp(" 10.0.0.1:9000/3 ", name="delay", model="206", code="a1ba")
+    assert spec == DspSpec("delay", "10.0.0.1", 9000, 3, "206", "A1BA")
+    assert parse_client_dsp("[fe80::1%eth0]:9762").host == "fe80::1%eth0"
+    assert parse_client_dsp("demo").demo
+    assert parse_client_dsp("usb:2").usb
+    # never a path: the server would open it and write to it
+    for bad in ("usb:/dev/sda", "USB:/etc/passwd", "usb:../x", "usb:/dev/hidraw0/3"):
+        with pytest.raises(ValueError, match="by its number"):
+            parse_client_dsp(bad)
+    for bad, match in [
+        ("", "address"),
+        ("two words", "host name"),
+        ("http://10.0.0.1", "device ID"),
+        ("h\u00f4te", "host name"),
+        ("10.0.0.1:99999", "port"),
+    ]:
+        with pytest.raises(ValueError, match=match):
+            parse_client_dsp(bad)
+
+
+def test_add_and_remove_a_dsp(two: TestClient) -> None:
+    ctx = ctx_of(two)
+    login(two)
+    with two.websocket_connect("/ws") as ws:
+        assert [d["removable"] for d in receive_until(ws, "devices")["devices"]] == [False, False]
+        added = request(ws, {"type": "device.add", "req": 1, "address": "demo", "model": "204"})
+        assert (added["ok"], added["id"]) == (True, "dsp")
+        wait_all_online(ctx)
+        overview = receive_until(ws, "devices")["devices"]
+        while len(overview) < 3 or overview[2]["status"] != "online":
+            overview = receive_until(ws, "devices")["devices"]
+        assert (overview[2]["model"], overview[2]["removable"]) == ("DSP204", True)
+        device = ctx.devices.get("dsp")
+        assert device is not None
+
+        with two.websocket_connect("/ws?device=dsp") as other:
+            assert receive_until(other, "hello")["device_id"] == "dsp"
+            write = {"type": "set", "req": 1, "path": "outputs.0.mute", "value": True}
+            assert request(other, write)["ok"]
+            assert device.store.state.outputs[0].mute
+            # the client on the removed DSP gets its result, then the new list, then is closed
+            assert request(other, {"type": "device.remove", "req": 2, "id": "dsp"})["ok"]
+            while len(receive_until(other, "devices")["devices"]) != 2:
+                pass  # the overviews received before
+            with pytest.raises(WebSocketDisconnect) as info:
+                drain(other)
+            assert info.value.code == 4404
+        assert device.session.status.value == "stopped"
+        assert [d.id for d in ctx.devices] == ["main", "delay"]
+        with two.websocket_connect("/ws?device=dsp") as again:
+            assert receive_until(again, "hello")["device_id"] == "main"
+        # the name is free again
+        assert request(ws, {"type": "device.add", "req": 3, "address": "demo"})["id"] == "dsp"
+
+
+def test_add_and_remove_are_refused(two: TestClient) -> None:
+    ctx = ctx_of(two)
+    login(two, "Alice")
+    with two.websocket_connect("/ws") as alice:
+
+        def add(address: object, **extra: Any) -> str | None:
+            message = {"type": "device.add", "req": 1, "address": address, **extra}
+            return request(alice, message).get("error")
+
+        def remove(device_id: object) -> str | None:
+            message = {"type": "device.remove", "req": 1, "id": device_id}
+            return request(alice, message).get("error")
+
+        assert add("demo", name="MAIN") == "name_taken"
+        assert add(None) == "invalid"
+        assert add("demo", name=3) == "invalid"
+        assert add("demo", name="bad name") == "invalid"
+        assert add("demo", model="306") == "invalid"
+        assert add("usb:/dev/sda") == "invalid"
+        # not a host name: the DSP is unreachable, its session does not die
+        assert add("a..b", name="odd") is None
+        assert add("A..b:9761", name="odd2") == "device_exists"
+        odd = ctx.devices.get("odd")
+        assert odd is not None
+        deadline = time.monotonic() + 5
+        while odd.session.status.value != "offline" and time.monotonic() < deadline:
+            time.sleep(0.02)
+        assert odd.session.status.value == "offline"
+        assert remove("odd") is None
+        assert remove("main") == "invalid"  # given with --dsp
+        assert remove("gone") == "invalid"
+        assert remove(None) == "invalid"
+        for n in range(14):
+            assert add("demo", name=f"d{n}") is None
+        assert add("demo") == "invalid"  # 16 at most
+
+        login(two, "Bob")
+        with two.websocket_connect("/ws") as bob:
+            for take, release, error in [
+                ("lock.acquire", "lock.release", "locked"),
+                ("master.acquire", "master.release", "not_master"),
+            ]:
+                assert request(bob, {"type": take, "req": 1})["ok"]
+                assert add("demo") == error
+                assert remove("d0") == error
+                assert request(bob, {"type": release, "req": 2})["ok"]
+        assert remove("d0") is None
+
+        guest = two.post("/api/login", json={"pin": "2468", "name": "Guest"})
+        assert guest.json()["read_only"]
+        with two.websocket_connect("/ws") as ws:
+            for message in ({"type": "device.add", "address": "demo"},
+                            {"type": "device.remove", "id": "d1"}):  # fmt: skip
+                assert request(ws, {**message, "req": 1})["error"] == "read_only"

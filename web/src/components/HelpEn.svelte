@@ -36,7 +36,7 @@
     <dd>Unfolds the bar to show the names of the tabs; tap again to fold it.</dd>
     <dt>DSP (dot, name and model)</dt>
     <dd>
-      The DSP this tab controls. The dot is green when it is online, red when the DSP or the server cannot be reached: a banner at the top then says which one (<em>SERVER</em> or <em>DSP</em>). The values shown are the last known and the controls are disabled until the link comes back, by itself (<em>Retry now</em> tries at once). <em>DEMO</em> means the DSP is simulated by the server (no device). Tap it for the list of the server's DSPs (a main system and a delay line, say): their status, preset and unsaved changes; tap one to switch to it. Each browser tab can show a different DSP. <em>Take control</em> covers every DSP of the server.
+      The DSP this tab controls. The dot is green when it is online, red when the DSP or the server cannot be reached: a banner at the top then says which one (<em>SERVER</em> or <em>DSP</em>). The values shown are the last known and the controls are disabled until the link comes back, by itself (<em>Retry now</em> tries at once). <em>DEMO</em> means the DSP is simulated by the server (no device). Tap it for the list of the server's DSPs (a main system and a delay line, say): their status, preset and unsaved changes; tap one to switch to it. Each browser tab can show a different DSP. <em>Take control</em> covers every DSP of the server. <em>Add a DSP</em>, at the bottom of the list, connects the server to one more; ✕ removes it. The server forgets the DSPs added this way when it restarts; those given at start-up (<code>--dsp</code>) stay and cannot be removed here.
     </dd>
     <dt>Preset</dt>
     <dd>

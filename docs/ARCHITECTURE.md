@@ -65,6 +65,12 @@ the address) its own in-process simulator. Real and `demo` DSPs can be mixed. Ea
 own model detection, pipeline, reconnection and meter rate; a DSP that is offline does not
 affect the others.
 
+Clients can add DSPs while the server runs (`device.add`, up to 16 in all) and remove those
+(`device.remove`); the ones given with `--dsp` are fixed, so there is always a default DSP. Added
+DSPs are in memory only: a restart forgets them. A second DSP at the same address is refused (a
+DSP accepts one connection). When a DSP is removed, its clients switch to the first one; a socket
+still on it is closed with 4404 and gets the first one when it reconnects.
+
 Each WebSocket controls one DSP, named in its URL (`/ws?device=NAME`; the first one when the name
 is missing or unknown, and `hello.device_id` says which). Everything about a DSP (`hello`'s
 profile, `snapshot`, `patch`, `meters`, `device`, `settings`) goes only to its sockets; the
@@ -361,14 +367,14 @@ JSON messages `{type, ...}`:
 | S→C | `patch` | `rev`, `changes: [{path, value}]`, `origin` (client_id or `device`) |
 | S→C | `meters` | `seq`, `levels` (12 values in dB or `null`; the whole field is `null` when the poll failed), `clip` (12 bools), `limit` (8 bools or `null`), `comp` (8 bools or `null`), `input_clip` |
 | S→C | `device` | `status` (`connecting`, `initialising`, `online`, `offline`, `locked`: waits for its code, `stopped`), `error?`, `model`, `firmware`, `identity`, `model_tested` |
-| S→C | `devices` | every DSP: `{id, target, demo, status, error, model, active_slot, preset_name, modified}` (sent on connect and when one of these changes) |
+| S→C | `devices` | every DSP: `{id, target, demo, removable, status, error, model, active_slot, preset_name, modified}` (`removable`: added with `device.add`; sent on connect and when one of these changes) |
 | S→C | `lock` | control: `owner_id?`, `owner_name?`, `idle_remaining_s?`, `idle_timeout_s` |
 | S→C | `shutdown` | `by`: the server was shut down from Settings; the UI stops reconnecting and shows it |
 | S→C | `master` | master role: `owner_id?`, `owner_name?`, `logins_blocked` |
 | S→C | `screen_lock` | `locked` (to every tab of the session) |
 | S→C | `settings` | `meter_rate_hz` (of this DSP), `lock_idle_timeout_s` (sent on change) |
 | S→C | `clients` | list of `{id, name, read_only, devices}` (the DSPs it has open) |
-| S→C | `result` | `req`, `ok`, extra fields of some requests (`preset.import`: `name`, `notes`; `preset.export`: `filename`, `data`, `notes`; `changes`: `known`, `changes`), `error?` (`locked`: another client has control, `screen_locked`, `read_only`: a read-only access (view code), `master_taken`, `not_master`, `wrong_code` (also a DSP code the DSP refused), `not_locked`, `rate_limited`, `invalid`, `experimental`, `device_offline`, `device_timeout`), `message?` |
+| S→C | `result` | `req`, `ok`, extra fields of some requests (`preset.import`: `name`, `notes`; `preset.export`: `filename`, `data`, `notes`; `changes`: `known`, `changes`; `device.add`: `id`), `error?` (`locked`: another client has control, `screen_locked`, `read_only`: a read-only access (view code), `master_taken`, `not_master`, `wrong_code` (also a DSP code the DSP refused), `not_locked`, `name_taken` and `device_exists` (`device.add`), `rate_limited`, `invalid`, `experimental`, `device_offline`, `device_timeout`), `message?` |
 | S→C | `pong` | `req` |
 | C→S | `set` | `req`, `path`, `value` |
 | C→S | `preset.recall` | `req`, `slot` |
@@ -386,6 +392,8 @@ JSON messages `{type, ...}`:
 | C→S | `settings.set` | `req`, `meter_rate_hz` (clamped to 1–10; this DSP's) |
 | C→S | `resync` | `req` |
 | C→S | `device.unlock` | `req`, `code` (4 digits or letters A-Z); gives this DSP its code while it is `locked` (§4). Any full session, without control (nothing is written to the DSP); answered when the DSP accepted it, or `wrong_code` / `not_locked` |
+| C→S | `device.add` | `req`, `address` (as in `--dsp`: `HOST[:PORT][/ID]`, `demo`, `usb[:N]`), `name?` (else `dsp`, `dsp2`…), `model?`, `code?`; the server connects to one more DSP. Answers `id` at once, before the DSP is online. Refused (`locked` / `not_master`) while another client has control or is the master |
+| C→S | `device.remove` | `req`, `id`; disconnects from a DSP added with `device.add` and forgets it. Same rights |
 | C→S | `link.set` | `req`, `side` (`inputs` / `outputs`), `groups` (lists of channel indices; channels in no group are unlinked) |
 | C→S | `ping` | heartbeat every 4 s; answered by `pong` (any message proves the link alive) |
 
@@ -425,6 +433,10 @@ The threat model is a trusted private LAN; the goal is to stop casual or acciden
 - A DSP's code (`#CODE` in `--dsp`, better in `TDSP_DSP`: not in `ps`) is kept in memory only,
   never sent to a client, logged or shown (`DspSpec` hides it from its repr). Read-only sessions
   cannot enter one; a refused code costs 2 s.
+- A full session can make the server connect to an address of its choice (`device.add`): any
+  host and port the server reaches. Only a host name or an IP address is accepted, and a DSP on
+  USB only by its number: `usb:PATH`, which opens and writes to the file named, is for the
+  command line. Read-only sessions cannot add or remove a DSP.
 - Device safety: no store to preset F00, no test-tone generator (`0x39`), no device-PIN setter
   (`0x2f`): this app gives a locked DSP its code, it never sets or changes one.
 

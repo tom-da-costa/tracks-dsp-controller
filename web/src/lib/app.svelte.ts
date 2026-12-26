@@ -130,6 +130,22 @@ class App {
     return !!this.master?.owner_id && this.master.owner_id === this.hello?.client_id;
   }
 
+  get otherMaster(): boolean {
+    return !!this.master?.owner_id && !this.iAmMaster;
+  }
+
+  /** Same rule as the server for adding and removing DSPs: refused to a read-only access, and
+   * while another client has Control or is the master. */
+  get canManageDsps(): boolean {
+    return (
+      this.connected &&
+      !this.viewOnly &&
+      !this.screenLocked &&
+      !this.lockedByOther &&
+      !this.otherMaster
+    );
+  }
+
   /** The current DSP's entry in the overview. */
   get currentDevice(): DeviceEntry | undefined {
     return this.devices.find((d) => d.id === this.deviceId);
@@ -225,6 +241,10 @@ class App {
   /** Control another DSP of the server: a new connection, which gets its state. */
   selectDevice(id: string): void {
     if (this.screenLocked || id === this.deviceId) return;
+    this.switchTo(id);
+  }
+
+  private switchTo(id: string): void {
     this.deviceId = id;
     saveDevice(id);
     this.drop();
@@ -438,6 +458,12 @@ class App {
         break;
       case "devices":
         this.devices = msg.devices as DeviceEntry[];
+        // This tab's DSP was removed: on to the first one, even behind a locked screen.
+        if (this.hello && this.devices[0] && !this.currentDevice) {
+          this.toast(t("dsp.removed", { name: this.deviceId ?? "" }));
+          this.switchTo(this.devices[0].id);
+          return;
+        }
         this.updateTitle();
         break;
       case "pong":
@@ -537,6 +563,24 @@ class App {
     return result.error === "wrong_code" ? t("banner.dsp_code_wrong") : this.errorText(result);
   }
 
+  /** Have the server control one more DSP, and show it in this tab; returns the error message,
+   * or null on success. */
+  async addDsp(dsp: {
+    address: string;
+    name: string;
+    model: string;
+    code: string;
+  }): Promise<string | null> {
+    const result = await this.request({ type: "device.add", ...dsp });
+    if (!result.ok) return this.errorText(result);
+    if (result.id) this.selectDevice(result.id);
+    return null;
+  }
+
+  removeDsp(id: string): Promise<boolean> {
+    return this.run({ type: "device.remove", id });
+  }
+
   /** A refused request in words: the server's error code in the UI's language (its English
    * message only for the details of `invalid` and of unknown codes). */
   errorText(result: { error?: string; message?: string; owner?: string | null }): string {
@@ -567,6 +611,10 @@ class App {
         return t("error.logins_blocked", { name: result.owner ?? "?" });
       case "device_offline":
         return t("error.device_offline");
+      case "name_taken":
+        return t("error.name_taken");
+      case "device_exists":
+        return t("error.device_exists");
       case "not_locked":
         return t("error.not_locked");
       case "device_timeout":

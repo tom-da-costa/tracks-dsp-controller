@@ -4,7 +4,8 @@ from __future__ import annotations
 
 import re
 import secrets
-from dataclasses import dataclass, field
+from collections.abc import Collection
+from dataclasses import dataclass, field, replace
 
 from tracks_dsp_controller.device.transport import is_usb
 from tracks_dsp_controller.protocol.codecs import normalise_device_code
@@ -40,6 +41,10 @@ USB_HOST = "usb"
 DEFAULT_DSP_NAME = "dsp"
 # A DSP's name is its id in the API (/ws?device=NAME) and its label in the UI.
 DSP_NAME = re.compile(r"[A-Za-z0-9][A-Za-z0-9_.-]{0,23}")
+# The addresses accepted from a client (parse_client_dsp): a host name or an IP address, or a
+# DSP on USB by its number. Not usb:PATH: the server would open, and write to, any file named.
+CLIENT_HOST = re.compile(r"[A-Za-z0-9_.:%-]{1,253}")
+CLIENT_USB = re.compile(r"usb(:[0-9]{1,3})?", re.IGNORECASE)
 
 
 @dataclass(frozen=True)
@@ -159,6 +164,31 @@ def parse_dsps(
                 name = DEFAULT_DSP_NAME if unnamed == 1 else f"{DEFAULT_DSP_NAME}{unnamed}"
             specs.append(parse_dsp(part, name=name, device_id=device_id, model=model))
     return specs
+
+
+def parse_client_dsp(
+    address: str,
+    *,
+    name: str | None = None,
+    model: str = "auto",
+    code: str | None = None,
+    taken: Collection[str] = (),
+) -> DspSpec:
+    """The DSP a client asks to add: ``address`` as in ``--dsp``, but a DSP on USB only by its
+    number. Without a name it gets the first of ``dsp``, ``dsp2``… that is not ``taken``."""
+    if not name:
+        used = {n.lower() for n in taken}
+        name, n = DEFAULT_DSP_NAME, 1
+        while name in used:
+            n += 1
+            name = f"{DEFAULT_DSP_NAME}{n}"
+    spec = parse_dsp(address, name=name, model=model)
+    if spec.usb:
+        if not CLIENT_USB.fullmatch(spec.host):
+            raise ValueError("a DSP on USB is added by its number: usb, usb:2…")
+    elif not CLIENT_HOST.fullmatch(spec.host):
+        raise ValueError(f"{spec.host!r} is not a host name or an IP address")
+    return replace(spec, code=code) if code else spec
 
 
 def _number(text: str, what: str) -> int:
