@@ -446,6 +446,7 @@ export const fr: Messages = {
 
   // --- DJ light --------------------------------------------------------------------------------------
   "loud.title": "TROP FORT",
+  "loud.ok": "VOLUME OK",
   "loud.compressor": "Compresseur : {names}",
   "loud.no_compressor": "Aucun compresseur n'agit",
   "loud.limiter": "Limiteur : {names}",
@@ -453,7 +454,6 @@ export const fr: Messages = {
   "loud.no_data": "Pas de données de vumètre",
   "loud.no_data_long": "Pas de données de vumètre : le DSP ou le serveur est injoignable",
   "loud.aria_lit": "Trop fort. {comp}. {limit}.",
-  "loud.fine": "Niveau correct",
   "loud.hint": "Qu'il clignote de temps en temps, ça va. S'il reste allumé, baissez le volume.",
   "loud.brightness": "Luminosité",
 

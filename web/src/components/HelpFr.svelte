@@ -120,7 +120,7 @@
     <dt>⋯ Plus › Témoin DJ</dt>
     <dd>
       Un grand voyant, <em>TROP FORT</em>, pour la personne qui règle le volume. Il s'allume dès qu'au moins un
-      compresseur ou un limiteur de sortie agit, et indique lesquels. Qu'il clignote de temps
+      compresseur ou un limiteur de sortie agit, et indique lesquels ; sinon il affiche <em>VOLUME OK</em>. Qu'il clignote de temps
       en temps, ça va ; s'il reste allumé, baissez le volume. Sa luminosité se règle en bas.
     </dd>
     <dt>⋯ Plus › Calcul limiteur</dt>

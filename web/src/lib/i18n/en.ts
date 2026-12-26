@@ -450,6 +450,7 @@ export const en = {
 
   // --- DJ light --------------------------------------------------------------------------------------
   "loud.title": "TOO LOUD",
+  "loud.ok": "VOLUME OK",
   "loud.compressor": "Compressor: {names}",
   "loud.no_compressor": "No compressor acting",
   "loud.limiter": "Limiter: {names}",
@@ -457,7 +458,6 @@ export const en = {
   "loud.no_data": "No meter data",
   "loud.no_data_long": "No meter data: the DSP or the server is not reachable",
   "loud.aria_lit": "Too loud. {comp}. {limit}.",
-  "loud.fine": "Level fine",
   "loud.hint": "Flashing now and then is fine. If it stays lit, turn the volume down.",
   "loud.brightness": "Brightness",
 
