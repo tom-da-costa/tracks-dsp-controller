@@ -228,7 +228,7 @@ async def test_a_session_runs_over_usb(dsp: FakeUsbDsp) -> None:
     try:
         await session.wait_online(5)
         assert session.info.model == "DSP408"
-        assert session.store.state.preset_name == "Demo 3-way"
+        assert session.store.state.preset_name == "Demo 4-way"
         await session.write("outputs.0.gain_db", -6.0, "c")
         assert dsp.device.live.outputs[0].gain == 220
         assert dsp.report_sizes == {1 + usb.REPORT_SIZE}

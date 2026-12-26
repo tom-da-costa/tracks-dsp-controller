@@ -100,7 +100,7 @@ def test_scenarios_fit_every_model(model: str, scenario: str) -> None:
     apply_scenario(scenario, device, Faults())
     assert len(device.meters.render(device.live)) == 38
     if scenario == "demo":
-        expected = "Demo 3-way" if model == "206" else "Demo 2-way"
+        expected = "Demo 4-way" if model == "206" else "Demo 2-way"
         assert device.presets[1].preset_name == expected
 
 

@@ -45,7 +45,7 @@ def test_a_full_session_unlocks_the_dsp(client: TestClient) -> None:
         assert request(ws, {"type": "device.unlock", "req": 3, "code": "a1ba"})["ok"]
         while receive_until(ws, "device")["status"] != "online":
             pass
-        assert receive_until(ws, "snapshot")["state"]["preset_name"] == "Demo 3-way"
+        assert receive_until(ws, "snapshot")["state"]["preset_name"] == "Demo 4-way"
         again = request(ws, {"type": "device.unlock", "req": 4, "code": "A1BA"})
         assert again["error"] == "not_locked"
 

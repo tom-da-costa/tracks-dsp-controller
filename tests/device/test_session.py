@@ -61,10 +61,10 @@ async def test_connects_and_mirrors_state(session: DeviceSession) -> None:
     state = session.store.state
     assert session.status is DeviceStatus.ONLINE
     assert session.info.model == "DSP408"
-    assert state.preset_name == "Demo 3-way"
+    assert state.preset_name == "Demo 4-way"
     assert state.active_slot == 1
     assert state.presets[1].name == "Mono Sub"
-    assert state.outputs[0].name == "SubL"
+    assert state.outputs[0].name == "Sub"
     assert session.store.rev == 1
 
 
@@ -405,7 +405,7 @@ async def test_import_refuses_bad_files_before_sending(
 
 async def test_export_preset_file(session: DeviceSession, sim: SimulatorServer) -> None:
     exported = await session.export_preset()
-    assert exported.filename == "Demo 3-way.prs"
+    assert exported.filename == "Demo 4-way.prs"
     assert len(exported.data) == 1452
     assert exported.data.startswith(b"***DSP408V010***")
     blob = pf.decode_preset_file(exported.data, "408", cm.LAYOUT_408)

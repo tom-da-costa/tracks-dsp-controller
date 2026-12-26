@@ -35,7 +35,7 @@ async def test_read_info(sim: SimulatorServer) -> None:
         summary = await probe.read_info(conn)
     assert summary.identity == "DSP408 V0104P"
     assert summary.active_slot == 1
-    assert summary.preset_names[:2] == ["Demo 3-way", "Mono Sub"]
+    assert summary.preset_names[:2] == ["Demo 4-way", "Mono Sub"]
     text = probe.format_info(summary)
     assert "active     : U01" in text
     assert "U02 Mono Sub" in text
@@ -49,7 +49,7 @@ async def test_dump_config_matches_the_device(sim: SimulatorServer) -> None:
         await probe.read_info(conn)
         blob = await probe.read_config_blob(conn)
     assert blob == sim.device.config_blob
-    assert cm.decode_config(blob).preset_name == "Demo 3-way"
+    assert cm.decode_config(blob).preset_name == "Demo 4-way"
 
 
 async def test_meters_and_raw(sim: SimulatorServer) -> None:
@@ -162,13 +162,13 @@ async def test_cli_probe_against_simulator(
     dump = [*base, "dump-config", "-o", str(out)]
     assert await run_cli_in_thread(dump) == 0
     text = capsys.readouterr().out
-    assert "Demo 3-way" in text
+    assert "Demo 4-way" in text
     assert f"wrote {cm.CONFIG_SIZE} bytes" in text
     assert out.read_bytes() == sim.device.config_blob
     prs = tmp_path / "live.prs"
     export = [*base, "export-preset", "-o", str(prs)]
     assert await run_cli_in_thread(export) == 0
-    assert "wrote 'Demo 3-way' (1452 bytes)" in capsys.readouterr().out
+    assert "wrote 'Demo 4-way' (1452 bytes)" in capsys.readouterr().out
     assert prs.read_bytes() == pf.encode_preset_file(
         out.read_bytes(), cm.LAYOUT_408, "DSP408 V0104P"
     )

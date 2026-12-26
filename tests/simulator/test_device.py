@@ -5,6 +5,7 @@ import pytest
 from tracks_dsp_controller.protocol import commands as c
 from tracks_dsp_controller.protocol import config_map as cm
 from tracks_dsp_controller.protocol import responses as r
+from tracks_dsp_controller.protocol.codecs import freq_raw_to_hz
 from tracks_dsp_controller.protocol.meters import decode_meters
 from tracks_dsp_controller.protocol.profile import DEFAULT_PROFILE as P
 from tracks_dsp_controller.simulator import Faults, SimulatedDevice, apply_scenario
@@ -263,7 +264,7 @@ def test_dynamics_hold_the_output_level(device: SimulatedDevice) -> None:
 
 
 def test_output_filters_shape_the_meters(device: SimulatedDevice) -> None:
-    apply_scenario("clipping", device, Faults())  # the demo's 3-way system
+    apply_scenario("clipping", device, Faults())  # the demo's 4-way system
     device.meters.sources = [Source(Shape.MUSIC, -18.0) for _ in range(4)]
     drop = 45 * 16 * STEP_S
     frames = []
@@ -272,9 +273,11 @@ def test_output_filters_shape_the_meters(device: SimulatedDevice) -> None:
         frames.append(device.meters.levels(device.live)[0])
     mean = [sum(level or -90.0 for level in ch) / len(frames) for ch in zip(*frames, strict=True)]
     assert mean[0] == pytest.approx(-18.0, abs=1.0)
-    sub, low_mid, high = mean[4], mean[6], mean[8]
-    assert mean[0] > sub > high  # each way only gets its part of the spectrum
-    assert mean[0] > low_mid > high
+    sub, kick, mid_l, high_l, mid_r, high_r = mean[4:10]
+    # each way only gets its part of the spectrum
+    assert mean[0] > sub > kick > high_l
+    assert mean[0] > mid_l > high_l
+    assert (mid_r, high_r) == pytest.approx((mid_l, high_l), abs=1.0)
 
 
 def test_nan_meter_frame(device: SimulatedDevice) -> None:
@@ -302,9 +305,35 @@ def test_scenarios(name: str) -> None:
         assert faults.drop_rate > 0
     if name == "demo":
         assert device.active_slot == 1
-        assert read_config(device).preset_name == "Demo 3-way"
+        assert read_config(device).preset_name == "Demo 4-way"
         assert all(src.shape is Shape.MUSIC for src in device.meters.sources)
         assert levels[2:4] == pytest.approx(levels[:2], abs=0.1)  # In C/D play what In A/B play
+
+
+def test_demo_system() -> None:
+    device = SimulatedDevice(P)
+    apply_scenario("demo", device, Faults())
+    ways = [
+        (
+            out.name,
+            out.matrix,
+            round(freq_raw_to_hz(out.crossover.hpf_freq, P), -1),
+            P.slopes[out.crossover.hpf_slope],
+            round(freq_raw_to_hz(out.crossover.lpf_freq, P), -1),
+            P.slopes[out.crossover.lpf_slope],
+        )
+        for out in read_config(device).outputs
+    ]
+    assert [way[:2] for way in ways[6:]] == [("Mon L", 0b0100), ("Mon R", 0b1000)]
+    assert ways[:2] == [
+        ("Sub", 0b0011, 30, "BW-24", 80, "LR-24"),
+        ("Kick", 0b0011, 80, "LR-24", 180, "LR-24"),
+    ]
+    for side, first in enumerate((2, 4)):
+        mid, high = ways[first : first + 2]
+        assert mid == (f"Mid {'LR'[side]}", 1 << side, 180, "LR-24", 1200, "LR-24")
+        assert high[:4] == (f"High {'LR'[side]}", 1 << side, 1200, "LR-24")
+        assert high[5] == "Off"
 
 
 def test_unknown_scenario() -> None:

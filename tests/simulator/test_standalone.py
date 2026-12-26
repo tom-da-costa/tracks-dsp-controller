@@ -77,7 +77,7 @@ def test_store_round_trip(tmp_path: Path) -> None:
     assert again.active_slot == 7
     assert again.live.preset_name == "Kept"
     assert again.live.outputs[0].gain == 222
-    assert again.presets[1].preset_name == "Demo 3-way"
+    assert again.presets[1].preset_name == "Demo 4-way"
 
 
 def test_store_skips_unchanged_and_bad_files(tmp_path: Path) -> None:
@@ -130,9 +130,9 @@ async def test_console_commands(server: SimulatorServer) -> None:
     assert "error" in console.execute("signal A loud")
     status = console.execute("status")
     assert "DSP408 V0104P" in status
-    assert "U01 'Demo 3-way'" in status
+    assert "U01 'Demo 4-way'" in status
     assert "latency 25 ms" in status
-    assert "* U01  Demo 3-way" in console.execute("presets")
+    assert "* U01  Demo 4-way" in console.execute("presets")
     assert "recalled U02 'Mono Sub'" in console.execute("recall 2")
     assert server.device.active_slot == 2
     assert "error" in console.execute("recall 21")
@@ -256,7 +256,7 @@ def test_the_program_runs_and_stops_on_sigterm() -> None:
         assert proc.stdout is not None
         banner = proc.stdout.readline()
         assert f"on 127.0.0.1:{port}" in banner
-        assert "Demo 3-way" in banner
+        assert "Demo 4-way" in banner
 
         async def query() -> r.Response:
             async with DspConnection("127.0.0.1", port, P) as conn:
