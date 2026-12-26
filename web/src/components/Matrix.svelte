@@ -13,7 +13,7 @@
   import type { Channel } from "../lib/types";
   import { pointIn } from "../lib/zoom";
   import { routingView } from "../lib/routingview.svelte";
-  import ChipBar from "./ChipBar.svelte";
+  import PositionSwitch from "./PositionSwitch.svelte";
   import RoutingGrid from "./RoutingGrid.svelte";
 
   type Side = "inputs" | "outputs";
@@ -244,11 +244,11 @@
   <div class="matrix" bind:clientWidth={width}>
     <header>
       <h2>{t("routing.title")}</h2>
-      <ChipBar
+      <PositionSwitch
         items={[
+          { key: "cables", label: t("matrix.show_cables") },
           { key: "both", label: t("matrix.show_both") },
           { key: "grid", label: t("matrix.grid") },
-          { key: "cables", label: t("matrix.show_cables") },
         ]}
         selected={routingView.view}
         onselect={(view) => {
@@ -351,9 +351,6 @@
     justify-content: space-between;
     gap: 6px 16px;
     margin-bottom: 8px;
-  }
-  header :global(.chips) {
-    padding: 0;
   }
   h2,
   h3 {
@@ -567,8 +564,8 @@
     header {
       margin-bottom: 2px;
     }
-    header :global(.chips button) {
-      min-height: 30px;
+    header :global(.position-switch) {
+      min-height: 32px;
     }
     .hint {
       margin: 0 0 4px;
