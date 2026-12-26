@@ -8,56 +8,67 @@ from dataclasses import replace
 from tracks_dsp_controller.protocol import config_map as cm
 from tracks_dsp_controller.protocol.codecs import (
     freq_hz_to_raw,
-    gain_db_to_raw,
     threshold_db_to_raw,
 )
 from tracks_dsp_controller.simulator.device import SimulatedDevice
 from tracks_dsp_controller.simulator.faults import Faults
 from tracks_dsp_controller.simulator.meters import Shape, Source
 
-THREE_WAY = [("Sub", 25, 90, 8, 10), ("LoMid", 90, 1200, 10, 10), ("High", 1200, 20000, 10, 0)]
-TWO_WAY = [("Sub", 25, 90, 8, 10), ("Top", 90, 20000, 10, 0)]
+OFF, BW24, LR24 = 0, 8, 10  # raw slopes (index in the profile's list)
+IN_A, IN_B, IN_C, IN_D = 1, 2, 4, 8  # matrix bits
+
+# One (name, inputs, high-pass, low-pass) per output, from Out1; a filter is (Hz, slope).
+Way = tuple[str, int, tuple[float, int], tuple[float, int]]
+FOUR_WAY: list[Way] = [
+    ("Sub", IN_A | IN_B, (30, BW24), (80, LR24)),
+    ("Kick", IN_A | IN_B, (80, LR24), (180, LR24)),
+    ("Mid L", IN_A, (180, LR24), (1200, LR24)),
+    ("High L", IN_A, (1200, LR24), (20000, OFF)),
+    ("Mid R", IN_B, (180, LR24), (1200, LR24)),
+    ("High R", IN_B, (1200, LR24), (20000, OFF)),
+]
+TWO_WAY: list[Way] = [
+    ("SubL", IN_A, (25, BW24), (90, LR24)),
+    ("SubR", IN_B, (25, BW24), (90, LR24)),
+    ("TopL", IN_A, (90, LR24), (20000, OFF)),
+    ("TopR", IN_B, (90, LR24), (20000, OFF)),
+]
 
 
 def _system_name(device: SimulatedDevice) -> str:
-    return "Demo 3-way" if device.layout.outputs >= 6 else "Demo 2-way"
+    return "Demo 4-way" if device.layout.outputs >= 6 else "Demo 2-way"
 
 
 def _system(name: str, device: SimulatedDevice) -> cm.RawConfig:
-    """A stereo system on In A/B: 3-way on Out1-6 (sub, low-mid, high), or 2-way on Out1-4 for a
-    4-output model. On a 4 x 8 model, Out7/8 are monitors fed by In C/D."""
+    """A system on In A/B: 4-way on Out1-6 (mono sub and kick, stereo mid and high), or stereo
+    2-way on Out1-4 for a 4-output model. On a 4 x 8 model, Out7/8 are monitors fed by In C/D."""
     p = device.profile
     base = cm.default_config(name, device.layout)
-    bands = THREE_WAY if device.layout.outputs >= 6 else TWO_WAY
+    ways = FOUR_WAY if device.layout.outputs >= 6 else TWO_WAY
     outputs = list(base.outputs)
-    for i, (label, hpf, lpf, hpf_slope, lpf_slope) in enumerate(bands):
-        for side in (0, 1):
-            idx = 2 * i + side
-            outputs[idx] = replace(
-                outputs[idx],
-                name=f"{label}{'LR'[side]}"[:8],
-                matrix=1 << side,
-                crossover=cm.RawCrossover(
-                    freq_hz_to_raw(hpf, p), freq_hz_to_raw(lpf, p), hpf_slope, lpf_slope
-                ),
-                limiter=replace(outputs[idx].limiter, threshold=threshold_db_to_raw(0.0)),
-            )
+    for i, (label, inputs, (hpf, hpf_slope), (lpf, lpf_slope)) in enumerate(ways):
+        outputs[i] = replace(
+            outputs[i],
+            name=label,
+            matrix=inputs,
+            crossover=cm.RawCrossover(
+                freq_hz_to_raw(hpf, p), freq_hz_to_raw(lpf, p), hpf_slope, lpf_slope
+            ),
+            limiter=replace(outputs[i].limiter, threshold=threshold_db_to_raw(0.0)),
+        )
     if device.layout.outputs >= 8 and device.layout.inputs >= 4:
-        outputs[6] = replace(outputs[6], name="MonL", matrix=0b0100)
-        outputs[7] = replace(outputs[7], name="MonR", matrix=0b1000, gain=gain_db_to_raw(-6.0))
+        outputs[6] = replace(outputs[6], name="Mon L", matrix=IN_C)
+        outputs[7] = replace(outputs[7], name="Mon R", matrix=IN_D)
     config = replace(base, marker=cm.MARKER_MODIFIED, outputs=tuple(outputs))
     return replace(config, image=cm.encode_config(config))
 
 
 def demo(device: SimulatedDevice, faults: Faults) -> None:
-    """Music-like signals, a few named user presets, U01 active."""
+    """Music on every input, a few named user presets, U01 active."""
     device.set_preset(1, _system(_system_name(device), device))
     mono = replace(cm.default_config("Mono Sub", device.layout), marker=cm.MARKER_MODIFIED)
     device.set_preset(2, replace(mono, image=cm.encode_config(mono)))
     device.load(1)
-    if device.layout.inputs >= 4:
-        device.meters.sources[2] = Source(Shape.STEADY, -30.0)
-        device.meters.sources[3] = Source(Shape.SILENCE)
 
 
 def silent(device: SimulatedDevice, faults: Faults) -> None:

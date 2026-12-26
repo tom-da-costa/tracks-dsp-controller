@@ -342,7 +342,7 @@ def test_hello_snapshot_and_write(client: TestClient) -> None:
         assert hello["limits"]["threshold_db"] == [-90.0, 20.0]
         assert hello["limits"]["channel_name_length"] == 8
         snapshot = receive_until(ws, "snapshot")
-        assert snapshot["state"]["preset_name"] == "Demo 3-way"
+        assert snapshot["state"]["preset_name"] == "Demo 4-way"
         assert receive_until(ws, "device")["status"] == "online"
         assert receive_until(ws, "lock")["owner_id"] is None
         reply = request(ws, {"type": "set", "req": 1, "path": "outputs.0.gain_db", "value": -6.04})
@@ -771,7 +771,7 @@ def test_preset_export_and_import(client: TestClient) -> None:
         receive_until(ws, "snapshot")
         exported = request(ws, {"type": "preset.export", "req": 1})
         assert exported["ok"]
-        assert exported["filename"] == "Demo 3-way.prs"
+        assert exported["filename"] == "Demo 4-way.prs"
         data = base64.b64decode(exported["data"])
         assert data.startswith(b"***DSP408V010***")
         assert exported["notes"] == []

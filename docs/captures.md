@@ -26,7 +26,7 @@ Goal: learn how the editor **encodes requests**. This answers Q2–Q7 and Q12.
 2. On the Windows PC, start the editor and connect to the Linux machine's IP. If the editor only
    offers device discovery, try entering the IP manually. If that is impossible, use the proxy
    method below with a real DSP.
-3. If the editor connects and shows the demo presets ("Demo 3-way", "Mono Sub"), the simulator's
+3. If the editor connects and shows the demo presets ("Demo 4-way", "Mono Sub"), the simulator's
    init responses were accepted. If it hangs, keep the log: it shows the last request the editor
    waited on.
 4. Do **one action per capture**. Restart the simulator with a new `--frame-log` file for each

@@ -65,7 +65,7 @@ When run in a terminal, type `help` for the full list:
 | `kick` | Drop the connections |
 | `offline 10` | Unreachable for 10 s |
 | `latency 200`, `drop 0.1` | Change the fault injection |
-| `signal A steady -3` | Set the signal of input A |
+| `signal A steady -3` | Set the signal of input A: `music` (a club track), `steady` or `noise` (pink noise at a constant or random level), `silence`, and its level in dBu |
 | `quit` | Stop |
 
 ## How faithful it is
@@ -73,5 +73,7 @@ When run in a terminal, type `help` for the full list:
 The simulator reproduces the DSP 408's recorded behaviour (`tests/hardware/`): the init
 sequence, ACKs, config reads, preset recall and store timings, links, meters (an input meter
 reads before the input mute, a muted output reads zero) and a second client that is kept
-waiting. [ARCHITECTURE.md](ARCHITECTURE.md) describes its design, and
+waiting. The levels are computed from a made-up club track (124 BPM, with breaks and drops) that
+goes through the crossovers, EQ, gains and dynamics of the live preset: plausible, not measured.
+[ARCHITECTURE.md](ARCHITECTURE.md) describes its design, and
 [PROTOCOL.md](PROTOCOL.md) gives the confidence level of each protocol detail it relies on.

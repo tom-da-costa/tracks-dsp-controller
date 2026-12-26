@@ -55,7 +55,7 @@ async def test_known_code_unlocks_at_each_connection(sim: SimulatorServer) -> No
     await session.start()
     try:
         await session.wait_online(5)
-        assert session.store.state.preset_name == "Demo 3-way"
+        assert session.store.state.preset_name == "Demo 4-way"
         # a reconnection gives the code again
         sim.kick()
         await wait_status(session, DeviceStatus.OFFLINE)
@@ -84,7 +84,7 @@ async def test_without_the_code_the_session_waits_for_it(sim: SimulatorServer) -
         assert session.last_error == "wrong DSP code"
         assert await session.unlock("a1ba") is True
         await session.wait_online(5)
-        assert session.store.state.preset_name == "Demo 3-way"
+        assert session.store.state.preset_name == "Demo 4-way"
         with pytest.raises(NotLockedError):
             await session.unlock("A1BA")
         # the accepted code is kept for the reconnections

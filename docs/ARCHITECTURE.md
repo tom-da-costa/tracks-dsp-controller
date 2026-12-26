@@ -330,8 +330,14 @@ captures of a real device, the 204 the notes of an app tested on one ([PROTOCOL.
 - It holds a full device state (20 presets plus F00, live config) and answers every implemented
   opcode: init sequence, config pages, preset recall/store, parameter writes with ACKs, links,
   meter polls. Each TCP connection needs its own init sequence, as on the 408.
-- Meters are synthetic and scriptable per channel (silence, sine level, noise, clipping, limiter
-  or compressor active).
+- Meters are synthetic and scriptable per input (`music`, `steady`, `noise`, `silence`). No audio is
+  computed: a signal is a power per third-octave band. `simulator/music.py` plays a club track
+  (124 BPM; intro, breaks, builds and drops, about 4 min 20, looped) as a pure function of time;
+  odd inputs (In A, C) get its left channel, even ones (In B, D) its right one.
+  `simulator/filters.py` applies the live config to the bands (crossovers, PEQ, graphic EQ, with
+  the formulas of the UI's graphs), so a sub output follows the kick and a high output the hats;
+  the output compressor and limiter hold the level (static curves: no attack or release). The
+  input gate is not simulated, and the input meter reads before the input's filters (not verified).
 - Fault injection: latency, dropped responses, malformed frames, NaN meters, disconnects, slow
   recall/store, a second TCP client queued until the first leaves (as on a 408; or accepted,
   refused, kicking the first), reads unanswered on a connection left idle for 6 s.

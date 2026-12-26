@@ -1,11 +1,14 @@
 """Synthetic meters that follow the simulated device's parameters.
 
-Each input has a signal source (a level in dB relative to the meter reference, plus a shape).
-Levels then go through the live config: input gain, input mute, the routing matrix (power sum
-of the routed inputs plus crosspoint gain), output gain and mute. As on the DSP 408, an input
-meter reads before the input mute (a muted input still shows its level but feeds no output),
-while a muted output reads zero. Limiter and compressor activity
-is raised when an output exceeds the corresponding threshold.
+Each input has a signal source: a level in dBu, a shape and a spectrum (power per third-octave
+band). The bands go through the live config: input gain, mute, crossover and EQ, the routing matrix
+(power sum of the routed inputs plus crosspoint gain), then the output's crossover, PEQ, gain,
+compressor, limiter and mute. As on the DSP 408, an input meter reads before the input mute (a
+muted input still shows its level but feeds no output), an input without signal reads the noise of
+the converters, a muted output reads zero, and an output meter reads after the dynamics.
+
+Simplifications: the dynamics follow their static curves (no attack or release), the input gate is
+ignored, and the input meter reads before the input's filters (not verified on a 408).
 """
 
 from __future__ import annotations
@@ -13,7 +16,7 @@ from __future__ import annotations
 import math
 import random
 import time
-from collections.abc import Callable
+from collections.abc import Callable, Sequence
 from dataclasses import dataclass, field
 from enum import StrEnum
 
@@ -21,21 +24,33 @@ from tracks_dsp_controller.protocol import config_map as cm
 from tracks_dsp_controller.protocol.codecs import gain_raw_to_db, threshold_raw_to_db
 from tracks_dsp_controller.protocol.meters import encode_meters
 from tracks_dsp_controller.protocol.profile import ProtocolProfile
+from tracks_dsp_controller.simulator import music
+from tracks_dsp_controller.simulator.filters import BANDS_HZ, compress, power_response
+
+ADC_NOISE_DBU = -86.0  # an input without signal (HW, PROTOCOL.md §6)
+_FLAT = (1 / len(BANDS_HZ),) * len(BANDS_HZ)  # pink: the same power in each band
+
+
+def _power(db: float) -> float:
+    return float(10 ** (db / 10))
+
+
+def _db(power: float) -> float | None:
+    return 10 * math.log10(power) if power > 0 else None
 
 
 class Shape(StrEnum):
-    SILENCE = "silence"
-    STEADY = "steady"
-    MUSIC = "music"  # slow sine modulation plus jitter
-    NOISE = "noise"  # random level around the base
+    SILENCE = "silence"  # only the noise of the converters
+    STEADY = "steady"  # pink noise at a constant level
+    MUSIC = "music"  # a club track: In A and C play its left channel, In B and D its right one
+    NOISE = "noise"  # pink noise at a random level around the base
 
 
 @dataclass(slots=True)
 class Source:
     shape: Shape = Shape.MUSIC
-    level_db: float = -18.0
-    depth_db: float = 9.0  # modulation depth for MUSIC / NOISE
-    period_s: float = 4.0
+    level_db: float = -6.0  # MUSIC: the mean level of its loudest sections
+    depth_db: float = 9.0  # NOISE: variation around the level
 
 
 @dataclass
@@ -46,27 +61,30 @@ class MeterSimulator:
     sources: list[Source] = field(init=False)
     nan_next: bool = field(init=False, default=False)  # next frame reports "no data"
     _rng: random.Random = field(init=False, repr=False)
+    _start: float = field(init=False, repr=False)  # the music starts with the simulator
 
     def __post_init__(self) -> None:
-        self.sources = [
-            Source(period_s=3.0 + i, level_db=-18.0 - 2 * i)
-            for i in range(self.profile.input_count)
-        ]
+        self.sources = [Source() for _ in range(self.profile.input_count)]
         self._rng = random.Random(self.seed)
+        self._start = self._now()
 
     def _now(self) -> float:
         return (self.clock or time.monotonic)()
 
-    def source_level(self, index: int, now: float) -> float | None:
+    def source_bands(self, index: int, now: float) -> list[float]:
+        """Power of an input's signal in each band, before its gain."""
         src = self.sources[index]
-        if src.shape is Shape.SILENCE:
-            return None
+        noise = _power(ADC_NOISE_DBU + self._rng.uniform(-0.25, 0.25))
+        level = 0.0
+        shares: Sequence[float] = _FLAT
         if src.shape is Shape.STEADY:
-            return src.level_db
-        if src.shape is Shape.MUSIC:
-            phase = 2 * math.pi * now / src.period_s + index
-            return src.level_db + src.depth_db * math.sin(phase) + self._rng.uniform(-1.5, 1.5)
-        return src.level_db + self._rng.uniform(-src.depth_db, src.depth_db)
+            level = _power(src.level_db)
+        elif src.shape is Shape.NOISE:
+            level = _power(src.level_db + self._rng.uniform(-src.depth_db, src.depth_db))
+        elif src.shape is Shape.MUSIC:
+            level = _power(src.level_db)
+            shares = music.band_powers(now - self._start, right=index % 2 == 1)
+        return [level * share + noise * flat for share, flat in zip(shares, _FLAT, strict=True)]
 
     def levels(self, config: cm.RawConfig) -> tuple[list[float | None], list[bool], list[bool]]:
         """Return (levels_db per channel, limiter active per output, compressor active per output).
@@ -75,34 +93,39 @@ class MeterSimulator:
         """
         now = self._now()
         inputs: list[float | None] = []  # the input meters: after the gain, before the mute
-        routed: list[float | None] = []  # what each input sends to the matrix
+        routed: list[list[float] | None] = []  # what each input sends to the matrix, per band
         for i, ch in enumerate(config.inputs):
-            level = self.source_level(i, now)
-            metered = None if level is None else level + gain_raw_to_db(ch.gain)
-            inputs.append(metered)
-            routed.append(None if ch.mute else metered)
+            gain = _power(gain_raw_to_db(ch.gain))
+            bands = [gain * power for power in self.source_bands(i, now)]
+            inputs.append(_db(sum(bands)))
+            response = power_response(ch, self.profile)
+            routed.append(
+                None if ch.mute else [p * r for p, r in zip(bands, response, strict=True)]
+            )
         outputs: list[float | None] = []
         limit: list[bool] = []
         comp: list[bool] = []
         for out in config.outputs:
-            power = 0.0
-            for i, level in enumerate(routed):
-                if level is not None and out.matrix >> i & 1:
-                    power += 10 ** ((level + gain_raw_to_db(out.crosspoints[i])) / 10)
-            level_out = (
-                None
-                if power == 0.0 or out.mute
-                else 10 * math.log10(power) + gain_raw_to_db(out.gain)
+            response = power_response(out, self.profile)
+            power = sum(
+                _power(gain_raw_to_db(out.crosspoints[i]))
+                * sum(p * r for p, r in zip(bands, response, strict=True))
+                for i, bands in enumerate(routed)
+                if bands is not None and out.matrix >> i & 1
             )
-            outputs.append(level_out)
-            limit.append(
-                level_out is not None and level_out > threshold_raw_to_db(out.limiter.threshold)
-            )
-            comp.append(
-                level_out is not None
-                and out.compressor.ratio > 0
-                and level_out > threshold_raw_to_db(out.compressor.threshold)
-            )
+            level = None if out.mute else _db(power * _power(gain_raw_to_db(out.gain)))
+            compressing = limiting = False
+            if level is not None:
+                c = out.compressor
+                threshold = threshold_raw_to_db(c.threshold)
+                compressing = c.ratio > 0 and level > threshold
+                level = compress(level, threshold, c.ratio, c.knee)
+                ceiling = threshold_raw_to_db(out.limiter.threshold)
+                limiting = level > ceiling
+                level = min(level, ceiling)
+            outputs.append(level)
+            comp.append(compressing)
+            limit.append(limiting)
         return inputs + outputs, limit, comp
 
     def render(self, config: cm.RawConfig) -> bytes:
