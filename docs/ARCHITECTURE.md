@@ -249,9 +249,14 @@ finds the DSP again when it is plugged back in.
   axis does not move during a drag; a delay beyond the range disables its slider, so that touching
   it cannot shorten the delay by accident. − / + and typed values keep the whole range.
 - **Routing** (Params › Routing, `Matrix.svelte`, geometry in `web/src/lib/patchbay.ts`): a patch bay, drawn from
-  computed positions. A drag or two taps connect; disconnecting takes two steps (the cable, then
+  computed positions. Each output's box also shows the inputs it receives, as small boxes with
+  their name and colour. A drag or two taps connect; disconnecting takes two steps (the cable, then
   its ✕) because it cuts the sound, or a right or middle click with a mouse. The DSP takes an output's whole mask, so a change made before
-  the previous one is confirmed starts from the mask already sent.
+  the previous one is confirmed starts from the mask already sent. Above it, `RoutingGrid.svelte` shows the
+  same routing as a grid (inputs in rows, outputs in columns), where one tap connects or
+  disconnects. It has no state of its own: both views draw the same masks and send changes
+  through the same function, so they always agree. Buttons show both (default) or only one, per
+  browser (`web/src/lib/routingview.svelte.ts`).
 - **Dynamics curves** (`web/src/lib/dynamics.ts`, `DynamicsGraph.svelte`): level in → level out of
   the compressor, the limiter (textbook soft knee) and the inputs' gate (nothing out below the
   threshold), computed from the settings. The DSP's own knee and what its closed gate lets through

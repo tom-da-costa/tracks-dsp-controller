@@ -1,15 +1,20 @@
 <script lang="ts">
   import { t } from "../lib/i18n/index.svelte";
-  // "Matrix" tab: a patch bay. Inputs on the left, outputs on the right, a cable for each input
-  // sent to an output. To connect: drag from a channel to one on the other side, or tap both. To
-  // disconnect: tap the cable (or both its ends), then its ✕ (two steps: it cuts the sound), or
-  // right- or middle-click it.
+  // Params > Routing: the same routing twice, as a grid (RoutingGrid.svelte) then as cables
+  // (a patch bay, here), to use the one that suits, or show only that one (lib/routingview).
+  // The patch bay: inputs on the left, outputs on the right, a cable for each input sent to an
+  // output, and a small box with its name inside that output. To connect: drag from a channel
+  // to one on the other side, or tap both. To disconnect: tap the cable (or both its ends), then
+  // its ✕ (two steps: it cuts the sound), or right- or middle-click it.
   import { MediaQuery } from "svelte/reactivity";
   import { app } from "../lib/app.svelte";
   import { slotLabel } from "../lib/nav.svelte";
   import { boxAt, cable, inputPort, layout, outputPort, type Point } from "../lib/patchbay";
   import type { Channel } from "../lib/types";
   import { pointIn } from "../lib/zoom";
+  import { routingView } from "../lib/routingview.svelte";
+  import ChipBar from "./ChipBar.svelte";
+  import RoutingGrid from "./RoutingGrid.svelte";
 
   type Side = "inputs" | "outputs";
   interface End {
@@ -19,18 +24,22 @@
 
   const DRAG_PX = 6; // less than that is a tap
   const REACH_PX = 24; // how far beside a channel a cable can be dropped
+  const NARROW_PX = 420; // below that, an output's name does not fit beside its number
+  const WIDE_PX = 560; // from there, the grid shows the inputs' names on both sides
 
   const device = $derived(app.device);
+  const both = $derived(routingView.view === "both");
   const editable = $derived(app.editable("matrix"));
   const short = new MediaQuery("max-height: 499px");
   let width = $state(600);
+  const narrow = $derived(width < NARROW_PX && !short.current);
   const bay = $derived(
     layout(
       device?.inputs.length ?? 0,
       device?.outputs.length ?? 0,
       width,
-      short.current ? 30 : 50,
-      short.current ? 5 : 12,
+      short.current ? 30 : narrow ? 76 : 62,
+      short.current ? 5 : narrow ? 8 : 12,
     ),
   );
 
@@ -212,6 +221,19 @@
       >
         <span class="slot">{slotLabel(`${side}.${index}`)}</span>
         <strong>{channel.name || "—"}</strong>
+        {#if side === "outputs"}
+          {@const sources = (matrix[index] ?? []).flatMap((on, input) => (on ? [input] : []))}
+          <span class="sources" class:many={sources.length > 2}>
+            {#each sources as input (input)}
+              <!-- Short screen, one line per output: no room for more than two names. -->
+              <span class="source" style:--in={app.color(`inputs.${input}`)} title={cell(input, index)}
+                >{short.current && sources.length > 2
+                  ? slotLabel(`inputs.${input}`).replace("In ", "")
+                  : nameOf("inputs", input)}</span
+              >
+            {/each}
+          </span>
+        {/if}
         <span class="port" aria-hidden="true"></span>
       </button>
     {/if}
@@ -219,64 +241,101 @@
 {/snippet}
 
 {#if device}
-  <div class="matrix">
-    <h2>{t("matrix.title")}</h2>
-    <p class="hint muted">{t("matrix.hint")}</p>
-    <!-- The right and middle buttons disconnect a cable: no menu, no autoscroll here. -->
-    <!-- svelte-ignore a11y_no_static_element_interactions -->
-    <div
-      class="bay"
-      bind:this={view}
-      bind:clientWidth={width}
-      style:height={`${bay.height}px`}
-      oncontextmenu={(e) => e.preventDefault()}
-      onmousedown={(e) => e.button === 1 && e.preventDefault()}
-    >
-      <!-- svelte-ignore a11y_click_events_have_key_events, a11y_no_static_element_interactions -->
-      <svg {width} height={bay.height} onclick={clear}>
-        {#each cables as c (c.key)}
-          <path class="cable" class:faded={c.faded} class:picked={c.isPicked} d={c.d} stroke={app.color(`inputs.${c.input}`)} />
-        {/each}
-        <!-- Above every cable, wider than them: easy to tap. -->
-        {#each cables as c (c.key)}
-          <path
-            class="hit"
-            class:locked={!editable}
-            d={c.d}
-            role="button"
-            tabindex={editable ? 0 : -1}
-            aria-label={cell(c.input, c.output)}
-            aria-pressed={c.isPicked}
-            onclick={(e) => {
-              e.stopPropagation();
-              pick(c.input, c.output);
-            }}
-            onauxclick={(e) => auxClick(e, c.input, c.output)}
-            onkeydown={(e) => {
-              if (e.key === "Enter" || e.key === " ") {
-                e.preventDefault();
+  <div class="matrix" bind:clientWidth={width}>
+    <header>
+      <h2>{t("routing.title")}</h2>
+      <ChipBar
+        items={[
+          { key: "both", label: t("matrix.show_both") },
+          { key: "grid", label: t("matrix.grid") },
+          { key: "cables", label: t("matrix.show_cables") },
+        ]}
+        selected={routingView.view}
+        onselect={(view) => {
+          clear();
+          routingView.set(view);
+        }}
+        label={t("matrix.show")}
+      />
+    </header>
+    {#if both}<p class="same">⇅ {t("matrix.same")}</p>{/if}
+    {#if routingView.grid}
+      {#if both}<h3>{t("matrix.grid")}</h3>{/if}
+      <p class="hint muted">
+        {#if both}{t("matrix.grid_same")}{/if}
+        {t("matrix.grid_hint")}
+      </p>
+      <RoutingGrid
+        {device}
+        {matrix}
+        {editable}
+        wide={width >= WIDE_PX}
+        label={cell}
+        onroute={(input, output, on) => {
+          clear();
+          void route(input, output, on);
+        }}
+      />
+    {/if}
+    {#if routingView.cables}
+      {#if both}<h3 class="cables">{t("matrix.cables")}</h3>{/if}
+      <p class="hint muted">{t("matrix.hint")}</p>
+      <!-- The right and middle buttons disconnect a cable: no menu, no autoscroll here. -->
+      <!-- svelte-ignore a11y_no_static_element_interactions -->
+      <div
+        class="bay"
+        class:narrow
+        bind:this={view}
+        style:height={`${bay.height}px`}
+        oncontextmenu={(e) => e.preventDefault()}
+        onmousedown={(e) => e.button === 1 && e.preventDefault()}
+      >
+        <!-- svelte-ignore a11y_click_events_have_key_events, a11y_no_static_element_interactions -->
+        <svg {width} height={bay.height} onclick={clear}>
+          {#each cables as c (c.key)}
+            <path class="cable" class:faded={c.faded} class:picked={c.isPicked} d={c.d} stroke={app.color(`inputs.${c.input}`)} />
+          {/each}
+          <!-- Above every cable, wider than them: easy to tap. -->
+          {#each cables as c (c.key)}
+            <path
+              class="hit"
+              class:locked={!editable}
+              d={c.d}
+              role="button"
+              tabindex={editable ? 0 : -1}
+              aria-label={cell(c.input, c.output)}
+              aria-pressed={c.isPicked}
+              onclick={(e) => {
+                e.stopPropagation();
                 pick(c.input, c.output);
-              } else if ((e.key === "Delete" || e.key === "Backspace") && c.isPicked) {
-                unplug();
-              }
-            }}><title>{cell(c.input, c.output)}</title></path
+              }}
+              onauxclick={(e) => auxClick(e, c.input, c.output)}
+              onkeydown={(e) => {
+                if (e.key === "Enter" || e.key === " ") {
+                  e.preventDefault();
+                  pick(c.input, c.output);
+                } else if ((e.key === "Delete" || e.key === "Backspace") && c.isPicked) {
+                  unplug();
+                }
+              }}><title>{cell(c.input, c.output)}</title></path
+            >
+          {/each}
+          {#if loose}<path class="cable loose" class:plugged={target !== null} d={loose.d} stroke={loose.color} />{/if}
+        </svg>
+        {@render column("inputs", device.inputs)}
+        {@render column("outputs", device.outputs)}
+        {#if pickedCable && editable}
+          <button
+            class="unplug"
+            style:left={`${pickedCable.mid.x}px`}
+            style:top={`${pickedCable.mid.y}px`}
+            title={t("matrix.disconnect", { cell: cell(pickedCable.input, pickedCable.output) })}
+            aria-label={t("matrix.disconnect", { cell: cell(pickedCable.input, pickedCable.output) })}
+            onclick={unplug}>✕</button
           >
-        {/each}
-        {#if loose}<path class="cable loose" class:plugged={target !== null} d={loose.d} stroke={loose.color} />{/if}
-      </svg>
-      {@render column("inputs", device.inputs)}
-      {@render column("outputs", device.outputs)}
-      {#if pickedCable && editable}
-        <button
-          class="unplug"
-          style:left={`${pickedCable.mid.x}px`}
-          style:top={`${pickedCable.mid.y}px`}
-          title={t("matrix.disconnect", { cell: cell(pickedCable.input, pickedCable.output) })}
-          aria-label={t("matrix.disconnect", { cell: cell(pickedCable.input, pickedCable.output) })}
-          onclick={unplug}>✕</button
-        >
-      {/if}
-    </div>
+        {/if}
+      </div>
+    {/if}
   </div>
 {/if}
 
@@ -285,8 +344,36 @@
     max-width: 960px;
     margin: 0 auto;
   }
-  h2 {
+  header {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 6px 16px;
+    margin-bottom: 8px;
+  }
+  header :global(.chips) {
+    padding: 0;
+  }
+  h2,
+  h3 {
     margin: 0;
+  }
+  h3 {
+    font-size: 1.05rem;
+  }
+  .same {
+    margin: 8px 0 16px;
+    padding: 8px 12px;
+    border-left: 3px solid var(--info);
+    border-radius: 6px;
+    background: var(--panel);
+    font-size: 0.9rem;
+  }
+  .cables {
+    margin-top: 28px;
+    padding-top: 20px;
+    border-top: 2px solid var(--line);
   }
   .hint {
     margin: 4px 0 14px;
@@ -353,8 +440,15 @@
     touch-action: pan-y;
   }
   .end.outputs {
+    grid-template-columns: auto minmax(0, 1fr);
+    align-items: center;
+    column-gap: 6px;
     padding: 2px 10px 2px 16px;
     text-align: right;
+  }
+  .narrow .outputs .slot,
+  .narrow .outputs strong {
+    grid-column: 1 / -1;
   }
   .end:active {
     cursor: grabbing;
@@ -365,6 +459,45 @@
   }
   .slot {
     font-size: 0.7rem;
+  }
+  /* The inputs an output receives, by name, each in its own colour: on two lines at most (the
+     height layout() reserves), so two per line when there are more than two. */
+  .sources {
+    display: flex;
+    flex-wrap: wrap;
+    grid-column: 1 / -1;
+    gap: 2px 3px;
+    min-width: 0;
+    height: 34px;
+    align-content: start;
+  }
+  .source {
+    max-width: 100%;
+    padding: 0 5px;
+    border-radius: 4px;
+    background: var(--in);
+    color: #000;
+    font-size: 0.7rem;
+    font-weight: 700;
+    line-height: 16px;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  .many .source {
+    max-width: calc(50% - 1.5px);
+  }
+  .narrow .outputs {
+    padding-right: 6px;
+  }
+  .narrow .sources {
+    justify-content: end;
+  }
+  .narrow .source {
+    padding: 0 3px;
+  }
+  .narrow .many .source {
+    text-overflow: clip; /* about four letters: an ellipsis would take half of them */
   }
   .slot,
   strong {
@@ -427,11 +560,18 @@
   }
   /* Short screen (a phone in landscape): every output on screen, one line per channel. */
   @media (max-height: 499px) {
-    h2 {
+    h2,
+    .same {
       display: none;
     }
+    header {
+      margin-bottom: 2px;
+    }
+    header :global(.chips button) {
+      min-height: 30px;
+    }
     .hint {
-      margin: 0 0 8px;
+      margin: 0 0 4px;
       font-size: 0.75rem;
     }
     .end {
@@ -441,7 +581,21 @@
       gap: 8px;
     }
     .end.outputs {
+      grid-template-columns: minmax(0, auto) auto minmax(0, auto);
       justify-content: end;
+    }
+    .sources,
+    .many .source {
+      max-width: none;
+    }
+    .sources {
+      flex-wrap: nowrap;
+      grid-column: auto;
+      order: -1; /* beside the port */
+      height: auto;
+    }
+    .source {
+      min-width: 0;
     }
   }
 </style>
