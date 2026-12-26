@@ -157,7 +157,8 @@
     <dd>
       A fader only moves when the drag <strong>starts on its knob</strong>, so scrolling the
       page never moves one by accident. − and + move one step; hold them to repeat. Tap the
-      value above a fader to type a number.
+      value above a fader to type a number. The marks beside faders and sliders show the scale;
+      where there is little room, there are fewer marks and numbers.
     </dd>
     <dt>Number fields</dt>
     <dd>

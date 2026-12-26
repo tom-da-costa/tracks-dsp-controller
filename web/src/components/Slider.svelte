@@ -2,6 +2,8 @@
   // A slider that only moves on a drag starting on its knob (scrolling never changes a value).
   import { fromPos, type Scale, toPos } from "../lib/scale";
   import { throttleLatest } from "../lib/throttle";
+  import { sliderTicks } from "../lib/ticks";
+  import Ticks from "./Ticks.svelte";
 
   interface Props {
     value: number;
@@ -13,6 +15,9 @@
     origin?: number;
     vertical?: boolean;
     disabled?: boolean;
+    /** Graduations: marks and numbers, marks only (no room for numbers), or none (drawn by the
+     * parent). */
+    graduations?: "full" | "marks" | "none";
     quantize?: (value: number) => number;
     /** Keyboard arrows: called with +1 / -1 (PageUp/PageDown: +10 / -10). */
     onstep?: (direction: number) => void;
@@ -30,6 +35,7 @@
     origin,
     vertical = false,
     disabled = false,
+    graduations = "full",
     quantize = (v: number) => v,
     onstep,
     onpreview,
@@ -37,6 +43,8 @@
   }: Props = $props();
 
   let track: HTMLDivElement | undefined = $state();
+  let width = $state(0);
+  let height = $state(0);
   let dragging = $state(false);
   let local = $state(0);
   // After release, the value let go of, until the device reports it: the server answers the
@@ -49,6 +57,14 @@
   const originPos = $derived(toPos(origin ?? min, min, max, scale));
   const fillStart = $derived(Math.min(pos, originPos) * 100);
   const fillSize = $derived(Math.abs(pos - originPos) * 100);
+  const ticks = $derived(
+    graduations === "none"
+      ? []
+      : sliderTicks(min, max, scale, vertical ? height : width, {
+          vertical,
+          signed: origin !== undefined,
+        }),
+  );
   const sender = throttleLatest((v: number) => onchange(v), 50);
 
   /** Same place on the track (the server may round differently, e.g. Hz to 2 decimals). */
@@ -124,8 +140,9 @@
   }
 </script>
 
-<div class="slider" class:vertical class:disabled>
-  <div class="track" bind:this={track}>
+<div class="slider" class:vertical class:disabled class:numbered={graduations === "full"}>
+  <div class="track" bind:this={track} bind:clientWidth={width} bind:clientHeight={height}>
+    <Ticks {ticks} {vertical} numbers={graduations === "full"} />
     {#if vertical}
       <div class="fill" style:bottom={`${fillStart}%`} style:height={`${fillSize}%`}></div>
       {#if origin !== undefined}<div class="origin" style:bottom={`${originPos * 100}%`}></div>{/if}
@@ -160,6 +177,12 @@
     align-items: center;
     height: 40px;
     padding: 0 16px;
+    --knob: 16px; /* half the knob and a gap: where the numbers start (Ticks) */
+  }
+  /* The numbers are under the knob. */
+  .numbered:not(.vertical) {
+    height: 44px;
+    padding-bottom: 10px;
   }
   .track {
     position: relative;
@@ -221,6 +244,7 @@
     height: 100%;
     width: 36px;
     padding: 14px 0;
+    --knob: 18px;
     flex-direction: column;
     justify-content: center;
   }

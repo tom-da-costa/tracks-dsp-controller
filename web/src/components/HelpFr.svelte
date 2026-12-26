@@ -177,7 +177,9 @@
     <dd>
       Un fader ne bouge que si le glissement <strong>commence sur son bouton</strong> : faire
       défiler la page ne le déplace jamais par erreur. − et + avancent d'un pas ; maintenez-les
-      pour répéter. Touchez la valeur au-dessus d'un fader pour taper un nombre.
+      pour répéter. Touchez la valeur au-dessus d'un fader pour taper un nombre. Les
+      graduations des faders et des curseurs donnent l'échelle ; quand la place manque, il y a
+      moins de traits et de chiffres.
     </dd>
     <dt>Champs numériques</dt>
     <dd>

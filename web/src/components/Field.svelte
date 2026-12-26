@@ -300,8 +300,15 @@
     flex: 1 1 0; /* the slider takes the height left */
     min-height: 90px;
     margin: 0;
+    container-type: inline-size;
     display: flex;
     justify-content: center;
+  }
+  /* Narrow column (a strip width set on a phone): no room for the numbers beside the knob. */
+  @container (width < 66px) {
+    .vfield .slide :global(.ticks span) {
+      display: none;
+    }
   }
   /* wide containers: slider on the same row. The labels share a width so that the sliders of a
      card line up; a field on its own can set --label-w. */

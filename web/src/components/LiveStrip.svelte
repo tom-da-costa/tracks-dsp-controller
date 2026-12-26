@@ -183,6 +183,12 @@
     justify-content: center;
     gap: 6px;
   }
+  /* Usual width: nearer the meter, to leave room for the fader's numbers at its right. */
+  @container (width >= 114px) {
+    .body > :global(.fader) {
+      margin: 0 5px 0 -5px;
+    }
+  }
   .vu {
     display: grid;
     grid-template-rows: minmax(0, 1fr) auto;

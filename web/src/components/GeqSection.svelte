@@ -60,6 +60,7 @@
           <div class="slot">
             <Slider
               vertical
+              graduations="marks"
               value={gain}
               {min}
               {max}

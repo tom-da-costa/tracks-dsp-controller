@@ -179,7 +179,9 @@
     <dd>
       Ein Fader bewegt sich nur, wenn das Ziehen <strong>auf seinem Knopf beginnt</strong>;
       Scrollen verstellt ihn also nie versehentlich. − und + gehen einen Schritt; gedrückt
-      halten wiederholt. Den Wert über einem Fader antippen, um eine Zahl einzugeben.
+      halten wiederholt. Den Wert über einem Fader antippen, um eine Zahl einzugeben. Die
+      Striche neben Fadern und Schiebern zeigen die Skala; bei wenig Platz sind es weniger
+      Striche und Zahlen.
     </dd>
     <dt>Zahlenfelder</dt>
     <dd>

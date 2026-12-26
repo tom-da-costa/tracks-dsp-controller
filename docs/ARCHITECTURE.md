@@ -230,6 +230,9 @@ finds the DSP again when it is plugged back in.
   reconnection does not flash it), every control is disabled, the meters are cleared (no stale
   levels or a "fine" DJ light) and a request is refused at once instead of being lost.
 - A fader only moves on a drag that starts on its knob, so scrolling never moves a fader.
+- **Graduations** of the sliders and faders (`web/src/lib/ticks.ts`, `Ticks.svelte`): round values
+  on the slider's own scale, as dense as the measured length of its track allows. Narrow strips and
+  the graphic EQ have marks without numbers; Params › Delay draws its common time axis instead.
 - **PEQ on the response graph** (`ResponseGraph.svelte`, on the channel page and, one graph per
   channel, in Params › EQ): every band has a marker, greyed when it does nothing (off, a peak or
   shelf at 0 dB, or the whole EQ bypassed). A drag that starts on a marker sets the band's frequency (x, snapped to the

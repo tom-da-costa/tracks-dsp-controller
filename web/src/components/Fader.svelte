@@ -11,6 +11,8 @@
   } from "../lib/scale";
   import { holdRepeat } from "../lib/repeat";
   import { throttleLatest } from "../lib/throttle";
+  import { faderTicks } from "../lib/ticks";
+  import Ticks from "./Ticks.svelte";
 
   interface Props {
     value: number;
@@ -22,6 +24,7 @@
   let { value, disabled = false, label, onchange }: Props = $props();
 
   let track: HTMLDivElement | undefined = $state();
+  let height = $state(0);
   let dragging = $state(false);
   let local = $state(0);
   let editing = $state(false);
@@ -138,7 +141,8 @@
     {disabled}
     aria-label={t("field.up", { label: t("param.gain") })}>+</button
   >
-  <div class="track" bind:this={track}>
+  <div class="track" bind:this={track} bind:clientHeight={height}>
+    <Ticks ticks={faderTicks(height)} vertical />
     <div class="unity" style:bottom={`${dbToPos(0) * 100}%`}></div>
     <div
       class="knob"
@@ -208,6 +212,7 @@
     border-radius: 3px;
     background: #0b0c0f;
     margin: 14px 0;
+    --knob: 20px; /* half the knob and a gap: where the numbers start (Ticks) */
   }
   .unity {
     position: absolute;
@@ -258,6 +263,12 @@
     }
     .track {
       min-height: 32px;
+    }
+  }
+  /* No room for the numbers beside the knob: the marks only. */
+  @container (width < 104px) {
+    .track :global(.ticks span) {
+      display: none;
     }
   }
   /* Very narrow strip (LiveStrip, Strip are containers, content box under 70 px): a thinner
