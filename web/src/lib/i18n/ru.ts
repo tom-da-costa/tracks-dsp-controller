@@ -26,6 +26,7 @@ export const ru: Messages = {
   "tab.presets": "Пресеты",
   "tab.settings": "Настройки",
   "tab.help": "Справка",
+  "tab.more": "Ещё",
   "param.name": "Имя",
   "param.gain": "Усиление",
   "param.delay": "Задержка",

@@ -267,17 +267,19 @@
 <style>
   .calc {
     display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+    grid-template-columns: repeat(auto-fit, minmax(min(320px, 100%), 1fr));
     gap: 10px;
     align-items: start;
   }
   .fields {
     display: grid;
+    grid-template-columns: minmax(0, 1fr);
     gap: 8px;
   }
   .fields label {
     display: grid;
-    grid-template-columns: 1fr 7em 3.6em;
+    /* On a narrow phone the inputs give way to the longest word of the labels. */
+    grid-template-columns: minmax(min-content, 1fr) minmax(3.6em, 7em) 3em;
     align-items: center;
     gap: 8px;
   }

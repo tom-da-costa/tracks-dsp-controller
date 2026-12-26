@@ -26,6 +26,7 @@ export const zh: Messages = {
   "tab.presets": "预设",
   "tab.settings": "设置",
   "tab.help": "帮助",
+  "tab.more": "更多",
   "param.name": "名称",
   "param.gain": "增益",
   "param.delay": "延时",

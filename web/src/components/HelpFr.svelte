@@ -108,20 +108,6 @@
       fréquence (EQ et filtres) est en tête de chaque colonne et <strong>Mute</strong> est sous
       chaque vu-mètre. Pratique sur un ordinateur pour voir tout un système.
     </dd>
-    <dt>🚨 Trop fort</dt>
-    <dd>
-      Un grand voyant pour la personne qui règle le volume. Il s'allume dès qu'au moins un
-      compresseur ou un limiteur de sortie agit, et indique lesquels. Qu'il clignote de temps
-      en temps, ça va ; s'il reste allumé, baissez le volume. Sa luminosité se règle en bas.
-    </dd>
-    <dt>🧮 Calcul limiteur</dt>
-    <dd>
-      Calcule des seuils de compresseur et de limiteur qui protègent vos enceintes, à partir du
-      gain de l'ampli, de la puissance et de l'impédance de l'enceinte et du type de caisson,
-      puis les applique aux sorties choisies (voir <em>Limiteur</em> plus bas). Le seuil est
-      arrondi au pas de 0,5 dB du DSP vers le bas, ou vers le haut si vous le choisissez (jusqu'à
-      0,5 dB au-dessus de la valeur calculée).
-    </dd>
     <dt>☰ Presets</dt>
     <dd>Rappeler et enregistrer les presets du DSP (voir <em>Presets</em>).</dd>
     <dt>⚙ Réglages</dt>
@@ -131,6 +117,20 @@
     </dd>
     <dt>❓ Aide</dt>
     <dd>Cette page.</dd>
+    <dt>⋯ Plus › Trop fort</dt>
+    <dd>
+      Un grand voyant pour la personne qui règle le volume. Il s'allume dès qu'au moins un
+      compresseur ou un limiteur de sortie agit, et indique lesquels. Qu'il clignote de temps
+      en temps, ça va ; s'il reste allumé, baissez le volume. Sa luminosité se règle en bas.
+    </dd>
+    <dt>⋯ Plus › Calcul limiteur</dt>
+    <dd>
+      Calcule des seuils de compresseur et de limiteur qui protègent vos enceintes, à partir du
+      gain de l'ampli, de la puissance et de l'impédance de l'enceinte et du type de caisson,
+      puis les applique aux sorties choisies (voir <em>Limiteur</em> plus bas). Le seuil est
+      arrondi au pas de 0,5 dB du DSP vers le bas, ou vers le haut si vous le choisissez (jusqu'à
+      0,5 dB au-dessus de la valeur calculée).
+    </dd>
   </dl>
 </section>
 

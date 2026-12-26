@@ -94,25 +94,25 @@
       heads each column and <strong>Mute</strong> sits under each meter. Handy on a computer to
       see a whole system.
     </dd>
-    <dt>🚨 Too loud</dt>
-    <dd>
-      One big indicator for whoever sets the volume. It lights when at least one output's
-      compressor or limiter is acting, and says which. Flashing now and then is fine; if it
-      stays lit, turn the volume down. Its brightness is set at the bottom.
-    </dd>
-    <dt>🧮 Limiter calc</dt>
-    <dd>
-      Computes compressor and limiter thresholds that protect your speakers, from the amplifier
-      gain, the speaker's power and impedance and the type of box, then applies them to the
-      outputs you pick (see <em>Limiter</em> below). The threshold is rounded down to the DSP's
-      0.5 dB step, or up if you choose (up to 0.5 dB above the computed value).
-    </dd>
     <dt>☰ Presets</dt>
     <dd>Recall and store the DSP's presets (see <em>Presets</em>).</dd>
     <dt>⚙ Settings</dt>
     <dd>Meter refresh rate, display options, who is connected, the device (see <em>Settings</em>).</dd>
     <dt>❓ Help</dt>
     <dd>This page.</dd>
+    <dt>⋯ More › Too loud</dt>
+    <dd>
+      One big indicator for whoever sets the volume. It lights when at least one output's
+      compressor or limiter is acting, and says which. Flashing now and then is fine; if it
+      stays lit, turn the volume down. Its brightness is set at the bottom.
+    </dd>
+    <dt>⋯ More › Limiter calc</dt>
+    <dd>
+      Computes compressor and limiter thresholds that protect your speakers, from the amplifier
+      gain, the speaker's power and impedance and the type of box, then applies them to the
+      outputs you pick (see <em>Limiter</em> below). The threshold is rounded down to the DSP's
+      0.5 dB step, or up if you choose (up to 0.5 dB above the computed value).
+    </dd>
   </dl>
 </section>
 

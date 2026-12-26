@@ -42,4 +42,17 @@ describe("navigation", () => {
       expect(replaced.at(-1)).toBe(`#params/${key}`);
     }
   });
+
+  it("Too loud and Limiter calc are sub-tabs of …, their old addresses included", async () => {
+    for (const key of ["loud", "limiter"]) {
+      const nav = await load(`#more/${key}`);
+      expect([nav.tab, nav.tool]).toEqual(["more", key]);
+      expect(replaced).toEqual([]);
+    }
+    for (const key of ["loud", "limiter"]) {
+      const nav = await load(`#${key}`);
+      expect([nav.tab, nav.tool]).toEqual(["more", key]);
+      expect(replaced.at(-1)).toBe(`#more/${key}`);
+    }
+  });
 });

@@ -1,7 +1,8 @@
-// Navigation: main tab plus the sub-tab of "Params" (a setting) and "Channels" (a channel),
-// mirrored in the URL hash (#params/gain, #channels/outputs.3, #aio …) so that reloads and the
-// browser's back button (or a phone's back gesture) work. The screen lock freezes it. #link and
-// #matrix, from when Link and Routing were tabs of their own, lead to their sub-tabs.
+// Navigation: main tab plus the sub-tab of "Params" (a setting), "…" (a tool) and "Channels" (a
+// channel), mirrored in the URL hash (#params/gain, #more/loud, #channels/outputs.3, #aio …) so
+// that reloads and the browser's back button (or a phone's back gesture) work. The screen lock
+// freezes it. #link, #matrix, #loud and #limiter, from when those were tabs of their own, lead to
+// their sub-tabs.
 
 import { app } from "./app.svelte";
 import type { TextKey } from "./i18n/index.svelte";
@@ -12,11 +13,10 @@ export const TABS = [
   ["params", "tab.params", "🎚"],
   ["channels", "tab.channels", "🔈"],
   ["aio", "tab.aio", "▥"],
-  ["loud", "tab.loud", "🚨"],
-  ["limiter", "tab.limiter", "🧮"],
   ["presets", "tab.presets", "☰"],
   ["settings", "tab.settings", "⚙"],
   ["help", "tab.help", "❓"],
+  ["more", "tab.more", "⋯"],
 ] as const satisfies readonly (readonly [string, TextKey, string])[];
 export type Tab = (typeof TABS)[number][0];
 
@@ -35,6 +35,13 @@ export const PARAMS = [
   ["geq", "param.geq"],
 ] as const satisfies readonly (readonly [string, TextKey])[];
 export type Param = (typeof PARAMS)[number][0];
+
+/** The sub-tabs of "…": key, label (i18n key). */
+export const TOOLS = [
+  ["loud", "tab.loud"],
+  ["limiter", "tab.limiter"],
+] as const satisfies readonly (readonly [string, TextKey])[];
+export type Tool = (typeof TOOLS)[number][0];
 
 /** Which channels a setting exists on. */
 export const PARAM_SCOPE: Record<Param, "all" | "inputs" | "outputs"> = {
@@ -68,6 +75,10 @@ function isParam(text: string): text is Param {
   return PARAMS.some(([key]) => key === text);
 }
 
+function isTool(text: string): text is Tool {
+  return TOOLS.some(([key]) => key === text);
+}
+
 function isTab(text: string): text is Tab {
   return TABS.some(([key]) => key === text);
 }
@@ -75,6 +86,7 @@ function isTab(text: string): text is Tab {
 class Nav {
   tab = $state<Tab>("live");
   param = $state<Param>("gain");
+  tool = $state<Tool>("loud");
   channel = $state("inputs.0");
   /** Open/closed state of collapsible sections, by section id. */
   sections = $state<Record<string, boolean>>({});
@@ -85,6 +97,7 @@ class Nav {
 
   get hash(): string {
     if (this.tab === "params") return `params/${this.param}`;
+    if (this.tab === "more") return `more/${this.tool}`;
     if (this.tab === "channels") return `channels/${this.channel}`;
     return this.tab;
   }
@@ -104,9 +117,14 @@ class Nav {
       this.tab = "params"; // their address when they were tabs of their own
       this.param = head;
       this.go(false);
+    } else if (isTool(head)) {
+      this.tab = "more"; // likewise
+      this.tool = head;
+      this.go(false);
     } else if (isTab(head)) {
       this.tab = head;
       if (head === "params" && isParam(sub)) this.param = sub;
+      if (head === "more" && isTool(sub)) this.tool = sub;
       if (head === "channels" && isChannelPath(sub)) this.channel = sub;
     } else if (isChannelPath(head)) {
       this.tab = "channels"; // links of the previous UI (#outputs.3)
@@ -136,6 +154,13 @@ class Nav {
     if (this.frozen) return;
     this.tab = "params";
     this.param = param;
+    this.go(false);
+  }
+
+  selectTool(tool: Tool): void {
+    if (this.frozen) return;
+    this.tab = "more";
+    this.tool = tool;
     this.go(false);
   }
 

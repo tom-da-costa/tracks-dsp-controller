@@ -134,6 +134,10 @@
     line-height: 1;
     letter-spacing: 0.02em;
   }
+  /* A longer word in Russian: it must fit a narrow phone. */
+  :global(html[lang="ru"]) strong {
+    font-size: clamp(2rem, 11vw, 12rem);
+  }
   .light:not(.lit) strong {
     opacity: 0.35;
   }

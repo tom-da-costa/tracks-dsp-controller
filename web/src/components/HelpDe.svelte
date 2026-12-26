@@ -106,21 +106,6 @@
       Frequenzgang (EQ und Filter) steht oben in jeder Spalte, <strong>Mute</strong> unter jeder
       Pegelanzeige. Praktisch am Computer, um ein ganzes System zu überblicken.
     </dd>
-    <dt>🚨 Zu laut</dt>
-    <dd>
-      Eine große Anzeige für die Person, die die Lautstärke regelt. Sie leuchtet, sobald
-      mindestens ein Kompressor oder Limiter eines Ausgangs arbeitet, und nennt welche.
-      Gelegentliches Aufblinken ist in Ordnung; bleibt sie an, die Lautstärke senken. Die
-      Helligkeit wird unten eingestellt.
-    </dd>
-    <dt>🧮 Limiter-Rechner</dt>
-    <dd>
-      Berechnet Kompressor- und Limiter-Schwellen, die Ihre Lautsprecher schützen, aus der
-      Verstärkung der Endstufe, Leistung und Impedanz des Lautsprechers und der Gehäuseart, und
-      überträgt sie auf die gewählten Ausgänge (siehe <em>Limiter</em> unten). Die Schwelle wird
-      auf den 0,5-dB-Schritt des DSP abgerundet oder, wenn gewählt, aufgerundet (bis zu 0,5 dB
-      über dem berechneten Wert).
-    </dd>
     <dt>☰ Presets</dt>
     <dd>Presets des DSP laden und speichern (siehe <em>Presets</em>).</dd>
     <dt>⚙ Einstellungen</dt>
@@ -130,6 +115,21 @@
     </dd>
     <dt>❓ Hilfe</dt>
     <dd>Diese Seite.</dd>
+    <dt>⋯ Mehr › Zu laut</dt>
+    <dd>
+      Eine große Anzeige für die Person, die die Lautstärke regelt. Sie leuchtet, sobald
+      mindestens ein Kompressor oder Limiter eines Ausgangs arbeitet, und nennt welche.
+      Gelegentliches Aufblinken ist in Ordnung; bleibt sie an, die Lautstärke senken. Die
+      Helligkeit wird unten eingestellt.
+    </dd>
+    <dt>⋯ Mehr › Limiter-Rechner</dt>
+    <dd>
+      Berechnet Kompressor- und Limiter-Schwellen, die Ihre Lautsprecher schützen, aus der
+      Verstärkung der Endstufe, Leistung und Impedanz des Lautsprechers und der Gehäuseart, und
+      überträgt sie auf die gewählten Ausgänge (siehe <em>Limiter</em> unten). Die Schwelle wird
+      auf den 0,5-dB-Schritt des DSP abgerundet oder, wenn gewählt, aufgerundet (bis zu 0,5 dB
+      über dem berechneten Wert).
+    </dd>
   </dl>
 </section>
 

@@ -37,6 +37,7 @@ export const en = {
   "tab.presets": "Presets",
   "tab.settings": "Settings",
   "tab.help": "Help",
+  "tab.more": "More",
   "param.name": "Name",
   "param.gain": "Gain",
   "param.delay": "Delay",

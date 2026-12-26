@@ -26,6 +26,7 @@ export const de: Messages = {
   "tab.presets": "Presets",
   "tab.settings": "Einstellungen",
   "tab.help": "Hilfe",
+  "tab.more": "Mehr",
   "param.name": "Name",
   "param.gain": "Gain",
   "param.delay": "Delay",

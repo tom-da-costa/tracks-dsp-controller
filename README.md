@@ -304,10 +304,11 @@ Other commands, for diagnostics (`tracks-dsp-controller <command> --help` for th
   picks the channels shown (all, inputs, outputs or any set), the width of the strips (Live,
   Params) and the settings shown (All-in-one). The choices are remembered in the browser; Live
   and Params share theirs.
-- **Too loud** view: one indicator that fills the screen, for whoever sets the volume. It lights
-  in the compressor's colour when at least one output's compressor or limiter acts (and names
-  those outputs), and stays grey otherwise; its brightness is adjustable (per browser). Flashing
-  now and then is fine; if it stays lit, turn the volume down.
+- **…** tab (*More*): **Too loud** and **Limiter calc**, as sub-tabs. Too loud is one indicator that
+  fills the screen, for whoever sets the volume. It lights in the compressor's colour when at least
+  one output's compressor or limiter acts (and names those outputs), and stays grey otherwise; its
+  brightness is adjustable (per browser). Flashing now and then is fine; if it stays lit, turn the
+  volume down.
 - **Help** view (in the app's language): how to use the app (tabs, buttons, control, screen
   lock, presets, settings, channel choice) and what each audio setting does (gain, delay, filters, EQ, dynamics, routing,
   links).
@@ -365,7 +366,7 @@ The summary at the top of the Live strips, the level history and the delays on o
 inspired by the interfaces of [FlogFr/meredsp206](https://github.com/FlogFr/meredsp206) and
 [lnx1-1/openTracksDSP](https://github.com/lnx1-1/openTracksDSP) (ideas only; no code was copied).
 
-The **Limiter calc** tab (`web/src/lib/limiter.ts`) implements the method of **Marc.O**'s
+The **Limiter calc** page (… › Limiter calc, `web/src/lib/limiter.ts`) implements the method of **Marc.O**'s
 "Intelligent limiter threshold" calculator ([hornplans.free.fr/limiteur.html](http://hornplans.free.fr/limiteur.html)),
 dBu mode: formulas and constants (open load AES / 1.5625, closed AES / 2.34375, amplifier at
 half power, 0.775 V = 0 dBu). It is re-implemented from the published formulas; no code was

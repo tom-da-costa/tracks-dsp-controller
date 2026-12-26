@@ -17,8 +17,8 @@
   import RailStatus from "./components/RailStatus.svelte";
   import { app } from "./lib/app.svelte";
   import { browserFullscreenMode } from "./lib/fullscreen";
-  import { t } from "./lib/i18n/index.svelte";
-  import { nav, PARAMS, TABS, type Param, type Tab } from "./lib/nav.svelte";
+  import { t, type TextKey } from "./lib/i18n/index.svelte";
+  import { nav, PARAMS, TABS, TOOLS, type Param, type Tab, type Tool } from "./lib/nav.svelte";
 
   // The tab rail is always on the left; expanded it shows the labels (remembered per browser).
   const RAIL_KEY = "dsp408.rail.expanded";
@@ -66,11 +66,18 @@
 
   function select(tab: Tab) {
     nav.select(tab);
-    if (tab !== "params") foldOnPhone(); // Params: its sub-tabs open, to pick one
+    if (!subTabs(tab)) foldOnPhone(); // otherwise its sub-tabs open, to pick one
   }
 
-  function selectParam(param: Param) {
-    nav.selectParam(param);
+  /** The sub-tabs of a tab, shown under it in the rail while it is the current one. */
+  function subTabs(tab: Tab): readonly (readonly [Param | Tool, TextKey])[] | null {
+    return tab === "params" ? PARAMS : tab === "more" ? TOOLS : null;
+  }
+  const currentSub = $derived(nav.tab === "params" ? nav.param : nav.tool);
+
+  function selectSub(key: Param | Tool) {
+    if (nav.tab === "params") nav.selectParam(key as Param);
+    else nav.selectTool(key as Tool);
     foldOnPhone();
   }
 
@@ -78,7 +85,7 @@
   function reveal(node: HTMLElement) {
     node.scrollIntoView({ block: "nearest" });
     $effect(() => {
-      node.querySelector(`[data-param="${nav.param}"]`)?.scrollIntoView({ block: "nearest" });
+      node.querySelector(`[data-sub="${currentSub}"]`)?.scrollIntoView({ block: "nearest" });
     });
   }
 
@@ -130,16 +137,17 @@
           <span class="icon" aria-hidden="true">{icon}</span>
           <span class="text">{text}</span>
         </button>
-        {#if key === "params" && nav.tab === "params"}
+        {@const subs = subTabs(key)}
+        {#if subs && nav.tab === key}
           <div class="subs" role="group" aria-label={text} {@attach reveal}>
-            {#each PARAMS as [param, paramKey] (param)}
+            {#each subs as [sub, subKey] (sub)}
               <button
-                data-param={param}
-                class:selected={nav.param === param}
-                onclick={() => selectParam(param)}
-                aria-current={nav.param === param}
-                disabled={app.screenLocked && nav.param !== param}
-                title={t(paramKey)}>{t(paramKey)}</button
+                data-sub={sub}
+                class:selected={currentSub === sub}
+                onclick={() => selectSub(sub)}
+                aria-current={currentSub === sub}
+                disabled={app.screenLocked && currentSub !== sub}
+                title={t(subKey)}>{t(subKey)}</button
               >
             {/each}
           </div>
@@ -184,10 +192,8 @@
           <ChannelsView />
         {:else if nav.tab === "aio"}
           <AllInOne />
-        {:else if nav.tab === "loud"}
-          <TooLoud />
-        {:else if nav.tab === "limiter"}
-          <LimiterCalc />
+        {:else if nav.tab === "more"}
+          {#if nav.tool === "loud"}<TooLoud />{:else}<LimiterCalc />{/if}
         {:else if nav.tab === "presets"}
           <Presets />
         {:else if nav.tab === "help"}
@@ -256,7 +262,7 @@
     color: var(--accent);
     background: var(--panel-2);
   }
-  /* Sub-tabs of Params: their names also show in the folded rail. */
+  /* Sub-tabs (Params, …): their names also show in the folded rail, on two lines if needed. */
   .subs {
     display: grid;
     gap: 2px;
@@ -269,9 +275,10 @@
     margin: 0;
     padding: 0 1px;
     overflow: hidden;
-    text-overflow: ellipsis;
     font-size: 0.72rem;
+    line-height: 1.15;
     text-align: center;
+    white-space: normal;
   }
   .expanded .subs {
     margin: 0 6px 6px 22px;
@@ -282,6 +289,7 @@
     padding: 0 10px;
     font-size: 0.9rem;
     text-align: left;
+    white-space: nowrap;
   }
   /* Russian names are longer: smaller, to be read whole in the folded rail. */
   :global(html[lang="ru"]) .layout:not(.expanded) .subs button {
