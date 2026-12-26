@@ -215,8 +215,8 @@
     z-index: 21;
     top: calc(8px + env(safe-area-inset-top));
     left: calc(64px + env(safe-area-inset-left));
-    width: min(360px, calc(100vw - 80px));
-    max-height: calc(100vh - 16px);
+    width: min(360px, calc(100vw / var(--zoom) - 80px));
+    max-height: calc(100vh / var(--zoom) - 16px);
     overflow: auto;
     padding: 8px;
     border: 1px solid var(--line);

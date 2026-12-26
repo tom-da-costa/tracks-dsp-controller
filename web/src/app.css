@@ -13,9 +13,20 @@
   --info: #4da3ff;
   --radius: 10px;
   --tap: 44px;
+  --zoom: 1;
   font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
   font-size: 15px;
   line-height: 1.35;
+}
+
+/* Computer (mouse or trackpad): denser. Touch screens keep the full size, for the fingers.
+   `.zoomable` and the px conversions: lib/zoom.ts. Viewport units are reduced too: divide them
+   by --zoom. */
+@media (hover: hover) and (pointer: fine) {
+  :root.zoomable {
+    --zoom: 0.8;
+    zoom: var(--zoom);
+  }
 }
 
 * {

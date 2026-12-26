@@ -1,5 +1,6 @@
 <script lang="ts">
   import { app } from "../lib/app.svelte";
+  import { layoutScale } from "../lib/zoom";
 
   // A horizontally scrolling row of chips: sub-tabs (one selected) or toggles (several on).
   interface Item {
@@ -36,8 +37,9 @@
     if (!chip) return;
     const row = bar.getBoundingClientRect();
     const { left, right } = chip.getBoundingClientRect();
-    if (left < row.left) bar.scrollLeft -= row.left - left;
-    else if (right > row.right) bar.scrollLeft += right - row.right;
+    const scale = layoutScale(row, bar.offsetWidth);
+    if (left < row.left) bar.scrollLeft -= (row.left - left) * scale;
+    else if (right > row.right) bar.scrollLeft += (right - row.right) * scale;
   });
 </script>
 

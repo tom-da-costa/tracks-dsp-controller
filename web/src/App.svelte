@@ -264,7 +264,7 @@
   }
   .center {
     text-align: center;
-    margin-top: 20vh;
+    margin-top: calc(20vh / var(--zoom));
   }
   /* Phone: the expanded rail floats over the page instead of squeezing it. */
   @media (max-width: 699px) {

@@ -9,6 +9,7 @@
   import { slotLabel } from "../lib/nav.svelte";
   import { boxAt, cable, inputPort, layout, outputPort, type Point } from "../lib/patchbay";
   import type { Channel } from "../lib/types";
+  import { pointIn } from "../lib/zoom";
 
   type Side = "inputs" | "outputs";
   interface End {
@@ -100,8 +101,7 @@
     a.side === "inputs" ? ([a.index, b.index] as const) : ([b.index, a.index] as const);
 
   function point(event: PointerEvent): Point {
-    const box = view!.getBoundingClientRect();
-    return { x: event.clientX - box.left, y: event.clientY - box.top };
+    return pointIn(event, view!.getBoundingClientRect(), width);
   }
 
   function down(event: PointerEvent, from: End) {

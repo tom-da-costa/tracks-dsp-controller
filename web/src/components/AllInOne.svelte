@@ -181,7 +181,7 @@
   }
   .strip {
     --mini-height: 48px;
-    flex: 0 0 min(300px, calc(100vw - 110px));
+    flex: 0 0 min(300px, calc(100vw / var(--zoom) - 110px));
     scroll-snap-align: start;
     display: grid;
     gap: 8px;

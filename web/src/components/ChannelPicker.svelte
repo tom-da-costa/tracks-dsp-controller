@@ -180,7 +180,7 @@
     gap: 8px;
     width: max-content;
     max-width: min(100%, 440px);
-    max-height: calc(100dvh - 70px);
+    max-height: calc(100dvh / var(--zoom) - 70px);
     overflow-y: auto;
     overscroll-behavior: contain;
     padding: 8px;

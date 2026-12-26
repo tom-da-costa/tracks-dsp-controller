@@ -224,6 +224,12 @@ finds the DSP again when it is plugged back in.
   frozen during the drag. The mouse wheel over a marker steps its Q (not passive there, so the
   page does not scroll; elsewhere the wheel scrolls). Same optimistic scheme as the faders: a
   local preview, writes throttled to 10 Hz, back to the server's values once it has them.
+- **Size on a computer** (`web/src/app.css`, `web/src/lib/zoom.ts`): with a mouse or trackpad the
+  interface is reduced to 80 % (CSS `zoom` on the root element); touch screens keep the full size,
+  for the fingers, and so does the Too loud screen, read from a distance. Under that zoom, pointer
+  events and `getBoundingClientRect()` are in screen px but SVG coordinates, `clientWidth` and
+  `scrollLeft` are in layout px (convert with `pointIn` / `layoutScale`), and viewport units must
+  be divided by `--zoom`. A browser that measures zoomed elements the old way keeps the full size.
 - **Level history** (`web/src/lib/history.ts`, `LevelHistory.svelte` on the channel page): each
   browser keeps the meter frames it receives for 5 minutes, in memory, for every channel; the
   server stores nothing. It starts empty when the page is loaded or another DSP is picked, and the

@@ -100,6 +100,7 @@
 
 <style>
   .loud {
+    zoom: calc(1 / var(--zoom)); /* read from a distance: always at full size */
     height: 100%;
     min-height: 280px;
     display: grid;
