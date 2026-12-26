@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { compThreshold, crossoverText, delayText, shortHz, thresholdText } from "./summary";
+import { activeThresholds, compThreshold, crossoverText, delayText, shortHz, thresholdText } from "./summary";
 
 const xo = (hpf: number | null, lpf: number | null) => ({
   hpf: { freq_hz: hpf ?? 20, slope: 1, enabled: hpf !== null },
@@ -25,6 +25,18 @@ describe("summary of a channel", () => {
     expect(compThreshold(comp)).toBe(-6);
     expect(compThreshold({ ...comp, ratio: 0 })).toBeNull();
     expect([-6, 3.5, 0, -0.04].map(thresholdText)).toEqual(["-6", "+3.5", "0", "0"]);
+  });
+
+  it("marks no threshold for a compressor or a limiter that is off", () => {
+    const output = (ratio: number, comp: number, limit: number) => ({
+      compressor: { ratio, attack_ms: 1, release_ms: 10, knee_db: 0, threshold_db: comp },
+      limiter: { attack_ms: 1, release_ms: 10, threshold_db: limit },
+    });
+    expect(activeThresholds(output(3, -6, 3))).toEqual({ comp: -6, limit: 3 });
+    expect(activeThresholds(output(3, 19.5, 19.5))).toEqual({ comp: 19.5, limit: 19.5 });
+    expect(activeThresholds(output(3, 20, 3))).toEqual({ comp: null, limit: 3 });
+    expect(activeThresholds(output(0, -6, 20))).toEqual({ comp: null, limit: null });
+    expect(activeThresholds(undefined)).toEqual({ comp: null, limit: null }); // an input
   });
 
   it("writes delays", () => {

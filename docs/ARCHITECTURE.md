@@ -240,6 +240,9 @@ finds the DSP again when it is plugged back in.
   browser keeps the meter frames it receives for 5 minutes, in memory, for every channel; the
   server stores nothing. It starts empty when the page is loaded or another DSP is picked, and the
   curve is cut where the meters stopped.
+- **Dynamics that are off** (`activeThresholds` in `web/src/lib/summary.ts`): a compressor at 1:1 or
+  with its threshold at +20 dBu, a limiter with its threshold at +20 dBu. The Live meters and the
+  level history then do not mark their threshold; the CMP/LIM line of the Live strips stays.
 - **Delay range** (`web/src/lib/delayrange.svelte.ts`): the delay sliders end at a range set in
   the browser with a zoom (`DelayZoom.svelte`: − / + from 2 ms to the DSP's maximum on a 1-2-5
   scale, or auto), not always at the DSP's 680 ms. In auto the

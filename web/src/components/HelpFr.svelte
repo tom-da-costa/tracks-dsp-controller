@@ -76,7 +76,7 @@
       les seuils du compresseur / du limiteur en dBu (<em>CMP/LIM</em> ; « — » : compresseur
       inactif). Sur un téléphone à l'horizontale, seule la courbe est affichée. En dessous, de
       grands voyants CLIP / CMP / LIM, un vumètre (avec des repères aux seuils du compresseur <em>C</em> et du limiteur
-      <em>L</em>, et un trait blanc de crête), le fader de gain et MUTE. Touchez le nom d'une
+      <em>L</em>, et un trait blanc de crête ; pas de repère pour un compresseur à 1:1 ou un seuil à +20 dBu, considérés comme désactivés), le fader de gain et MUTE. Touchez le nom d'une
       voie pour ouvrir sa page.
     </dd>
     <dt>🎚 Paramètres</dt>
@@ -95,7 +95,7 @@
       Tout ce qui concerne une voie sur une seule page : son vumètre avec CLIP / CMP / LIM,
       l'historique de son niveau (10 s, 1 min ou 5 min, depuis l'ouverture de la page ; les
       marques de couleur en haut indiquent quand CLIP, LIM ou CMP se sont allumés, les
-      pointillés sont les seuils), sa
+      lignes <em>C</em> et <em>L</em> sont les seuils du compresseur et du limiteur), sa
       courbe de réponse en fréquence (avec les courbes d'autres voies par-dessus si vous les
       choisissez sous <em>Comparer avec</em>), et tous ses réglages. Choisissez la voie dans la
       rangée du haut.
