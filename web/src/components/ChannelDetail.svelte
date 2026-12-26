@@ -109,15 +109,19 @@
         {/each}
       {/if}
       <CrossoverSection {channel} {path} />
-      {#if output}
-        <DynamicsSection kind="compressor" {path} values={{ ...output.compressor }} {output} reduction={comp} />
-        <DynamicsSection kind="limiter" {path} values={{ ...output.limiter }} {output} reduction={limit} />
-      {/if}
       {#if input}
         <DynamicsSection kind="gate" {path} values={{ ...input.gate }} />
         <GeqSection channel={input} {path} />
       {/if}
     </div>
+    {#if output}
+      <div class="dynamics">
+        <div class="pair">
+          <DynamicsSection kind="compressor" {path} values={{ ...output.compressor }} {output} reduction={comp} />
+          <DynamicsSection kind="limiter" {path} values={{ ...output.limiter }} {output} reduction={limit} />
+        </div>
+      </div>
+    {/if}
   </div>
 {/if}
 
@@ -156,6 +160,19 @@
   .sections {
     columns: 2 420px;
     column-gap: 10px;
+  }
+  /* Compressor and limiter side by side, on the same width as the two columns above. */
+  .dynamics {
+    container-type: inline-size;
+  }
+  @container (min-width: 850px) {
+    .pair {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      column-gap: 10px;
+      align-items: start;
+      margin-top: 10px; /* the margin of the cards above ends with their column */
+    }
   }
   .names {
     display: grid;
