@@ -179,6 +179,8 @@ export interface DeviceEntry {
   /** "host:port", or "demo" for a DSP simulated in the server. */
   target: string;
   demo: boolean;
+  /** Added from the app (`device.add`): it can be removed, unlike those given at start. */
+  removable: boolean;
   status: DeviceStatus;
   error: string | null;
   model: string;
@@ -230,4 +232,6 @@ export interface ResultMessage {
   // changes: whether the stored preset is known, and what differs from it
   known?: boolean;
   changes?: import("./changes").UnsavedChange[];
+  // device.add: the name the DSP got
+  id?: string;
 }

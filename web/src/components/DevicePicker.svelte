@@ -2,10 +2,12 @@
   // Top of the tab rail: a framed selector with the DSP this tab controls (its status dot, name
   // and model; the preset row below shows only the preset), and a panel with every DSP of the
   // server at a glance (status, preset) to switch to another. One DSP is just the case n = 1.
+  // DSPs can be added there (AddDsp), and those added that way removed.
   import { app } from "../lib/app.svelte";
   import { statusText, t, tn } from "../lib/i18n/index.svelte";
   import { portal } from "../lib/portal";
   import type { DeviceEntry } from "../lib/types";
+  import AddDsp from "./AddDsp.svelte";
 
   interface Props {
     expanded: boolean;
@@ -40,6 +42,16 @@
   function pick(id: string) {
     open = false;
     app.selectDevice(id);
+    onpick?.();
+  }
+
+  async function remove(entry: DeviceEntry) {
+    if (!confirm(t("dsp.remove_confirm", { name: entry.id }))) return;
+    await app.removeDsp(entry.id);
+  }
+
+  function added() {
+    open = false;
     onpick?.();
   }
 
@@ -115,9 +127,19 @@
                 </span>
               </span>
             </button>
+            {#if entry.removable && !app.viewOnly}
+              <button
+                class="remove"
+                title={t("dsp.remove", { name: entry.id })}
+                aria-label={t("dsp.remove", { name: entry.id })}
+                disabled={!app.canManageDsps}
+                onclick={() => remove(entry)}>✕</button
+              >
+            {/if}
           </li>
         {/each}
       </ul>
+      {#if !app.viewOnly}<AddDsp onadded={added} />{/if}
     </div>
   </div>
 {/if}
@@ -248,11 +270,26 @@
     padding: 0;
     list-style: none;
   }
+  li {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    min-width: 0;
+  }
+  .remove {
+    flex: none;
+    width: var(--tap);
+    padding: 0;
+    border-color: transparent;
+    background: none;
+    color: var(--muted);
+  }
   .row {
     display: flex;
     align-items: center;
     gap: 10px;
-    width: 100%;
+    flex: 1 1 auto;
+    min-width: 0;
     min-height: 52px;
     padding: 6px 10px;
     border: 1px solid transparent;

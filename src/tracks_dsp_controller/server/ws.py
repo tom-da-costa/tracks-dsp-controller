@@ -35,10 +35,15 @@ from tracks_dsp_controller.server.auth import (
     LoginError,
     RateLimitedError,
 )
-from tracks_dsp_controller.server.devices import Device, DeviceManager
+from tracks_dsp_controller.server.devices import (
+    Device,
+    DeviceExistsError,
+    DeviceManager,
+    NameTakenError,
+)
 from tracks_dsp_controller.server.lock import LockManager, LockState
 from tracks_dsp_controller.server.master import MasterManager, MasterState
-from tracks_dsp_controller.server.settings import ServerConfig
+from tracks_dsp_controller.server.settings import ServerConfig, parse_client_dsp
 from tracks_dsp_controller.state.registry import HARDWARE_VERIFIED, ParamError, is_verified
 from tracks_dsp_controller.state.store import Patch, Snapshot, StoreEvent
 
@@ -46,6 +51,8 @@ log = logging.getLogger(__name__)
 
 QUEUE_SIZE = 256
 SHUTDOWN_FLUSH_S = 0.3  # lets the clients get the "shutdown" message before the server stops
+REMOVED_FLUSH_S = 0.3  # lets the clients of a removed DSP switch by themselves
+REMOVED_CLOSE_CODE = 4404  # the DSP of this socket was removed: reconnect to get another
 # Accepted while the session's screen is locked.
 SCREEN_LOCK_TYPES = {"screen.lock", "screen.unlock"}
 # What a read-only session (opened with the view code) may send: nothing that changes anything,
@@ -71,6 +78,7 @@ BACKGROUND_TYPES = {
     "link.set",
     "resync",
     "device.unlock",  # a whole connection and init sequence (seconds, more on a wrong code)
+    "device.remove",  # closes the connection to the DSP
 }
 PRESET_FILE_MAX_BYTES = 16 * 1024  # a DSP 408 preset file is 1452 bytes
 # State paths shown in the overview of every DSP (the `devices` message).
@@ -136,16 +144,25 @@ class Hub:
         # Stops the server process (set by the CLI: uvicorn's should_exit).
         self.request_exit: Callable[[], None] | None = None
         self._meter_seq: dict[str, int] = {}
+        self._watches: dict[str, list[Callable[[], None]]] = {}  # to stop watching, per DSP
+        self._closing: set[asyncio.Task[None]] = set()  # sockets of removed DSPs (strong refs)
         for device in devices:
             self._watch(device)
         lock.on_change(self._on_lock)
         master.on_change(self._on_master)
 
     def _watch(self, device: Device) -> None:
-        device.store.subscribe(lambda event: self._on_store(device, event))
-        device.session.on_meters(lambda reading: self._on_meters(device, reading))
-        device.session.on_status(lambda status, error: self._on_status(device))
-        device.session.on_profile(lambda profile: self._on_profile(device))
+        self._watches[device.id] = [
+            device.store.subscribe(lambda event: self._on_store(device, event)),
+            device.session.on_meters(lambda reading: self._on_meters(device, reading)),
+            device.session.on_status(lambda status, error: self._on_status(device)),
+            device.session.on_profile(lambda profile: self._on_profile(device)),
+        ]
+
+    def _unwatch(self, device: Device) -> None:
+        for stop in self._watches.pop(device.id, []):
+            stop()
+        self._meter_seq.pop(device.id, None)
 
     # --- outgoing ---------------------------------------------------------------------------------
     def _send(self, client: Client, message: dict[str, Any], *, droppable: bool = False) -> None:
@@ -218,6 +235,7 @@ class Hub:
                     "id": device.id,
                     "target": device.spec.target,
                     "demo": device.spec.demo,
+                    "removable": device.removable,
                     "status": session.status.value,
                     "error": session.last_error,
                     "model": session.info.model,
@@ -572,20 +590,82 @@ class Hub:
                 if not accepted:
                     raise RequestError("wrong_code", "wrong DSP code")
                 log.info("DSP %s unlocked with its code by %s", device.id, client.session.name)
+            case "device.add":
+                return {"id": await self.add_device(client, message)}
+            case "device.remove":
+                await self.remove_device(client, message.get("id"))
             case "resync":
                 await session.resync()
             case _:
                 raise RequestError("invalid", f"unknown message type {kind!r}")
         return None
 
-    async def shutdown(self, client: Client) -> None:
-        """Disconnect from the DSP cleanly, then stop the server (every client is told)."""
-        if self.request_exit is None:
-            raise RequestError("unsupported", "this server cannot be shut down from the app")
+    def _require_server_rights(self, client: Client) -> None:
+        """What concerns the whole server is refused while another client has control or is the
+        master."""
         self._require_lock(client)
         master = self.master.state()
         if master.owner_id is not None and master.owner_id != client.id:
             raise RequestError("not_master", f"{master.owner_name} is the master")
+
+    async def add_device(self, client: Client, message: dict[str, Any]) -> str:
+        """Control one more DSP, until it is removed or the server stops; return its id."""
+        self._require_server_rights(client)
+        address = message.get("address")
+        if not isinstance(address, str):
+            raise RequestError("invalid", "address must be a string")
+        name, model, code = (message.get(key) for key in ("name", "model", "code"))
+        if any(value is not None and not isinstance(value, str) for value in (name, model, code)):
+            raise RequestError("invalid", "name, model and code must be strings")
+        try:
+            spec = parse_client_dsp(
+                address, name=name, model=model or "auto", code=code,
+                taken=[device.id for device in self.devices],
+            )  # fmt: skip
+            device = self.devices.add(spec)
+        except NameTakenError as exc:
+            raise RequestError("name_taken", str(exc)) from exc
+        except DeviceExistsError as exc:
+            raise RequestError("device_exists", str(exc)) from exc
+        except ValueError as exc:
+            raise RequestError("invalid", str(exc)) from exc
+        self._watch(device)
+        log.info("DSP %s (%s) added by %s", device.id, spec.target, client.session.name)
+        await device.start()
+        self.broadcast(self.devices_message())
+        return device.id
+
+    async def remove_device(self, client: Client, device_id: object) -> None:
+        """Disconnect from a DSP added by a client and forget it."""
+        self._require_server_rights(client)
+        device = self.devices.get(device_id) if isinstance(device_id, str) else None
+        if device is None:
+            raise RequestError("invalid", "no such DSP")
+        try:
+            self.devices.discard(device)
+        except ValueError as exc:
+            raise RequestError("invalid", str(exc)) from exc
+        self._unwatch(device)
+        log.info("DSP %s removed by %s", device.id, client.session.name)
+        await device.stop()
+        # After this request's result: its client may be on that DSP, and leaves it at once.
+        task = asyncio.create_task(self._leave_device(device))
+        self._closing.add(task)
+        task.add_done_callback(self._closing.discard)
+
+    async def _leave_device(self, device: Device) -> None:
+        """Tell every client that ``device`` is gone; close the sockets still on it."""
+        self.broadcast(self.devices_message())
+        await asyncio.sleep(REMOVED_FLUSH_S)
+        for client in [cl for cl in self.clients if cl.device is device]:
+            with contextlib.suppress(Exception):
+                await client.websocket.close(code=REMOVED_CLOSE_CODE, reason="DSP removed")
+
+    async def shutdown(self, client: Client) -> None:
+        """Disconnect from the DSP cleanly, then stop the server (every client is told)."""
+        if self.request_exit is None:
+            raise RequestError("unsupported", "this server cannot be shut down from the app")
+        self._require_server_rights(client)
         log.warning("shutdown requested by %s", client.session.name)
         self.broadcast({"type": "shutdown", "by": client.session.name})
         # Closes the TCP connections: the DSPs are free for another client.

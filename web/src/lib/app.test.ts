@@ -205,4 +205,48 @@ describe("several DSPs on one server", () => {
     expect(FakeSocket.last()).toBe(ws);
     expect(app.deviceId).toBe("main");
   });
+
+  it("adds a DSP and switches to it, or says why not", async () => {
+    const app = await freshApp();
+    const ws = FakeSocket.last();
+    ws.open();
+    ws.receive({ type: "hello", device_id: "main", settings: {}, screen_locked: false });
+    const dsp = { address: "10.0.0.2", name: "delay", model: "auto", code: "" };
+    const refused = app.addDsp(dsp);
+    ws.receive({ type: "result", req: ws.sent.at(-1)!.req, ok: false, error: "name_taken" });
+    expect(await refused).toBe("Another DSP has this name");
+    expect(app.deviceId).toBe("main");
+    const added = app.addDsp(dsp);
+    expect(ws.sent.at(-1)).toMatchObject({ type: "device.add", ...dsp });
+    ws.receive({ type: "result", req: ws.sent.at(-1)!.req, ok: true, id: "delay" });
+    expect(await added).toBeNull();
+    expect(FakeSocket.last().url).toBe("ws://dsp.test/ws?device=delay");
+  });
+
+  it("moves to the first DSP when its own is removed, even on a locked screen", async () => {
+    const app = await freshApp();
+    const ws = FakeSocket.last();
+    ws.open();
+    ws.receive({ type: "hello", device_id: "delay", settings: {}, screen_locked: true });
+    ws.receive({ type: "devices", devices });
+    expect(FakeSocket.last()).toBe(ws);
+    ws.receive({ type: "devices", devices: devices.slice(0, 1) });
+    expect(app.deviceId).toBe("main");
+    expect(FakeSocket.last().url).toBe("ws://dsp.test/ws?device=main");
+    expect(app.toasts.at(-1)?.text).toBe("delay was removed from the server");
+  });
+
+  it("lets nobody but the holder of Control or the master manage the DSPs", async () => {
+    const app = await freshApp();
+    const ws = FakeSocket.last();
+    ws.open();
+    ws.receive({ type: "hello", client_id: "me", device_id: "main", settings: {} });
+    expect(app.canManageDsps).toBe(true);
+    ws.receive({ type: "lock", owner_id: "bob", idle_remaining_s: null });
+    expect(app.canManageDsps).toBe(false);
+    ws.receive({ type: "lock", owner_id: "me", idle_remaining_s: null });
+    expect(app.canManageDsps).toBe(true);
+    ws.receive({ type: "master", owner_id: "bob" });
+    expect(app.canManageDsps).toBe(false);
+  });
 });

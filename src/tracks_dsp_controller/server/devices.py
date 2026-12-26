@@ -1,7 +1,8 @@
 """The DSPs this server controls: one ``DeviceSession`` + ``StateStore`` each.
 
-``DeviceManager`` keeps them in the order given on the command line; the first one is the
-default (a client that names no device, or one that no longer exists, gets it). Each DSP accepts
+``DeviceManager`` keeps them in the order given on the command line, then those added by the
+clients while it runs (in memory only: a restart forgets them). The first one is the default (a
+client that names no device, or one that no longer exists, gets it). Each DSP accepts
 a single TCP client (PROTOCOL.md §1), so there is one connection per DSP, as with a single one.
 """
 
@@ -23,6 +24,17 @@ from tracks_dsp_controller.state.store import StateStore
 log = logging.getLogger(__name__)
 
 type ModelProfile = Callable[[str], ProtocolProfile]
+type DeviceFactory = Callable[[DspSpec], "Device"]
+
+MAX_DEVICES = 16  # clients cannot add more
+
+
+class DeviceExistsError(ValueError):
+    """The server already controls a DSP at this address."""
+
+
+class NameTakenError(ValueError):
+    """Another DSP has this name."""
 
 
 @dataclass(eq=False)
@@ -34,6 +46,7 @@ class Device:
     session: DeviceSession
     store: StateStore
     simulator: SimulatorServer | None = None
+    removable: bool = False  # added by a client, which may remove it; not those of --dsp
 
     @property
     def id(self) -> str:
@@ -54,13 +67,15 @@ class Device:
 
 
 class DeviceManager:
-    def __init__(self, devices: list[Device]) -> None:
+    def __init__(self, devices: list[Device], factory: DeviceFactory) -> None:
         if not devices:
             raise ValueError("no DSP to control")
         self._devices = {device.id: device for device in devices}
+        self._factory = factory
 
     def __iter__(self) -> Iterator[Device]:
-        return iter(self._devices.values())
+        # Over a copy: a DSP can be added or removed while a caller awaits in its loop.
+        return iter(list(self._devices.values()))
 
     def __len__(self) -> int:
         return len(self._devices)
@@ -71,6 +86,28 @@ class DeviceManager:
 
     def get(self, device_id: str | None) -> Device | None:
         return None if device_id is None else self._devices.get(device_id)
+
+    def add(self, spec: DspSpec) -> Device:
+        """Add a DSP, removable; the caller starts it."""
+        if spec.name.lower() in {name.lower() for name in self._devices}:
+            raise NameTakenError(f"a DSP is already named {spec.name}")
+        # A DSP accepts one connection: a second one would only fight with the first.
+        link = _link(spec)
+        for device in self:
+            if link is not None and _link(device.spec) == link:
+                raise DeviceExistsError(f"{spec.target} is already here, as {device.id}")
+        if len(self._devices) >= MAX_DEVICES:
+            raise ValueError(f"at most {MAX_DEVICES} DSPs")
+        device = self._factory(spec)
+        device.removable = True
+        self._devices[device.id] = device
+        return device
+
+    def discard(self, device: Device) -> None:
+        """Forget a removable DSP; the caller stops it."""
+        if not device.removable:
+            raise ValueError(f"{device.id} was given at start (--dsp): it cannot be removed")
+        self._devices.pop(device.id, None)
 
     async def start(self) -> None:
         for device in self:
@@ -88,6 +125,14 @@ class DeviceManager:
                     await device.session.resync()
 
 
+def _link(spec: DspSpec) -> tuple[str, int] | None:
+    """What two DSPs cannot share: the address, or the USB port (``usb`` is ``usb:1``)."""
+    if spec.demo:
+        return None  # each one has its own simulator
+    host = spec.host.lower()
+    return ("usb:1" if host == "usb" else host, 0 if spec.usb else spec.port)
+
+
 def build_devices(
     config: ServerConfig,
     profile: ProtocolProfile,
@@ -97,9 +142,8 @@ def build_devices(
 ) -> DeviceManager:
     """A ``Device`` per DSP of the configuration; each ``demo`` one gets its own simulator, in
     this process (``simulated_device``, for the tests, replaces the first one's)."""
-    devices = []
-    given = simulated_device
-    for spec in config.dsps:
+
+    def build(spec: DspSpec, given: SimulatedDevice | None = None) -> Device:
         # The profile until the device is identified: its --model, or the base one.
         start = profile
         if spec.model in MODELS and detect_model(profile.model) != spec.model:
@@ -113,7 +157,6 @@ def build_devices(
             faults = Faults()
             if given is None:
                 apply_scenario(config.demo_scenario, device, faults)
-            given = None
             simulator = SimulatorServer(
                 device, host="127.0.0.1", port=0, faults=faults, device_id=spec.device_id
             )
@@ -130,5 +173,12 @@ def build_devices(
             device_id=spec.device_id,
             device_code=spec.code,
         )
-        devices.append(Device(spec, session, store, simulator))
-    return DeviceManager(devices)
+        return Device(spec, session, store, simulator)
+
+    devices = []
+    given = simulated_device
+    for spec in config.dsps:
+        devices.append(build(spec, given if spec.demo else None))
+        if spec.demo:
+            given = None
+    return DeviceManager(devices, build)

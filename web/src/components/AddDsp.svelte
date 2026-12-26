@@ -1,0 +1,154 @@
+<script lang="ts">
+  // Bottom of the DSP list: a button that opens a form to add a DSP to the server while it runs
+  // (its address; name, model and code are optional). The server forgets it when it restarts.
+  import { app } from "../lib/app.svelte";
+  import { t } from "../lib/i18n/index.svelte";
+
+  interface Props {
+    onadded: () => void;
+  }
+
+  let { onadded }: Props = $props();
+  let open = $state(false);
+  let busy = $state(false);
+  let error = $state<string | null>(null);
+  let address = $state("");
+  let name = $state("");
+  let model = $state("auto");
+  let code = $state("");
+
+  async function submit(event: SubmitEvent) {
+    event.preventDefault();
+    if (busy) return;
+    busy = true;
+    error = await app.addDsp({
+      address: address.trim(),
+      name: name.trim(),
+      model,
+      code: code.trim(),
+    });
+    busy = false;
+    if (error === null) onadded();
+  }
+
+  function focus(node: HTMLElement) {
+    node.focus();
+  }
+</script>
+
+{#if !open}
+  <button class="add" disabled={!app.canManageDsps} onclick={() => (open = true)}>
+    + {t("dsp.add")}
+  </button>
+  {#if app.lockedByOther}
+    <p class="muted">{t("error.locked", { name: app.lock?.owner_name ?? "" })}</p>
+  {:else if app.otherMaster}
+    <p class="muted">{t("error.master_taken", { name: app.master?.owner_name ?? "" })}</p>
+  {/if}
+{:else}
+  <form onsubmit={submit}>
+    <label>
+      <span>{t("dsp.address")}</span>
+      <input
+        type="text"
+        bind:value={address}
+        placeholder="192.168.1.50"
+        autocomplete="off"
+        autocapitalize="off"
+        spellcheck="false"
+        required
+        use:focus
+      />
+    </label>
+    <p class="muted">{t("dsp.address_hint")}</p>
+    <label>
+      <span>{t("dsp.name")} <span class="muted">{t("common.optional")}</span></span>
+      <input
+        type="text"
+        bind:value={name}
+        maxlength="24"
+        autocomplete="off"
+        autocapitalize="off"
+        spellcheck="false"
+      />
+    </label>
+    <p class="muted">{t("dsp.name_hint")}</p>
+    <div class="pair">
+      <label>
+        <span>{t("dsp.model")}</span>
+        <select bind:value={model}>
+          <option value="auto">{t("dsp.model_auto")}</option>
+          <option value="408">DSP 408</option>
+          <option value="206">DSP 206</option>
+          <option value="204">DSP 204</option>
+        </select>
+      </label>
+      <label>
+        <span>{t("banner.dsp_code_label")} <span class="muted">{t("common.optional")}</span></span>
+        <input
+          type="text"
+          bind:value={code}
+          maxlength="4"
+          autocomplete="off"
+          autocapitalize="characters"
+          spellcheck="false"
+        />
+      </label>
+    </div>
+    <p class="muted">{t("dsp.forgotten")}</p>
+    {#if error}<p class="error" role="alert">{error}</p>{/if}
+    <div class="actions">
+      <button type="button" onclick={() => (open = false)}>{t("common.cancel")}</button>
+      <button type="submit" class="primary" disabled={busy || !address.trim() || !app.canManageDsps}>
+        {t("dsp.add")}
+      </button>
+    </div>
+  </form>
+{/if}
+
+<style>
+  .add {
+    width: 100%;
+    margin-top: 8px;
+    border-style: dashed;
+  }
+  form {
+    display: grid;
+    gap: 6px;
+    margin-top: 8px;
+    padding: 10px 8px 4px;
+    border-top: 1px solid var(--line);
+  }
+  label {
+    display: grid;
+    gap: 4px;
+    align-content: end;
+    min-width: 0;
+    font-size: 0.85rem;
+  }
+  input,
+  select {
+    font-size: 1rem; /* iOS zooms in on smaller fields */
+  }
+  .pair {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
+  }
+  p {
+    margin: 0 0 4px;
+    font-size: 0.8rem;
+  }
+  .add + p {
+    margin: 6px 8px;
+  }
+  .error {
+    color: var(--danger);
+    font-weight: 600;
+  }
+  .actions {
+    display: flex;
+    justify-content: flex-end;
+    gap: 8px;
+  }
+</style>
