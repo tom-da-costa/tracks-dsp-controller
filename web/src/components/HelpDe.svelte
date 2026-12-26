@@ -431,7 +431,8 @@
       Welche Eingänge jeden Ausgang speisen. Einen Eingang (links) auf einen Ausgang (rechts)
       ziehen oder umgekehrt, um sie zu verbinden; erst den einen, dann den anderen antippen geht
       auch. Zum Trennen das Kabel antippen, dann ✕; mit der Maus genügt ein Rechts- oder
-      Mittelklick auf das Kabel.
+      Mittelklick auf das Kabel. Die kleinen Kästchen in einem Ausgang sind die Eingänge, die er
+      erhält.
     </dd>
     <dt>Link (Verlinkung)</dt>
     <dd>

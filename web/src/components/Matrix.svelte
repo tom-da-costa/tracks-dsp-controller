@@ -1,7 +1,7 @@
 <script lang="ts">
   import { t } from "../lib/i18n/index.svelte";
   // "Matrix" tab: a patch bay. Inputs on the left, outputs on the right, a cable for each input
-  // sent to an output. To connect: drag from a channel to one on the other side, or tap both. To
+  // sent to an output, and a small box with its letter inside that output. To connect: drag from a channel to one on the other side, or tap both. To
   // disconnect: tap the cable (or both its ends), then its ✕ (two steps: it cuts the sound), or
   // right- or middle-click it.
   import { MediaQuery } from "svelte/reactivity";
@@ -19,18 +19,20 @@
 
   const DRAG_PX = 6; // less than that is a tap
   const REACH_PX = 24; // how far beside a channel a cable can be dropped
+  const NARROW_PX = 420; // below that, an output's inputs do not fit beside its number
 
   const device = $derived(app.device);
   const editable = $derived(app.editable("matrix"));
   const short = new MediaQuery("max-height: 499px");
   let width = $state(600);
+  const narrow = $derived(width < NARROW_PX && !short.current);
   const bay = $derived(
     layout(
       device?.inputs.length ?? 0,
       device?.outputs.length ?? 0,
       width,
-      short.current ? 30 : 50,
-      short.current ? 5 : 12,
+      short.current ? 30 : narrow ? 66 : 50,
+      short.current ? 5 : narrow ? 8 : 12,
     ),
   );
 
@@ -210,6 +212,17 @@
         onpointercancel={() => (drag = null)}
         onclick={() => tap({ side, index })}
       >
+        {#if side === "outputs"}
+          <span class="sources">
+            {#each matrix[index] ?? [] as on, input (input)}
+              {#if on}
+                <span class="source" style:--in={app.color(`inputs.${input}`)} title={cell(input, index)}
+                  >{slotLabel(`inputs.${input}`).replace("In ", "")}</span
+                >
+              {/if}
+            {/each}
+          </span>
+        {/if}
         <span class="slot">{slotLabel(`${side}.${index}`)}</span>
         <strong>{channel.name || "—"}</strong>
         <span class="port" aria-hidden="true"></span>
@@ -226,6 +239,7 @@
     <!-- svelte-ignore a11y_no_static_element_interactions -->
     <div
       class="bay"
+      class:narrow
       bind:this={view}
       bind:clientWidth={width}
       style:height={`${bay.height}px`}
@@ -353,8 +367,15 @@
     touch-action: pan-y;
   }
   .end.outputs {
+    grid-template-columns: auto minmax(0, 1fr);
+    align-items: center;
+    column-gap: 6px;
     padding: 2px 10px 2px 16px;
     text-align: right;
+  }
+  .outputs strong,
+  .narrow .outputs > span:not(.port) {
+    grid-column: 1 / -1;
   }
   .end:active {
     cursor: grabbing;
@@ -365,6 +386,32 @@
   }
   .slot {
     font-size: 0.7rem;
+  }
+  /* The inputs an output receives, each in its own colour. */
+  .sources {
+    display: flex;
+    gap: 3px;
+  }
+  .source {
+    width: 17px;
+    border-radius: 4px;
+    background: var(--in);
+    color: #000;
+    font-size: 0.75rem;
+    font-weight: 700;
+    line-height: 17px;
+    text-align: center;
+  }
+  .narrow .source {
+    width: 14px;
+    font-size: 0.7rem;
+    line-height: 15px;
+  }
+  .narrow .sources {
+    order: 1; /* under the name */
+    justify-content: end;
+    min-height: 15px;
+    gap: 2px;
   }
   .slot,
   strong {
@@ -441,7 +488,11 @@
       gap: 8px;
     }
     .end.outputs {
+      grid-template-columns: auto auto minmax(0, auto);
       justify-content: end;
+    }
+    .outputs strong {
+      grid-column: auto;
     }
   }
 </style>

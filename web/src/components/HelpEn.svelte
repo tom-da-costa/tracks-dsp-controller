@@ -392,7 +392,8 @@
     <dd>
       Which inputs feed each output. Drag an input (left) onto an output (right), or the other way
       round, to connect them; tapping one, then the other does the same. To disconnect, tap the
-      cable, then ✕; with a mouse, a right or middle click on the cable is enough.
+      cable, then ✕; with a mouse, a right or middle click on the cable is enough. The small boxes
+      in an output are the inputs it receives.
     </dd>
     <dt>Link</dt>
     <dd>

@@ -291,7 +291,7 @@ Other commands, for diagnostics (`tracks-dsp-controller <command> --help` for th
 - **Params** view: one setting at a time, each in a sub-tab that opens under Params in the tab
   bar. **Link** (channel links, with each channel's name) and **Routing** cover the whole system
   at once; the routing is a patch bay: inputs on the left, outputs on the right, drag one onto the
-  other to connect them. The others show the channels you pick: gain, filters, compressor,
+  other to connect them; each output shows the inputs it receives. The others show the channels you pick: gain, filters, compressor,
   limiter and gate are shown as one strip per channel, with vertical faders; the delays as
   horizontal faders on one time axis that zooms (2 ms … 680 ms, or auto); EQ as one frequency
   response graph per channel, on which the bands are edited. The compressor, the limiter and
