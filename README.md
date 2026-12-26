@@ -67,7 +67,8 @@ On a phone, in landscape:
 - **Several DSPs**: one server controls one DSP or several (one `--dsp` each, models mixed, e.g. a
   main system and a delay line); the DSP picker shows each one's status and preset and switches
   the browser tab to another. DSPs can also be added (and removed) from the picker while the
-  server runs; it forgets those when it restarts.
+  server runs; it forgets those when it restarts. The server can also start without any DSP: the
+  app then asks for one.
 - **Several people at once**: every browser sees every change, the last writer wins. A client can
   *take control*: the others are read-only while it is active (released after 120 s idle).
 - **Master**: one client can disconnect another one and block new connections; the block ends
@@ -186,6 +187,7 @@ Then:
 git clone https://github.com/tom-da-costa/tracks-dsp-controller.git && cd tracks-dsp-controller
 uv run tracks-dsp-controller --dsp 192.168.1.50 --pin 1234
 uv run tracks-dsp-controller --dsp demo   # demo without a DSP
+uv run tracks-dsp-controller              # no DSP yet: add it in the app (forgotten on restart)
 ```
 
 Each DSP is a `--dsp [NAME=][MODEL@]HOST[:PORT][/ID][#CODE]`, repeated for several. The name is the
@@ -251,7 +253,7 @@ commands too.
 
 | Option | Variable | Default | What it does |
 |---|---|---|---|
-| `--dsp [NAME=][MODEL@]HOST[:PORT][/ID][#CODE]` | `TDSP_DSP` | | A DSP to control (required); repeat it for several (in the variable, separate them with spaces). `HOST` is its address, `usb` (or `usb:N`, `usb:PATH`) for a DSP on USB, or `demo` for a DSP simulated inside the app; port 9761 by default. `#CODE`: the code of a DSP locked with one |
+| `--dsp [NAME=][MODEL@]HOST[:PORT][/ID][#CODE]` | `TDSP_DSP` | | A DSP to control; repeat it for several (in the variable, separate them with spaces). `HOST` is its address, `usb` (or `usb:N`, `usb:PATH`) for a DSP on USB, or `demo` for a DSP simulated inside the app; port 9761 by default. `#CODE`: the code of a DSP locked with one. Without `--dsp`, the server starts with no DSP: add them in the app |
 | `--model auto\|408\|206\|204` | `TDSP_MODEL` | `auto` | Default model of every `--dsp`: `auto` detects it; a number enforces it (refused if the device differs) |
 | `--device-id N` | `TDSP_DEVICE_ID` | searched for | Default ID number (set on the DSP's front panel, 1-250) of every `--dsp`; setting it skips the search |
 | `--pin CODE` | `TDSP_PIN` | `0000` | Access code asked by the web UI |

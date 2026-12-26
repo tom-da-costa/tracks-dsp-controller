@@ -73,22 +73,25 @@ class AppContext:
     master: MasterManager
     hub: Hub
 
-    # The first DSP (the only one without --dsp).
+    # The first DSP (there must be one).
     @property
     def device(self) -> Device:
-        return self.devices.default
+        device = self.devices.default
+        if device is None:
+            raise LookupError("the server has no DSP")
+        return device
 
     @property
     def session(self) -> DeviceSession:
-        return self.devices.default.session
+        return self.device.session
 
     @property
     def store(self) -> StateStore:
-        return self.devices.default.store
+        return self.device.store
 
     @property
     def simulator(self) -> SimulatorServer | None:
-        return self.devices.default.simulator
+        return self.device.simulator
 
 
 # A frontend served elsewhere (an app embedding the UI, another server) authenticates with the
@@ -158,7 +161,7 @@ def create_app(
     auth = AuthManager(config.pin, config.view_pin)
     lock = LockManager(config.lock_idle_timeout_s)
     master = MasterManager(MASTER_ABSENT_S)
-    hub = Hub(config, devices, auth, lock, master)
+    hub = Hub(config, profile, devices, auth, lock, master)
     ctx = AppContext(config, profile, devices, auth, lock, master, hub)
 
     @contextlib.asynccontextmanager
@@ -258,14 +261,16 @@ def create_app(
 
     @app.get("/api/health")
     async def health() -> dict[str, Any]:
+        first = devices.default
         return {
             "status": "ok",
-            "device_status": devices.default.session.status.value,  # the first DSP
+            "device_status": None if first is None else first.session.status.value,
             "devices": [
                 {"id": d.id, "status": d.session.status.value, "demo": d.spec.demo} for d in devices
             ],
             "version": __version__,
-            "demo": all(d.spec.demo for d in devices),  # no real DSP at all
+            # simulated DSPs only
+            "demo": len(devices) > 0 and all(d.spec.demo for d in devices),
         }
 
     @app.websocket("/ws")
@@ -289,7 +294,7 @@ def create_app(
             return
         await websocket.accept(subprotocol=subprotocol)
         # ?device=NAME: the DSP this socket controls (the first one when unknown or missing:
-        # the hello says which one it got).
+        # the hello says which one it got; none while the server has no DSP).
         device = devices.get(websocket.query_params.get("device")) or devices.default
         await hub.serve(websocket, client, device)
 

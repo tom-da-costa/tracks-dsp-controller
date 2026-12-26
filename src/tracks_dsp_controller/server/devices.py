@@ -2,8 +2,9 @@
 
 ``DeviceManager`` keeps them in the order given on the command line, then those added by the
 clients while it runs (in memory only: a restart forgets them). The first one is the default (a
-client that names no device, or one that no longer exists, gets it). Each DSP accepts
-a single TCP client (PROTOCOL.md §1), so there is one connection per DSP, as with a single one.
+client that names no device, or one that no longer exists, gets it); there is none while the
+server has no DSP. Each DSP accepts a single TCP client (PROTOCOL.md §1), so there is one
+connection per DSP, as with a single one.
 """
 
 from __future__ import annotations
@@ -68,8 +69,6 @@ class Device:
 
 class DeviceManager:
     def __init__(self, devices: list[Device], factory: DeviceFactory) -> None:
-        if not devices:
-            raise ValueError("no DSP to control")
         self._devices = {device.id: device for device in devices}
         self._factory = factory
 
@@ -81,8 +80,8 @@ class DeviceManager:
         return len(self._devices)
 
     @property
-    def default(self) -> Device:
-        return next(iter(self._devices.values()))
+    def default(self) -> Device | None:
+        return next(iter(self._devices.values()), None)
 
     def get(self, device_id: str | None) -> Device | None:
         return None if device_id is None else self._devices.get(device_id)

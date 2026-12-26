@@ -23,12 +23,14 @@
   const detail = $derived(
     !app.connected
       ? t("rail.no_server")
-      : current?.status === "online"
+      : app.noDsp
+        ? t("dsp.none")
+        : current?.status === "online"
         ? (app.status?.model ?? current.model)
         : `DSP ${statusText(current?.status ?? "connecting")}`,
   );
   // The folded rail has room for a few letters of the name.
-  const short = $derived((app.deviceId ?? "?").slice(0, 3));
+  const short = $derived((app.deviceId ?? (app.noDsp ? "DSP" : "?")).slice(0, 3));
 
   function slot(entry: DeviceEntry): string {
     return entry.active_slot === 0 ? "F00" : `U${String(entry.active_slot).padStart(2, "0")}`;
@@ -36,6 +38,7 @@
 
   function dotClass(entry: DeviceEntry | undefined): string {
     if (!app.connected) return "disconnected";
+    if (app.noDsp) return "none";
     return entry?.status ?? "connecting";
   }
 
@@ -60,8 +63,10 @@
   }
 
   const title = $derived(
-    tn("rail.dsp_title", app.devices.length, { name: app.deviceId ?? "" }) +
-      (current?.demo ? ` · ${t("rail.demo")}` : ""),
+    app.noDsp
+      ? t("dsp.none")
+      : tn("rail.dsp_title", app.devices.length, { name: app.deviceId ?? "" }) +
+          (current?.demo ? ` · ${t("rail.demo")}` : ""),
   );
 </script>
 
@@ -86,7 +91,8 @@
       <strong>{app.deviceId ?? "DSP"}</strong>
       {#if current?.demo}<span class="demo">DEMO</span>{/if}
     </span>
-    <small class="muted">{detail} · DSP {index}/{app.devices.length}</small>
+    <small class="muted">{detail}{#if !app.noDsp}
+        · DSP {index}/{app.devices.length}{/if}</small>
   </span>
   <span class="caret big" aria-hidden="true">▾</span>
 </button>
@@ -97,6 +103,7 @@
     <button class="backdrop" aria-label={t("rail.dsp_close")} onclick={() => (open = false)}></button>
     <div class="panel" role="dialog" aria-label={t("rail.dsp_list")}>
       <h2>DSPs</h2>
+      {#if app.noDsp}<p class="none">{t("dsp.none")}</p>{/if}
       <ul>
         {#each app.devices as entry (entry.id)}
           <li>
@@ -262,6 +269,9 @@
     margin: 4px 8px 8px;
     font-size: 0.9rem;
     color: var(--muted);
+  }
+  .none {
+    margin: 0 8px;
   }
   ul {
     display: grid;

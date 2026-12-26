@@ -64,8 +64,7 @@ def test_parse_dsp() -> None:
 
 
 def test_config_dsps() -> None:
-    with pytest.raises(ValueError, match="--dsp is required"):
-        ServerConfig()
+    assert ServerConfig().dsps == []  # the clients add them
     two = [DspSpec("main", "10.0.0.1"), DspSpec("delay", "demo")]
     assert ServerConfig(two).dsps == two  # a real DSP and a simulated one, mixed
     with pytest.raises(ValueError, match="own name"):
@@ -92,6 +91,8 @@ def test_cli_reads_dsp_options(monkeypatch: pytest.MonkeyPatch) -> None:
     ]
     assert cli.main(["--dsp", "demo"]) == 1
     assert configs[-1].dsps[0].demo
+    assert cli.main([]) == 1  # no DSP: the clients add them
+    assert configs[-1].dsps == []
     # TDSP_DSP, replaced (not extended) by --dsp
     monkeypatch.setenv("TDSP_DSP", "a=10.0.0.5 b=demo")
     assert cli.main(["serve"]) == 1
@@ -357,3 +358,84 @@ def test_add_and_remove_are_refused(two: TestClient) -> None:
             for message in ({"type": "device.add", "address": "demo"},
                             {"type": "device.remove", "id": "d1"}):  # fmt: skip
                 assert request(ws, {**message, "req": 1})["error"] == "read_only"
+
+
+# --- no DSP ------------------------------------------------------------------------------------
+@pytest.fixture
+def none(tmp_path: Path) -> Iterator[TestClient]:
+    (tmp_path / "index.html").write_text("<!doctype html><title>UI</title>")
+    config = ServerConfig(pin="4321", view_pin="2468", meter_rate_hz=10, resync_interval_s=0.05)
+    with TestClient(create_app(config, DEFAULT_PROFILE, web_dir=tmp_path)) as client:
+        yield client
+
+
+def test_a_server_starts_without_a_dsp(none: TestClient) -> None:
+    health = none.get("/api/health").json()
+    assert (health["status"], health["device_status"]) == ("ok", None)
+    assert (health["devices"], health["demo"]) == ([], False)
+    login(none, "Alice")
+    with none.websocket_connect("/ws?device=gone") as ws:
+        hello = receive_until(ws, "hello")
+        assert (hello["device_id"], hello["demo"], hello["experimental"]) == (None, False, False)
+        assert hello["profile"]["output_count"] == 8
+        assert hello["settings"]["meter_rate_hz"] == 10
+        assert receive_until(ws, "devices")["devices"] == []
+        assert receive_until(ws, "clients")["clients"][0]["devices"] == []
+        # what concerns a DSP is refused, what concerns the server is not
+        for message in [
+            {"type": "set", "path": "outputs.0.mute", "value": True},
+            {"type": "preset.recall", "slot": 1},
+            {"type": "preset.export"},
+            {"type": "changes"},
+            {"type": "settings.set", "meter_rate_hz": 5},
+            {"type": "device.unlock", "code": "1234"},
+            {"type": "resync"},
+        ]:
+            assert request(ws, {**message, "req": 1})["error"] == "no_device"
+        assert request(ws, {"type": "nope", "req": 1})["error"] == "invalid"
+        for kind in ("lock.acquire", "lock.release", "master.acquire", "master.release"):
+            assert request(ws, {"type": kind, "req": 1})["ok"]
+
+
+def follow(ws: Any, device_id: str | None) -> None:
+    """Read until the server says this socket is on ``device_id``, and lists its DSPs so
+    (``request`` keeps older messages, which come first)."""
+    while receive_until(ws, "hello")["device_id"] != device_id:
+        pass
+    ids = [device_id] if device_id else []
+    while [d["id"] for d in receive_until(ws, "devices")["devices"]] != ids:
+        pass
+
+
+def test_the_first_dsp_goes_to_every_client_and_the_last_one_leaves_them_without(
+    none: TestClient,
+) -> None:
+    ctx = ctx_of(none)
+    login(none, "Alice")
+    with none.websocket_connect("/ws") as alice:
+        login(none, "Bob")
+        with none.websocket_connect("/ws") as bob:
+            for ws in (alice, bob):
+                assert receive_until(ws, "hello")["device_id"] is None
+            for _ in range(2):  # again after it was removed
+                add = {"type": "device.add", "req": 1, "address": "206@demo", "name": "main"}
+                alice.send_json(add)
+                for ws in (alice, bob):  # on the same sockets
+                    follow(ws, "main")
+                    assert receive_until(ws, "snapshot")["state"]
+                    while receive_until(ws, "device")["status"] != "online":
+                        pass
+                    assert receive_until(ws, "meters")
+                wait_all_online(ctx)
+                device = ctx.device
+                write = {"type": "set", "req": 2, "path": "outputs.0.mute", "value": True}
+                assert request(bob, write)["ok"]
+                assert device.store.state.outputs[0].mute
+                assert request(alice, {"type": "device.remove", "req": 3, "id": "main"})["ok"]
+                for ws in (alice, bob):
+                    follow(ws, None)
+                assert device.session.status.value == "stopped"
+                assert len(ctx.devices) == 0
+                assert request(bob, {"type": "resync", "req": 4})["error"] == "no_device"
+        with pytest.raises(LookupError):
+            _ = ctx.device

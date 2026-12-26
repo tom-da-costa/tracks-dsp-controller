@@ -4,6 +4,9 @@ Each WebSocket controls one DSP (``/ws?device=NAME``): it gets that DSP's state,
 status, and the status of every DSP (``devices``). Clients, control (the ``lock.*`` messages),
 the master role and the screen lock belong to the server: control covers every DSP.
 
+A server may have no DSP (started without ``--dsp``, or the last one was removed): its clients
+then have none (``hello.device_id`` is null) and get the first one added, on the same socket.
+
 Each client has a bounded outgoing queue drained by its own task, so a slow client never
 blocks the others. Meter frames are dropped for a client whose queue is full; any other
 overflow closes that client, which reconnects and gets a fresh snapshot.
@@ -29,6 +32,7 @@ from tracks_dsp_controller.device.pipeline import CommandTimeoutError, PipelineC
 from tracks_dsp_controller.device.session import DeviceUnavailableError, NotLockedError
 from tracks_dsp_controller.protocol import codecs as c
 from tracks_dsp_controller.protocol.meters import MeterReading
+from tracks_dsp_controller.protocol.profile import ProtocolProfile
 from tracks_dsp_controller.server.auth import (
     AuthManager,
     ClientSession,
@@ -80,6 +84,19 @@ BACKGROUND_TYPES = {
     "device.unlock",  # a whole connection and init sequence (seconds, more on a wrong code)
     "device.remove",  # closes the connection to the DSP
 }
+# Requests about the DSP of the client's socket: refused when it has none.
+DEVICE_TYPES = {
+    "set",
+    "preset.recall",
+    "preset.store",
+    "preset.import",
+    "preset.export",
+    "changes",
+    "link.set",
+    "settings.set",
+    "device.unlock",
+    "resync",
+}
 PRESET_FILE_MAX_BYTES = 16 * 1024  # a DSP 408 preset file is 1452 bytes
 # State paths shown in the overview of every DSP (the `devices` message).
 OVERVIEW_PATHS = {"active_slot", "preset_name", "modified"}
@@ -113,7 +130,7 @@ LIMITS: dict[str, Any] = {
 class Client:
     session: ClientSession
     websocket: WebSocket
-    device: Device  # the DSP this socket controls
+    device: Device | None  # the DSP this socket controls (None: the server has none)
     queue: asyncio.Queue[dict[str, Any]] = field(
         default_factory=lambda: asyncio.Queue(maxsize=QUEUE_SIZE)
     )
@@ -130,12 +147,14 @@ class Hub:
     def __init__(
         self,
         config: ServerConfig,
+        profile: ProtocolProfile,
         devices: DeviceManager,
         auth: AuthManager,
         lock: LockManager,
         master: MasterManager,
     ) -> None:
         self.config = config
+        self.profile = profile  # told to the clients while there is no DSP
         self.devices = devices
         self.auth = auth
         self.lock = lock
@@ -294,7 +313,9 @@ class Hub:
         for cl in self.clients:
             names[cl.id] = cl.session.name
             read_only[cl.id] = cl.session.read_only
-            devices.setdefault(cl.id, set()).add(cl.device.id)
+            open_devices = devices.setdefault(cl.id, set())
+            if cl.device is not None:
+                open_devices.add(cl.device.id)
         order = [device.id for device in self.devices]
         return {
             "type": "clients",
@@ -309,28 +330,32 @@ class Hub:
             ],
         }
 
-    def settings_message(self, device: Device) -> dict[str, Any]:
+    def settings_message(self, device: Device | None) -> dict[str, Any]:
+        rate = self.config.meter_rate_hz if device is None else device.session.meter_rate_hz
         return {
             "type": "settings",
-            "meter_rate_hz": device.session.meter_rate_hz,
+            "meter_rate_hz": rate,
             "lock_idle_timeout_s": self.lock.idle_timeout,
         }
 
     def hello_message(self, client: Client) -> dict[str, Any]:
-        p = client.device.session.profile
+        device = client.device
+        p = self.profile if device is None else device.session.profile
         return {
             "type": "hello",
             "client_id": client.id,
             "name": client.session.name,
-            "device_id": client.device.id,
+            "device_id": None if device is None else device.id,
             "screen_locked": client.session.screen_locked,
             "read_only": client.session.read_only,
             # the view code, to hand to guests: for full sessions only
             "view_pin": None if client.session.read_only else self.config.view_pin,
             "server_version": __version__,
             # this socket's DSP is simulated (demo); unverified parameters are allowed on it
-            "demo": client.device.spec.demo,
-            "experimental": self.config.allow_unverified(client.device.spec),
+            "demo": device is not None and device.spec.demo,
+            "experimental": self.config.experimental
+            if device is None
+            else self.config.allow_unverified(device.spec),
             "verified_kinds": sorted(HARDWARE_VERIFIED),
             "profile": {
                 "input_count": p.input_count,
@@ -351,10 +376,30 @@ class Hub:
                 "meter_clip_db": p.meter_clip_db,
             },
             "limits": LIMITS,
-            "settings": self.settings_message(client.device),
+            "settings": self.settings_message(device),
         }
 
     # --- connection -------------------------------------------------------------------------------
+    def _greet(self, client: Client) -> None:
+        """Send the client its DSP, whole (or that it has none)."""
+        self._send(client, self.hello_message(client))
+        self._send(client, self.devices_message())
+        device = client.device
+        if device is None:
+            return
+        snap = device.store.snapshot()
+        self._send(client, {"type": "snapshot", "rev": snap.rev, "state": snap.state})
+        self._send(client, self.device_message(device))
+
+    def _move(self, source: Device | None, target: Device | None) -> None:
+        """Give the clients of ``source`` another DSP, on the same socket."""
+        moved = [client for client in self.clients if client.device is source]
+        for client in moved:
+            client.device = target
+            self._greet(client)
+        if moved:
+            self.broadcast(self.clients_message())
+
     async def serve(
         self, websocket: WebSocket, session: ClientSession, device: Device | None = None
     ) -> None:
@@ -362,11 +407,7 @@ class Hub:
         client = Client(session, websocket, device)
         self.clients.add(client)
         client.sender = asyncio.create_task(self._sender(client))
-        self._send(client, self.hello_message(client))
-        self._send(client, self.devices_message())
-        snap = device.store.snapshot()
-        self._send(client, {"type": "snapshot", "rev": snap.rev, "state": snap.state})
-        self._send(client, self.device_message(device))
+        self._greet(client)
         self._send(client, self.lock_message())
         self._send(client, self.master_message())
         self.master.presence(client.id, True)
@@ -473,7 +514,11 @@ class Hub:
         self, client: Client, kind: str, message: dict[str, Any]
     ) -> dict[str, Any] | None:
         """Handle a request; the fields returned are added to its (successful) result."""
+        if kind not in DEVICE_TYPES:
+            return await self._handle_server(client, kind, message)
         device = client.device
+        if device is None:
+            raise RequestError("no_device", "this server has no DSP yet: add one")
         session = device.session
         match kind:
             case "set":
@@ -529,6 +574,36 @@ class Hub:
                 if not isinstance(side, str) or not _int_groups(groups):
                     raise RequestError("invalid", "side must be a string, groups lists of ints")
                 await session.set_links(side, groups, client.id)
+            case "settings.set":
+                self._require_lock(client)
+                rate = message.get("meter_rate_hz")
+                if isinstance(rate, bool) or not isinstance(rate, int | float):
+                    raise RequestError("invalid", "meter_rate_hz must be a number")
+                session.meter_rate_hz = rate
+                self.broadcast(self.settings_message(device), device=device)
+            case "device.unlock":
+                # Not a write to the DSP: any full session may give it its code, control or not.
+                code = message.get("code")
+                if not isinstance(code, str):
+                    raise RequestError("invalid", "code must be a string")
+                try:
+                    accepted = await session.unlock(code)
+                except ValueError as exc:
+                    raise RequestError("invalid", str(exc)) from exc
+                except NotLockedError as exc:
+                    raise RequestError("not_locked", str(exc)) from exc
+                if not accepted:
+                    raise RequestError("wrong_code", "wrong DSP code")
+                log.info("DSP %s unlocked with its code by %s", device.id, client.session.name)
+            case "resync":
+                await session.resync()
+        return None
+
+    async def _handle_server(
+        self, client: Client, kind: str, message: dict[str, Any]
+    ) -> dict[str, Any] | None:
+        """The requests about the server: they need no DSP."""
+        match kind:
             case "lock.acquire":
                 if not self.lock.acquire(client.id, client.session.name):
                     raise RequestError("locked", "another client has control")
@@ -569,33 +644,10 @@ class Hub:
                     # The view code must not hand a full session back to whoever holds it.
                     raise RequestError("wrong_code", "wrong code")
                 self.set_screen_lock(client.session, False)
-            case "settings.set":
-                self._require_lock(client)
-                rate = message.get("meter_rate_hz")
-                if isinstance(rate, bool) or not isinstance(rate, int | float):
-                    raise RequestError("invalid", "meter_rate_hz must be a number")
-                session.meter_rate_hz = rate
-                self.broadcast(self.settings_message(device), device=device)
-            case "device.unlock":
-                # Not a write to the DSP: any full session may give it its code, control or not.
-                code = message.get("code")
-                if not isinstance(code, str):
-                    raise RequestError("invalid", "code must be a string")
-                try:
-                    accepted = await session.unlock(code)
-                except ValueError as exc:
-                    raise RequestError("invalid", str(exc)) from exc
-                except NotLockedError as exc:
-                    raise RequestError("not_locked", str(exc)) from exc
-                if not accepted:
-                    raise RequestError("wrong_code", "wrong DSP code")
-                log.info("DSP %s unlocked with its code by %s", device.id, client.session.name)
             case "device.add":
                 return {"id": await self.add_device(client, message)}
             case "device.remove":
                 await self.remove_device(client, message.get("id"))
-            case "resync":
-                await session.resync()
             case _:
                 raise RequestError("invalid", f"unknown message type {kind!r}")
         return None
@@ -630,6 +682,7 @@ class Hub:
         except ValueError as exc:
             raise RequestError("invalid", str(exc)) from exc
         self._watch(device)
+        self._move(None, device)  # the first DSP: for every client, which had none
         log.info("DSP %s (%s) added by %s", device.id, spec.target, client.session.name)
         await device.start()
         self.broadcast(self.devices_message())
@@ -654,7 +707,10 @@ class Hub:
         task.add_done_callback(self._closing.discard)
 
     async def _leave_device(self, device: Device) -> None:
-        """Tell every client that ``device`` is gone; close the sockets still on it."""
+        """Tell every client that ``device`` is gone; close the sockets still on it, or keep them
+        without a DSP when it was the last one."""
+        if self.devices.default is None:
+            self._move(device, None)
         self.broadcast(self.devices_message())
         await asyncio.sleep(REMOVED_FLUSH_S)
         for client in [cl for cl in self.clients if cl.device is device]:

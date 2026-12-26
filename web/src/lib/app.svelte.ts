@@ -57,6 +57,7 @@ const RETRY_MIN_MS = 500;
 const RETRY_MAX_MS = 5_000;
 // The DSP picked in this tab (sessionStorage), and the default of new tabs (localStorage).
 const DEVICE_KEY = "dsp408.device";
+const DEFAULT_TITLE = "DSP"; // as in index.html
 
 function savedDevice(): string | null {
   try {
@@ -151,6 +152,12 @@ class App {
     return this.devices.find((d) => d.id === this.deviceId);
   }
 
+  /** The server has no DSP (started without one, or the last one was removed): this tab gets the
+   * first one added, on the same connection. */
+  get noDsp(): boolean {
+    return this.hello?.device_id === null;
+  }
+
   get iOwnLock(): boolean {
     return !!this.lock?.owner_id && this.lock.owner_id === this.hello?.client_id;
   }
@@ -229,10 +236,14 @@ class App {
   /** Forget what belongs to the DSP being left (another one is picked, or logout). */
   private resetDevice(): void {
     this.hello = null;
-    this.device = null;
-    this.status = null;
     this.lock = null;
     this.lockDeadline = null;
+    this.clearDevice();
+  }
+
+  private clearDevice(): void {
+    this.device = null;
+    this.status = null;
     this.meters = null;
     levelHistory.clear();
     this.rev = 0;
@@ -402,7 +413,12 @@ class App {
       case "hello":
         this.hello = msg as unknown as Hello;
         // The server falls back to its first DSP when the one asked for is unknown.
-        if (this.hello.device_id && this.hello.device_id !== this.deviceId) {
+        if (this.hello.device_id === null) {
+          if (this.device) this.toast(t("dsp.removed", { name: this.deviceId ?? "" }));
+          this.deviceId = null;
+          this.clearDevice();
+          this.updateTitle();
+        } else if (this.hello.device_id && this.hello.device_id !== this.deviceId) {
           this.deviceId = this.hello.device_id;
           saveDevice(this.deviceId);
         }
@@ -459,7 +475,7 @@ class App {
       case "devices":
         this.devices = msg.devices as DeviceEntry[];
         // This tab's DSP was removed: on to the first one, even behind a locked screen.
-        if (this.hello && this.devices[0] && !this.currentDevice) {
+        if (this.hello?.device_id && this.devices[0] && !this.currentDevice) {
           this.toast(t("dsp.removed", { name: this.deviceId ?? "" }));
           this.switchTo(this.devices[0].id);
           return;
@@ -488,7 +504,7 @@ class App {
   private updateTitle(): void {
     const model = this.status?.model ? this.status.model.replace(/^DSP\s*/, "DSP ") : "";
     const title = [this.deviceId ?? "", model].filter(Boolean).join(" · ");
-    if (title) document.title = title;
+    document.title = title || DEFAULT_TITLE;
   }
 
   // --- outgoing --------------------------------------------------------------------------------
@@ -615,6 +631,8 @@ class App {
         return t("error.name_taken");
       case "device_exists":
         return t("error.device_exists");
+      case "no_device":
+        return t("dsp.none");
       case "not_locked":
         return t("error.not_locked");
       case "device_timeout":

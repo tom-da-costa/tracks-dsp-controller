@@ -1,14 +1,16 @@
 <script lang="ts">
   // Bottom of the DSP list: a button that opens a form to add a DSP to the server while it runs
   // (its address; name, model and code are optional). The server forgets it when it restarts.
+  // Standalone (NoDsp): the form alone, always open.
   import { app } from "../lib/app.svelte";
   import { t } from "../lib/i18n/index.svelte";
 
   interface Props {
-    onadded: () => void;
+    onadded?: () => void;
+    standalone?: boolean;
   }
 
-  let { onadded }: Props = $props();
+  let { onadded, standalone = false }: Props = $props();
   let open = $state(false);
   let busy = $state(false);
   let error = $state<string | null>(null);
@@ -28,23 +30,27 @@
       code: code.trim(),
     });
     busy = false;
-    if (error === null) onadded();
+    if (error === null) onadded?.();
   }
 
   function focus(node: HTMLElement) {
-    node.focus();
+    if (!standalone) node.focus(); // not unasked: a phone would open its keyboard
   }
 </script>
 
-{#if !open}
-  <button class="add" disabled={!app.canManageDsps} onclick={() => (open = true)}>
-    + {t("dsp.add")}
-  </button>
+{#snippet refused()}
   {#if app.lockedByOther}
     <p class="muted">{t("error.locked", { name: app.lock?.owner_name ?? "" })}</p>
   {:else if app.otherMaster}
     <p class="muted">{t("error.master_taken", { name: app.master?.owner_name ?? "" })}</p>
   {/if}
+{/snippet}
+
+{#if !open && !standalone}
+  <button class="add" disabled={!app.canManageDsps} onclick={() => (open = true)}>
+    + {t("dsp.add")}
+  </button>
+  {@render refused()}
 {:else}
   <form onsubmit={submit}>
     <label>
@@ -97,8 +103,11 @@
     </div>
     <p class="muted">{t("dsp.forgotten")}</p>
     {#if error}<p class="error" role="alert">{error}</p>{/if}
+    {@render refused()}
     <div class="actions">
-      <button type="button" onclick={() => (open = false)}>{t("common.cancel")}</button>
+      {#if !standalone}
+        <button type="button" onclick={() => (open = false)}>{t("common.cancel")}</button>
+      {/if}
       <button type="submit" class="primary" disabled={busy || !address.trim() || !app.canManageDsps}>
         {t("dsp.add")}
       </button>

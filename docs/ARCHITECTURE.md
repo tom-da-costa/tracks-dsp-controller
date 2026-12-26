@@ -59,17 +59,24 @@ Rules:
 ### DSPs
 
 `DeviceManager` (`server/devices.py`) holds one `Device` per DSP, in the order of the `--dsp`
-options (at least one; one DSP is not a special case): its `DspSpec` (name, host, port,
+options (one DSP is not a special case): its `DspSpec` (name, host, port,
 front-panel ID, model; `usb[:SELECTOR]` in place of the host for a DSP on USB), `DeviceSession` and `StateStore`, and for a `demo` DSP (`demo` in place of
 the address) its own in-process simulator. Real and `demo` DSPs can be mixed. Each DSP has its
 own model detection, pipeline, reconnection and meter rate; a DSP that is offline does not
 affect the others.
 
 Clients can add DSPs while the server runs (`device.add`, up to 16 in all) and remove those
-(`device.remove`); the ones given with `--dsp` are fixed, so there is always a default DSP. Added
+(`device.remove`); the ones given with `--dsp` are fixed. Added
 DSPs are in memory only: a restart forgets them. A second DSP at the same address is refused (a
 DSP accepts one connection). When a DSP is removed, its clients switch to the first one; a socket
 still on it is closed with 4404 and gets the first one when it reconnects.
+
+The server may have **no DSP**: started without `--dsp`, or after the last added one was removed.
+Its sockets then have none: `hello.device_id` is `null` (with the base profile), no `snapshot`,
+`device` or `meters` is sent, and the requests about a DSP are refused with `no_device`. The first
+DSP added goes to every socket without one, which gets a new `hello`, `snapshot` and `device` on
+the same connection; the last one removed takes them back to that state the same way. The UI shows
+the form to add a DSP in place of the views that need one (`NoDsp.svelte`).
 
 Each WebSocket controls one DSP, named in its URL (`/ws?device=NAME`; the first one when the name
 is missing or unknown, and `hello.device_id` says which). Everything about a DSP (`hello`'s
@@ -350,7 +357,7 @@ HTTP (JSON):
 | `POST` | `/api/login` | `{pin, name?}` → sets the `session` cookie (HttpOnly, SameSite=Strict) and returns `{client_id, name, read_only, token}` (the token, for a frontend on another origin); errors `{error, message}`: 401 `wrong_code`, 429 `rate_limited`, 403 `logins_blocked` (with `owner`, the master's name) |
 | `POST` | `/api/logout` | Clears the session and releases the control it held (cookie or bearer token) |
 | `GET` | `/api/session` | `{authenticated, client_id, name}` (cookie or bearer token); 401 when not logged in |
-| `GET` | `/api/health` | `{status, device_status, devices, version, demo}`, no auth (Docker healthcheck); `device_status` is the first DSP's, `devices` lists `{id, status, demo}` of each, `demo` is true when every DSP is simulated |
+| `GET` | `/api/health` | `{status, device_status, devices, version, demo}`, no auth (Docker healthcheck); `device_status` is the first DSP's (`null` without a DSP), `devices` lists `{id, status, demo}` of each, `demo` is true when every DSP is simulated |
 | `GET` | `/` and assets | The single-page app; static files need no auth, all data goes through the authenticated WebSocket |
 
 WebSocket `/ws?device=NAME` (`device` picks the DSP, §2). Authenticated by the cookie, with an
@@ -370,7 +377,7 @@ JSON messages `{type, ...}`:
 
 | Direction | Type | Payload |
 |---|---|---|
-| S→C | `hello` | `client_id`, `name`, `device_id` (the DSP of this socket), `screen_locked`, `read_only` (logged in with the view code), `view_pin` (the view code, for full sessions; else null), `server_version`, `demo` (this DSP is simulated), `experimental`, `verified_kinds`, `profile` (channel counts, PEQ types, slopes, ratios, frequency/Q/delay ranges), `limits`, `settings` |
+| S→C | `hello` | `client_id`, `name`, `device_id` (the DSP of this socket; `null` while the server has none, §2), `screen_locked`, `read_only` (logged in with the view code), `view_pin` (the view code, for full sessions; else null), `server_version`, `demo` (this DSP is simulated), `experimental`, `verified_kinds`, `profile` (channel counts, PEQ types, slopes, ratios, frequency/Q/delay ranges), `limits`, `settings` |
 | S→C | `snapshot` | `rev`, full `state` (device info, presets, channels, `modified`: the live setup changed since the last recall or store, `null` when unknown) |
 | S→C | `patch` | `rev`, `changes: [{path, value}]`, `origin` (client_id or `device`) |
 | S→C | `meters` | `seq`, `levels` (12 values in dB or `null`; the whole field is `null` when the poll failed), `clip` (12 bools), `limit` (8 bools or `null`), `comp` (8 bools or `null`), `input_clip` |
@@ -382,7 +389,7 @@ JSON messages `{type, ...}`:
 | S→C | `screen_lock` | `locked` (to every tab of the session) |
 | S→C | `settings` | `meter_rate_hz` (of this DSP), `lock_idle_timeout_s` (sent on change) |
 | S→C | `clients` | list of `{id, name, read_only, devices}` (the DSPs it has open) |
-| S→C | `result` | `req`, `ok`, extra fields of some requests (`preset.import`: `name`, `notes`; `preset.export`: `filename`, `data`, `notes`; `changes`: `known`, `changes`; `device.add`: `id`), `error?` (`locked`: another client has control, `screen_locked`, `read_only`: a read-only access (view code), `master_taken`, `not_master`, `wrong_code` (also a DSP code the DSP refused), `not_locked`, `name_taken` and `device_exists` (`device.add`), `rate_limited`, `invalid`, `experimental`, `device_offline`, `device_timeout`), `message?` |
+| S→C | `result` | `req`, `ok`, extra fields of some requests (`preset.import`: `name`, `notes`; `preset.export`: `filename`, `data`, `notes`; `changes`: `known`, `changes`; `device.add`: `id`), `error?` (`locked`: another client has control, `screen_locked`, `read_only`: a read-only access (view code), `master_taken`, `not_master`, `wrong_code` (also a DSP code the DSP refused), `not_locked`, `name_taken` and `device_exists` (`device.add`), `rate_limited`, `invalid`, `experimental`, `no_device` (the server has no DSP), `device_offline`, `device_timeout`), `message?` |
 | S→C | `pong` | `req` |
 | C→S | `set` | `req`, `path`, `value` |
 | C→S | `preset.recall` | `req`, `slot` |
@@ -455,9 +462,9 @@ Every option also reads `TDSP_<NAME>` from the environment (the simulator: `TDSP
 
 ```
 tracks-dsp-controller [serve] --dsp 192.168.1.50 [options]   # "serve" is the default sub-command
-  --dsp [NAME=][MODEL@]HOST[:PORT][/ID][#CODE]   (required, repeatable; HOST demo: simulated
+  --dsp [NAME=][MODEL@]HOST[:PORT][/ID][#CODE]   (repeatable; HOST demo: simulated
                             in-process; HOST usb, usb:N, usb:PATH: a DSP on USB; #CODE: the
-                            code of a locked DSP)
+                            code of a locked DSP; without --dsp: no DSP, clients add them)
   --host 0.0.0.0           --port 8080
   --pin 0000               --view-pin CODE|off   (read-only access; default: generated)
   --meter-rate 5           (1–10 Hz)

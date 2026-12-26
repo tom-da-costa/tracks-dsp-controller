@@ -93,7 +93,8 @@ def build_parser() -> argparse.ArgumentParser:
         action="append",
         metavar="[NAME=][MODEL@]HOST[:PORT][/ID][#CODE]",
         default=None,  # TDSP_DSP (read in _serve: --dsp replaces it, not adds to it)
-        help="a DSP to control (required; repeat it for several), e.g. --dsp 192.168.1.50, "
+        help="a DSP to control (repeat it for several; without it, add the DSPs in the app), "
+        "e.g. --dsp 192.168.1.50, "
         "or --dsp main=192.168.1.50 --dsp delay=206@192.168.1.51:9761/2. "
         "HOST 'usb' controls a DSP on USB (usb: the first one, usb:N: the Nth one listed by "
         "the usb command, usb:PATH). "
@@ -272,7 +273,10 @@ async def _serve(args: argparse.Namespace, profile: ProtocolProfile) -> int:
         tls=context is not None,
     )
     app = create_app(config, profile, profile_for=lambda key: load_profile(args.profile, key))
-    target = ", ".join(f"{spec.name}={spec.target}" for spec in config.dsps)
+    target = (
+        ", ".join(f"{spec.name}={spec.target}" for spec in config.dsps)
+        or "no DSP yet (add it in the app, or start with --dsp)"
+    )
     scheme = "https" if context else "http"
     print(
         f"tracks-dsp-controller {__version__}: {scheme}://{config.host}:{config.port} -> {target}",
@@ -462,7 +466,8 @@ SIM_COMMAND = "sim"
 
 
 def _with_default_command(argv: Sequence[str]) -> list[str]:
-    """``tracks-dsp-controller --dsp X`` means ``tracks-dsp-controller serve --dsp X``.
+    """``tracks-dsp-controller --dsp X`` means ``tracks-dsp-controller serve --dsp X``, and
+    ``tracks-dsp-controller`` alone ``serve`` (without a DSP, or with those of ``TDSP_DSP``).
 
     A command name right after an option is that option's value (``--dsp usb``), not the
     command: the options before a command all take a value."""
@@ -472,7 +477,7 @@ def _with_default_command(argv: Sequence[str]) -> list[str]:
     for i, arg in enumerate(args):
         if arg in (*COMMANDS, SIM_COMMAND) and (i == 0 or not args[i - 1].startswith("-")):
             return args
-    return ["serve", *args] if args else args
+    return ["serve", *args]
 
 
 def main(argv: Sequence[str] | None = None) -> int:
@@ -492,9 +497,6 @@ def main(argv: Sequence[str] | None = None) -> int:
         level=args.log_level.upper(),
         format="%(asctime)s %(levelname)-7s %(name)s: %(message)s",
     )
-    if args.command is None:
-        parser.print_help()
-        return 0
     if args.command in ("probe", "proxy") and getattr(args, "action", None) != "diff-config":
         try:  # MODEL@ and /ID of --dsp override --model and --device-id
             args.dsp_spec = _one_dsp(args, "127.0.0.1" if args.command == "probe" else None)
