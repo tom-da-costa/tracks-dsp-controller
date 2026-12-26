@@ -187,7 +187,7 @@ Then:
 git clone https://github.com/tom-da-costa/tracks-dsp-controller.git && cd tracks-dsp-controller
 uv run tracks-dsp-controller --dsp 192.168.1.50 --pin 1234
 uv run tracks-dsp-controller --dsp demo   # demo without a DSP
-uv run tracks-dsp-controller              # no DSP yet: add it in the app (forgotten on restart)
+uv run tracks-dsp-controller              # no DSP yet: add a real or demo one in the app (forgotten on restart)
 ```
 
 Each DSP is a `--dsp [NAME=][MODEL@]HOST[:PORT][/ID][#CODE]`, repeated for several. The name is the

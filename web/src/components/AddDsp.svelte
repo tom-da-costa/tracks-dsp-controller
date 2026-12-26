@@ -1,9 +1,11 @@
 <script lang="ts">
   // Bottom of the DSP list: a button that opens a form to add a DSP to the server while it runs
-  // (its address; name, model and code are optional). The server forgets it when it restarts.
+  // (its address; name, model and code are optional), or a demo one, simulated by the server.
+  // The server forgets it when it restarts.
   // Standalone (NoDsp): the form alone, always open.
   import { app } from "../lib/app.svelte";
   import { t } from "../lib/i18n/index.svelte";
+  import PositionSwitch from "./PositionSwitch.svelte";
 
   interface Props {
     onadded?: () => void;
@@ -14,9 +16,12 @@
   let open = $state(false);
   let busy = $state(false);
   let error = $state<string | null>(null);
+  let kind = $state("real");
+  const demo = $derived(kind === "demo");
   let address = $state("");
   let name = $state("");
   let model = $state("auto");
+  let demoModel = $state("408"); // nothing to detect: the model to simulate
   let code = $state("");
 
   async function submit(event: SubmitEvent) {
@@ -24,10 +29,10 @@
     if (busy) return;
     busy = true;
     error = await app.addDsp({
-      address: address.trim(),
+      address: demo ? "demo" : address.trim(),
       name: name.trim(),
-      model,
-      code: code.trim(),
+      model: demo ? demoModel : model,
+      code: demo ? "" : code.trim(),
     });
     busy = false;
     if (error === null) onadded?.();
@@ -37,6 +42,12 @@
     if (!standalone) node.focus(); // not unasked: a phone would open its keyboard
   }
 </script>
+
+{#snippet models()}
+  <option value="408">DSP 408</option>
+  <option value="206">DSP 206</option>
+  <option value="204">DSP 204</option>
+{/snippet}
 
 {#snippet refused()}
   {#if app.lockedByOther}
@@ -53,20 +64,36 @@
   {@render refused()}
 {:else}
   <form onsubmit={submit}>
-    <label>
-      <span>{t("dsp.address")}</span>
-      <input
-        type="text"
-        bind:value={address}
-        placeholder="192.168.1.50"
-        autocomplete="off"
-        autocapitalize="off"
-        spellcheck="false"
-        required
-        use:focus
-      />
-    </label>
-    <p class="muted">{t("dsp.address_hint")}</p>
+    <PositionSwitch
+      items={[
+        { key: "real", label: t("dsp.kind_real") },
+        { key: "demo", label: t("dsp.kind_demo") },
+      ]}
+      selected={kind}
+      onselect={(key) => {
+        kind = key;
+        error = null;
+      }}
+      label={t("dsp.add")}
+    />
+    {#if demo}
+      <p class="muted">{t("dsp.demo_hint")}</p>
+    {:else}
+      <label>
+        <span>{t("dsp.address")}</span>
+        <input
+          type="text"
+          bind:value={address}
+          placeholder="192.168.1.50"
+          autocomplete="off"
+          autocapitalize="off"
+          spellcheck="false"
+          required
+          use:focus
+        />
+      </label>
+      <p class="muted">{t("dsp.address_hint")}</p>
+    {/if}
     <label>
       <span>{t("dsp.name")} <span class="muted">{t("common.optional")}</span></span>
       <input
@@ -79,28 +106,33 @@
       />
     </label>
     <p class="muted">{t("dsp.name_hint")}</p>
-    <div class="pair">
+    {#if demo}
       <label>
         <span>{t("dsp.model")}</span>
-        <select bind:value={model}>
-          <option value="auto">{t("dsp.model_auto")}</option>
-          <option value="408">DSP 408</option>
-          <option value="206">DSP 206</option>
-          <option value="204">DSP 204</option>
-        </select>
+        <select bind:value={demoModel}>{@render models()}</select>
       </label>
-      <label>
-        <span>{t("banner.dsp_code_label")} <span class="muted">{t("common.optional")}</span></span>
-        <input
-          type="text"
-          bind:value={code}
-          maxlength="4"
-          autocomplete="off"
-          autocapitalize="characters"
-          spellcheck="false"
-        />
-      </label>
-    </div>
+    {:else}
+      <div class="pair">
+        <label>
+          <span>{t("dsp.model")}</span>
+          <select bind:value={model}>
+            <option value="auto">{t("dsp.model_auto")}</option>
+            {@render models()}
+          </select>
+        </label>
+        <label>
+          <span>{t("banner.dsp_code_label")} <span class="muted">{t("common.optional")}</span></span>
+          <input
+            type="text"
+            bind:value={code}
+            maxlength="4"
+            autocomplete="off"
+            autocapitalize="characters"
+            spellcheck="false"
+          />
+        </label>
+      </div>
+    {/if}
     <p class="muted">{t("dsp.forgotten")}</p>
     {#if error}<p class="error" role="alert">{error}</p>{/if}
     {@render refused()}
@@ -108,7 +140,7 @@
       {#if !standalone}
         <button type="button" onclick={() => (open = false)}>{t("common.cancel")}</button>
       {/if}
-      <button type="submit" class="primary" disabled={busy || !address.trim() || !app.canManageDsps}>
+      <button type="submit" class="primary" disabled={busy || !(demo || address.trim()) || !app.canManageDsps}>
         {t("dsp.add")}
       </button>
     </div>
