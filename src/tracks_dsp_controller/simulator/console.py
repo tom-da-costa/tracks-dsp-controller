@@ -190,7 +190,7 @@ class Console:
         for i in indices:
             old = sources[i]
             db = float(level) if level is not None else old.level_db
-            sources[i] = Source(new_shape, db, old.depth_db, old.period_s)
+            sources[i] = Source(new_shape, db, old.depth_db)
         return f"signal {channel.upper()}: {new_shape}" + (
             f" {float(level):g} dB" if level is not None else ""
         )

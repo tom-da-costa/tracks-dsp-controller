@@ -10,6 +10,7 @@ from tracks_dsp_controller.protocol.profile import DEFAULT_PROFILE as P
 from tracks_dsp_controller.simulator import Faults, SimulatedDevice, apply_scenario
 from tracks_dsp_controller.simulator.device import Link
 from tracks_dsp_controller.simulator.meters import Shape, Source
+from tracks_dsp_controller.simulator.music import STEP_S
 
 
 @pytest.fixture
@@ -252,6 +253,30 @@ def test_limiter_flag_follows_threshold(device: SimulatedDevice) -> None:
     assert decode_meters(reply.data, P).limit == (True,) + (False,) * 7
 
 
+def test_dynamics_hold_the_output_level(device: SimulatedDevice) -> None:
+    device.meters.sources[0] = Source(Shape.STEADY, -4.0)
+    ask(device, c.SetLimiter(4, 0, 0, 0, 160))  # Out1 limiter at -10 dBu
+    levels, limit, _ = device.meters.levels(device.live)
+    assert levels[4] == pytest.approx(-10.0)
+    assert limit[0]
+    assert levels[8] == pytest.approx(-4.0, abs=0.01)  # Out5, also fed by In A, is not limited
+
+
+def test_output_filters_shape_the_meters(device: SimulatedDevice) -> None:
+    apply_scenario("clipping", device, Faults())  # the demo's 3-way system
+    device.meters.sources = [Source(Shape.MUSIC, -18.0) for _ in range(4)]
+    drop = 45 * 16 * STEP_S
+    frames = []
+    for i in range(200):
+        device.meters.clock = lambda i=i: drop + i * 0.2  # type: ignore[misc]
+        frames.append(device.meters.levels(device.live)[0])
+    mean = [sum(level or -90.0 for level in ch) / len(frames) for ch in zip(*frames, strict=True)]
+    assert mean[0] == pytest.approx(-18.0, abs=1.0)
+    sub, low_mid, high = mean[4], mean[6], mean[8]
+    assert mean[0] > sub > high  # each way only gets its part of the spectrum
+    assert mean[0] > low_mid > high
+
+
 def test_nan_meter_frame(device: SimulatedDevice) -> None:
     device.meters.nan_next = True
     assert all(level is None for level in meters(device))
@@ -266,7 +291,9 @@ def test_scenarios(name: str) -> None:
     levels = meters(device)
     assert len(levels) == 12
     if name == "silent":
-        assert all(level == P.meter_floor_db for level in levels)
+        # an input without signal reads the noise of the converters, not zero (HW)
+        assert levels[:4] == pytest.approx([-86.0] * 4, abs=0.3)
+        assert all(level is not None and level < -80 for level in levels)
     if name == "clipping":
         reply = ask(device, c.PollMeters())
         assert isinstance(reply, r.MeterFrame)
