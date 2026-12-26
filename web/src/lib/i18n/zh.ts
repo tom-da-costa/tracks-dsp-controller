@@ -18,16 +18,15 @@ export const zh: Messages = {
 
   // --- tabs and settings (nav) ----------------------------------------------------------------
   "tab.live": "实时",
-  "tab.link": "联动",
-  "tab.matrix": "矩阵",
   "tab.params": "参数",
   "tab.channels": "通道",
   "tab.aio": "总览",
-  "tab.loud": "过响",
+  "tab.loud": "DJ 指示灯",
   "tab.limiter": "限幅计算",
   "tab.presets": "预设",
   "tab.settings": "设置",
   "tab.help": "帮助",
+  "tab.more": "更多",
   "param.name": "名称",
   "param.gain": "增益",
   "param.delay": "延时",
@@ -37,7 +36,7 @@ export const zh: Messages = {
   "param.limit": "限幅",
   "param.gate": "噪声门",
   "param.geq": "GEQ",
-  "param.matrix": "矩阵",
+  "param.matrix": "路由",
   "param.link": "联动",
 
   // --- app frame --------------------------------------------------------------------------------
@@ -132,7 +131,7 @@ export const zh: Messages = {
   "rail.unsaved_changes": "有未保存的更改",
   "rail.demo": "演示（模拟 DSP）",
   "rail.unsaved": "● 未保存",
-  "rail.preset_slot": "预设 {slot}",
+  "rail.preset_label": "预设",
   "rail.you_are": "您是“{name}”",
   "rail.read_only": "只读访问",
   "rail.read_only_title": "只读访问：使用查看码登录",
@@ -162,7 +161,7 @@ export const zh: Messages = {
   "settings.display": "显示",
   "settings.merge": "合并联动通道",
   "settings.merge_help":
-    "联动的通道在除“矩阵”和“联动”标签页之外的所有视图中显示为一个（例如“Out 1+5”）：更改会应用到所有通道，与 DSP 的做法相同。名称和路由仍按通道设置；电平表显示最响的那个。仅限此浏览器。",
+    "联动的通道在除“联动”和“路由”之外的所有视图中显示为一个（例如“Out 1+5”）：更改会应用到所有通道，与 DSP 的做法相同。名称和路由仍按通道设置；电平表显示最响的那个。仅限此浏览器。",
   "settings.signal": "信号指示（SIG）高于",
   "settings.signal_help":
     "通道电平高于此值时 SIG 亮起（默认 {db} dBu；未连接的输入约为 −86 dBu）。仅限此浏览器。",
@@ -268,7 +267,7 @@ export const zh: Messages = {
   "change.field.delay_ms": "延时",
   "change.field.name": "名称",
   "change.field.peq_bypass": "PEQ 旁通",
-  "change.field.matrix": "矩阵",
+  "change.field.matrix": "路由",
   "change.field.linked": "联动",
   "change.field.crosspoints_db": "矩阵电平",
   "change.part.gate": "噪声门",
@@ -304,6 +303,7 @@ export const zh: Messages = {
   "strip.linked_title": "已联动：更改也会应用到组内其他通道",
   "strip.phase_title": "反相",
   "strip.sides": "输入 | 输出",
+  "strip.thresholds": "压缩器 / 限幅器阈值 (dBu)",
   "meter.clip": "削波",
   "meter.signal": "信号",
   "meter.compressor": "压缩器",
@@ -312,7 +312,6 @@ export const zh: Messages = {
   "meter.level_dbu": "电平（dBu）",
   "meter.comp_threshold": "压缩器阈值 {db} dBu",
   "meter.limit_threshold": "限幅器阈值 {db} dBu",
-  "params.setting": "设置项",
 
   // --- controls ---------------------------------------------------------------------------------------
   "field.down": "{label} 减小（按住可连续）",
@@ -336,6 +335,17 @@ export const zh: Messages = {
   "section.blocked": "已锁定：实验性",
   "section.blocked_title": "尚未在真实的 DSP 408 上验证：使用 --experimental 启动服务器才能编辑",
   "delay.distance": "距离",
+  "delay.range": "滑块终点",
+  "delay.shorter": "缩小范围（滑块更精细）",
+  "delay.longer": "扩大范围",
+  "delay.auto": "自动",
+  "delay.auto_title": "跟随已设置的延时",
+  "delay.unit": "单位",
+  "delay.beyond":
+    "延时超出滑块范围：请选择更大的范围，或使用 − / + 和数值框。",
+  "history.title": "电平历史",
+  "history.window": "显示时长",
+  "history.max": "最大 {db} dBu",
   "routing.title": "路由",
   "routing.title_slot": "路由 · {slot}",
   "routing.group": "路由到此输出的输入",
@@ -362,6 +372,7 @@ export const zh: Messages = {
   "dyn.hold": "保持",
   "dyn.release": "释放",
   "dyn.active": "正在作用（根据电平表）",
+  "dyn.curve": "输入电平 → 输出电平 (dBu)",
   "geq.title": "图示均衡 · 31 段",
   "geq.flat": "归零",
   "geq.reset": "全部重置？",
@@ -397,14 +408,16 @@ export const zh: Messages = {
     "点击通道以选择。第一个选中的通道（编号最小）为主通道。联动的通道保留各自的名称和路由。",
   "matrix.title": "路由矩阵",
   "matrix.cell": "{input} 到 {output}",
+  "matrix.hint":
+    "将输入拖到输出上即可连接（也可先点击其中一个，再点击另一个）。要断开，请点击连线，再点击 ✕，或右键单击连线。",
+  "matrix.disconnect": "断开 {cell}",
   "aio.shown": "显示的设置",
   "aio.linked_with": "🔗 与 {names} 联动",
   "aio.not_linked": "未联动",
   "aio.edit_links": "编辑联动",
-  "aio.matrix_slot": "矩阵 · {slot}",
-  "aio.pick": "请在上方选择要显示的设置。",
+  "aio.pick": "请用右上角的按钮选择要显示的设置。",
 
-  // --- Too loud --------------------------------------------------------------------------------------
+  // --- DJ light --------------------------------------------------------------------------------------
   "loud.title": "过响",
   "loud.compressor": "压缩器：{names}",
   "loud.no_compressor": "没有压缩器在作用",

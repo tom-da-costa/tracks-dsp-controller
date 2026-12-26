@@ -215,7 +215,7 @@ finds the DSP again when it is plugged back in.
 - **Disconnected = read-only.** While the link to the server or the server's link to the DSP is
   down, a banner says which one (`ConnectionBanner.svelte`, after a 1.5 s grace so that a quick
   reconnection does not flash it), every control is disabled, the meters are cleared (no stale
-  levels or "fine" Too loud) and a request is refused at once instead of being lost.
+  levels or a "fine" DJ light) and a request is refused at once instead of being lost.
 - A fader only moves on a drag that starts on its knob, so scrolling never moves a fader.
 - **PEQ on the response graph** (`ResponseGraph.svelte`, on the channel page and, one graph per
   channel, in Params › EQ): every band has a marker, greyed when it does nothing (off, a peak or
@@ -224,6 +224,29 @@ finds the DSP again when it is plugged back in.
   frozen during the drag. The mouse wheel over a marker steps its Q (not passive there, so the
   page does not scroll; elsewhere the wheel scrolls). Same optimistic scheme as the faders: a
   local preview, writes throttled to 10 Hz, back to the server's values once it has them.
+- **Size on a computer** (`web/src/app.css`, `web/src/lib/zoom.ts`): with a mouse or trackpad the
+  interface is reduced to 80 % (CSS `zoom` on the root element); touch screens keep the full size,
+  for the fingers, and so does the DJ light screen, read from a distance. Under that zoom, pointer
+  events and `getBoundingClientRect()` are in screen px but SVG coordinates, `clientWidth` and
+  `scrollLeft` are in layout px (convert with `pointIn` / `layoutScale`), and viewport units must
+  be divided by `--zoom`. A browser that measures zoomed elements the old way keeps the full size.
+- **Level history** (`web/src/lib/history.ts`, `LevelHistory.svelte` on the channel page): each
+  browser keeps the meter frames it receives for 5 minutes, in memory, for every channel; the
+  server stores nothing. It starts empty when the page is loaded or another DSP is picked, and the
+  curve is cut where the meters stopped.
+- **Delay range** (`web/src/lib/delayrange.svelte.ts`): the delay sliders end at a range set in
+  the browser with a zoom (`DelayZoom.svelte`: − / + from 2 ms to the DSP's maximum on a 1-2-5
+  scale, or auto), not always at the DSP's 680 ms. In auto the
+  axis does not move during a drag; a delay beyond the range disables its slider, so that touching
+  it cannot shorten the delay by accident. − / + and typed values keep the whole range.
+- **Routing** (Params › Routing, `Matrix.svelte`, geometry in `web/src/lib/patchbay.ts`): a patch bay, drawn from
+  computed positions. A drag or two taps connect; disconnecting takes two steps (the cable, then
+  its ✕) because it cuts the sound, or a right or middle click with a mouse. The DSP takes an output's whole mask, so a change made before
+  the previous one is confirmed starts from the mask already sent.
+- **Dynamics curves** (`web/src/lib/dynamics.ts`, `DynamicsGraph.svelte`): level in → level out of
+  the compressor, the limiter (textbook soft knee) and the inputs' gate (nothing out below the
+  threshold), computed from the settings. The DSP's own knee and what its closed gate lets through
+  have not been measured, and attack, hold and release do not show on a static curve.
 - **Channel colours** (`web/src/lib/colors.ts`): fixed by position (inputs and outputs have
   their own palettes), shown on strips, chips, headers, the response graph's overlays and the
   link groups. Linked channels take the colour of the lowest-numbered channel of their group.
@@ -238,7 +261,7 @@ finds the DSP again when it is plugged back in.
   terms (PEQ, HPF, dBu, CLIP, U01) and user data (channel and preset names) are not translated.
   The in-app help (`HelpXx.svelte`) names buttons and tabs as that language's UI does.
 - **Merge linked channels** (Settings, per browser; `web/src/lib/links.svelte.ts`): every view
-  except the Matrix and Link tabs shows a link group as its lowest-numbered member, labelled with
+  except Params › Link and Routing shows a link group as its lowest-numbered member, labelled with
   all members ("Out 1+5", "SubL / SubR"). Writes go to that member and the DSP applies them to
   the group; names and routing, which links do not share, keep one control per member. Meters
   show the loudest member; an indicator is lit if any member's is.

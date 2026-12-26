@@ -1,10 +1,12 @@
 <script lang="ts">
   import { t } from "../lib/i18n/index.svelte";
-  // Delay of one channel, in milliseconds and as a distance.
+  // Delay of one channel, in milliseconds and as a distance. The slider covers the range set
+  // under it (lib/delayrange), − / + and a typed value the DSP's whole range.
   import { app } from "../lib/app.svelte";
-  import { inStrip } from "../lib/layout";
+  import { delayRange } from "../lib/delayrange.svelte";
   import { sampleStep } from "../lib/scale";
   import type { Channel } from "../lib/types";
+  import DelayZoom from "./DelayZoom.svelte";
   import Field from "./Field.svelte";
   import Section from "./Section.svelte";
 
@@ -17,30 +19,38 @@
 
   let { channel, path, id = "delay", title }: Props = $props();
 
-  const vertical = inStrip();
   const limits = $derived(app.hello?.limits);
   const maxMs = $derived(app.hello?.profile.delay_max_ms ?? 680);
   const editable = $derived(app.editable("delay_ms"));
   // The DSP stores the delay in samples: − / + move by one sample (about 0.010 ms, 3.6 mm).
   const rate = $derived(app.hello?.profile.delay_sample_rate_hz ?? 96000);
+
+  // The range stays still under the knob while it is dragged.
+  let frozen = $state<number | null>(null);
+  const end = $derived(frozen ?? delayRange.resolve([channel.delay_ms], maxMs));
 </script>
 
 <Section {id} title={title ?? t("param.delay")} kind="delay_ms">
   {#if limits}
     {@const c = limits.speed_of_sound_m_s}
-    <div class:vfields-grid={vertical}>
     <Field
       label={t("param.delay")}
       value={channel.delay_ms}
       min={0}
       max={maxMs}
+      sliderMax={end}
       unit="ms"
-      scale="sqrt"
       next={(v, d) => sampleStep(v, rate, d)}
       digits={3}
       disabled={!editable}
+      onpreview={(v) => (frozen = v === null ? null : end)}
       onchange={(v) => app.set(`${path}.delay_ms`, v)}
     />
+    <div class="range">
+      <span class="muted">{t("delay.range")}</span>
+      <DelayZoom {end} text={`${end} ms`} />
+    </div>
+    {#if channel.delay_ms > end}<p class="hint muted">{t("delay.beyond")}</p>{/if}
     <Field
       label={t("delay.distance")}
       value={(channel.delay_ms * c) / 1000}
@@ -53,6 +63,24 @@
       disabled={!editable}
       onchange={(m) => app.set(`${path}.delay_ms`, (m * 1000) / c)}
     />
-    </div>
   {/if}
 </Section>
+
+<style>
+  .range {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 4px 8px;
+    font-size: 0.8rem;
+  }
+  /* At the right end, as the slider's, even when it wraps under the label. */
+  .range > :global(.zoom) {
+    margin-left: auto;
+  }
+  .hint {
+    font-size: 0.8rem;
+    margin: 6px 0 0;
+  }
+</style>

@@ -47,7 +47,10 @@
     if (open && event.key === "Escape") open = false;
   }
 
-  const title = $derived(tn("rail.dsp_title", app.devices.length, { name: app.deviceId ?? "" }));
+  const title = $derived(
+    tn("rail.dsp_title", app.devices.length, { name: app.deviceId ?? "" }) +
+      (current?.demo ? ` · ${t("rail.demo")}` : ""),
+  );
 </script>
 
 <svelte:window {onkeydown} />
@@ -67,7 +70,10 @@
     <span class="short">{short}<span class="caret">▾</span></span>
   </span>
   <span class="text">
-    <strong>{app.deviceId ?? "DSP"}</strong>
+    <span class="name">
+      <strong>{app.deviceId ?? "DSP"}</strong>
+      {#if current?.demo}<span class="demo">DEMO</span>{/if}
+    </span>
     <small class="muted">{detail} · DSP {index}/{app.devices.length}</small>
   </span>
   <span class="caret big" aria-hidden="true">▾</span>
@@ -173,6 +179,12 @@
   .expanded .text {
     opacity: 1;
   }
+  .name {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    min-width: 0; /* a long name is cut, not the badge */
+  }
   .text strong,
   .text small {
     overflow: hidden;
@@ -215,8 +227,8 @@
     z-index: 21;
     top: calc(8px + env(safe-area-inset-top));
     left: calc(64px + env(safe-area-inset-left));
-    width: min(360px, calc(100vw - 80px));
-    max-height: calc(100vh - 16px);
+    width: min(360px, calc(100vw / var(--zoom) - 80px));
+    max-height: calc(100vh / var(--zoom) - 16px);
     overflow: auto;
     padding: 8px;
     border: 1px solid var(--line);
@@ -267,6 +279,7 @@
     font-size: 0.8rem;
   }
   .demo {
+    flex: none;
     padding: 0 4px;
     border-radius: 4px;
     background: var(--info);

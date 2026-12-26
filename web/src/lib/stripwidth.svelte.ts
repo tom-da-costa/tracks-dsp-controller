@@ -1,5 +1,5 @@
 // Width of the strips of the views with one strip per channel (Live, and Params: Gain, Delay,
-// Filters, Comp, Limit, Gate), set in the panel of the folded channel picker on a phone and
+// Filters, Comp, Limit, Gate), set in the panel of the channel picker and
 // remembered in this browser. One setting for all those views, as a percentage of each view's
 // usual width (100 % = unset). "Fit" shares the screen's width between the strips shown: each
 // view works out its own width (stripPx) and reports it for the slider (fitted).

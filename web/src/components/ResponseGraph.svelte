@@ -11,6 +11,7 @@
   import { formatDb, formatHz, formatQ, logIndexStep, logSnap } from "../lib/scale";
   import { throttleLatest } from "../lib/throttle";
   import type { Channel, InputChannel, OutputChannel, PeqBand } from "../lib/types";
+  import { pointIn } from "../lib/zoom";
   import ChipBar from "./ChipBar.svelte";
 
   interface Props {
@@ -90,8 +91,8 @@
   }
 
   function pointer(event: PointerEvent | WheelEvent): [number, number] {
-    const rect = svg!.getBoundingClientRect();
-    return [event.clientX - rect.left, event.clientY - rect.top];
+    const { x, y } = pointIn(event, svg!.getBoundingClientRect(), width);
+    return [x, y];
   }
 
   function down(event: PointerEvent, band: number) {

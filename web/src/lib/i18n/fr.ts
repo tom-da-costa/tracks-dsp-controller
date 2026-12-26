@@ -18,16 +18,15 @@ export const fr: Messages = {
 
   // --- tabs and settings (nav) ----------------------------------------------------------------
   "tab.live": "Live",
-  "tab.link": "Liens",
-  "tab.matrix": "Matrice",
   "tab.params": "Paramètres",
   "tab.channels": "Voies",
   "tab.aio": "Tout-en-un",
-  "tab.loud": "Trop fort",
+  "tab.loud": "Témoin DJ",
   "tab.limiter": "Calcul limiteur",
   "tab.presets": "Presets",
   "tab.settings": "Réglages",
   "tab.help": "Aide",
+  "tab.more": "Plus",
   "param.name": "Nom",
   "param.gain": "Gain",
   "param.delay": "Délai",
@@ -37,8 +36,8 @@ export const fr: Messages = {
   "param.limit": "Limiteur",
   "param.gate": "Gate",
   "param.geq": "GEQ",
-  "param.matrix": "Matrice",
-  "param.link": "Lien",
+  "param.matrix": "Routage",
+  "param.link": "Liens",
 
   // --- app frame --------------------------------------------------------------------------------
   "app.views": "Vues",
@@ -134,7 +133,7 @@ export const fr: Messages = {
   "rail.unsaved_changes": "modifications non enregistrées",
   "rail.demo": "démo (DSP simulé)",
   "rail.unsaved": "● non enregistré",
-  "rail.preset_slot": "Preset {slot}",
+  "rail.preset_label": "Preset",
   "rail.you_are": "Vous êtes « {name} »",
   "rail.read_only": "Accès en lecture seule",
   "rail.read_only_title": "Accès en lecture seule : connecté avec le code de consultation",
@@ -165,7 +164,7 @@ export const fr: Messages = {
   "settings.display": "Affichage",
   "settings.merge": "Fusionner les voies liées",
   "settings.merge_help":
-    "Les voies liées s'affichent comme une seule (par ex. « Out 1+5 ») dans toutes les vues sauf les onglets Matrice et Liens : une modification s'applique à toutes, comme le fait le DSP. Les noms et le routage restent par voie ; les vumètres montrent la plus forte. Ce navigateur seulement.",
+    "Les voies liées s'affichent comme une seule (par ex. « Out 1+5 ») dans toutes les vues sauf Liens et Routage : une modification s'applique à toutes, comme le fait le DSP. Les noms et le routage restent par voie ; les vumètres montrent la plus forte. Ce navigateur seulement.",
   "settings.signal": "Voyant de signal (SIG) au-dessus de",
   "settings.signal_help":
     "SIG s'allume tant que le niveau d'une voie dépasse ce seuil ({db} dBu par défaut ; une entrée non branchée lit environ −86 dBu). Ce navigateur seulement.",
@@ -279,7 +278,7 @@ export const fr: Messages = {
   "change.field.delay_ms": "Délai",
   "change.field.name": "Nom",
   "change.field.peq_bypass": "Bypass PEQ",
-  "change.field.matrix": "Matrice",
+  "change.field.matrix": "Routage",
   "change.field.linked": "Lien",
   "change.field.crosspoints_db": "Niveaux de la matrice",
   "change.part.gate": "Gate",
@@ -315,6 +314,7 @@ export const fr: Messages = {
   "strip.linked_title": "Liée : les modifications s'appliquent aussi aux autres voies du groupe",
   "strip.phase_title": "Inversion de phase",
   "strip.sides": "Entrées | Sorties",
+  "strip.thresholds": "Seuils du compresseur / du limiteur (dBu)",
   "meter.clip": "Saturation",
   "meter.signal": "Signal",
   "meter.compressor": "Compresseur",
@@ -323,7 +323,6 @@ export const fr: Messages = {
   "meter.level_dbu": "Niveau en dBu",
   "meter.comp_threshold": "Seuil du compresseur {db} dBu",
   "meter.limit_threshold": "Seuil du limiteur {db} dBu",
-  "params.setting": "Réglage",
 
   // --- controls ---------------------------------------------------------------------------------------
   "field.down": "{label} moins (maintenir pour répéter)",
@@ -348,6 +347,17 @@ export const fr: Messages = {
   "section.blocked_title":
     "Pas encore vérifié sur un vrai DSP 408 : lancez le serveur avec --experimental pour le modifier",
   "delay.distance": "Distance",
+  "delay.range": "Fin du curseur",
+  "delay.shorter": "Plage plus courte (curseur plus fin)",
+  "delay.longer": "Plage plus longue",
+  "delay.auto": "Auto",
+  "delay.auto_title": "Suivre les délais réglés",
+  "delay.unit": "Unité",
+  "delay.beyond":
+    "Le délai dépasse la plage du curseur : choisissez-en une plus longue, ou utilisez − / + et la valeur.",
+  "history.title": "Historique du niveau",
+  "history.window": "Durée affichée",
+  "history.max": "max {db} dBu",
   "routing.title": "Routage",
   "routing.title_slot": "Routage · {slot}",
   "routing.group": "Entrées envoyées vers cette sortie",
@@ -374,6 +384,7 @@ export const fr: Messages = {
   "dyn.hold": "Maintien",
   "dyn.release": "Relâchement",
   "dyn.active": "Actif (d'après les vumètres)",
+  "dyn.curve": "Niveau d'entrée → niveau de sortie (dBu)",
   "geq.title": "EQ graphique · 31 bandes",
   "geq.flat": "À plat",
   "geq.reset": "Tout remettre à 0 ?",
@@ -411,14 +422,16 @@ export const fr: Messages = {
     "Touchez des voies pour les sélectionner. La première voie sélectionnée (le plus petit numéro) est la maîtresse. Les voies liées gardent leur nom et leur routage.",
   "matrix.title": "Matrice de routage",
   "matrix.cell": "{input} vers {output}",
+  "matrix.hint":
+    "Faites glisser une entrée sur une sortie pour les relier (ou touchez l'une, puis l'autre). Pour débrancher, touchez le câble, puis ✕, ou faites un clic droit dessus.",
+  "matrix.disconnect": "Débrancher {cell}",
   "aio.shown": "Réglages affichés",
   "aio.linked_with": "🔗 Liée avec {names}",
   "aio.not_linked": "Non liée",
   "aio.edit_links": "Modifier les liens",
-  "aio.matrix_slot": "Matrice · {slot}",
-  "aio.pick": "Choisissez au-dessus les réglages à afficher.",
+  "aio.pick": "Choisissez les réglages à afficher avec le bouton en haut à droite.",
 
-  // --- Too loud --------------------------------------------------------------------------------------
+  // --- DJ light --------------------------------------------------------------------------------------
   "loud.title": "TROP FORT",
   "loud.compressor": "Compresseur : {names}",
   "loud.no_compressor": "Aucun compresseur n'agit",

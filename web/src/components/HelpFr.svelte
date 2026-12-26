@@ -38,13 +38,13 @@
     <dd>Déplie la barre pour afficher le nom des onglets ; touchez à nouveau pour la replier.</dd>
     <dt>DSP (point, nom et modèle)</dt>
     <dd>
-      Le DSP que pilote cet onglet. Le point est vert quand il est en ligne, rouge quand le DSP ou le serveur est injoignable : un bandeau en haut indique lequel (<em>SERVEUR</em> ou <em>DSP</em>). Les valeurs affichées sont les dernières connues et les commandes sont désactivées jusqu'au retour de la liaison, qui se rétablit toute seule (<em>Réessayer</em> réessaie tout de suite). Touchez-le pour la liste des DSP du serveur (un système principal et une ligne de délai, par exemple) : leur état, leur preset et les modifications non enregistrées ; touchez-en un pour y passer. Chaque onglet du navigateur peut afficher un DSP différent. <em>Prendre la main</em> vaut pour tous les DSP du serveur.
+      Le DSP que pilote cet onglet. Le point est vert quand il est en ligne, rouge quand le DSP ou le serveur est injoignable : un bandeau en haut indique lequel (<em>SERVEUR</em> ou <em>DSP</em>). Les valeurs affichées sont les dernières connues et les commandes sont désactivées jusqu'au retour de la liaison, qui se rétablit toute seule (<em>Réessayer</em> réessaie tout de suite). <em>DEMO</em> signifie que le DSP est simulé par le serveur (pas d'appareil). Touchez-le pour la liste des DSP du serveur (un système principal et une ligne de délai, par exemple) : leur état, leur preset et les modifications non enregistrées ; touchez-en un pour y passer. Chaque onglet du navigateur peut afficher un DSP différent. <em>Prendre la main</em> vaut pour tous les DSP du serveur.
     </dd>
     <dt>Preset</dt>
     <dd>
       Le preset actuellement dans le DSP (U01…U20, ou F00). Un petit point orange signale des
       <em>modifications non enregistrées</em> : les réglages diffèrent du preset enregistré.
-      <em>DEMO</em> signifie que le DSP est simulé par le serveur (pas d'appareil). Touchez-le
+      Touchez-le
       pour ouvrir <em>Presets</em>.
     </dd>
     <dt>Les onglets</dt>
@@ -71,52 +71,42 @@
   <dl>
     <dt>🎛 Live</dt>
     <dd>
-      Pour faire tourner un concert : une tranche par voie avec de grands voyants CLIP / CMP /
-      LIM, un vumètre (avec des repères aux seuils du compresseur <em>C</em> et du limiteur
+      Pour faire tourner un concert : une tranche par voie. En haut, une mini-courbe de réponse
+      (EQ et filtres), le crossover (<em>XO</em>, par ex. 80→200 : de 80 à 200 Hz), le délai et
+      les seuils du compresseur / du limiteur en dBu (<em>CMP/LIM</em> ; « — » : compresseur
+      inactif). Sur un téléphone à l'horizontale, seule la courbe est affichée. En dessous, de
+      grands voyants CLIP / CMP / LIM, un vumètre (avec des repères aux seuils du compresseur <em>C</em> et du limiteur
       <em>L</em>, et un trait blanc de crête), le fader de gain et MUTE. Touchez le nom d'une
       voie pour ouvrir sa page.
     </dd>
-    <dt>🔗 Liens</dt>
-    <dd>
-      Regroupe des voies pour qu'elles bougent ensemble, et permet de les renommer (voir
-      <em>Liens</em> plus bas).
-    </dd>
-    <dt>🔀 Matrice</dt>
-    <dd>La grille de routage : quelles entrées vont vers chaque sortie.</dd>
     <dt>🎚 Paramètres</dt>
     <dd>
-      Un réglage à la fois, sur toutes les voies choisies : Gain, Délai, EQ, Filtres, Comp,
+      Un réglage à la fois ; ses sous-onglets s'ouvrent en dessous, dans la barre d'onglets.
+      <em>Liens</em> regroupe des voies pour qu'elles bougent ensemble, et permet de les renommer ;
+      <em>Routage</em> relie les entrées, à gauche, aux sorties, à droite, par des câbles (voir
+      les deux plus bas). Les autres montrent les voies choisies : Gain, Délai, EQ, Filtres, Comp,
       Limiteur, Gate et GEQ. La plupart s'affichent en une tranche par voie, côte à côte, pour les
-      comparer et les régler ensemble. EQ affiche un graphique de fréquence par voie avec la
+      comparer et les régler ensemble. Délai montre toutes les voies sur un même axe de temps
+      (voir <em>Délai</em>). EQ affiche un graphique de fréquence par voie avec la
       liste de ses bandes.
     </dd>
     <dt>🔈 Voies</dt>
     <dd>
-      Tout ce qui concerne une voie sur une seule page : son vumètre avec CLIP / CMP / LIM, sa
+      Tout ce qui concerne une voie sur une seule page : son vumètre avec CLIP / CMP / LIM,
+      l'historique de son niveau (10 s, 1 min ou 5 min, depuis l'ouverture de la page ; les
+      marques de couleur en haut indiquent quand CLIP, LIM ou CMP se sont allumés, les
+      pointillés sont les seuils), sa
       courbe de réponse en fréquence (avec les courbes d'autres voies par-dessus si vous les
       choisissez sous <em>Comparer avec</em>), et tous ses réglages. Choisissez la voie dans la
       rangée du haut.
     </dd>
     <dt>▥ Tout-en-un</dt>
     <dd>
-      Une colonne par voie avec les réglages choisis dans la rangée du haut, dans l'ordre où l'on
-      règle un système : Nom, Lien, Matrice, Filtres, Comp, Limiteur, Gain, EQ, Délai, puis Gate
-      et GEQ (entrées seulement, masqués au départ). <strong>Mute</strong> est sous chaque
-      vu-mètre. Pratique sur un ordinateur pour voir tout un système.
-    </dd>
-    <dt>🚨 Trop fort</dt>
-    <dd>
-      Un grand voyant pour la personne qui règle le volume. Il s'allume dès qu'au moins un
-      compresseur ou un limiteur de sortie agit, et indique lesquels. Qu'il clignote de temps
-      en temps, ça va ; s'il reste allumé, baissez le volume. Sa luminosité se règle en bas.
-    </dd>
-    <dt>🧮 Calcul limiteur</dt>
-    <dd>
-      Calcule des seuils de compresseur et de limiteur qui protègent vos enceintes, à partir du
-      gain de l'ampli, de la puissance et de l'impédance de l'enceinte et du type de caisson,
-      puis les applique aux sorties choisies (voir <em>Limiteur</em> plus bas). Le seuil est
-      arrondi au pas de 0,5 dB du DSP vers le bas, ou vers le haut si vous le choisissez (jusqu'à
-      0,5 dB au-dessus de la valeur calculée).
+      Une colonne par voie avec les réglages choisis avec le bouton en haut à droite, dans l'ordre où l'on
+      règle un système : Nom, Liens, Routage, Filtres, Comp, Limiteur, Gain, EQ, Délai, puis Gate
+      et GEQ (entrées seulement, masqués au départ). Une mini-courbe de
+      fréquence (EQ et filtres) est en tête de chaque colonne et <strong>Mute</strong> est sous
+      chaque vu-mètre. Pratique sur un ordinateur pour voir tout un système.
     </dd>
     <dt>☰ Presets</dt>
     <dd>Rappeler et enregistrer les presets du DSP (voir <em>Presets</em>).</dd>
@@ -127,28 +117,39 @@
     </dd>
     <dt>❓ Aide</dt>
     <dd>Cette page.</dd>
+    <dt>⋯ Plus › Témoin DJ</dt>
+    <dd>
+      Un grand voyant, <em>TROP FORT</em>, pour la personne qui règle le volume. Il s'allume dès qu'au moins un
+      compresseur ou un limiteur de sortie agit, et indique lesquels. Qu'il clignote de temps
+      en temps, ça va ; s'il reste allumé, baissez le volume. Sa luminosité se règle en bas.
+    </dd>
+    <dt>⋯ Plus › Calcul limiteur</dt>
+    <dd>
+      Calcule des seuils de compresseur et de limiteur qui protègent vos enceintes, à partir du
+      gain de l'ampli, de la puissance et de l'impédance de l'enceinte et du type de caisson,
+      puis les applique aux sorties choisies (voir <em>Limiteur</em> plus bas). Le seuil est
+      arrondi au pas de 0,5 dB du DSP vers le bas, ou vers le haut si vous le choisissez (jusqu'à
+      0,5 dB au-dessus de la valeur calculée).
+    </dd>
   </dl>
 </section>
 
 <section id="help-channels">
   <h2>Choisir les voies affichées</h2>
   <p>
-    Live, Paramètres et Tout-en-un ont une rangée de boutons au-dessus des voies :
+    Dans Live, Paramètres et Tout-en-un, un petit bouton en haut à droite indique combien de voies
+    sont affichées (par exemple 12/12). Touchez-le pour les choisir, touchez à côté du panneau
+    pour le refermer :
     <strong>Toutes</strong>, <strong>In</strong> (entrées seules), <strong>Out</strong>
     (sorties seules), puis un bouton par voie (A–D pour les entrées, 1–8 pour les sorties, avec
     leurs noms). Un bouton allumé signifie que la voie est affichée ; touchez une voie pour
     l'afficher ou la masquer.
   </p>
   <ul>
+    <li>Dans Tout-en-un, le même panneau choisit aussi les réglages affichés dans les colonnes.</li>
     <li>
-      Sur un téléphone, dans Live et dans les vues en tranches de Paramètres, la rangée se replie
-      en un petit bouton en haut à droite des voies, qui indique combien sont affichées (par
-      exemple 12/12), pour que les voies commencent en haut de l'écran : touchez-le pour
-      ouvrir les boutons, touchez à côté pour refermer.
-    </li>
-    <li>
-      Dans ce panneau, <strong>Largeur</strong> règle la largeur des voies (Live et les vues en
-      tranches de Paramètres, en pourcentage de leur largeur habituelle), pour en voir plus à la
+      Dans Live et dans les vues en tranches de Paramètres, <strong>Largeur</strong> règle la
+      largeur des voies (en pourcentage de leur largeur habituelle), pour en voir plus à la
       fois ; <strong>Ajuster à l'écran</strong> partage la largeur de l'écran entre les voies
       affichées (et suit une rotation ou un autre choix de voies), ↺ revient à la largeur par
       défaut. Mémorisé sur cet appareil.
@@ -316,7 +317,7 @@
     <dt>Affichage · Fusionner les voies liées</dt>
     <dd>
       Affiche chaque groupe de voies liées comme une seule voie dans toutes les vues (sauf
-      Matrice et Liens). Un changement s'applique à tout le groupe ; les noms et le
+      Liens et Routage). Un changement s'applique à tout le groupe ; les noms et le
       routage restent par voie. Cet appareil uniquement.
     </dd>
     <dt>Affichage · Voyant de signal (SIG)</dt>
@@ -374,7 +375,10 @@
     <dd>
       Retarde le signal, réglé en millisecondes ou en mètres (la distance parcourue par le son
       pendant ce temps). Sert à aligner des enceintes placées à des distances différentes du
-      public, pour que leurs sons arrivent ensemble.
+      public, pour que leurs sons arrivent ensemble. Les − / + à côté
+      d'<em>Auto</em> zooment le curseur : ils choisissent où il s'arrête, de 2 ms (réglage fin) au
+      maximum du DSP ; <em>Auto</em> suit les délais réglés. Un délai au-delà de la fin du curseur
+      (») se modifie avec ses propres − / + ou en le tapant.
     </dd>
     <dt>Filtres (passe-haut / passe-bas)</dt>
     <dd>
@@ -405,6 +409,8 @@
       plus en sortie ; <em>Limit</em> est le plus fort). L'<strong>attaque</strong> (attack) est
       sa vitesse de réaction, le <strong>relâchement</strong> (release) sa vitesse de retour, le
       <strong>knee</strong> la douceur de son entrée en action. CMP s'allume pendant qu'il agit.
+      Le graphique montre le niveau qui sort pour chaque niveau qui entre (courbe théorique ; le
+      knee du DSP peut différer légèrement), avec le limiteur en pointillés.
     </dd>
     <dt>Limiteur</dt>
     <dd>
@@ -417,11 +423,15 @@
       Sur les entrées : ferme (coupe) la voie tant que son niveau est sous le seuil, par exemple
       pour supprimer le bruit de fond d'un micro entre deux phrases. Attack, hold et release
       règlent la vitesse d'ouverture, la durée d'ouverture minimale et la vitesse de fermeture.
+      Le graphique montre le niveau qui sort pour chaque niveau qui entre : rien sous le seuil,
+      aucun changement au-dessus (courbe théorique).
     </dd>
-    <dt>Matrice (routage)</dt>
+    <dt>Routage</dt>
     <dd>
-      Quelles entrées alimentent chaque sortie. Touchez une case pour connecter ou déconnecter
-      une entrée d'une sortie.
+      Quelles entrées alimentent chaque sortie. Faites glisser une entrée (à gauche) sur une
+      sortie (à droite), ou l'inverse, pour les relier ; toucher l'une puis l'autre fait la même
+      chose. Pour débrancher, touchez le câble, puis ✕ ; à la souris, un clic droit ou un
+      clic molette sur le câble suffit.
     </dd>
     <dt>Liens</dt>
     <dd>
@@ -443,7 +453,7 @@
     </li>
     <li>Baissez le volume avant de gros changements de filtres, d'EQ ou de routage.</li>
     <li>
-      Surveillez l'onglet Trop fort ou les voyants LIM : un limiteur qui reste allumé veut dire
+      Surveillez l'onglet Témoin DJ ou les voyants LIM : un limiteur qui reste allumé veut dire
       qu'il faut baisser.
     </li>
     <li>

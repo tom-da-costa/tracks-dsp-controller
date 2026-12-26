@@ -32,9 +32,9 @@ In a web browser on a computer:
 
 | Live | Channel page |
 | :---: | :---: |
-| <img src="docs/screenshots/desktop-live.png" width="400" alt="Live view: meters, faders and mute for the 4 inputs and 8 outputs"> | <img src="docs/screenshots/desktop-channel.png" width="400" alt="Channel page of Out 1: frequency response graph, channel settings and parametric EQ"> |
+| <img src="docs/screenshots/desktop-live.png" width="400" alt="Live view: settings summary, meters, faders and mute for the inputs and outputs"> | <img src="docs/screenshots/desktop-channel.png" width="400" alt="Channel page of Out 1: level history, frequency response graph and settings"> |
 | **All-in-one** | **Params: delay** |
-| <img src="docs/screenshots/desktop-all-in-one.png" width="400" alt="All-in-one view: one column per channel with name, link, routing and filters"> | <img src="docs/screenshots/desktop-delay.png" width="400" alt="Params view, delay: the delay of every channel in ms and metres"> |
+| <img src="docs/screenshots/desktop-all-in-one.png" width="400" alt="All-in-one view: one column per channel with a tiny frequency curve, the routing and the compressor with its curve"> | <img src="docs/screenshots/desktop-delay.png" width="400" alt="Params view, delay: every channel on one time axis, in ms and metres"> |
 | **Presets** | **Limiter calculator** |
 | <img src="docs/screenshots/desktop-presets.png" width="400" alt="Presets: recall and store U01 to U20"> | <img src="docs/screenshots/desktop-limiter.png" width="400" alt="Limiter calculator: thresholds computed from the amplifier and speaker, applied to the selected outputs"> |
 
@@ -42,7 +42,7 @@ On a phone, in landscape:
 
 | Live | Channel page |
 | :---: | :---: |
-| <img src="docs/screenshots/phone-live.png" width="400" alt="Live view on a phone: the 12 channels fitted to the screen, the channel picker folded into the 12/12 button"> | <img src="docs/screenshots/phone-channel.png" width="400" alt="Channel page of In A on a phone: level meter and frequency response graph"> |
+| <img src="docs/screenshots/phone-live.png" width="400" alt="Live view on a phone: the 12 channels fitted to the screen, the channel picker in the 12/12 button"> | <img src="docs/screenshots/phone-channel.png" width="400" alt="Channel page on a phone: level meter and level history"> |
 
 ## Features
 
@@ -51,7 +51,7 @@ On a phone, in landscape:
   noise gate and 31-band GEQ on inputs, channel names.
 - **Channel links**: linked channels follow each other, as on the DSP. Optionally (Settings ›
   *Merge linked channels*), a link group shows as one channel ("Out 1+5") in every view except
-  the Matrix and Link tabs.
+  Link and Routing.
 - **Channel colours**: one colour per channel, the same in every view; a link group takes the
   colour of its lowest-numbered channel.
 - **Frequency response graph**: on each channel page (filters, PEQ, GEQ), with other channels'
@@ -281,25 +281,34 @@ Other commands, for diagnostics (`tracks-dsp-controller <command> --help` for th
 
 ## Using the app
 
-- **Live** view (first tab): per channel, CLIP / CMP / LIM indicators, a meter graduated every
-  10 dB with the compressor (C) and limiter (L) thresholds, the gain fader with − / +, SIG
-  (signal above a threshold set in Settings, −60 dBu by default) and MUTE. The meters' range
+- **Live** view (first tab): per channel, a summary of its settings (a tiny EQ + filter curve,
+  the crossover as `80→200`, the delay, the compressor / limiter thresholds), CLIP / CMP / LIM indicators, a meter graduated every
+  10 dB with the compressor (C) and limiter (L) thresholds, SIG under it
+  (signal above a threshold set in Settings, −60 dBu by default), the gain fader with − / + and MUTE. The meters' range
   (−40 to +20 dBu by default) and LED-style segments (continuous by default) are set in
   Settings.
-- **Link** and **Matrix** tabs: channel links (with each channel's name) and the routing grid,
-  for the whole system at once.
-- **Params** view: one setting on the channels you pick. Gain, delay, filters, compressor,
-  limiter and gate are shown as one strip per channel, with vertical faders; EQ as one frequency
-  response graph per channel, on which the bands are edited.
+- **Params** view: one setting at a time, each in a sub-tab that opens under Params in the tab
+  bar. **Link** (channel links, with each channel's name) and **Routing** cover the whole system
+  at once; the routing is a patch bay: inputs on the left, outputs on the right, drag one onto the
+  other to connect them. The others show the channels you pick: gain, filters, compressor,
+  limiter and gate are shown as one strip per channel, with vertical faders; the delays as
+  horizontal faders on one time axis that zooms (2 ms … 680 ms, or auto); EQ as one frequency
+  response graph per channel, on which the bands are edited. The compressor, the limiter and
+  the gate show their curve (level in → level out, with the compressor's knee), here and in the next two views.
+- **Channels** view: every setting of one channel, with its frequency response and the history
+  of its level (last 10 s, 1 min or 5 min).
 - **All-in-one** view: one column per channel with the settings you pick, in the order a system
   is set up (name, link, routing, filters, compressor, limiter, gain, EQ, delay, then the
-  inputs' gate and GEQ), with MUTE under each meter.
-- In Live, Params and All-in-one, a row picks the channels shown (all, inputs, outputs or any
-  set); each view remembers its choice in the browser (Params: one choice for every setting).
-- **Too loud** view: one indicator that fills the screen, for whoever sets the volume. It lights
-  in the compressor's colour when at least one output's compressor or limiter acts (and names
-  those outputs), and stays grey otherwise; its brightness is adjustable (per browser). Flashing
-  now and then is fine; if it stays lit, turn the volume down.
+  inputs' gate and GEQ), with a tiny EQ + filter curve on top and MUTE under each meter.
+- In Live, Params and All-in-one, a small button at the top right (`12/12`) opens a panel that
+  picks the channels shown (all, inputs, outputs or any set), the width of the strips (Live,
+  Params) and the settings shown (All-in-one). The choices are remembered in the browser; Live
+  and Params share theirs.
+- **…** tab (*More*): **DJ light** and **Limiter calc**, as sub-tabs. DJ light is one indicator, *TOO LOUD*, that
+  fills the screen, for whoever sets the volume. It lights in the compressor's colour when at least
+  one output's compressor or limiter acts (and names those outputs), and stays grey otherwise; its
+  brightness is adjustable (per browser). Flashing now and then is fine; if it stays lit, turn the
+  volume down.
 - **Help** view (in the app's language): how to use the app (tabs, buttons, control, screen
   lock, presets, settings, channel choice) and what each audio setting does (gain, delay, filters, EQ, dynamics, routing,
   links).
@@ -353,7 +362,11 @@ for BetterDSPControl). [docs/PROTOCOL.md §0](docs/PROTOCOL.md) says how much ea
 | [Givou/BetterDSPControl](https://git.thiemoo.at/Givou/BetterDSPControl) (MIT) | DSP 204, DSP 408 | TCP + USB HID | A control app tested on a real DSP 204: its protocol notes define the simulated 204, its USB notes the USB link |
 | [IMBArator/miniDSP-Linux](https://github.com/IMBArator/miniDSP-Linux) | DSP 4x4 Mini | USB HID | The most rigorous documentation of the protocol family: framing, ACKs, presets, link, meter tail; USB HID reports and the hidraw lock |
 
-The **Limiter calc** tab (`web/src/lib/limiter.ts`) implements the method of **Marc.O**'s
+The summary at the top of the Live strips, the level history and the delays on one time axis are
+inspired by the interfaces of [FlogFr/meredsp206](https://github.com/FlogFr/meredsp206) and
+[lnx1-1/openTracksDSP](https://github.com/lnx1-1/openTracksDSP) (ideas only; no code was copied).
+
+The **Limiter calc** page (… › Limiter calc, `web/src/lib/limiter.ts`) implements the method of **Marc.O**'s
 "Intelligent limiter threshold" calculator ([hornplans.free.fr/limiteur.html](http://hornplans.free.fr/limiteur.html)),
 dBu mode: formulas and constants (open load AES / 1.5625, closed AES / 2.34375, amplifier at
 half power, 0.775 V = 0 dBu). It is re-implemented from the published formulas; no code was

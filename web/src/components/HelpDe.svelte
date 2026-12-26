@@ -38,13 +38,13 @@
     <dd>Klappt die Leiste auf, um die Namen der Tabs zu zeigen; nochmals tippen zum Einklappen.</dd>
     <dt>DSP (Punkt, Name und Modell)</dt>
     <dd>
-      Der DSP, den dieser Tab steuert. Der Punkt ist grün, wenn er online ist, und rot, wenn der DSP oder der Server nicht erreichbar ist: Ein Banner oben zeigt dann, welcher (<em>SERVER</em> oder <em>DSP</em>). Die angezeigten Werte sind die zuletzt bekannten, und die Bedienelemente sind gesperrt, bis die Verbindung von selbst zurückkommt (<em>Jetzt erneut versuchen</em> versucht es sofort). Antippen öffnet die Liste der DSPs des Servers (etwa ein Hauptsystem und eine Delay-Line): Status, Preset und ungespeicherte Änderungen; einen antippen wechselt zu ihm. Jeder Browser-Tab kann einen anderen DSP zeigen. <em>Kontrolle übernehmen</em> gilt für alle DSPs des Servers.
+      Der DSP, den dieser Tab steuert. Der Punkt ist grün, wenn er online ist, und rot, wenn der DSP oder der Server nicht erreichbar ist: Ein Banner oben zeigt dann, welcher (<em>SERVER</em> oder <em>DSP</em>). Die angezeigten Werte sind die zuletzt bekannten, und die Bedienelemente sind gesperrt, bis die Verbindung von selbst zurückkommt (<em>Jetzt erneut versuchen</em> versucht es sofort). <em>DEMO</em> bedeutet, dass der DSP vom Server simuliert wird (kein Gerät). Antippen öffnet die Liste der DSPs des Servers (etwa ein Hauptsystem und eine Delay-Line): Status, Preset und ungespeicherte Änderungen; einen antippen wechselt zu ihm. Jeder Browser-Tab kann einen anderen DSP zeigen. <em>Kontrolle übernehmen</em> gilt für alle DSPs des Servers.
     </dd>
     <dt>Preset</dt>
     <dd>
       Das aktuell im DSP geladene Preset (U01…U20 oder F00). Ein kleiner orangefarbener Punkt
       bedeutet <em>ungespeicherte Änderungen</em>: Die Einstellungen weichen vom gespeicherten
-      Preset ab. <em>DEMO</em> bedeutet, dass der DSP vom Server simuliert wird (kein Gerät).
+      Preset ab.
       Antippen öffnet <em>Presets</em>.
     </dd>
     <dt>Die Tabs</dt>
@@ -71,52 +71,40 @@
   <dl>
     <dt>🎛 Live</dt>
     <dd>
-      Für den Betrieb während einer Show: ein Kanalzug pro Kanal mit großen CLIP / CMP / LIM
-      Anzeigen, einer Pegelanzeige (mit Markierungen an den Schwellen von Kompressor <em>C</em>
-      und Limiter <em>L</em> und einer weißen Spitzenwertlinie), dem Gain-Fader und MUTE. Den
+      Für den Betrieb während einer Show: ein Kanalzug pro Kanal. Oben ein kleiner
+      Frequenzgang (EQ und Filter), die Trennfrequenzen (<em>XO</em>, z. B. 80→200: von 80 bis
+      200 Hz), das Delay und die Schwellen von Kompressor / Limiter in dBu (<em>CMP/LIM</em>; „—“:
+      Kompressor inaktiv). Auf einem quer gehaltenen Telefon erscheint nur die Kurve. Darunter
+      große CLIP / CMP / LIM Anzeigen, eine Pegelanzeige (mit Markierungen an den Schwellen von Kompressor <em>C</em>
+      und Limiter <em>L</em> und einer weißen Spitzenwertlinie), der Gain-Fader und MUTE. Den
       Kanalnamen antippen öffnet die Seite des Kanals.
     </dd>
-    <dt>🔗 Link</dt>
-    <dd>
-      Gruppiert Kanäle, damit sie sich gemeinsam bewegen, und benennt sie um (siehe
-      <em>Link</em> unten).
-    </dd>
-    <dt>🔀 Matrix</dt>
-    <dd>Das Routing-Raster: welche Eingänge auf welchen Ausgang gehen.</dd>
     <dt>🎚 Parameter</dt>
     <dd>
-      Eine Einstellung nach der anderen, auf allen gewählten Kanälen: Gain, Delay, EQ, Filter,
-      Comp, Limiter, Gate und GEQ. Die meisten erscheinen als ein Kanalzug pro Kanal nebeneinander,
-      um sie zu vergleichen und gemeinsam einzustellen. EQ zeigt pro Kanal einen Frequenzgang mit
+      Eine Einstellung nach der anderen; die Unter-Tabs öffnen sich darunter in der Tab-Leiste.
+      <em>Link</em> gruppiert Kanäle, damit sie sich gemeinsam bewegen, und benennt sie um;
+      <em>Routing</em> verbindet die Eingänge links über Kabel mit den Ausgängen rechts (beides
+      siehe unten). Die übrigen zeigen die gewählten Kanäle: Gain, Delay, EQ, Filter, Comp, Limiter, Gate und GEQ. Die meisten erscheinen als ein Kanalzug pro Kanal nebeneinander,
+      um sie zu vergleichen und gemeinsam einzustellen. Delay zeigt alle Kanäle auf einer
+      gemeinsamen Zeitachse (siehe <em>Delay</em>). EQ zeigt pro Kanal einen Frequenzgang mit
       seiner Bandliste.
     </dd>
     <dt>🔈 Kanäle</dt>
     <dd>
-      Alles zu einem Kanal auf einer Seite: Pegelanzeige mit CLIP / CMP / LIM, Frequenzgang (mit
+      Alles zu einem Kanal auf einer Seite: Pegelanzeige mit CLIP / CMP / LIM, Pegelverlauf
+      (10 s, 1 min oder 5 min, seit dem Öffnen dieser Seite; die farbigen Marken oben zeigen,
+      wann CLIP, LIM oder CMP geleuchtet haben, die gestrichelten Linien sind die Schwellen),
+      Frequenzgang (mit
       den Kurven anderer Kanäle darüber, wenn Sie sie unter <em>Vergleichen mit</em> wählen) und
       alle Einstellungen. Den Kanal in der oberen Reihe wählen.
     </dd>
     <dt>▥ Gesamtansicht</dt>
     <dd>
-      Eine Spalte pro Kanal mit den Einstellungen, die oben gewählt sind, in der Reihenfolge, in
-      der man ein System einstellt: Name, Link, Matrix, Filter, Comp, Limiter, Gain, EQ, Delay,
-      dann Gate und GEQ (nur Eingänge, anfangs ausgeblendet). <strong>Mute</strong> steht unter
-      jeder Pegelanzeige. Praktisch am Computer, um ein ganzes System zu überblicken.
-    </dd>
-    <dt>🚨 Zu laut</dt>
-    <dd>
-      Eine große Anzeige für die Person, die die Lautstärke regelt. Sie leuchtet, sobald
-      mindestens ein Kompressor oder Limiter eines Ausgangs arbeitet, und nennt welche.
-      Gelegentliches Aufblinken ist in Ordnung; bleibt sie an, die Lautstärke senken. Die
-      Helligkeit wird unten eingestellt.
-    </dd>
-    <dt>🧮 Limiter-Rechner</dt>
-    <dd>
-      Berechnet Kompressor- und Limiter-Schwellen, die Ihre Lautsprecher schützen, aus der
-      Verstärkung der Endstufe, Leistung und Impedanz des Lautsprechers und der Gehäuseart, und
-      überträgt sie auf die gewählten Ausgänge (siehe <em>Limiter</em> unten). Die Schwelle wird
-      auf den 0,5-dB-Schritt des DSP abgerundet oder, wenn gewählt, aufgerundet (bis zu 0,5 dB
-      über dem berechneten Wert).
+      Eine Spalte pro Kanal mit den Einstellungen, die mit der Taste oben rechts gewählt sind, in der Reihenfolge, in
+      der man ein System einstellt: Name, Link, Routing, Filter, Comp, Limiter, Gain, EQ, Delay,
+      dann Gate und GEQ (nur Eingänge, anfangs ausgeblendet). Ein kleiner
+      Frequenzgang (EQ und Filter) steht oben in jeder Spalte, <strong>Mute</strong> unter jeder
+      Pegelanzeige. Praktisch am Computer, um ein ganzes System zu überblicken.
     </dd>
     <dt>☰ Presets</dt>
     <dd>Presets des DSP laden und speichern (siehe <em>Presets</em>).</dd>
@@ -127,13 +115,30 @@
     </dd>
     <dt>❓ Hilfe</dt>
     <dd>Diese Seite.</dd>
+    <dt>⋯ Mehr › DJ-Licht</dt>
+    <dd>
+      Eine große Anzeige, <em>ZU LAUT</em>, für die Person, die die Lautstärke regelt. Sie leuchtet, sobald
+      mindestens ein Kompressor oder Limiter eines Ausgangs arbeitet, und nennt welche.
+      Gelegentliches Aufblinken ist in Ordnung; bleibt sie an, die Lautstärke senken. Die
+      Helligkeit wird unten eingestellt.
+    </dd>
+    <dt>⋯ Mehr › Limiter-Rechner</dt>
+    <dd>
+      Berechnet Kompressor- und Limiter-Schwellen, die Ihre Lautsprecher schützen, aus der
+      Verstärkung der Endstufe, Leistung und Impedanz des Lautsprechers und der Gehäuseart, und
+      überträgt sie auf die gewählten Ausgänge (siehe <em>Limiter</em> unten). Die Schwelle wird
+      auf den 0,5-dB-Schritt des DSP abgerundet oder, wenn gewählt, aufgerundet (bis zu 0,5 dB
+      über dem berechneten Wert).
+    </dd>
   </dl>
 </section>
 
 <section id="help-channels">
   <h2>Angezeigte Kanäle wählen</h2>
   <p>
-    Live, Parameter und Gesamtansicht haben über den Kanälen eine Reihe von Tasten:
+    In Live, Parameter und Gesamtansicht zeigt eine kleine Taste oben rechts, wie viele Kanäle
+    angezeigt werden (z. B. 12/12). Antippen, um sie zu wählen, neben das Feld tippen, um es zu
+    schließen:
     <strong>Alle</strong>, <strong>In</strong> (nur Eingänge), <strong>Out</strong> (nur
     Ausgänge), dann eine Taste pro Kanal (A–D für die Eingänge, 1–8 für die Ausgänge, mit ihren
     Namen). Eine leuchtende Taste bedeutet, dass der Kanal angezeigt wird; einen Kanal antippen
@@ -141,14 +146,12 @@
   </p>
   <ul>
     <li>
-      Auf einem Smartphone klappt die Reihe in Live und in den Streifen-Ansichten von Parameter
-      zu einer kleinen Taste oben rechts über den Kanälen zusammen, die zeigt, wie viele
-      angezeigt werden (z. B. 12/12), damit die Kanäle oben am Bildschirm beginnen: antippen
-      öffnet die Tasten, daneben tippen schließt sie.
+      In der Gesamtansicht wählt dasselbe Feld auch die Einstellungen, die in den Spalten
+      angezeigt werden.
     </li>
     <li>
-      In diesem Feld stellt <strong>Breite</strong> die Breite der Kanäle ein (Live und die
-      Streifen-Ansichten von Parameter, in Prozent ihrer üblichen Breite), um mehr davon
+      In Live und in den Streifen-Ansichten von Parameter stellt <strong>Breite</strong> die
+      Breite der Kanäle ein (in Prozent ihrer üblichen Breite), um mehr davon
       gleichzeitig zu sehen; <strong>An Bildschirm anpassen</strong> teilt die Bildschirmbreite auf die
       angezeigten Kanäle auf (und folgt einer Drehung oder einer anderen Auswahl), ↺ stellt
       die Standardbreite wieder her. Wird auf diesem Gerät gespeichert.
@@ -315,8 +318,8 @@
     </dd>
     <dt>Anzeige · Verlinkte Kanäle zusammenfassen</dt>
     <dd>
-      Zeigt jede Gruppe verlinkter Kanäle als einen Kanal in allen Ansichten (außer Matrix und
-      Link). Eine Änderung gilt für die ganze Gruppe; Namen und Routing bleiben pro
+      Zeigt jede Gruppe verlinkter Kanäle als einen Kanal in allen Ansichten (außer Link und
+      Routing). Eine Änderung gilt für die ganze Gruppe; Namen und Routing bleiben pro
       Kanal. Nur dieses Gerät.
     </dd>
     <dt>Anzeige · Signalanzeige (SIG)</dt>
@@ -370,7 +373,11 @@
     <dd>
       Verzögert das Signal, einstellbar in Millisekunden oder in Metern (die Strecke, die der
       Schall in dieser Zeit zurücklegt). Dient dazu, unterschiedlich weit vom Publikum entfernte
-      Lautsprecher so abzustimmen, dass ihr Schall gleichzeitig ankommt.
+      Lautsprecher so abzustimmen, dass ihr Schall gleichzeitig ankommt. Die − / +
+      neben <em>Auto</em> zoomen den Regler: Sie legen fest, wo er endet, von 2 ms (feine
+      Einstellung) bis zum Maximum des DSP; <em>Auto</em> folgt den eingestellten Delays. Ein
+      Delay jenseits des Reglerendes (») wird mit seinen eigenen − / + oder durch Eintippen
+      geändert.
     </dd>
     <dt>Filter (Hochpass / Tiefpass)</dt>
     <dd>
@@ -401,6 +408,8 @@
       ergeben 1 dB mehr am Ausgang; <em>Limit</em> ist das stärkste). <strong>Attack</strong>
       ist, wie schnell er reagiert, <strong>Release</strong>, wie schnell er wieder loslässt,
       <strong>Knee</strong>, wie sanft er einsetzt. CMP leuchtet, solange er arbeitet.
+      Die Grafik zeigt den Ausgangspegel zu jedem Eingangspegel (theoretische Kurve; das Knee des
+      DSP kann leicht abweichen), mit dem Limiter gestrichelt.
     </dd>
     <dt>Limiter</dt>
     <dd>
@@ -414,12 +423,15 @@
       Auf den Eingängen: schließt (stummt) den Kanal, solange sein Pegel unter der Schwelle
       liegt, z. B. um das Grundrauschen eines Mikrofons zwischen zwei Sätzen zu entfernen.
       Attack, Hold und Release bestimmen, wie schnell es öffnet, wie lange es mindestens offen
-      bleibt und wie schnell es schließt.
+      bleibt und wie schnell es schließt. Die Grafik zeigt den Ausgangspegel zu jedem
+      Eingangspegel: unter der Schwelle nichts, darüber unverändert (theoretische Kurve).
     </dd>
-    <dt>Matrix (Routing)</dt>
+    <dt>Routing</dt>
     <dd>
-      Welche Eingänge jeden Ausgang speisen. Ein Feld antippen, um einen Eingang mit einem
-      Ausgang zu verbinden oder zu trennen.
+      Welche Eingänge jeden Ausgang speisen. Einen Eingang (links) auf einen Ausgang (rechts)
+      ziehen oder umgekehrt, um sie zu verbinden; erst den einen, dann den anderen antippen geht
+      auch. Zum Trennen das Kabel antippen, dann ✕; mit der Maus genügt ein Rechts- oder
+      Mittelklick auf das Kabel.
     </dd>
     <dt>Link (Verlinkung)</dt>
     <dd>
@@ -441,7 +453,7 @@
     </li>
     <li>Senken Sie die Lautstärke vor größeren Änderungen an Filtern, EQ oder Routing.</li>
     <li>
-      Achten Sie auf den Tab Zu laut oder die LIM-Anzeigen: Ein Limiter, der dauerhaft
+      Achten Sie auf den Tab DJ-Licht oder die LIM-Anzeigen: Ein Limiter, der dauerhaft
       leuchtet, heißt leiser machen.
     </li>
     <li>

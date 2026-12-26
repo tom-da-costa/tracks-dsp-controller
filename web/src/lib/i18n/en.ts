@@ -29,16 +29,15 @@ export const en = {
 
   // --- tabs and settings (nav) ----------------------------------------------------------------
   "tab.live": "Live",
-  "tab.link": "Link",
-  "tab.matrix": "Matrix",
   "tab.params": "Params",
   "tab.channels": "Channels",
   "tab.aio": "All-in-one",
-  "tab.loud": "Too loud",
+  "tab.loud": "DJ light",
   "tab.limiter": "Limiter calc",
   "tab.presets": "Presets",
   "tab.settings": "Settings",
   "tab.help": "Help",
+  "tab.more": "More",
   "param.name": "Name",
   "param.gain": "Gain",
   "param.delay": "Delay",
@@ -48,7 +47,7 @@ export const en = {
   "param.limit": "Limit",
   "param.gate": "Gate",
   "param.geq": "GEQ",
-  "param.matrix": "Matrix",
+  "param.matrix": "Routing",
   "param.link": "Link",
 
   // --- app frame --------------------------------------------------------------------------------
@@ -143,7 +142,7 @@ export const en = {
   "rail.unsaved_changes": "unsaved changes",
   "rail.demo": "demo (simulated DSP)",
   "rail.unsaved": "● unsaved",
-  "rail.preset_slot": "Preset {slot}",
+  "rail.preset_label": "Preset",
   "rail.you_are": 'You are "{name}"',
   "rail.read_only": "Read-only access",
   "rail.read_only_title": "Read-only access: logged in with the view code",
@@ -173,7 +172,7 @@ export const en = {
   "settings.display": "Display",
   "settings.merge": "Merge linked channels",
   "settings.merge_help":
-    'Linked channels show as one (e.g. "Out 1+5") in every view except the Matrix and Link tabs: a change applies to all of them, as the DSP does. Names and routing stay per channel; meters show the loudest. This browser only.',
+    'Linked channels show as one (e.g. "Out 1+5") in every view except Link and Routing: a change applies to all of them, as the DSP does. Names and routing stay per channel; meters show the loudest. This browser only.',
   "settings.signal": "Signal indicator (SIG) above",
   "settings.signal_help":
     "SIG lights while a channel's level is above this ({db} dBu by default; an unconnected input reads about −86 dBu). This browser only.",
@@ -284,7 +283,7 @@ export const en = {
   "change.field.delay_ms": "Delay",
   "change.field.name": "Name",
   "change.field.peq_bypass": "PEQ bypass",
-  "change.field.matrix": "Matrix",
+  "change.field.matrix": "Routing",
   "change.field.linked": "Link",
   "change.field.crosspoints_db": "Matrix levels",
   "change.part.gate": "Gate",
@@ -320,6 +319,7 @@ export const en = {
   "strip.linked_title": "Linked: changes also apply to the other channels of the group",
   "strip.phase_title": "Phase invert",
   "strip.sides": "Inputs | Outputs",
+  "strip.thresholds": "Compressor / limiter thresholds (dBu)",
   "meter.clip": "Clip",
   "meter.signal": "Signal",
   "meter.compressor": "Compressor",
@@ -328,7 +328,6 @@ export const en = {
   "meter.level_dbu": "Level in dBu",
   "meter.comp_threshold": "Compressor threshold {db} dBu",
   "meter.limit_threshold": "Limiter threshold {db} dBu",
-  "params.setting": "Setting",
 
   // --- controls ---------------------------------------------------------------------------------------
   "field.down": "{label} down (hold to repeat)",
@@ -353,6 +352,17 @@ export const en = {
   "section.blocked_title":
     "Not verified on a real DSP 408 yet: start the server with --experimental to edit it",
   "delay.distance": "Distance",
+  "delay.range": "Slider end",
+  "delay.shorter": "Shorter range (finer slider)",
+  "delay.longer": "Longer range",
+  "delay.auto": "Auto",
+  "delay.auto_title": "Follow the delays set",
+  "delay.unit": "Unit",
+  "delay.beyond":
+    "The delay is beyond the slider's range: pick a longer one, or use − / + and the value.",
+  "history.title": "Level history",
+  "history.window": "Duration shown",
+  "history.max": "max {db} dBu",
   "routing.title": "Routing",
   "routing.title_slot": "Routing · {slot}",
   "routing.group": "Inputs routed to this output",
@@ -379,6 +389,7 @@ export const en = {
   "dyn.hold": "Hold",
   "dyn.release": "Release",
   "dyn.active": "Active (from the meters)",
+  "dyn.curve": "Level in → level out (dBu)",
   "geq.title": "Graphic EQ · 31 bands",
   "geq.flat": "Flat",
   "geq.reset": "Reset all?",
@@ -415,14 +426,16 @@ export const en = {
     "Tap channels to select them. The first selected channel (lowest number) is the master. Linked channels keep their own name and routing.",
   "matrix.title": "Routing matrix",
   "matrix.cell": "{input} to {output}",
+  "matrix.hint":
+    "Drag an input onto an output to connect them (or tap one, then the other). To disconnect, tap the cable, then ✕, or right-click it.",
+  "matrix.disconnect": "Disconnect {cell}",
   "aio.shown": "Settings shown",
   "aio.linked_with": "🔗 Linked with {names}",
   "aio.not_linked": "Not linked",
   "aio.edit_links": "Edit links",
-  "aio.matrix_slot": "Matrix · {slot}",
-  "aio.pick": "Pick the settings to show above.",
+  "aio.pick": "Pick the settings to show with the button at the top right.",
 
-  // --- Too loud --------------------------------------------------------------------------------------
+  // --- DJ light --------------------------------------------------------------------------------------
   "loud.title": "TOO LOUD",
   "loud.compressor": "Compressor: {names}",
   "loud.no_compressor": "No compressor acting",

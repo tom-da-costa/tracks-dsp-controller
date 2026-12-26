@@ -55,7 +55,7 @@
     top: calc(16px + env(safe-area-inset-top));
     transform: translateX(-50%);
     z-index: 100;
-    width: min(320px, calc(100vw - 32px));
+    width: min(320px, calc(100vw / var(--zoom) - 32px));
   }
   form {
     display: grid;

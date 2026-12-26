@@ -26,8 +26,13 @@
     origin?: number;
     format?: (value: number) => string;
     slider?: boolean;
+    /** End of the slider when it covers less than the whole range (− / + and a typed value
+     * still reach `max`). Beyond it, the slider is disabled. */
+    sliderMax?: number;
     disabled?: boolean;
     after?: Snippet;
+    /** The slider's local value while it is dragged, then null (see Slider). */
+    onpreview?: (value: number | null) => void;
     onchange: (value: number) => void;
   }
 
@@ -45,8 +50,10 @@
     origin,
     format,
     slider = true,
+    sliderMax,
     disabled = false,
     after,
+    onpreview,
     onchange,
   }: Props = $props();
 
@@ -152,15 +159,18 @@
     <Slider
       {value}
       {min}
-      {max}
+      max={sliderMax ?? max}
       {scale}
       {origin}
       {vertical}
-      {disabled}
+      disabled={disabled || (sliderMax !== undefined && value > sliderMax)}
       {quantize}
       {label}
       onstep={stepBy}
-      onpreview={(v) => (preview = v)}
+      onpreview={(v) => {
+        preview = v;
+        onpreview?.(v);
+      }}
       {onchange}
     />
   </div>
@@ -194,7 +204,7 @@
   }
   .field {
     display: grid;
-    grid-template-columns: 1fr 40px minmax(84px, auto) 40px;
+    grid-template-columns: minmax(0, 1fr) 40px minmax(84px, auto) 40px;
     grid-template-areas: "label minus value plus" "slide slide slide slide" "after after after after";
     align-items: center;
     gap: 2px 6px;
@@ -202,6 +212,10 @@
   }
   .label {
     grid-area: label;
+    /* a long word on a 360 px phone goes on two lines instead of widening the page */
+    overflow-wrap: anywhere;
+    hyphens: auto;
+    line-height: 1.15;
     color: var(--muted);
     font-size: 0.9rem;
   }
@@ -294,6 +308,19 @@
     .field:not(.noslider) {
       grid-template-columns: 120px 1fr 40px minmax(84px, auto) 40px;
       grid-template-areas: "label slide minus value plus" ". after after after after";
+    }
+  }
+  /* narrow cards (All-in-one on a phone): room for the label */
+  @container (width < 250px) {
+    .field {
+      grid-template-columns: minmax(0, 1fr) 34px minmax(72px, auto) 34px;
+      gap: 2px 4px;
+    }
+    .field .label {
+      font-size: 0.8rem;
+    }
+    .field .value {
+      padding: 0 4px;
     }
   }
   /* Short screen (a phone in landscape): smaller boxes, a shorter minimum slider. */

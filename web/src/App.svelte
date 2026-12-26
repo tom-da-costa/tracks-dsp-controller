@@ -6,21 +6,20 @@
   import ShutdownScreen from "./components/ShutdownScreen.svelte";
   import Help from "./components/Help.svelte";
   import LimiterCalc from "./components/LimiterCalc.svelte";
-  import LinkEditor from "./components/LinkEditor.svelte";
   import LiveView from "./components/LiveView.svelte";
   import Login from "./components/Login.svelte";
-  import Matrix from "./components/Matrix.svelte";
   import ParamView from "./components/ParamView.svelte";
   import Presets from "./components/Presets.svelte";
   import Settings from "./components/Settings.svelte";
+  import SubTabIcon from "./components/SubTabIcon.svelte";
   import Toasts from "./components/Toasts.svelte";
   import TooLoud from "./components/TooLoud.svelte";
   import RailLock from "./components/RailLock.svelte";
   import RailStatus from "./components/RailStatus.svelte";
   import { app } from "./lib/app.svelte";
   import { browserFullscreenMode } from "./lib/fullscreen";
-  import { t } from "./lib/i18n/index.svelte";
-  import { nav, TABS, type Tab } from "./lib/nav.svelte";
+  import { t, type TextKey } from "./lib/i18n/index.svelte";
+  import { nav, PARAMS, TABS, TOOLS, type Param, type Tab, type Tool } from "./lib/nav.svelte";
 
   // The tab rail is always on the left; expanded it shows the labels (remembered per browser).
   const RAIL_KEY = "dsp408.rail.expanded";
@@ -68,7 +67,27 @@
 
   function select(tab: Tab) {
     nav.select(tab);
+    if (!subTabs(tab)) foldOnPhone(); // otherwise its sub-tabs open, to pick one
+  }
+
+  /** The sub-tabs of a tab, shown under it in the rail while it is the current one. */
+  function subTabs(tab: Tab): readonly (readonly [Param | Tool, TextKey])[] | null {
+    return tab === "params" ? PARAMS : tab === "more" ? TOOLS : null;
+  }
+  const currentSub = $derived(nav.tab === "params" ? nav.param : nav.tool);
+
+  function selectSub(key: Param | Tool) {
+    if (nav.tab === "params") nav.selectParam(key as Param);
+    else nav.selectTool(key as Tool);
     foldOnPhone();
+  }
+
+  // Keeps the sub-tabs, then the one selected, in sight in the rail (it scrolls on a short screen).
+  function reveal(node: HTMLElement) {
+    node.scrollIntoView({ block: "nearest" });
+    $effect(() => {
+      node.querySelector(`[data-sub="${currentSub}"]`)?.scrollIntoView({ block: "nearest" });
+    });
   }
 
   onMount(() => {
@@ -119,6 +138,21 @@
           <span class="icon" aria-hidden="true">{icon}</span>
           <span class="text">{text}</span>
         </button>
+        {@const subs = subTabs(key)}
+        {#if subs && nav.tab === key}
+          <div class="subs" role="group" aria-label={text} {@attach reveal}>
+            {#each subs as [sub, subKey] (sub)}
+              <button
+                data-sub={sub}
+                class:selected={currentSub === sub}
+                onclick={() => selectSub(sub)}
+                aria-current={currentSub === sub}
+                disabled={app.screenLocked && currentSub !== sub}
+                title={t(subKey)}><SubTabIcon name={sub} /><span>{t(subKey)}</span></button
+              >
+            {/each}
+          </div>
+        {/if}
       {/each}
       <RailLock {expanded} onpick={foldOnPhone} />
       {#if fullscreenMode !== "none"}
@@ -153,20 +187,14 @@
           </p>
         {:else if nav.tab === "live"}
           <LiveView />
-        {:else if nav.tab === "link"}
-          <LinkEditor />
-        {:else if nav.tab === "matrix"}
-          <Matrix />
         {:else if nav.tab === "params"}
           <ParamView />
         {:else if nav.tab === "channels"}
           <ChannelsView />
         {:else if nav.tab === "aio"}
           <AllInOne />
-        {:else if nav.tab === "loud"}
-          <TooLoud />
-        {:else if nav.tab === "limiter"}
-          <LimiterCalc />
+        {:else if nav.tab === "more"}
+          {#if nav.tool === "loud"}<TooLoud />{:else}<LimiterCalc />{/if}
         {:else if nav.tab === "presets"}
           <Presets />
         {:else if nav.tab === "help"}
@@ -235,6 +263,59 @@
     color: var(--accent);
     background: var(--panel-2);
   }
+  /* Sub-tabs (Params, …): their names also show in the folded rail, under the
+     icon, on two lines if needed. */
+  .subs {
+    display: grid;
+    gap: 2px;
+    margin: 0 2px 6px;
+  }
+  .subs button {
+    display: grid;
+    align-content: center;
+    justify-items: center;
+    gap: 1px;
+    min-height: 44px;
+    min-width: 0;
+    margin: 0;
+    padding: 2px 1px;
+    overflow: hidden;
+    font-size: 0.72rem;
+    line-height: 1.15;
+    text-align: center;
+    white-space: normal;
+  }
+  .expanded .subs {
+    margin: 0 6px 6px 22px;
+    padding-left: 8px;
+    border-left: 1px solid var(--line);
+  }
+  .expanded .subs button {
+    display: flex;
+    gap: 10px;
+    min-height: 40px;
+    padding: 0 10px;
+    font-size: 0.9rem;
+    text-align: left;
+    white-space: nowrap;
+  }
+  /* Russian names are longer: smaller, to be read whole in the folded rail. */
+  :global(html[lang="ru"]) .layout:not(.expanded) .subs button {
+    font-size: 0.55rem;
+    letter-spacing: -0.04em;
+  }
+  /* Mouse: tighter, so that the sub-tabs fit with the tabs on a usual screen. */
+  @media (hover: hover) and (pointer: fine) {
+    nav > button {
+      min-height: 44px;
+    }
+    .subs button {
+      min-height: 36px;
+    }
+    .expanded .subs button {
+      min-height: 32px;
+    }
+  }
   nav .fold {
     min-height: 44px;
     margin-bottom: 6px;
@@ -264,7 +345,7 @@
   }
   .center {
     text-align: center;
-    margin-top: 20vh;
+    margin-top: calc(20vh / var(--zoom));
   }
   /* Phone: the expanded rail floats over the page instead of squeezing it. */
   @media (max-width: 699px) {

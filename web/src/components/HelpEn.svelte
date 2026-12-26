@@ -36,13 +36,12 @@
     <dd>Unfolds the bar to show the names of the tabs; tap again to fold it.</dd>
     <dt>DSP (dot, name and model)</dt>
     <dd>
-      The DSP this tab controls. The dot is green when it is online, red when the DSP or the server cannot be reached: a banner at the top then says which one (<em>SERVER</em> or <em>DSP</em>). The values shown are the last known and the controls are disabled until the link comes back, by itself (<em>Retry now</em> tries at once). Tap it for the list of the server's DSPs (a main system and a delay line, say): their status, preset and unsaved changes; tap one to switch to it. Each browser tab can show a different DSP. <em>Take control</em> covers every DSP of the server.
+      The DSP this tab controls. The dot is green when it is online, red when the DSP or the server cannot be reached: a banner at the top then says which one (<em>SERVER</em> or <em>DSP</em>). The values shown are the last known and the controls are disabled until the link comes back, by itself (<em>Retry now</em> tries at once). <em>DEMO</em> means the DSP is simulated by the server (no device). Tap it for the list of the server's DSPs (a main system and a delay line, say): their status, preset and unsaved changes; tap one to switch to it. Each browser tab can show a different DSP. <em>Take control</em> covers every DSP of the server.
     </dd>
     <dt>Preset</dt>
     <dd>
       The preset currently in the DSP (U01…U20, or F00). A small orange dot means <em>unsaved
-      changes</em>: the settings differ from the stored preset. <em>DEMO</em> means the DSP is
-      simulated by the server (no device). Tap it to open <em>Presets</em>.
+      changes</em>: the settings differ from the stored preset. Tap it to open <em>Presets</em>.
     </dd>
     <dt>The tabs</dt>
     <dd>One icon per view (see <em>The tabs</em>).</dd>
@@ -62,45 +61,37 @@
   <dl>
     <dt>🎛 Live</dt>
     <dd>
-      For running a show: one strip per channel with big CLIP / CMP / LIM lights, a meter
+      For running a show: one strip per channel. At its top, a tiny frequency curve (EQ and
+      filters), the crossover (<em>XO</em>, e.g. 80→200: from 80 to 200 Hz), the delay, and the
+      compressor / limiter thresholds in dBu (<em>CMP/LIM</em>; "—": the compressor is off). On a
+      phone held sideways, only the curve is shown. Below, big CLIP / CMP / LIM lights, a meter
       (with markers at the compressor <em>C</em> and limiter <em>L</em> thresholds and a white
       peak line), the gain fader and MUTE. Tap a channel's name to open its page.
     </dd>
-    <dt>🔗 Link</dt>
-    <dd>Groups channels so that they move together, and renames them (see <em>Link</em> below).</dd>
-    <dt>🔀 Matrix</dt>
-    <dd>The routing grid: which inputs go to each output.</dd>
     <dt>🎚 Params</dt>
     <dd>
-      One setting at a time, on all the channels you pick: Gain, Delay, EQ, Filters, Comp,
-      Limit, Gate and GEQ. Most are shown as one strip per channel, side by side, to compare and
-      adjust them together. EQ shows one frequency graph per channel with its band list.
+      One setting at a time; its sub-tabs open under it in the tab bar. <em>Link</em> groups
+      channels so that they move together, and renames them; <em>Routing</em> joins the inputs, on
+      the left, to the outputs, on the right, with cables (see both below). The others show the
+      channels you pick: Gain, Delay, EQ, Filters, Comp, Limit, Gate and GEQ. Most are shown as one strip per channel, side by side, to compare and
+      adjust them together. Delay shows every channel on one time axis (see <em>Delay</em>). EQ
+      shows one frequency graph per channel with its band list.
     </dd>
     <dt>🔈 Channels</dt>
     <dd>
-      Everything about one channel on one page: its meter with CLIP / CMP / LIM, its frequency
+      Everything about one channel on one page: its meter with CLIP / CMP / LIM, the history of
+      its level (10 s, 1 min or 5 min, since this page was opened; the coloured marks on top
+      show when CLIP, LIM or CMP lit, the dashed lines are the thresholds), its frequency
       response graph (with other channels' curves on top if you pick them under
       <em>Compare with</em>), and all its settings. Pick the channel in the row at the top.
     </dd>
     <dt>▥ All-in-one</dt>
     <dd>
-      One column per channel with the settings you pick in the top row, in the order a system is
-      set up: Name, Link, Matrix, Filters, Comp, Limit, Gain, EQ, Delay, then Gate and GEQ (inputs
-      only, hidden at first). <strong>Mute</strong> sits under each meter. Handy on a computer to
+      One column per channel with the settings you pick with the button at the top right, in the order a system is
+      set up: Name, Link, Routing, Filters, Comp, Limit, Gain, EQ, Delay, then Gate and GEQ (inputs
+      only, hidden at first). A tiny frequency curve (EQ and filters)
+      heads each column and <strong>Mute</strong> sits under each meter. Handy on a computer to
       see a whole system.
-    </dd>
-    <dt>🚨 Too loud</dt>
-    <dd>
-      One big indicator for whoever sets the volume. It lights when at least one output's
-      compressor or limiter is acting, and says which. Flashing now and then is fine; if it
-      stays lit, turn the volume down. Its brightness is set at the bottom.
-    </dd>
-    <dt>🧮 Limiter calc</dt>
-    <dd>
-      Computes compressor and limiter thresholds that protect your speakers, from the amplifier
-      gain, the speaker's power and impedance and the type of box, then applies them to the
-      outputs you pick (see <em>Limiter</em> below). The threshold is rounded down to the DSP's
-      0.5 dB step, or up if you choose (up to 0.5 dB above the computed value).
     </dd>
     <dt>☰ Presets</dt>
     <dd>Recall and store the DSP's presets (see <em>Presets</em>).</dd>
@@ -108,26 +99,37 @@
     <dd>Meter refresh rate, display options, who is connected, the device (see <em>Settings</em>).</dd>
     <dt>❓ Help</dt>
     <dd>This page.</dd>
+    <dt>⋯ More › DJ light</dt>
+    <dd>
+      One big indicator, <em>TOO LOUD</em>, for whoever sets the volume. It lights when at least one output's
+      compressor or limiter is acting, and says which. Flashing now and then is fine; if it
+      stays lit, turn the volume down. Its brightness is set at the bottom.
+    </dd>
+    <dt>⋯ More › Limiter calc</dt>
+    <dd>
+      Computes compressor and limiter thresholds that protect your speakers, from the amplifier
+      gain, the speaker's power and impedance and the type of box, then applies them to the
+      outputs you pick (see <em>Limiter</em> below). The threshold is rounded down to the DSP's
+      0.5 dB step, or up if you choose (up to 0.5 dB above the computed value).
+    </dd>
   </dl>
 </section>
 
 <section id="help-channels">
   <h2>Choosing the channels shown</h2>
   <p>
-    Live, Params and All-in-one have a row of buttons above the channels: <strong>All</strong>,
+    In Live, Params and All-in-one, a small button at the top right shows how many channels are
+    displayed (e.g. 12/12). Tap it to choose them, tap beside the panel to close it:
+    <strong>All</strong>,
     <strong>In</strong> (inputs only), <strong>Out</strong> (outputs only), then one button per
     channel (A–D for the inputs, 1–8 for the outputs, with their names). A lit button means the
     channel is shown; tap a channel to show or hide it.
   </p>
   <ul>
+    <li>In All-in-one, the same panel also chooses the settings shown in the columns.</li>
     <li>
-      On a phone, in Live and in the strip views of Params, the row folds into a small button
-      at the top right of the channels, showing how many are shown (e.g. 12/12), so that they
-      start at the top of the screen: tap it to open the buttons, tap beside them to close.
-    </li>
-    <li>
-      In that panel, <strong>Width</strong> sets the width of the channels (Live and the strip
-      views of Params, as a percentage of their usual width), to see more of them at once;
+      In Live and in the strip views of Params, <strong>Width</strong> sets the width of the channels (as a
+      percentage of their usual width), to see more of them at once;
       <strong>Fit screen</strong> shares the screen's width between the channels shown (and
       follows a rotation or another pick), ↺ goes back to the default. Remembered on this
       device.
@@ -284,8 +286,8 @@
     </dd>
     <dt>Display · Merge linked channels</dt>
     <dd>
-      Shows each group of linked channels as one channel in every view (except Matrix
-      and Link). A change applies to the whole group; names and routing stay per channel.
+      Shows each group of linked channels as one channel in every view (except Link
+      and Routing). A change applies to the whole group; names and routing stay per channel.
       This device only.
     </dd>
     <dt>Display · Signal indicator (SIG)</dt>
@@ -338,7 +340,10 @@
     <dd>
       Holds the signal back, set in milliseconds or in metres (the distance sound travels in
       that time). Used to align speakers placed at different distances from the listeners, so
-      that their sound arrives together.
+      that their sound arrives together. The − / + next to
+      <em>Auto</em> zoom the slider: they set where it ends, from 2 ms (fine adjustment) to the
+      DSP's maximum; <em>Auto</em> follows the delays set. A delay beyond the slider's end (») is
+      changed with its own − / + or by typing it.
     </dd>
     <dt>Filters (high-pass / low-pass)</dt>
     <dd>
@@ -365,7 +370,9 @@
       On the outputs. Above its <strong>threshold</strong>, it turns the level down by its
       <strong>ratio</strong> (e.g. 1:4: 4 dB more in gives 1 dB more out; <em>Limit</em> is the
       strongest). <strong>Attack</strong> is how fast it reacts, <strong>release</strong> how
-      fast it lets go, <strong>knee</strong> how gently it starts. CMP lights while it acts.
+      fast it lets go, <strong>knee</strong> how gently it starts. CMP lights while it acts. The
+      graph shows the level that comes out for each level that goes in (theoretical curve; the
+      DSP's knee may differ slightly), with the limiter dashed.
     </dd>
     <dt>Limiter</dt>
     <dd>
@@ -377,12 +384,15 @@
     <dd>
       On the inputs: closes (silences) the channel while its level is below the threshold,
       e.g. to cut a microphone's background noise between phrases. Attack, hold and release
-      set how fast it opens, how long it stays open, and how fast it closes.
+      set how fast it opens, how long it stays open, and how fast it closes. The graph shows
+      the level that comes out for each level that goes in: nothing below the threshold, no
+      change above (theoretical curve).
     </dd>
-    <dt>Matrix (routing)</dt>
+    <dt>Routing</dt>
     <dd>
-      Which inputs feed each output. Tap a square to connect or disconnect an input from an
-      output.
+      Which inputs feed each output. Drag an input (left) onto an output (right), or the other way
+      round, to connect them; tapping one, then the other does the same. To disconnect, tap the
+      cable, then ✕; with a mouse, a right or middle click on the cable is enough.
     </dd>
     <dt>Link</dt>
     <dd>
@@ -400,7 +410,7 @@
   <ul>
     <li>Store your setup in a preset once it sounds right; keep a spare preset to experiment on.</li>
     <li>Turn the volume down before big changes to filters, EQ or routing.</li>
-    <li>Watch the Too loud tab or the LIM lights: a limiter that stays lit means turn it down.</li>
+    <li>Watch the DJ light tab or the LIM lights: a limiter that stays lit means turn it down.</li>
     <li>Lock the screen of a device you leave unattended, or take control while you tune.</li>
   </ul>
 </section>

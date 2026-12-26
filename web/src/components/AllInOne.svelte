@@ -1,7 +1,7 @@
 <script lang="ts">
   import { t, type TextKey } from "../lib/i18n/index.svelte";
-  // "All-in-one" tab: one column per channel with the settings picked in the chip row, for the
-  // channels picked in the row below (as in the Live tab). Both are remembered in this browser.
+  // "All-in-one" tab: one column per channel with the settings and for the channels
+  // picked in the panel of the mini button (ChannelPicker). Both are remembered in this browser.
   // The blocks follow the order a system is set up in (name, link, routing, crossover, dynamics,
   // gain, EQ, delay, then the input-only gate and GEQ). MUTE sits under the meter of each column.
   import { app } from "../lib/app.svelte";
@@ -11,6 +11,7 @@
   import ChannelPicker from "./ChannelPicker.svelte";
   import ChipBar from "./ChipBar.svelte";
   import LevelBar from "./LevelBar.svelte";
+  import MiniResponse from "./MiniResponse.svelte";
   import NameEditor from "./NameEditor.svelte";
   import ParamBlock from "./ParamBlock.svelte";
   import Section from "./Section.svelte";
@@ -87,13 +88,16 @@
   }
 </script>
 
-<ChipBar
-  items={ITEMS.map(([key, label]) => ({ key, label: t(label) }))}
-  selected={shown}
-  onselect={toggle}
-  label={t("aio.shown")}
-/>
-<ChannelPicker {selection} />
+<div class="view">
+<ChannelPicker {selection}>
+  <h3>{t("aio.shown")}</h3>
+  <ChipBar
+    items={ITEMS.map(([key, label]) => ({ key, label: t(label) }))}
+    selected={shown}
+    onselect={toggle}
+    label={t("aio.shown")}
+  />
+</ChannelPicker>
 
 <div class="strips">
   {#each channels as { path, channel }, i (path)}
@@ -105,6 +109,7 @@
         <span class="slot">{links.slot(path)}{links.mark(path)}</span>
         <strong>{links.name(path)}</strong>
       </button>
+      <MiniResponse {channel} />
       <LevelBar {path} compact indicators />
       <button
         class="switch danger mute"
@@ -130,7 +135,7 @@
             {/each}
           </Section>
         {:else if item === "link"}
-          <!-- Links are edited for a whole side at once, in the Link tab. -->
+          <!-- Links are edited for a whole side at once, in Params › Link. -->
           <Section id={`link@${path}`} title={t("param.link")} kind="link">
             <div class="link">
               <span class:muted={!channel.linked.length}>
@@ -138,13 +143,13 @@
                   ? t("aio.linked_with", { names: linkedWith(path) })
                   : t("aio.not_linked")}
               </span>
-              <button onclick={() => nav.select("link")}>{t("aio.edit_links")}</button>
+              <button onclick={() => nav.selectParam("link")}>{t("aio.edit_links")}</button>
             </div>
           </Section>
         {:else if item === "matrix" && members.length > 1}
           <!-- So does the routing: one block per member. -->
           {#each members as member (member)}
-            <ParamBlock param="matrix" path={member} title={t("aio.matrix_slot", { slot: slotLabel(member) })} />
+            <ParamBlock param="matrix" path={member} title={t("routing.title_slot", { slot: slotLabel(member) })} />
           {/each}
         {:else}
           <ParamBlock param={item} {path} mute={false} />
@@ -158,8 +163,13 @@
     <p class="muted">{t("aio.pick")}</p>
   {/if}
 </div>
+</div>
 
 <style>
+  .view {
+    position: relative; /* the picker's button floats over the columns */
+    min-height: 100%;
+  }
   .strips {
     display: flex;
     align-items: flex-start;
@@ -170,7 +180,8 @@
     padding-bottom: 8px;
   }
   .strip {
-    flex: 0 0 min(300px, calc(100vw - 110px));
+    --mini-height: 48px;
+    flex: 0 0 min(300px, calc(100vw / var(--zoom) - 110px));
     scroll-snap-align: start;
     display: grid;
     gap: 8px;

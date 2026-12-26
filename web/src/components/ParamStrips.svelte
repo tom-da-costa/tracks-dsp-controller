@@ -1,18 +1,16 @@
 <script lang="ts">
   import { t } from "../lib/i18n/index.svelte";
-  // A setting of the Params tab (delay, filters, dynamics) as one strip per channel, like the
+  // A setting of the Params tab (filters, dynamics) as one strip per channel, like the
   // mixer: the fields stand up as vertical sliders (lib/layout.ts). With a strip width set in
-  // the folded picker's panel on a phone (shared with Live), a strip gets that width and its
+  // the picker's panel (shared with Live), a strip gets that width and its
   // fields share it (`.sized`); unset, a strip follows its content.
   import { MediaQuery } from "svelte/reactivity";
   import { app } from "../lib/app.svelte";
   import { links } from "../lib/links.svelte";
   import { setStripLayout } from "../lib/layout";
   import { nav, type Param } from "../lib/nav.svelte";
-  import type { ChannelSelection } from "../lib/selection.svelte";
   import { stripSpace } from "../lib/stripfit";
   import { stripPx, stripWidth, type FixedStrips } from "../lib/stripwidth.svelte";
-  import ChannelPicker from "./ChannelPicker.svelte";
   import ParamBlock from "./ParamBlock.svelte";
   import SideDivider from "./SideDivider.svelte";
 
@@ -20,13 +18,9 @@
     param: Param;
     /** Channels to show, in order. */
     paths: string[];
-    /** The Params tab's channel choice, picked in the row above the strips. */
-    selection: ChannelSelection;
-    /** The setting exists on that side only. */
-    side?: "inputs" | "outputs";
   }
 
-  let { param, paths, selection, side }: Props = $props();
+  let { param, paths }: Props = $props();
 
   setStripLayout();
 
@@ -34,7 +28,6 @@
   // and the narrowest its fields allow (about 40 px a column). On a short screen the four
   // fields of the compressor and the gate stand on one row (app.css).
   const WIDTHS: Partial<Record<Param, FixedStrips>> = {
-    delay: { base: 170, min: 100 },
     filters: { base: 260, min: 140 },
     comp: { base: 170, min: 100 },
     limit: { base: 252, min: 150 },
@@ -60,8 +53,6 @@
 </script>
 
 <div class="view">
-<ChannelPicker {selection} {side} fold width={stripWidth} />
-
 <div
   class="strips"
   class:sized={px !== undefined}
@@ -93,10 +84,10 @@
 </div>
 
 <style>
-  /* The page minus the setting row above: the strips take all the height, like the mixer's. */
+  /* The strips take all the height, like the mixer's. */
   .view {
-    height: calc(100% - 46px);
-    min-height: 460px;
+    height: 100%;
+    min-height: 414px;
     display: flex;
     flex-direction: column;
   }
@@ -152,19 +143,11 @@
     font-size: 0.85rem;
     text-align: center;
   }
-  /* A width set on a phone (--strip-w): exactly that, the fields share it. */
+  /* A width set (--strip-w): exactly that, the fields share it. */
   .sized .strip {
     flex: 0 0 var(--strip-w);
     min-width: 0;
     overflow-x: clip; /* a select's or a value's own width must not widen it */
-  }
-  /* Phone: the picker folds into a mini button over the strips (ChannelPicker), which then
-     start at the top and gain its height. */
-  @media (max-width: 699px), (max-height: 499px) {
-    .view {
-      position: relative;
-      min-height: 414px;
-    }
   }
   /* Short screen (a phone in landscape): tighter, so that the fields stay on screen. */
   @media (max-height: 499px) {

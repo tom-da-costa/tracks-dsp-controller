@@ -1,5 +1,6 @@
 <script lang="ts">
   import { app } from "../lib/app.svelte";
+  import { layoutScale } from "../lib/zoom";
 
   // A horizontally scrolling row of chips: sub-tabs (one selected) or toggles (several on).
   interface Item {
@@ -16,9 +17,10 @@
     selected: string | string[];
     onselect: (key: string) => void;
     label: string; // accessible name of the group
+    centered?: boolean; // in the middle when the row is wider than its chips
   }
 
-  let { items, selected, onselect, label }: Props = $props();
+  let { items, selected, onselect, label, centered = false }: Props = $props();
 
   const toggles = $derived(Array.isArray(selected));
   let bar = $state<HTMLDivElement>();
@@ -27,18 +29,28 @@
     return Array.isArray(selected) ? selected.includes(key) : selected === key;
   }
 
-  // Keep the selected tab visible (on a phone the row is wider than the screen).
+  // Keep the selected tab visible (on a phone the row is wider than the screen). Only the row
+  // scrolls: scrollIntoView would also scroll the page to a row further down.
   $effect(() => {
     if (toggles || !bar) return;
     const key = selected as string;
-    bar.querySelector<HTMLElement>(`[data-key="${CSS.escape(key)}"]`)?.scrollIntoView({
-      block: "nearest",
-      inline: "nearest",
-    });
+    const chip = bar.querySelector<HTMLElement>(`[data-key="${CSS.escape(key)}"]`);
+    if (!chip) return;
+    const row = bar.getBoundingClientRect();
+    const { left, right } = chip.getBoundingClientRect();
+    const scale = layoutScale(row, bar.offsetWidth);
+    if (left < row.left) bar.scrollLeft -= (row.left - left) * scale;
+    else if (right > row.right) bar.scrollLeft += (right - row.right) * scale;
   });
 </script>
 
-<div class="chips" bind:this={bar} role={toggles ? "group" : "tablist"} aria-label={label}>
+<div
+  class="chips"
+  class:centered
+  bind:this={bar}
+  role={toggles ? "group" : "tablist"}
+  aria-label={label}
+>
   {#each items as item (item.key)}
     <button
       data-key={item.key}
@@ -67,6 +79,13 @@
     overscroll-behavior-x: contain;
     scrollbar-width: none;
     padding: 0 0 10px;
+  }
+  /* Auto margins, not justify-content: when the row scrolls, its first chips stay reachable. */
+  .centered > :first-child {
+    margin-left: auto;
+  }
+  .centered > :last-child {
+    margin-right: auto;
   }
   .chips::-webkit-scrollbar {
     display: none;

@@ -1,22 +1,27 @@
 <script lang="ts">
   import { t } from "../lib/i18n/index.svelte";
-  // "Params" tab: one sub-tab per setting, each showing that setting on the channels picked in
-  // the row below (one choice for every setting, the same as Live's, remembered in this
-  // browser). Link and Matrix have tabs of their own.
+  // "Params" tab: one setting, picked in the sub-tabs of the rail (App.svelte), on the channels
+  // picked with the button at the top right (one choice for every setting, the same as Live's,
+  // remembered in this browser). Link and Routing are edited for a whole side or the whole
+  // system: every channel is shown.
   import { app } from "../lib/app.svelte";
   import { links } from "../lib/links.svelte";
-  import { nav, PARAM_SCOPE, PARAM_TABS } from "../lib/nav.svelte";
+  import { nav, PARAM_SCOPE } from "../lib/nav.svelte";
   import { ChannelSelection } from "../lib/selection.svelte";
+  import { stripWidth } from "../lib/stripwidth.svelte";
   import ChannelPicker from "./ChannelPicker.svelte";
-  import ChipBar from "./ChipBar.svelte";
+  import DelayTimeline from "./DelayTimeline.svelte";
+  import LinkEditor from "./LinkEditor.svelte";
+  import Matrix from "./Matrix.svelte";
   import Mixer from "./Mixer.svelte";
   import ParamBlock from "./ParamBlock.svelte";
   import ParamStrips from "./ParamStrips.svelte";
   import ResponseGraph from "./ResponseGraph.svelte";
 
-  // Settings shown as one strip per channel, like the mixer; EQ as one response graph per
-  // channel (bands dragged on it) with its band list (type, on / off, values); GEQ as cards.
-  const STRIPS = new Set(["delay", "filters", "comp", "limit", "gate"]);
+  // Settings shown as one strip per channel, like the mixer (as Gain is, Mixer); the delays on a
+  // common time axis; EQ as one response graph per channel (bands dragged on it) with its band list (type, on / off, values); GEQ as cards.
+  const STRIPS = new Set(["filters", "comp", "limit", "gate"]);
+  const strips = $derived(nav.param === "gain" || STRIPS.has(nav.param));
 
   // The same choice as Live's.
   const selection = new ChannelSelection("dsp408.live.hidden");
@@ -30,17 +35,27 @@
   }
 </script>
 
-<ChipBar
-  items={PARAM_TABS.map(([key, label]) => ({ key, label: t(label) }))}
-  selected={nav.param}
-  onselect={(k) => nav.selectParam(k as typeof nav.param)}
-  label={t("params.setting")}
-/>
+{#if nav.param === "link"}
+  <LinkEditor />
+{:else if nav.param === "matrix"}
+  <Matrix />
+{:else if strips}
+  <div class="strips">
+    <ChannelPicker {selection} {side} width={stripWidth} />
+    {#if nav.param === "gain"}
+      <Mixer {paths} />
+    {:else}
+      <ParamStrips param={nav.param} {paths} />
+    {/if}
+  </div>
+{:else}
+  <!-- Controls up to the top right corner: the button has a row of its own. -->
+  <div class="bar"><ChannelPicker {selection} {side} inline /></div>
+{/if}
 
-{#if nav.param === "gain"}
-  <Mixer {selection} {paths} />
+{#if nav.param === "delay"}
+  <DelayTimeline {paths} />
 {:else if nav.param === "eq"}
-  <ChannelPicker {selection} />
   <div class="graphs">
     {#each paths as path (path)}
       <div class="graph-block" style:--ch={app.color(path)}>
@@ -51,31 +66,39 @@
       <p class="muted">{t("common.no_channel")}</p>
     {/each}
   </div>
-{:else}
-  {#if STRIPS.has(nav.param)}
-    <ParamStrips param={nav.param} {paths} {selection} {side} />
-  {:else}
-    <ChannelPicker {selection} {side} />
-    <div class="cards">
-      {#each paths as path (path)}
-        <div class="block" style:--ch={app.color(path)}>
-          <ParamBlock param={nav.param} {path} title={title(path)} />
-        </div>
-      {:else}
-        <p class="muted">{t("common.no_channel")}</p>
-      {/each}
-    </div>
-  {/if}
+{:else if nav.param === "geq"}
+  <div class="cards">
+    {#each paths as path (path)}
+      <div class="block" style:--ch={app.color(path)}>
+        <ParamBlock param="geq" {path} title={title(path)} />
+      </div>
+    {:else}
+      <p class="muted">{t("common.no_channel")}</p>
+    {/each}
+  </div>
 {/if}
 
 <style>
+  /* The strips take the whole page; the picker's button floats over them, as in Live. */
+  .strips {
+    position: relative;
+    height: 100%;
+  }
+  .bar {
+    position: relative; /* the picker's panel opens under it */
+    display: flex;
+    justify-content: flex-end;
+    margin-bottom: 8px;
+  }
   .graphs {
-    /* one graph per row, the whole width */
+    /* one graph per row, the whole width (never wider than the page) */
     display: grid;
+    grid-template-columns: minmax(0, 1fr);
     gap: 10px;
   }
   .graph-block {
     display: grid;
+    grid-template-columns: minmax(0, 1fr);
     gap: 6px;
   }
   .graph-block > :global(.card) {

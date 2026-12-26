@@ -3,6 +3,7 @@
 import * as api from "./api";
 import { isRemote, sameMinor, wsProtocols, wsUrl } from "./backend";
 import { channelColor } from "./colors";
+import { levelHistory } from "./history";
 import { t } from "./i18n/index.svelte";
 import { setPath } from "./paths";
 import type {
@@ -217,6 +218,7 @@ class App {
     this.lock = null;
     this.lockDeadline = null;
     this.meters = null;
+    levelHistory.clear();
     this.rev = 0;
   }
 
@@ -404,6 +406,7 @@ class App {
       }
       case "meters":
         this.meters = msg as unknown as Meters;
+        levelHistory.push(this.meters, performance.now());
         break;
       case "device":
         this.status = msg as unknown as DeviceMessage;

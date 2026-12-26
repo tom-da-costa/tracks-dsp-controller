@@ -1,25 +1,21 @@
 <script lang="ts">
   import { t } from "../lib/i18n/index.svelte";
-  // Params › Gain: one strip per channel picked in the row above (meter, fader, mute, phase).
+  // Params › Gain: one strip per channel picked (ParamView) (meter, fader, mute, phase).
   import { app } from "../lib/app.svelte";
-  import type { ChannelSelection } from "../lib/selection.svelte";
   import { stripSpace } from "../lib/stripfit";
   import { stripPx, stripWidth } from "../lib/stripwidth.svelte";
-  import ChannelPicker from "./ChannelPicker.svelte";
   import Strip from "./Strip.svelte";
   import SideDivider from "./SideDivider.svelte";
 
   interface Props {
-    /** The Params tab's channel choice. */
-    selection: ChannelSelection;
     /** Channels to show, in order. */
     paths: string[];
   }
 
-  let { selection, paths }: Props = $props();
+  let { paths }: Props = $props();
 
   const device = $derived(app.device);
-  // Strip width, set in the folded picker's panel on a phone (shared with Live): unset, a
+  // Strip width, set in the picker's panel (shared with Live): unset, a
   // strip takes 80 to 120 px (Strip, 100 % = 100 px); its content narrows down to 60 px.
   const GAIN = { base: 100, min: 60 };
   let rowWidth = $state(0);
@@ -31,7 +27,6 @@
 
 {#if device}
 <div class="view">
-  <ChannelPicker {selection} fold width={stripWidth} />
   <div class="strips" style:--strip-w={px === undefined ? undefined : `${px}px`} bind:clientWidth={rowWidth}>
     {#each paths as path, i (path)}
       {@const [side, n] = path.split(".")}
@@ -51,11 +46,10 @@
 {/if}
 
 <style>
-  /* The page minus the setting row above (as in ParamStrips). Below the minimum height (the
-     picker and a strip with its fader at its minimum height), the page scrolls. */
+  /* Below the minimum height (a strip with its fader at its minimum height), the page scrolls. */
   .view {
-    height: calc(100% - 46px);
-    min-height: 484px;
+    height: 100%;
+    min-height: 438px;
     display: flex;
     flex-direction: column;
   }
@@ -67,14 +61,6 @@
     overflow-x: auto;
     overscroll-behavior-x: contain;
     padding-bottom: 6px;
-  }
-  /* Phone: the picker folds into a mini button over the strips (ChannelPicker), which then
-     start at the top and gain its height. */
-  @media (max-width: 699px), (max-height: 499px) {
-    .view {
-      position: relative;
-      min-height: 438px;
-    }
   }
   /* Short screen (a phone in landscape): the strips are tighter (LiveStrip, Strip, Fader). */
   @media (max-height: 499px) {

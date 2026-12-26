@@ -11,6 +11,7 @@
   import DynamicsSection from "./DynamicsSection.svelte";
   import GeqSection from "./GeqSection.svelte";
   import LevelBar from "./LevelBar.svelte";
+  import LevelHistory from "./LevelHistory.svelte";
   import NameEditor from "./NameEditor.svelte";
   import PeqSection from "./PeqSection.svelte";
   import ResponseGraph from "./ResponseGraph.svelte";
@@ -65,6 +66,7 @@
       <p class="linked">{tn("channel.linked", channel.linked.length, { names: linkedNames })}</p>
     {/if}
 
+    <LevelHistory {path} />
     <ResponseGraph {path} />
 
     <div class="sections">
@@ -96,8 +98,8 @@
       <CrossoverSection {channel} {path} />
       <PeqSection {channel} {path} />
       {#if output}
-        <DynamicsSection kind="compressor" {path} values={{ ...output.compressor }} reduction={comp} />
-        <DynamicsSection kind="limiter" {path} values={{ ...output.limiter }} reduction={limit} />
+        <DynamicsSection kind="compressor" {path} values={{ ...output.compressor }} {output} reduction={comp} />
+        <DynamicsSection kind="limiter" {path} values={{ ...output.limiter }} {output} reduction={limit} />
       {/if}
       {#if input}
         <DynamicsSection kind="gate" {path} values={{ ...input.gate }} />

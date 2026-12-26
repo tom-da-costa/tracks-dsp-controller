@@ -18,16 +18,15 @@ export const de: Messages = {
 
   // --- tabs and settings (nav) ----------------------------------------------------------------
   "tab.live": "Live",
-  "tab.link": "Link",
-  "tab.matrix": "Matrix",
   "tab.params": "Parameter",
   "tab.channels": "Kanäle",
   "tab.aio": "Gesamtansicht",
-  "tab.loud": "Zu laut",
+  "tab.loud": "DJ-Licht",
   "tab.limiter": "Limiter-Rechner",
   "tab.presets": "Presets",
   "tab.settings": "Einstellungen",
   "tab.help": "Hilfe",
+  "tab.more": "Mehr",
   "param.name": "Name",
   "param.gain": "Gain",
   "param.delay": "Delay",
@@ -37,7 +36,7 @@ export const de: Messages = {
   "param.limit": "Limiter",
   "param.gate": "Gate",
   "param.geq": "GEQ",
-  "param.matrix": "Matrix",
+  "param.matrix": "Routing",
   "param.link": "Link",
 
   // --- app frame --------------------------------------------------------------------------------
@@ -134,7 +133,7 @@ export const de: Messages = {
   "rail.unsaved_changes": "ungespeicherte Änderungen",
   "rail.demo": "Demo (simulierter DSP)",
   "rail.unsaved": "● ungespeichert",
-  "rail.preset_slot": "Preset {slot}",
+  "rail.preset_label": "Preset",
   "rail.you_are": "Sie sind „{name}“",
   "rail.read_only": "Nur-Lese-Zugang",
   "rail.read_only_title": "Nur-Lese-Zugang: mit dem Ansichtscode angemeldet",
@@ -165,7 +164,7 @@ export const de: Messages = {
   "settings.display": "Anzeige",
   "settings.merge": "Verlinkte Kanäle zusammenfassen",
   "settings.merge_help":
-    "Verlinkte Kanäle erscheinen als einer (z. B. „Out 1+5“) in allen Ansichten außer den Tabs Matrix und Link: eine Änderung gilt für alle, wie beim DSP. Namen und Routing bleiben pro Kanal; die Anzeigen zeigen den lautesten. Nur dieser Browser.",
+    "Verlinkte Kanäle erscheinen als einer (z. B. „Out 1+5“) in allen Ansichten außer Link und Routing: eine Änderung gilt für alle, wie beim DSP. Namen und Routing bleiben pro Kanal; die Anzeigen zeigen den lautesten. Nur dieser Browser.",
   "settings.signal": "Signalanzeige (SIG) über",
   "settings.signal_help":
     "SIG leuchtet, solange der Pegel eines Kanals darüber liegt (standardmäßig {db} dBu; ein unbelegter Eingang zeigt etwa −86 dBu). Nur dieser Browser.",
@@ -278,7 +277,7 @@ export const de: Messages = {
   "change.field.delay_ms": "Delay",
   "change.field.name": "Name",
   "change.field.peq_bypass": "PEQ-Bypass",
-  "change.field.matrix": "Matrix",
+  "change.field.matrix": "Routing",
   "change.field.linked": "Link",
   "change.field.crosspoints_db": "Matrix-Pegel",
   "change.part.gate": "Gate",
@@ -314,6 +313,7 @@ export const de: Messages = {
   "strip.linked_title": "Verlinkt: Änderungen gelten auch für die anderen Kanäle der Gruppe",
   "strip.phase_title": "Phasenumkehr",
   "strip.sides": "Eingänge | Ausgänge",
+  "strip.thresholds": "Schwellen von Kompressor / Limiter (dBu)",
   "meter.clip": "Übersteuerung",
   "meter.signal": "Signal",
   "meter.compressor": "Kompressor",
@@ -322,7 +322,6 @@ export const de: Messages = {
   "meter.level_dbu": "Pegel in dBu",
   "meter.comp_threshold": "Kompressor-Schwelle {db} dBu",
   "meter.limit_threshold": "Limiter-Schwelle {db} dBu",
-  "params.setting": "Einstellung",
 
   // --- controls ---------------------------------------------------------------------------------------
   "field.down": "{label} verringern (halten zum Wiederholen)",
@@ -347,6 +346,17 @@ export const de: Messages = {
   "section.blocked_title":
     "Noch nicht an einem echten DSP 408 geprüft: den Server mit --experimental starten, um es zu ändern",
   "delay.distance": "Entfernung",
+  "delay.range": "Reglerende",
+  "delay.shorter": "Kürzerer Bereich (feinerer Regler)",
+  "delay.longer": "Längerer Bereich",
+  "delay.auto": "Auto",
+  "delay.auto_title": "Den eingestellten Delays folgen",
+  "delay.unit": "Einheit",
+  "delay.beyond":
+    "Das Delay liegt außerhalb des Reglerbereichs: einen längeren wählen oder − / + und den Wert benutzen.",
+  "history.title": "Pegelverlauf",
+  "history.window": "Angezeigte Dauer",
+  "history.max": "max. {db} dBu",
   "routing.title": "Routing",
   "routing.title_slot": "Routing · {slot}",
   "routing.group": "Auf diesen Ausgang geroutete Eingänge",
@@ -374,6 +384,7 @@ export const de: Messages = {
   "dyn.hold": "Hold",
   "dyn.release": "Release",
   "dyn.active": "Aktiv (laut Pegelanzeige)",
+  "dyn.curve": "Eingangspegel → Ausgangspegel (dBu)",
   "geq.title": "Grafischer EQ · 31 Bänder",
   "geq.flat": "Linear",
   "geq.reset": "Alle zurücksetzen?",
@@ -410,14 +421,16 @@ export const de: Messages = {
     "Kanäle antippen, um sie auszuwählen. Der zuerst ausgewählte Kanal (kleinste Nummer) ist der Master. Verlinkte Kanäle behalten ihren eigenen Namen und ihr Routing.",
   "matrix.title": "Routing-Matrix",
   "matrix.cell": "{input} auf {output}",
+  "matrix.hint":
+    "Einen Eingang auf einen Ausgang ziehen, um sie zu verbinden (oder erst den einen, dann den anderen antippen). Zum Trennen das Kabel antippen, dann ✕, oder rechtsklicken.",
+  "matrix.disconnect": "{cell} trennen",
   "aio.shown": "Angezeigte Einstellungen",
   "aio.linked_with": "🔗 Verlinkt mit {names}",
   "aio.not_linked": "Nicht verlinkt",
   "aio.edit_links": "Verlinkungen bearbeiten",
-  "aio.matrix_slot": "Matrix · {slot}",
-  "aio.pick": "Oben die anzuzeigenden Einstellungen wählen.",
+  "aio.pick": "Die anzuzeigenden Einstellungen mit der Taste oben rechts wählen.",
 
-  // --- Too loud --------------------------------------------------------------------------------------
+  // --- DJ light --------------------------------------------------------------------------------------
   "loud.title": "ZU LAUT",
   "loud.compressor": "Kompressor: {names}",
   "loud.no_compressor": "Kein Kompressor greift",

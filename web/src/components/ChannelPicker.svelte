@@ -1,12 +1,13 @@
 <script lang="ts">
-  // The row that picks the channels a multi-channel view shows (Live, All-in-one, Params):
-  // shortcuts all / inputs / outputs, then one toggle per channel. With `side`, only that side's
-  // channels are listed (a setting that exists on inputs or outputs only).
-  // With `fold` (Live, Params strips), on a phone (narrow, or short in landscape) the row folds
-  // into a mini button floating over the top right corner of the strips, so that they start at
-  // the top of the page and keep the whole width; a tap on it opens the row as a panel under
-  // it. The parent is the positioning box (position: relative). With `width`, the panel also
-  // sets the width of the strips (Live and the Params strips share it).
+  // Picks the channels a multi-channel view shows (Live, Params, All-in-one): a mini button with
+  // the count of those shown, which opens a panel with shortcuts all / inputs / outputs, then one
+  // toggle per channel. With `side`, only that side's channels are listed (a setting that exists
+  // on inputs or outputs only). With `width`, the panel also sets the width of the strips (Live
+  // and the Params strips share it); `children` go on top of it (All-in-one's settings).
+  // The button floats over the top right corner of the view, so that the channels keep the whole
+  // page; with `inline` it takes its place in a row instead (Params › Delay, EQ, GEQ).
+  // Either way the parent is the positioning box (position: relative) and sets the panel's width.
+  import type { Snippet } from "svelte";
   import { app } from "../lib/app.svelte";
   import { t } from "../lib/i18n/index.svelte";
   import { links } from "../lib/links.svelte";
@@ -16,13 +17,15 @@
   interface Props {
     selection: ChannelSelection;
     side?: "inputs" | "outputs";
-    /** Fold into a vertical tab on a phone. */
-    fold?: boolean;
-    /** Strip width set in the folded panel. */
+    /** The button takes its place in the parent's row instead of floating over the view. */
+    inline?: boolean;
+    /** Strip width set in the panel. */
     width?: StripWidth;
+    /** Another choice, above the channels. */
+    children?: Snippet;
   }
 
-  let { selection, side, fold = false, width }: Props = $props();
+  let { selection, side, inline = false, width, children }: Props = $props();
   let open = $state(false);
 
   const prefix = $derived(side ? (`${side}.` as const) : "");
@@ -37,21 +40,23 @@
 
 <svelte:window onkeydown={(e) => open && e.key === "Escape" && (open = false)} />
 
-<div class="wrap" class:fold class:open>
-  {#if fold}
-    <button
-      class="tab"
-      class:filtered={!allShown}
-      aria-expanded={open}
-      disabled={locked}
-      title={t("picker.shown")}
-      onclick={() => (open = !open)}
-    >
-      {count}/{all.length} {open ? "▴" : "▾"}
-    </button>
-    {#if open}
-      <button class="scrim" aria-label={t("common.close")} tabindex="-1" onclick={() => (open = false)}></button>
-    {/if}
+<div class="wrap" class:inline class:open>
+  <button
+    class="tab"
+    class:filtered={!allShown}
+    aria-expanded={open}
+    disabled={locked}
+    title={t("picker.shown")}
+    onclick={() => (open = !open)}
+  >
+    {count}/{all.length} {open ? "▴" : "▾"}
+  </button>
+  {#if open}
+    <button class="scrim" aria-label={t("common.close")} tabindex="-1" onclick={() => (open = false)}></button>
+<div class="panel">
+  {#if children}
+    {@render children()}
+    <h3>{t("picker.shown")}</h3>
   {/if}
 <div class="picker" role="group" aria-label={t("picker.shown")}>
   <button class="quick" class:on={allShown} disabled={locked} onclick={() => selection.showAll(prefix)}
@@ -71,7 +76,6 @@
       onclick={() => selection.only("outputs.")}>Out</button
     >
   {/if}
-  <span class="sep"></span>
   {#each all as c (c.path)}
     <button
       class="chan ch-bar"
@@ -86,7 +90,8 @@
       <small>{links.name(c.path)}</small>
     </button>
   {/each}
-  {#if fold && width}
+</div>
+  {#if width}
     <div class="width" role="group" aria-label={t("picker.width_group")}>
       <span class="label">{t("picker.width")} <span class="pct">{width.shown} %</span></span>
       <button
@@ -118,29 +123,98 @@
     </div>
   {/if}
 </div>
+  {/if}
 </div>
 
 <style>
+  /* The whole width of the view, so that the panel never goes past its left edge (under the
+     rail); the band itself lets clicks through to the strips. */
   .wrap {
+    display: flex;
+    justify-content: flex-end;
+    position: absolute;
+    z-index: 3;
+    top: 4px;
+    left: 4px;
+    right: 4px;
+    pointer-events: none;
+  }
+  .wrap.inline {
     display: contents;
   }
   .tab,
-  .scrim,
-  .width {
-    display: none;
+  .panel,
+  .scrim {
+    pointer-events: auto;
+  }
+  .tab {
+    flex: none;
+    position: relative;
+    z-index: 3;
+    min-height: 30px;
+    padding: 0 8px;
+    border-radius: 15px;
+    font-size: 0.75rem;
+    font-weight: 700;
+    color: var(--text);
+    background: color-mix(in srgb, var(--panel-2) 85%, transparent);
+    box-shadow: 0 2px 8px #0008;
+  }
+  .inline .tab {
+    min-height: 36px;
+    border-radius: 18px;
+    box-shadow: none;
+  }
+  .tab.filtered,
+  .open .tab {
+    border-color: var(--accent);
+    color: var(--accent);
+  }
+  .panel {
+    position: absolute;
+    z-index: 3;
+    top: calc(100% + 6px);
+    right: 0;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 8px;
+    width: max-content;
+    max-width: min(100%, 440px);
+    max-height: calc(100dvh / var(--zoom) - 70px);
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    padding: 8px;
+    background: var(--panel);
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+    box-shadow: 4px 4px 16px #0008;
+  }
+  .scrim {
+    position: fixed;
+    inset: 0;
+    z-index: 2;
+    min-height: 0;
+    padding: 0;
+    border: none;
+    border-radius: 0;
+    background: #0004;
+  }
+  .panel h3,
+  .panel :global(h3) {
+    margin: 0;
+    font-size: 0.8rem;
+    font-weight: 600;
+    color: var(--muted);
+  }
+  .panel :global(.chips) {
+    flex-wrap: wrap;
+    padding: 0;
   }
   .picker {
-    flex: none;
     display: flex;
+    flex-wrap: wrap;
     align-items: center;
     gap: 4px;
-    overflow-x: auto;
-    overscroll-behavior-x: contain;
-    scrollbar-width: none;
-    padding-bottom: 8px;
-  }
-  .picker::-webkit-scrollbar {
-    display: none;
   }
   .picker button {
     flex: 0 0 auto;
@@ -177,133 +251,52 @@
   .picker .chan:not(.on) small {
     color: var(--ch);
   }
-  .picker .on:disabled {
-    opacity: 1;
-  }
-  .picker .on {
+  .panel .on {
     background: var(--accent);
     border-color: var(--accent);
     color: var(--accent-text);
   }
-  .sep {
-    flex: 0 0 1px;
-    align-self: stretch;
-    margin: 4px 4px;
-    background: var(--line);
+  .width {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 6px;
+    padding-top: 8px;
+    border-top: 1px solid var(--line);
   }
-
-  /* Phone, folded: a mini button over the strips' top right corner; the row opens under it
-     as a panel. Keep the media query in step with the parents' (LiveView, Mixer, ParamStrips). */
-  @media (max-width: 699px), (max-height: 499px) {
-    /* The whole width of the strips (the parent), so that the panel never goes past their
-       left edge (under the rail); the band itself lets taps through to the strips. */
-    .fold {
-      display: flex;
-      justify-content: flex-end;
-      position: absolute;
-      z-index: 3;
-      top: 4px;
-      left: 4px;
-      right: 4px;
-      pointer-events: none;
-    }
-    .fold .tab,
-    .fold .picker,
-    .fold .scrim {
-      pointer-events: auto;
-    }
-    .fold .tab {
-      display: block;
-      position: relative;
-      z-index: 3;
-      min-height: 30px;
-      padding: 0 8px;
-      border-radius: 15px;
-      font-size: 0.75rem;
-      font-weight: 700;
-      color: var(--text);
-      background: color-mix(in srgb, var(--panel-2) 85%, transparent);
-      box-shadow: 0 2px 8px #0008;
-    }
-    .fold .tab.filtered,
-    .fold.open .tab {
-      border-color: var(--accent);
-      color: var(--accent);
-    }
-    .fold .picker {
-      display: none;
-    }
-    .fold.open .picker {
-      display: flex;
-      position: absolute;
-      z-index: 3;
-      top: calc(100% + 6px);
-      right: 0;
-      width: max-content;
-      max-width: 100%;
-      flex-wrap: wrap;
-      align-content: flex-start;
-      padding: 8px;
-      background: var(--panel);
-      border: 1px solid var(--line);
-      border-radius: var(--radius);
-      box-shadow: 4px 4px 16px #0008;
-    }
-    .fold.open .picker .sep {
-      display: none;
-    }
-    .fold.open .width {
-      flex: 1 0 100%;
-      display: flex;
-      align-items: center;
-      gap: 6px;
-      margin-top: 4px;
-      padding-top: 8px;
-      border-top: 1px solid var(--line);
-    }
-    .fold.open .width {
-      flex-wrap: wrap;
-    }
-    .width .label {
-      flex: 1;
-      font-size: 0.8rem;
-      font-weight: 600;
-      color: var(--muted);
-    }
-    .width .break {
-      flex: 0 0 100%; /* − slider + ↺ on their own line: the slider gets the width */
-    }
-    .picker .width .fit {
-      min-height: 32px;
-      font-size: 0.8rem;
-      font-weight: 600;
-    }
-    .width .pct {
-      margin-left: 4px;
-      color: var(--text);
-      font-variant-numeric: tabular-nums;
-    }
-    .width input {
-      flex: 1;
-      width: 0; /* no intrinsic width: the row fits the panel */
-      min-width: 60px;
-      accent-color: var(--accent);
-    }
-    .picker .width .step {
-      min-width: 38px;
-      padding: 0;
-      font-size: 1.05rem;
-    }
-    .fold.open .scrim {
-      display: block;
-      position: fixed;
-      inset: 0;
-      z-index: 2;
-      min-height: 0;
-      padding: 0;
-      border: none;
-      border-radius: 0;
-      background: #0004;
-    }
+  .width .label {
+    flex: 1;
+    font-size: 0.8rem;
+    font-weight: 600;
+    color: var(--muted);
+  }
+  .width .break {
+    flex: 0 0 100%; /* − slider + ↺ on their own line: the slider gets the width */
+  }
+  .width button {
+    padding: 0 8px;
+    border-radius: 8px;
+  }
+  .width .fit {
+    min-height: 32px;
+    font-size: 0.8rem;
+    font-weight: 600;
+  }
+  .width .pct {
+    margin-left: 4px;
+    color: var(--text);
+    font-variant-numeric: tabular-nums;
+  }
+  .width input {
+    flex: 1;
+    width: 0; /* no intrinsic width: the row fits the panel */
+    min-width: 60px;
+    accent-color: var(--accent);
+  }
+  .width .step {
+    min-width: 38px;
+    min-height: 38px;
+    padding: 0;
+    font-size: 1.05rem;
   }
 </style>

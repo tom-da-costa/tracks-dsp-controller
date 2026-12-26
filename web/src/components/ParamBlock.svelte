@@ -50,6 +50,7 @@
       kind="compressor"
       {path}
       values={{ ...output.compressor }}
+      {output}
       reduction={app.meters?.comp?.[index] ?? null}
       {id}
       {title}
@@ -59,6 +60,7 @@
       kind="limiter"
       {path}
       values={{ ...output.limiter }}
+      {output}
       reduction={app.meters?.limit?.[index] ?? null}
       {id}
       {title}
