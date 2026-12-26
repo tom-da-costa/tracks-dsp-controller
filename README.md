@@ -284,7 +284,7 @@ Other commands, for diagnostics (`tracks-dsp-controller <command> --help` for th
 
 - **Live** view (first tab): per channel, a summary of its settings (a tiny EQ + filter curve,
   the crossover as `80→200`, the delay, the compressor / limiter thresholds), CLIP / CMP / LIM indicators, a meter graduated every
-  10 dB with the compressor (C) and limiter (L) thresholds, SIG under it
+  10 dB with the compressor (C) and limiter (L) thresholds (unless off: ratio 1:1 or threshold at +20 dBu), SIG under it
   (signal above a threshold set in Settings, −60 dBu by default), the gain fader with − / + and MUTE. The meters' range
   (−40 to +20 dBu by default) and LED-style segments (continuous by default) are set in
   Settings.
@@ -297,7 +297,7 @@ Other commands, for diagnostics (`tracks-dsp-controller <command> --help` for th
   response graph per channel, on which the bands are edited. The compressor, the limiter and
   the gate show their curve (level in → level out, with the compressor's knee), here and in the next two views.
 - **Channels** view: every setting of one channel, with its frequency response and the history
-  of its level (last 10 s, 1 min or 5 min).
+  of its level (last 10 s, 1 min or 5 min) with lines at the compressor and limiter thresholds.
 - **All-in-one** view: one column per channel with the settings you pick, in the order a system
   is set up (name, link, routing, filters, compressor, limiter, gain, EQ, delay, then the
   inputs' gate and GEQ), with a tiny EQ + filter curve on top and MUTE under each meter.

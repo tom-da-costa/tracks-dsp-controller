@@ -76,7 +76,7 @@
       200 Hz), das Delay und die Schwellen von Kompressor / Limiter in dBu (<em>CMP/LIM</em>; „—“:
       Kompressor inaktiv). Auf einem quer gehaltenen Telefon erscheint nur die Kurve. Darunter
       große CLIP / CMP / LIM Anzeigen, eine Pegelanzeige (mit Markierungen an den Schwellen von Kompressor <em>C</em>
-      und Limiter <em>L</em> und einer weißen Spitzenwertlinie), der Gain-Fader und MUTE. Den
+      und Limiter <em>L</em> und einer weißen Spitzenwertlinie; keine Markierung bei einem Kompressor auf 1:1 oder einer Schwelle von +20 dBu, die als aus gelten), der Gain-Fader und MUTE. Den
       Kanalnamen antippen öffnet die Seite des Kanals.
     </dd>
     <dt>🎚 Parameter</dt>
@@ -93,7 +93,7 @@
     <dd>
       Alles zu einem Kanal auf einer Seite: Pegelanzeige mit CLIP / CMP / LIM, Pegelverlauf
       (10 s, 1 min oder 5 min, seit dem Öffnen dieser Seite; die farbigen Marken oben zeigen,
-      wann CLIP, LIM oder CMP geleuchtet haben, die gestrichelten Linien sind die Schwellen),
+      wann CLIP, LIM oder CMP geleuchtet haben, die Linien <em>C</em> und <em>L</em> sind die Schwellen von Kompressor und Limiter),
       Frequenzgang (mit
       den Kurven anderer Kanäle darüber, wenn Sie sie unter <em>Vergleichen mit</em> wählen) und
       alle Einstellungen. Den Kanal in der oberen Reihe wählen.

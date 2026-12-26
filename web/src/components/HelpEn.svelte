@@ -66,7 +66,7 @@
       compressor / limiter thresholds in dBu (<em>CMP/LIM</em>; "—": the compressor is off). On a
       phone held sideways, only the curve is shown. Below, big CLIP / CMP / LIM lights, a meter
       (with markers at the compressor <em>C</em> and limiter <em>L</em> thresholds and a white
-      peak line), the gain fader and MUTE. Tap a channel's name to open its page.
+      peak line; no marker for a compressor at 1:1 or a threshold at +20 dBu, which count as off), the gain fader and MUTE. Tap a channel's name to open its page.
     </dd>
     <dt>🎚 Params</dt>
     <dd>
@@ -81,7 +81,7 @@
     <dd>
       Everything about one channel on one page: its meter with CLIP / CMP / LIM, the history of
       its level (10 s, 1 min or 5 min, since this page was opened; the coloured marks on top
-      show when CLIP, LIM or CMP lit, the dashed lines are the thresholds), its frequency
+      show when CLIP, LIM or CMP lit, the lines <em>C</em> and <em>L</em> are the compressor and limiter thresholds), its frequency
       response graph (with other channels' curves on top if you pick them under
       <em>Compare with</em>), and all its settings. Pick the channel in the row at the top.
     </dd>

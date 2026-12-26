@@ -8,6 +8,7 @@
   import { COMP_COLOR, LIMIT_COLOR } from "../lib/scale";
   import { nav } from "../lib/nav.svelte";
   import { SIGNAL_COLOR, signalLit } from "../lib/signal.svelte";
+  import { activeThresholds } from "../lib/summary";
   import type { InputChannel, OutputChannel } from "../lib/types";
   import BigMeter from "./BigMeter.svelte";
   import Fader from "./Fader.svelte";
@@ -30,6 +31,7 @@
     isOutput ? (app.device?.outputs[index] as OutputChannel | undefined) : undefined,
   );
   const channel = $derived(input ?? output);
+  const thresholds = $derived(activeThresholds(output));
   // Merged over the link group when "Merge linked channels" is on.
   const meter = $derived(links.meter(path));
   const level = $derived(meter.level);
@@ -83,8 +85,8 @@
           {clip}
           {comp}
           {limit}
-          compThreshold={output && output.compressor.ratio > 0 ? output.compressor.threshold_db : null}
-          limitThreshold={output ? output.limiter.threshold_db : null}
+          compThreshold={thresholds.comp}
+          limitThreshold={thresholds.limit}
         />
         <!-- Is anything coming in / going out? Level with the fader's −. -->
         <span class="led sig" class:on={sig.lit} style:--c={SIGNAL_COLOR} title={t("meter.signal")}>SIG</span>

@@ -1,7 +1,8 @@
 <script lang="ts">
   import { t } from "../lib/i18n/index.svelte";
   // Level of one channel over the last seconds or minutes (channel page): the scale and colours
-  // of the meters, the compressor and limiter thresholds, and on top when CLIP, LIM or CMP lit.
+  // of the meters, a line at the compressor (C) and limiter (L) thresholds unless they are off,
+  // and on top when CLIP, LIM or CMP lit.
   import { app } from "../lib/app.svelte";
   import { HISTORY_WINDOWS_S, type HistoryPoint, levelHistory } from "../lib/history";
   import { links } from "../lib/links.svelte";
@@ -14,7 +15,7 @@
     METER_ZONES,
     meterPos,
   } from "../lib/scale";
-  import { compThreshold } from "../lib/summary";
+  import { activeThresholds } from "../lib/summary";
   import ChipBar from "./ChipBar.svelte";
   import Section from "./Section.svelte";
 
@@ -48,16 +49,31 @@
 
   const duration = (s: number) => (s < 60 ? `${s} s` : `${s / 60} min`);
 
+  const output = $derived(
+    path.startsWith("outputs.") ? app.device?.outputs[Number(path.split(".")[1])] : undefined,
+  );
+  const thresholds = $derived.by(() => {
+    const { comp, limit } = activeThresholds(output);
+    return [
+      { db: comp, color: COMP_COLOR, letter: "C", title: "meter.comp_threshold" as const },
+      { db: limit, color: LIMIT_COLOR, letter: "L", title: "meter.limit_threshold" as const },
+    ].flatMap(({ db, ...rest }) =>
+      db !== null && db >= meterRange.min && db <= meterRange.max ? [{ db, ...rest }] : [],
+    );
+  });
+
   let width = $state(600);
   const HEIGHT = 110;
-  const PAD = { left: 30, right: 4, top: 8, bottom: 16 };
+  const LABEL = 13; // width of a threshold's letter, right of the plot
+  const PAD = $derived({ left: 30, right: 4 + LABEL * thresholds.length, top: 8, bottom: 16 });
   const plotWidth = $derived(Math.max(1, width - PAD.left - PAD.right));
 
   const x = (at: number, end: number) =>
     PAD.left + plotWidth * (1 - (end - at) / (seconds * 1000));
   const y = (db: number) =>
     PAD.top + (HEIGHT - PAD.top - PAD.bottom) * (1 - meterPos(db, meterRange.min, meterRange.max));
-  const BASE = HEIGHT - PAD.bottom;
+  const BASE = $derived(HEIGHT - PAD.bottom);
+  const labelX = (i: number) => width - PAD.right + 2 + i * LABEL;
 
   // Merged over the link group when "Merge linked channels" is on, as the meter.
   const channels = $derived.by(() => {
@@ -99,20 +115,6 @@
       .map((p) => `M${(x(p.at, end) - 1.5).toFixed(1)},3h3`)
       .join("");
   }
-
-  const output = $derived(
-    path.startsWith("outputs.") ? app.device?.outputs[Number(path.split(".")[1])] : undefined,
-  );
-  const thresholds = $derived(
-    output
-      ? [
-          { db: compThreshold(output.compressor), color: COMP_COLOR },
-          { db: output.limiter.threshold_db, color: LIMIT_COLOR },
-        ].flatMap(({ db, color }) =>
-          db !== null && db >= meterRange.min && db <= meterRange.max ? [{ db, color }] : [],
-        )
-      : [],
-  );
 
   /** Hard colour stops at the meter's zones, from the top of the plot down. */
   const stops = $derived.by(() => {
@@ -156,14 +158,22 @@
       {/each}
       {#each graph.areas as d, i (i)}<path {d} fill={`url(#${gradient})`} fill-opacity="0.3" />{/each}
       {#each graph.lines as d, i (i)}<path class="line" {d} stroke={`url(#${gradient})`} />{/each}
-      {#each thresholds as { db, color }, i (i)}
-        <line class="threshold" stroke={color} x1={PAD.left} x2={width - PAD.right} y1={y(db)} y2={y(db)} />
+      {#each thresholds as { db, color, letter }, i (letter)}
+        <line class="threshold" stroke={color} x1={PAD.left} x2={labelX(i)} y1={y(db)} y2={y(db)} />
+      {/each}
+      <!-- Over both lines, side by side: two close thresholds stay readable. -->
+      {#each thresholds as { db, color, letter, title }, i (letter)}
+        <g class="letter" transform={`translate(${labelX(i)} ${y(db)})`}>
+          <title>{t(title, { db })}</title>
+          <rect x="0" y="-6" width={LABEL - 2} height="12" rx="2" fill={color} />
+          <text x={(LABEL - 2) / 2} y="3.5">{letter}</text>
+        </g>
       {/each}
       <path class="mark" d={graph.comp} stroke={COMP_COLOR} />
       <path class="mark" d={graph.limit} stroke={LIMIT_COLOR} />
       <path class="mark" d={graph.clip} stroke="var(--danger)" />
       <text x={PAD.left} y={HEIGHT - 4}>−{duration(seconds)}</text>
-      <text class="max" x={width - PAD.right} y={HEIGHT - 4}
+      <text class="max" x={width - 4} y={HEIGHT - 4}
         >{t("history.max", { db: formatDb(graph.max) })}</text
       >
     </svg>
@@ -216,13 +226,17 @@
     stroke: rgba(255, 255, 255, 0.3);
   }
   .threshold {
-    stroke-dasharray: 5 4;
-    opacity: 0.8;
+    stroke-width: 2;
   }
   text {
     fill: var(--muted);
     font-size: 10px;
     font-variant-numeric: tabular-nums;
+  }
+  .letter text {
+    fill: #000;
+    font-weight: 800;
+    text-anchor: middle;
   }
   text.db,
   text.max {
