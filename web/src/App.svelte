@@ -11,6 +11,7 @@
   import ParamView from "./components/ParamView.svelte";
   import Presets from "./components/Presets.svelte";
   import Settings from "./components/Settings.svelte";
+  import SubTabIcon from "./components/SubTabIcon.svelte";
   import Toasts from "./components/Toasts.svelte";
   import TooLoud from "./components/TooLoud.svelte";
   import RailLock from "./components/RailLock.svelte";
@@ -147,7 +148,7 @@
                 onclick={() => selectSub(sub)}
                 aria-current={currentSub === sub}
                 disabled={app.screenLocked && currentSub !== sub}
-                title={t(subKey)}>{t(subKey)}</button
+                title={t(subKey)}><SubTabIcon name={sub} /><span>{t(subKey)}</span></button
               >
             {/each}
           </div>
@@ -262,18 +263,22 @@
     color: var(--accent);
     background: var(--panel-2);
   }
-  /* Sub-tabs (Params, …): their names also show in the folded rail, on two lines if needed. */
+  /* Sub-tabs (Params, …): their names also show in the folded rail, under the
+     icon, on two lines if needed. */
   .subs {
     display: grid;
     gap: 2px;
     margin: 0 2px 6px;
   }
   .subs button {
-    display: block;
-    min-height: 40px;
+    display: grid;
+    align-content: center;
+    justify-items: center;
+    gap: 1px;
+    min-height: 44px;
     min-width: 0;
     margin: 0;
-    padding: 0 1px;
+    padding: 2px 1px;
     overflow: hidden;
     font-size: 0.72rem;
     line-height: 1.15;
@@ -286,6 +291,9 @@
     border-left: 1px solid var(--line);
   }
   .expanded .subs button {
+    display: flex;
+    gap: 10px;
+    min-height: 40px;
     padding: 0 10px;
     font-size: 0.9rem;
     text-align: left;
@@ -302,6 +310,9 @@
       min-height: 44px;
     }
     .subs button {
+      min-height: 36px;
+    }
+    .expanded .subs button {
       min-height: 32px;
     }
   }
