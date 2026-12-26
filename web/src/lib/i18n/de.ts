@@ -432,7 +432,12 @@ export const de: Messages = {
     "Höchstens {n} Zeichen, einfaches ASCII (keine Umlaute). Namen werden durch eine Verlinkung nicht kopiert: jeder Kanal behält seinen eigenen.",
   "link.hint":
     "Kanäle antippen, um sie auszuwählen. Der zuerst ausgewählte Kanal (kleinste Nummer) ist der Master. Verlinkte Kanäle behalten ihren eigenen Namen und ihr Routing.",
-  "matrix.title": "Routing-Matrix",
+  "matrix.same":
+    "Matrix und Kabel stellen dasselbe Routing ein: Eine Änderung in der einen Ansicht erscheint auch in der anderen. Nutzen Sie die, die Ihnen besser liegt.",
+  "matrix.cables": "Kabel",
+  "matrix.grid": "Matrix",
+  "matrix.grid_hint":
+    "Dasselbe Routing wie die Kabel unten. Eingänge in Zeilen, Ausgänge in Spalten: Ein Feld antippen, um zu verbinden, erneut antippen, um zu trennen.",
   "matrix.cell": "{input} auf {output}",
   "matrix.hint":
     "Einen Eingang auf einen Ausgang ziehen, um sie zu verbinden (oder erst den einen, dann den anderen antippen). Zum Trennen das Kabel antippen, dann ✕, oder rechtsklicken.",

@@ -1,15 +1,18 @@
 <script lang="ts">
   import { t } from "../lib/i18n/index.svelte";
-  // "Matrix" tab: a patch bay. Inputs on the left, outputs on the right, a cable for each input
-  // sent to an output, and a small box with its letter inside that output. To connect: drag from a channel to one on the other side, or tap both. To
-  // disconnect: tap the cable (or both its ends), then its ✕ (two steps: it cuts the sound), or
-  // right- or middle-click it.
+  // Params > Routing: the same routing twice, as a grid (RoutingGrid.svelte) then as cables
+  // (a patch bay, here), to use the one that suits.
+  // The patch bay: inputs on the left, outputs on the right, a cable for each input sent to an
+  // output, and a small box with its letter inside that output. To connect: drag from a channel
+  // to one on the other side, or tap both. To disconnect: tap the cable (or both its ends), then
+  // its ✕ (two steps: it cuts the sound), or right- or middle-click it.
   import { MediaQuery } from "svelte/reactivity";
   import { app } from "../lib/app.svelte";
   import { slotLabel } from "../lib/nav.svelte";
   import { boxAt, cable, inputPort, layout, outputPort, type Point } from "../lib/patchbay";
   import type { Channel } from "../lib/types";
   import { pointIn } from "../lib/zoom";
+  import RoutingGrid from "./RoutingGrid.svelte";
 
   type Side = "inputs" | "outputs";
   interface End {
@@ -20,6 +23,7 @@
   const DRAG_PX = 6; // less than that is a tap
   const REACH_PX = 24; // how far beside a channel a cable can be dropped
   const NARROW_PX = 420; // below that, an output's inputs do not fit beside its number
+  const WIDE_PX = 560; // from there, the grid shows the inputs' names on both sides
 
   const device = $derived(app.device);
   const editable = $derived(app.editable("matrix"));
@@ -233,7 +237,22 @@
 
 {#if device}
   <div class="matrix">
-    <h2>{t("matrix.title")}</h2>
+    <h2>{t("routing.title")}</h2>
+    <p class="same">⇅ {t("matrix.same")}</p>
+    <h3>{t("matrix.grid")}</h3>
+    <p class="hint muted">{t("matrix.grid_hint")}</p>
+    <RoutingGrid
+      {device}
+      {matrix}
+      {editable}
+      wide={width >= WIDE_PX}
+      label={cell}
+      onroute={(input, output, on) => {
+        clear();
+        void route(input, output, on);
+      }}
+    />
+    <h3 class="cables">{t("matrix.cables")}</h3>
     <p class="hint muted">{t("matrix.hint")}</p>
     <!-- The right and middle buttons disconnect a cable: no menu, no autoscroll here. -->
     <!-- svelte-ignore a11y_no_static_element_interactions -->
@@ -299,8 +318,25 @@
     max-width: 960px;
     margin: 0 auto;
   }
-  h2 {
+  h2,
+  h3 {
     margin: 0;
+  }
+  h3 {
+    font-size: 1.05rem;
+  }
+  .same {
+    margin: 8px 0 16px;
+    padding: 8px 12px;
+    border-left: 3px solid var(--info);
+    border-radius: 6px;
+    background: var(--panel);
+    font-size: 0.9rem;
+  }
+  .cables {
+    margin-top: 28px;
+    padding-top: 20px;
+    border-top: 2px solid var(--line);
   }
   .hint {
     margin: 4px 0 14px;
@@ -474,7 +510,8 @@
   }
   /* Short screen (a phone in landscape): every output on screen, one line per channel. */
   @media (max-height: 499px) {
-    h2 {
+    h2,
+    .same {
       display: none;
     }
     .hint {

@@ -432,7 +432,9 @@
       ziehen oder umgekehrt, um sie zu verbinden; erst den einen, dann den anderen antippen geht
       auch. Zum Trennen das Kabel antippen, dann ✕; mit der Maus genügt ein Rechts- oder
       Mittelklick auf das Kabel. Die kleinen Kästchen in einem Ausgang sind die Eingänge, die er
-      erhält.
+      erhält. Die Matrix über den Kabeln stellt dasselbe Routing ein, mit Eingängen in Zeilen und
+      Ausgängen in Spalten: Ein Feld antippen verbindet, erneutes Antippen trennt. Eine Änderung
+      in der einen Ansicht erscheint auch in der anderen.
     </dd>
     <dt>Link (Verlinkung)</dt>
     <dd>

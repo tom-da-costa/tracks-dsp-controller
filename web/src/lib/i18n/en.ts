@@ -437,7 +437,12 @@ export const en = {
     "{n} characters max, plain ASCII. Names are not copied by a link: each channel keeps its own.",
   "link.hint":
     "Tap channels to select them. The first selected channel (lowest number) is the master. Linked channels keep their own name and routing.",
-  "matrix.title": "Routing matrix",
+  "matrix.same":
+    "The matrix and the cables set the same routing: a change in one shows in the other. Use whichever suits you.",
+  "matrix.cables": "Cables",
+  "matrix.grid": "Matrix",
+  "matrix.grid_hint":
+    "The same routing as the cables below. Inputs in rows, outputs in columns: tap a cell to connect, tap it again to disconnect.",
   "matrix.cell": "{input} to {output}",
   "matrix.hint":
     "Drag an input onto an output to connect them (or tap one, then the other). To disconnect, tap the cable, then ✕, or right-click it.",

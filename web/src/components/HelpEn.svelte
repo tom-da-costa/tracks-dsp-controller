@@ -393,7 +393,9 @@
       Which inputs feed each output. Drag an input (left) onto an output (right), or the other way
       round, to connect them; tapping one, then the other does the same. To disconnect, tap the
       cable, then ✕; with a mouse, a right or middle click on the cable is enough. The small boxes
-      in an output are the inputs it receives.
+      in an output are the inputs it receives. The matrix above the cables sets the same routing,
+      with inputs in rows and outputs in columns: tap a cell to connect, again to disconnect. A
+      change in one shows in the other; use whichever suits you.
     </dd>
     <dt>Link</dt>
     <dd>
