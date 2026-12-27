@@ -9,6 +9,7 @@
     recentBackends,
     setBackend,
   } from "../lib/backend";
+  import * as direct from "../lib/direct";
   import { i18n, LANG_NAMES, LANGS, t, type Lang } from "../lib/i18n/index.svelte";
 
   let pin = $state("");
@@ -52,6 +53,13 @@
     } catch {
       return "";
     }
+  }
+
+  let starting = $state(false);
+  async function startDirect() {
+    starting = true;
+    app.loginNotice = (await app.startDirect()) ?? "";
+    starting = false;
   }
 
   async function submit(event: SubmitEvent) {
@@ -99,6 +107,13 @@
         {#each LANGS as code (code)}<option value={code}>{LANG_NAMES[code]}</option>{/each}
       </select>
     </label>
+    {#if direct.available()}
+      <button type="button" class="primary" disabled={busy || starting} onclick={startDirect}>
+        {starting ? t("direct.starting") : t("direct.button")}
+      </button>
+      <p class="muted hint">{t("direct.hint")}</p>
+      <hr />
+    {/if}
     <label>
       {t("login.server")}
       <input
@@ -180,7 +195,15 @@
     color: var(--danger);
     margin: 0;
   }
-  .connecting {
+  .connecting,
+  .hint {
     margin: 0;
+  }
+  hr {
+    width: 100%;
+    margin: 0;
+    border: 0;
+    border-top: 1px solid var(--line, currentColor);
+    opacity: 0.4;
   }
 </style>

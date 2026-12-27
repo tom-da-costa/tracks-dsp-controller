@@ -91,6 +91,10 @@ export const de: Messages = {
   "login.name": "Ihr Name",
   "login.name_placeholder": "z. B. FOH-Telefon",
   "login.connect": "Verbinden",
+  "direct.button": "Direkt zum DSP",
+  "direct.starting": "Wird gestartet…",
+  "direct.hint": "Dieses Telefon steuert den DSP allein, ohne Server. Nur ein Gerät gleichzeitig.",
+  "direct.failed": "Der Direktmodus ist nicht gestartet: {error}",
   "login.kicked": "Getrennt von {name}",
   "shutdown.title": "Server beendet",
   "shutdown.text":

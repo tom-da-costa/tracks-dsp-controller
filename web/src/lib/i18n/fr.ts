@@ -91,6 +91,10 @@ export const fr: Messages = {
   "login.name": "Votre nom",
   "login.name_placeholder": "ex. téléphone régie",
   "login.connect": "Se connecter",
+  "direct.button": "Direct au DSP",
+  "direct.starting": "Démarrage…",
+  "direct.hint": "Ce téléphone contrôle le DSP tout seul, sans serveur. Un seul appareil à la fois.",
+  "direct.failed": "Le mode direct n'a pas démarré : {error}",
   "login.kicked": "Déconnecté par {name}",
   "shutdown.title": "Serveur arrêté",
   "shutdown.text":

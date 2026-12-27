@@ -11,6 +11,8 @@ import android.net.NetworkRequest
 import android.net.Uri
 import android.net.http.SslError
 import android.os.Bundle
+import android.os.Handler
+import android.os.Looper
 import android.util.Base64
 import android.view.WindowManager
 import android.webkit.JavascriptInterface
@@ -45,6 +47,17 @@ class MainActivity : ComponentActivity() {
     private lateinit var assetLoader: WebViewAssetLoader
     private lateinit var certificates: CertificateTrust
     private lateinit var connectivity: ConnectivityManager
+
+    // Direct mode: once the app has been left for a while, its server stops, so that the DSP
+    // (one client at a time) is free for another one. The page starts it again when it is back.
+    private val handler = Handler(Looper.getMainLooper())
+    private var serverStopped = false
+    private val stopServer = Runnable {
+        if (EmbeddedServer.active) {
+            serverStopped = true
+            EmbeddedServer.stop()
+        }
+    }
 
     private var pendingSave: ByteArray? = null
     private var pendingChooser: ValueCallback<Array<Uri>>? = null
@@ -139,7 +152,23 @@ class MainActivity : ComponentActivity() {
         if (hasFocus) hideSystemBars()
     }
 
+    override fun onStart() {
+        super.onStart()
+        handler.removeCallbacks(stopServer)
+        if (serverStopped) {
+            serverStopped = false
+            webView.reload()
+        }
+    }
+
+    override fun onStop() {
+        super.onStop()
+        handler.postDelayed(stopServer, LEFT_MS)
+    }
+
     override fun onDestroy() {
+        handler.removeCallbacks(stopServer)
+        if (isFinishing) EmbeddedServer.stop()
         runCatching { connectivity.unregisterNetworkCallback(wifi) }
         connectivity.bindProcessToNetwork(null)
         webView.destroy()
@@ -157,6 +186,15 @@ class MainActivity : ComponentActivity() {
     private inner class Bridge {
         @JavascriptInterface
         fun appVersion(): String = BuildConfig.VERSION_NAME
+
+        @JavascriptInterface
+        fun startServer() = EmbeddedServer.start(this@MainActivity)
+
+        @JavascriptInterface
+        fun serverState(): String = EmbeddedServer.json
+
+        @JavascriptInterface
+        fun stopServer() = EmbeddedServer.stop()
 
         @JavascriptInterface
         fun saveFile(base64: String, filename: String, @Suppress("UNUSED_PARAMETER") mimeType: String) {
@@ -226,5 +264,9 @@ class MainActivity : ComponentActivity() {
                 false
             }
         }
+    }
+
+    private companion object {
+        const val LEFT_MS = 30_000L
     }
 }

@@ -3,6 +3,7 @@
 import * as api from "./api";
 import { isRemote, sameMinor, wsProtocols, wsUrl } from "./backend";
 import { channelColor } from "./colors";
+import * as direct from "./direct";
 import { levelHistory } from "./history";
 import { t } from "./i18n/index.svelte";
 import { setPath } from "./paths";
@@ -198,6 +199,13 @@ class App {
 
   // --- lifecycle -------------------------------------------------------------------------------
   async start(): Promise<void> {
+    if (direct.wanted()) {
+      const error = await this.startDirect();
+      if (error === null) return;
+      this.loginNotice = error;
+      this.view = "login";
+      return;
+    }
     const me = await api.currentSession().catch(() => null);
     if (me) {
       this.me = me;
@@ -205,6 +213,27 @@ class App {
       this.connect();
     } else {
       this.view = "login";
+    }
+  }
+
+  /** Control the DSP from this phone alone: start the app's own server and log in to it. The
+   * DSPs added before are added again once connected (handle, "hello"). Returns the error. */
+  async startDirect(): Promise<string | null> {
+    try {
+      const server = await direct.start();
+      await this.login(server.pin, "");
+      return null;
+    } catch (exc) {
+      direct.leave();
+      return t("direct.failed", { error: exc instanceof Error ? exc.message : String(exc) });
+    }
+  }
+
+  /** The app's own server forgets its DSPs when it stops: give them back. */
+  private async restoreDsps(): Promise<void> {
+    for (const dsp of direct.savedDsps()) {
+      const error = await this.addDsp({ ...dsp, code: "" });
+      if (error !== null) this.toast(error, "error");
     }
   }
 
@@ -221,6 +250,7 @@ class App {
     await api.logout();
     this.drop();
     this.reset();
+    direct.leave();
     this.view = "login";
   }
 
@@ -418,6 +448,7 @@ class App {
           this.deviceId = null;
           this.clearDevice();
           this.updateTitle();
+          if (direct.restorePending()) void this.restoreDsps();
         } else if (this.hello.device_id && this.hello.device_id !== this.deviceId) {
           this.deviceId = this.hello.device_id;
           saveDevice(this.deviceId);
@@ -589,12 +620,17 @@ class App {
   }): Promise<string | null> {
     const result = await this.request({ type: "device.add", ...dsp });
     if (!result.ok) return this.errorText(result);
-    if (result.id) this.selectDevice(result.id);
+    if (result.id) {
+      direct.remember({ address: dsp.address, name: result.id, model: dsp.model });
+      this.selectDevice(result.id);
+    }
     return null;
   }
 
-  removeDsp(id: string): Promise<boolean> {
-    return this.run({ type: "device.remove", id });
+  async removeDsp(id: string): Promise<boolean> {
+    const removed = await this.run({ type: "device.remove", id });
+    if (removed) direct.forget(id);
+    return removed;
   }
 
   /** A refused request in words: the server's error code in the UI's language (its English

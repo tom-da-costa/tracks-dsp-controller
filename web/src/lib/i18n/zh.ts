@@ -89,6 +89,10 @@ export const zh: Messages = {
   "login.name": "您的名字",
   "login.name_placeholder": "例如：调音台手机",
   "login.connect": "连接",
+  "direct.button": "直连 DSP",
+  "direct.starting": "正在启动…",
+  "direct.hint": "此手机无需服务器即可直接控制 DSP。一次仅限一台设备。",
+  "direct.failed": "直连模式未能启动：{error}",
   "login.kicked": "已被 {name} 断开连接",
   "shutdown.title": "服务器已关闭",
   "shutdown.text":

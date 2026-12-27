@@ -23,6 +23,24 @@ add the web app to the home screen.
 The bridge is `window.TdspAndroid` (`web/src/lib/native.ts`). In a browser it is absent and the
 UI behaves as before.
 
+## Direct mode (prototype)
+
+*Direct to the DSP*, on the login screen, needs no server elsewhere: the app runs its own copy of
+the Python server (`tracks_dsp_controller/embedded.py`), embedded with
+[Chaquopy](https://chaquo.com/chaquopy/), and the UI logs in to it by itself.
+
+- The server listens on `127.0.0.1`, on a free port, with a random access code made up at each
+  start: another app of the phone cannot use it.
+- The UI remembers the DSPs added in this mode (`web/src/lib/direct.ts`), but not their lock code.
+- 30 s after the app is left, the server stops and frees the DSP, which accepts one client at a
+  time. It starts again, with its DSPs, when the app comes back.
+- 64-bit devices only (Python 3.13). No DSP over USB.
+
+`pydantic-core` has no Android wheel on PyPI: `./fetch-wheels.sh` downloads Flet's builds and
+checks their hashes, before the first build. The build also needs Python 3.13 on the `PATH`.
+`requirements.txt` follows the versions of `uv.lock`. `-Pabis=arm64-v8a` leaves out the
+emulator's libraries.
+
 ## Build
 
 You need JDK 17 and the Android SDK (platform 35). Android Studio has both, or install them

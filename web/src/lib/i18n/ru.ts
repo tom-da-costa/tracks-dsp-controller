@@ -90,6 +90,10 @@ export const ru: Messages = {
   "login.name": "Ваше имя",
   "login.name_placeholder": "напр. телефон у пульта",
   "login.connect": "Войти",
+  "direct.button": "Напрямую к DSP",
+  "direct.starting": "Запуск…",
+  "direct.hint": "Этот телефон управляет DSP сам, без сервера. Только одно устройство одновременно.",
+  "direct.failed": "Прямой режим не запустился: {error}",
   "login.kicked": "Отключено пользователем {name}",
   "shutdown.title": "Сервер остановлен",
   "shutdown.text":

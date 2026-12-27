@@ -100,6 +100,10 @@ export const en = {
   "login.name": "Your name",
   "login.name_placeholder": "e.g. FOH phone",
   "login.connect": "Connect",
+  "direct.button": "Direct to the DSP",
+  "direct.starting": "Starting…",
+  "direct.hint": "This phone controls the DSP by itself, without a server. One device at a time.",
+  "direct.failed": "Direct mode did not start: {error}",
   "login.kicked": "Disconnected by {name}",
   "shutdown.title": "Server shut down",
   "shutdown.text":

@@ -9,6 +9,12 @@
 export interface NativeBridge {
   appVersion(): string;
   saveFile(base64: string, filename: string, mimeType: string): void;
+  /** Direct mode (direct.ts): start the server embedded in the app, without waiting for it. */
+  startServer?(): void;
+  /** JSON of the embedded server: {"state": "starting" | "running" | "failed" | "stopped"},
+   * with `origin` and `pin` when it runs, `error` when it failed. */
+  serverState?(): string;
+  stopServer?(): void;
 }
 
 export function nativeApp(): NativeBridge | null {

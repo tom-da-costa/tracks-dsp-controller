@@ -4,6 +4,7 @@
 plugins {
     id("com.android.application")
     id("org.jetbrains.kotlin.android")
+    id("com.chaquo.python")
 }
 
 // The version is the project's (pyproject.toml): 1.2.3 -> versionCode 10203.
@@ -25,6 +26,16 @@ val copyWebUi by tasks.registering(Sync::class) {
     into(webAssets.map { it.dir("web") })
 }
 
+// The server for the direct mode, without the UI (already in the assets). Its own directory: the
+// Python sources must not include the rest of the repository.
+val pythonSources = layout.buildDirectory.dir("generated/python")
+val copyServer by tasks.registering(Sync::class) {
+    from(rootDir.resolve("../src")) {
+        exclude("tracks_dsp_controller/web/**", "**/__pycache__/**")
+    }
+    into(pythonSources)
+}
+
 android {
     namespace = "io.github.tomdacosta.tracksdsp"
     compileSdk = 35
@@ -36,6 +47,10 @@ android {
         versionName = projectVersion
         versionCode = versionNumbers.getOrElse(0) { 0 } * 10000 +
             versionNumbers.getOrElse(1) { 0 } * 100 + versionNumbers.getOrElse(2) { 0 }
+        // arm64 for phones, x86_64 for the emulator (-Pabis=arm64-v8a for one of them).
+        ndk {
+            abiFilters += (findProperty("abis") as String? ?: "arm64-v8a,x86_64").split(",")
+        }
     }
 
     signingConfigs {
@@ -74,10 +89,26 @@ android {
     }
 }
 
-tasks.named("preBuild") { dependsOn(copyWebUi) }
+chaquopy {
+    defaultConfig {
+        version = "3.13"
+        pip {
+            options("--find-links", rootDir.resolve("wheels").path) // fetch-wheels.sh
+            install("-r", rootDir.resolve("requirements.txt").path)
+        }
+    }
+    sourceSets {
+        getByName("main") { srcDir(pythonSources) }
+    }
+}
+
+tasks.named("preBuild") { dependsOn(copyWebUi, copyServer) }
 
 dependencies {
     implementation("androidx.core:core-ktx:1.15.0")
     implementation("androidx.activity:activity-ktx:1.9.3")
     implementation("androidx.webkit:webkit:1.12.1")
 }
+
+// Chaquopy does not see that its source directory is generated.
+tasks.matching { it.name.matches(Regex("merge.*PythonSources")) }.configureEach { dependsOn(copyServer) }

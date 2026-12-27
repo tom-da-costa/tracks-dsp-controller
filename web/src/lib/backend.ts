@@ -94,6 +94,22 @@ export function setBackend(origin: string): void {
   write(RECENT_KEY, JSON.stringify([origin, ...recent].slice(0, RECENT_MAX)));
 }
 
+/** The server embedded in the app (direct.ts): for this page only, as its port changes at each
+ * start. The tokens of the previous ones are forgotten. */
+export function useEmbedded(origin: string): void {
+  current = origin;
+  const tokens = readJson(TOKENS_KEY, isTokens, {});
+  const kept = Object.entries(tokens).filter(
+    ([key]) => key === origin || !key.startsWith("http://127.0.0.1:"),
+  );
+  write(TOKENS_KEY, JSON.stringify(Object.fromEntries(kept)));
+}
+
+/** Back to the server chosen at login (none in an app never connected to one). */
+export function leaveEmbedded(): void {
+  current = normalise(read(BACKEND_KEY) ?? "") ?? pageOrigin();
+}
+
 /** The servers used before, most recent first. */
 export function recentBackends(): string[] {
   return readJson(RECENT_KEY, isStrings, []);
