@@ -205,23 +205,30 @@
     width: 1px;
     background: var(--muted);
   }
+  /* A fader's cap: a rectangle across the track, with a line at the value. */
   .knob {
     position: absolute;
     top: 50%;
-    width: 30px;
+    width: 22px;
     height: 30px;
-    margin: -15px 0 0 -15px;
-    border-radius: 50%;
+    margin: -15px 0 0 -11px;
+    border-radius: 6px;
     background: linear-gradient(#4a505c, #2d323b);
     border: 1px solid #5d6573;
+    box-shadow: inset 0 -2px 0 rgba(0, 0, 0, 0.35);
     touch-action: none;
     cursor: grab;
+  }
+  /* Wider than it looks, for the fingers. */
+  .knob::before {
+    content: "";
+    position: absolute;
+    inset: -1px -5px;
   }
   .knob::after {
     content: "";
     position: absolute;
-    inset: 11px;
-    border-radius: 50%;
+    inset: 5px 9px;
     background: var(--accent);
   }
   .knob.active {
@@ -271,10 +278,11 @@
     width: 30px;
     height: 22px;
     margin: 0 0 -11px -15px;
-    border-radius: 6px;
+  }
+  .vertical .knob::before {
+    inset: -5px -1px;
   }
   .vertical .knob::after {
-    inset: 10px 5px;
-    border-radius: 1px;
+    inset: 9px 5px;
   }
 </style>
