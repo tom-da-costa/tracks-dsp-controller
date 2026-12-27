@@ -87,7 +87,8 @@
       siehe unten). Die übrigen zeigen die gewählten Kanäle: Gain, Delay, EQ, Filter, Comp, Limiter, Gate und GEQ. Die meisten erscheinen als ein Kanalzug pro Kanal nebeneinander,
       um sie zu vergleichen und gemeinsam einzustellen. Delay zeigt alle Kanäle auf einer
       gemeinsamen Zeitachse (siehe <em>Delay</em>). EQ zeigt pro Kanal einen Frequenzgang mit
-      seiner Bandliste.
+      seinen Bändern nebeneinander: ein Band oder seinen Punkt im Frequenzgang antippen, die
+      Schieber darunter stellen es ein.
     </dd>
     <dt>🔈 Kanäle</dt>
     <dd>

@@ -20,9 +20,13 @@
      * "Compare with" row and the note. */
     compact?: boolean;
     title?: string;
+    /** Index of the band whose settings are shown beside the graph: its marker stands out. */
+    selected?: number | null;
+    /** A marker was pressed, or the wheel turned over it. */
+    onselect?: (band: number) => void;
   }
 
-  let { path, compact = false, title }: Props = $props();
+  let { path, compact = false, title, selected = null, onselect }: Props = $props();
 
   const isOutput = $derived(path.startsWith("outputs."));
   const index = $derived(Number(path.split(".")[1]));
@@ -96,6 +100,7 @@
   }
 
   function down(event: PointerEvent, band: number) {
+    onselect?.(band);
     if (!editable) return;
     event.preventDefault();
     (event.currentTarget as Element).setPointerCapture(event.pointerId);
@@ -148,6 +153,7 @@
       const band = hit.n - 1;
       if (wheelBand !== band) wheelAcc = 0;
       wheelBand = band;
+      onselect?.(band);
       const unit = event.deltaMode === 1 ? 33 : event.deltaMode === 2 ? 400 : 1;
       wheelAcc += event.deltaY * unit;
       const steps = Math.trunc(wheelAcc / WHEEL_NOTCH);
@@ -322,6 +328,7 @@
               class="marker"
               class:editable
               class:active={active === m.n - 1}
+              class:selected={selected === m.n - 1}
               class:off={m.off}
               role="slider"
               tabindex="-1"
@@ -491,6 +498,13 @@
   .marker.editable {
     cursor: grab;
     touch-action: none; /* a drag on a marker edits the band instead of scrolling */
+  }
+  .marker.selected circle:not(.hit) {
+    fill: var(--accent);
+    stroke: var(--accent);
+  }
+  .marker.selected text.n {
+    fill: var(--accent-text);
   }
   .marker.active circle:not(.hit) {
     stroke: var(--accent);

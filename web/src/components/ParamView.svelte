@@ -11,15 +11,16 @@
   import { stripWidth } from "../lib/stripwidth.svelte";
   import ChannelPicker from "./ChannelPicker.svelte";
   import DelayTimeline from "./DelayTimeline.svelte";
+  import EqChannel from "./EqChannel.svelte";
   import LinkEditor from "./LinkEditor.svelte";
   import Matrix from "./Matrix.svelte";
   import Mixer from "./Mixer.svelte";
   import ParamBlock from "./ParamBlock.svelte";
   import ParamStrips from "./ParamStrips.svelte";
-  import ResponseGraph from "./ResponseGraph.svelte";
 
   // Settings shown as one strip per channel, like the mixer (as Gain is, Mixer); the delays on a
-  // common time axis; EQ as one response graph per channel (bands dragged on it) with its band list (type, on / off, values); GEQ as cards.
+  // common time axis; EQ as one response graph per channel (bands dragged on it) with its bands
+  // and the settings of the one selected; GEQ as cards, one above the other.
   const STRIPS = new Set(["filters", "comp", "limit", "gate"]);
   const strips = $derived(nav.param === "gain" || STRIPS.has(nav.param));
 
@@ -59,15 +60,14 @@
   <div class="graphs">
     {#each paths as path (path)}
       <div class="graph-block" style:--ch={app.color(path)}>
-        <ResponseGraph {path} compact title={title(path)} />
-        <ParamBlock param="eq" {path} />
+        <EqChannel {path} title={title(path)} />
       </div>
     {:else}
       <p class="muted">{t("common.no_channel")}</p>
     {/each}
   </div>
 {:else if nav.param === "geq"}
-  <div class="cards">
+  <div>
     {#each paths as path (path)}
       <div class="block" style:--ch={app.color(path)}>
         <ParamBlock param="geq" {path} title={title(path)} />
@@ -104,23 +104,11 @@
   .graph-block > :global(.card) {
     margin: 0;
   }
-  /* The band list in columns: the graph above takes the whole width. */
-  .graph-block :global(ol.bands) {
-    grid-template-columns: repeat(auto-fill, minmax(min(100%, 340px), 1fr));
-    align-items: start;
-  }
   .graph-block > :global(.graph h2) {
     padding: 2px 10px;
     border: 2px solid var(--ch);
     border-radius: var(--radius);
     color: var(--ch);
-  }
-  .cards {
-    columns: 3 360px;
-    column-gap: 10px;
-  }
-  .block {
-    break-inside: avoid;
   }
   .block > :global(.card .title) {
     margin: 6px 0;

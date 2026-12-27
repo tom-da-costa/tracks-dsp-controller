@@ -24,21 +24,21 @@
 
   setStripLayout();
 
-  // A strip's usual width per setting (its fields' columns, 74 px each, or the two filters),
-  // and the narrowest its fields allow (about 40 px a column). On a short screen the four
-  // fields of the compressor and the gate stand on one row (app.css).
+  // A strip's usual width per setting (its fields' columns, app.css, or the two filters), and
+  // the narrowest its fields allow (about 40 px a column). On a short screen the four fields of
+  // the compressor stand on one row (app.css).
   const WIDTHS: Partial<Record<Param, FixedStrips>> = {
-    filters: { base: 260, min: 140 },
+    filters: { base: 194, min: 110 },
     comp: { base: 170, min: 100 },
-    limit: { base: 252, min: 150 },
-    gate: { base: 170, min: 100 },
+    limit: { base: 214, min: 142 },
+    gate: { base: 282, min: 186 },
   };
-  const ONE_ROW: FixedStrips = { base: 334, min: 198 };
+  const COMP_ONE_ROW: FixedStrips = { base: 334, min: 198 };
   const short = new MediaQuery("max-height: 499px");
   let rowWidth = $state(0);
   const view = $derived(
-    short.current && (param === "comp" || param === "gate")
-      ? ONE_ROW
+    short.current && param === "comp"
+      ? COMP_ONE_ROW
       : (WIDTHS[param] ?? { base: 170, min: 100 }),
   );
   const px = $derived(stripPx(stripWidth, view, stripSpace(rowWidth, paths), paths.length));

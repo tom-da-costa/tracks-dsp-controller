@@ -2,9 +2,9 @@
   import { t, tn } from "../lib/i18n/index.svelte";
   import { app } from "../lib/app.svelte";
   import { usesGain as typeUsesGain } from "../lib/response";
-  import { formatDb, formatHz, formatQ, logIndexStep } from "../lib/scale";
+  import { formatDb, formatHz, formatQ } from "../lib/scale";
   import type { Channel, PeqBand } from "../lib/types";
-  import Field from "./Field.svelte";
+  import BandEditor from "./BandEditor.svelte";
   import Section from "./Section.svelte";
 
   interface Props {
@@ -22,7 +22,6 @@
   let expanded = $state<number | null>(null);
 
   const profile = $derived(app.hello?.profile);
-  const limits = $derived(app.hello?.limits);
   const editable = $derived(app.editable("peq"));
   const types = $derived(profile?.peq_types ?? []);
 
@@ -46,58 +45,6 @@
     onclick={() => setBand(n, { bypass: !band.bypass })}
     >{band.bypass ? t("common.off") : t("common.on")}</button
   >
-{/snippet}
-
-{#snippet editor(band: PeqBand, n: number)}
-  {#if profile && limits}
-    <label class="choice">
-      <span>{t("peq.type")}</span>
-      <select
-        value={band.type}
-        disabled={!editable}
-        onchange={(e) => setBand(n, { type: Number((e.currentTarget as HTMLSelectElement).value) })}
-      >
-        {#each types as name, i (i)}<option value={i}>{name}</option>{/each}
-      </select>
-    </label>
-    <Field
-      label={t("field.frequency")}
-      value={band.freq_hz}
-      min={profile.freq_min_hz}
-      max={profile.freq_max_hz}
-      unit="Hz"
-      scale="log"
-      next={(v, d) =>
-        logIndexStep(v, profile.freq_min_hz, profile.freq_max_hz, profile.freq_steps ?? 300, d)}
-      format={formatHz}
-      disabled={!editable}
-      onchange={(v) => setBand(n, { freq_hz: v })}
-    />
-    <Field
-      label={t("param.gain")}
-      value={band.gain_db}
-      min={limits.eq_gain_db[0]}
-      max={limits.eq_gain_db[1]}
-      unit="dB"
-      step={0.1}
-      resolution={0.1}
-      origin={0}
-      format={(v) => formatDb(v)}
-      disabled={!editable || !usesGain(band.type)}
-      onchange={(v) => setBand(n, { gain_db: v })}
-    />
-    <Field
-      label="Q"
-      value={band.q}
-      min={profile.q_min}
-      max={profile.q_max}
-      scale="log"
-      next={(v, d) => logIndexStep(v, profile.q_min, profile.q_max, profile.q_steps ?? 100, d)}
-      format={formatQ}
-      disabled={!editable}
-      onchange={(v) => setBand(n, { q: v })}
-    />
-  {/if}
 {/snippet}
 
 <Section {id} title={title ?? tn("peq.title", channel.peq.length)} kind="peq">
@@ -137,14 +84,15 @@
             {@render toggle(band, n)}
           </div>
           {#if expanded === n && !horizontal}
-            <div class="editor">{@render editor(band, n)}</div>
+            <div class="editor"><BandEditor {band} {n} {path} /></div>
           {/if}
         </li>
       {/each}
     </ol>
-    {#if horizontal && expanded !== null && channel.peq[expanded]}
-      <div class="editor">{@render editor(channel.peq[expanded]!, expanded)}</div>
-    {/if}
+    {#each horizontal && expanded !== null && channel.peq[expanded] ? [expanded] : [] as n (n)}
+      <!-- keyed: an editor per band (BandEditor) -->
+      <div class="editor"><BandEditor band={channel.peq[n]!} {n} {path} /></div>
+    {/each}
   </div>
 </Section>
 
@@ -213,19 +161,6 @@
     padding: 4px 10px 10px;
     border-top: 1px solid var(--line);
   }
-  .choice {
-    display: grid;
-    grid-template-columns: minmax(80px, 120px) 1fr;
-    align-items: center;
-    gap: 6px;
-    padding: 6px 0;
-    color: var(--muted);
-    font-size: 0.9rem;
-  }
-  .choice select {
-    min-height: 36px;
-    color: var(--text);
-  }
   /* Horizontal: one tile per band, all on one row when there is room, else rows of 5 or 3. */
   .horizontal {
     container-type: inline-size;
@@ -251,9 +186,6 @@
   }
   .horizontal .num {
     grid-column: 1 / -1;
-  }
-  .horizontal .choice {
-    align-self: start;
   }
   .horizontal .editor {
     display: grid;
