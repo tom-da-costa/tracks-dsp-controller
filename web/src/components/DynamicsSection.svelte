@@ -90,7 +90,7 @@
       </label>
       </div>
     {/if}
-    <div class:vfields-grid={vertical} class:two-rows={FIELDS[kind].length >= 4}>
+    <div class:vfields-grid={vertical} class:two-rows={kind === "compressor"}>
     {#each FIELDS[kind] as key (key)}
       {@const [min, max] = range(key, limits)}
       {#if key === "threshold_db"}

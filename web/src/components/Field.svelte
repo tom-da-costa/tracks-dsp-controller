@@ -280,7 +280,7 @@
   }
   .vfield .label {
     text-align: center;
-    font-size: 0.8rem;
+    font-size: var(--vlabel, 0.8rem);
     white-space: nowrap;
     overflow: hidden;
     text-overflow: ellipsis;
@@ -304,8 +304,15 @@
     display: flex;
     justify-content: center;
   }
+  /* The knob and the numbers on its right, centred together. */
+  .vfield .slide :global(.slider) {
+    margin-right: 14px;
+  }
   /* Narrow column (a strip width set on a phone): no room for the numbers beside the knob. */
-  @container (width < 66px) {
+  @container (width < 58px) {
+    .vfield .slide :global(.slider) {
+      margin-right: 0;
+    }
     .vfield .slide :global(.ticks span) {
       display: none;
     }

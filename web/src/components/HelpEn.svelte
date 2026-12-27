@@ -75,7 +75,8 @@
       the left, to the outputs, on the right, with cables (see both below). The others show the
       channels you pick: Gain, Delay, EQ, Filters, Comp, Limit, Gate and GEQ. Most are shown as one strip per channel, side by side, to compare and
       adjust them together. Delay shows every channel on one time axis (see <em>Delay</em>). EQ
-      shows one frequency graph per channel with its band list.
+      shows one frequency graph per channel with its bands side by side: tap a band, or its dot on
+      the graph, and the sliders below edit it.
     </dd>
     <dt>🔈 Channels</dt>
     <dd>

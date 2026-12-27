@@ -87,8 +87,9 @@
       les deux plus bas). Les autres montrent les voies choisies : Gain, Délai, EQ, Filtres, Comp,
       Limiteur, Gate et GEQ. La plupart s'affichent en une tranche par voie, côte à côte, pour les
       comparer et les régler ensemble. Délai montre toutes les voies sur un même axe de temps
-      (voir <em>Délai</em>). EQ affiche un graphique de fréquence par voie avec la
-      liste de ses bandes.
+      (voir <em>Délai</em>). EQ affiche un graphique de fréquence par voie avec
+      ses bandes côte à côte : touchez une bande, ou son point sur le graphique, et les curseurs
+      en dessous la règlent.
     </dd>
     <dt>🔈 Voies</dt>
     <dd>

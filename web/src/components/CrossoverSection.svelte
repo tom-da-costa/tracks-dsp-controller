@@ -96,98 +96,111 @@
   .head select {
     min-height: 36px;
   }
-  /* in a strip: high-pass and low-pass side by side */
+  .short {
+    display: none;
+  }
+  /* In a strip: high-pass and low-pass side by side, each a column: name, on / off, slope,
+     frequency. */
   .cols {
     flex: 1;
     min-height: 0;
     display: grid;
-    grid-template-columns: repeat(2, minmax(118px, 1fr));
-    gap: 10px;
+    grid-template-columns: repeat(2, 84px);
+    justify-content: center;
+    gap: 12px;
   }
   .cols .filter {
+    position: relative;
     display: flex;
     flex-direction: column;
+    min-width: 0;
     min-height: 0;
+    container-type: inline-size;
+  }
+  .cols .filter + .filter {
+    margin-top: 0;
+    padding-top: 0;
+    border-top: none;
+  }
+  .cols .filter + .filter::before {
+    content: "";
+    position: absolute;
+    inset: 0 auto 0 -6.5px; /* the middle of the gap */
+    width: 1px;
+    background: var(--line);
+  }
+  .cols .head {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 4px;
+    margin-bottom: 6px;
+  }
+  .cols .head strong {
+    font-size: 0.85rem;
+    text-align: center;
+    white-space: nowrap;
+    overflow: hidden;
+  }
+  .cols .head .switch {
+    order: 1; /* above the slope */
+  }
+  .cols .head select {
+    order: 2;
+    min-width: 0;
+    padding: 0 2px 0 6px;
+    font-size: 0.9rem;
   }
   .cols :global(.vfield) {
     flex: 1;
     height: auto;
     min-height: 0;
-    width: 74px;
-    margin: 0 auto;
   }
-  .cols .filter + .filter {
-    margin-top: 0;
-    padding: 0 0 0 10px;
-    border-top: none;
-    border-left: 1px solid var(--line);
-  }
-  .cols .head {
-    grid-template-columns: 1fr auto;
-    margin-bottom: 6px;
-  }
-  .cols .head select {
-    grid-column: 1 / -1;
-    grid-row: 2;
-    min-width: 0;
-  }
-  /* Strips of a width set on a phone (ParamStrips): the two filters share it. */
+  /* Strips of a width set in the picker's panel (ParamStrips): the two filters share it. */
   :global(.sized) .cols {
     grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 4px;
+    gap: 8px;
   }
-  :global(.sized) .cols .filter + .filter {
-    padding-left: 4px;
+  :global(.sized) .cols .filter + .filter::before {
+    left: -4.5px;
   }
-  :global(.sized) .cols :global(.vfield) {
-    width: min(74px, 100%);
-  }
-  :global(.sized) .cols .head {
-    grid-template-columns: minmax(0, 1fr) auto;
-  }
-  :global(.sized) .cols .head strong {
-    overflow: hidden;
-    text-overflow: ellipsis;
-    white-space: nowrap;
-  }
-  :global(.sized) .cols .head select {
-    width: 100%;
-    padding: 0 2px 0 4px;
-  }
-  .short {
-    display: none;
-  }
-  /* A narrow filter column (a strip of a width set on a phone): HP / LP. */
-  :global(.sized) .cols .filter {
-    container-type: inline-size;
-  }
-  @container (width < 110px) {
+  /* A narrow filter column: HP / LP, and no arrow, so that the slope's name gets the width
+     (still a select on tap). */
+  @container (width < 80px) {
     .full {
       display: none;
     }
     .short {
       display: inline;
     }
-    .cols .head {
-      gap: 2px;
-    }
-    .cols .head strong {
-      font-size: 0.8rem;
-      text-overflow: clip;
-    }
-    .cols .head .switch {
-      padding: 0 3px;
-      font-size: 0.75rem;
-    }
-    /* no arrow: the slope's name gets the width (still a select on tap) */
     .cols .head select {
       appearance: none;
       padding: 0 2px;
+      font-size: 0.8rem;
       text-align: center;
     }
   }
-  :global(.sized) .cols .head .switch {
-    padding: 0 6px;
+  /* Short screen (a phone in landscape): the height goes to the slider. The switch is beside the
+     name, shortened to HP / LP. */
+  @media (max-height: 499px) {
+    .cols .full {
+      display: none;
+    }
+    .cols .short {
+      display: inline;
+    }
+    .cols .head {
+      grid-template-columns: minmax(0, 1fr) auto;
+    }
+    .cols .head .switch {
+      order: 0;
+      padding: 0 8px;
+    }
+    .cols .head select {
+      grid-column: 1 / -1;
+    }
+    .cols .head .switch,
+    .cols .head select {
+      min-height: 30px;
+    }
   }
   .filter.off :global(.num) {
     color: var(--muted);

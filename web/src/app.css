@@ -140,22 +140,26 @@ button.switch.danger.on {
 }
 
 /* Fields of a strip (lib/layout.ts): columns with a vertical slider, side by side; with
-   `.two-rows`, on two rows filled column by column (threshold above knee, attack above
-   release). */
+   `.two-rows` (compressor), on two rows filled column by column (threshold above knee, attack
+   above release). */
 .vfields-grid {
   flex: 1; /* in a strip: the sliders take the height left (never less than their minimum) */
   display: grid;
   grid-auto-flow: column;
-  grid-auto-columns: 74px;
+  grid-auto-columns: 64px;
+  --vlabel: 0.72rem; /* the fields' labels (Field) */
   grid-template-rows: minmax(min-content, 1fr);
   justify-content: center;
-  gap: 10px 8px;
+  gap: 10px 4px;
 }
 .vfields-grid.two-rows {
+  grid-auto-columns: 74px;
+  --vlabel: 0.8rem;
+  column-gap: 8px;
   grid-template-rows: repeat(2, minmax(min-content, 1fr));
 }
-/* Short screen (a phone in landscape): four fields on one row, so that they keep their height
-   (ParamStrips sizes those strips for it). */
+/* Short screen (a phone in landscape): the compressor's four fields on one row too, so that they
+   keep their height (ParamStrips sizes those strips for it). */
 @media (max-height: 499px) {
   .vfields-grid.two-rows {
     grid-template-rows: minmax(min-content, 1fr);

@@ -77,6 +77,7 @@
         </div>
       {/each}
     </div>
+    <div class="pick">
     <Field
       label={label(selected)}
       value={channel.geq[selected] ?? 0}
@@ -91,6 +92,7 @@
       disabled={!editable}
       onchange={(v) => setBand(selected, v)}
     />
+    </div>
   {/if}
 </Section>
 
@@ -103,8 +105,9 @@
     padding-bottom: 6px;
     margin-bottom: 6px;
   }
+  /* The bands share the width; where there is not enough of it, the row scrolls. */
   .band {
-    flex: 0 0 40px;
+    flex: 1 0 40px;
     display: flex;
     flex-direction: column;
     align-items: center;
@@ -115,7 +118,7 @@
   }
   .val {
     min-height: 28px;
-    width: 40px;
+    width: 100%;
     padding: 0;
     border: none;
     background: none;
@@ -132,6 +135,10 @@
   }
   .band.selected .freq {
     color: var(--accent);
+  }
+  /* On a wide card, the value stays next to its label. */
+  .pick {
+    max-width: 380px;
   }
   .small {
     min-height: 32px;
