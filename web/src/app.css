@@ -33,6 +33,38 @@
   box-sizing: border-box;
 }
 
+/* Scrollbars (mouse, trackpad): thin, in the app's colours, without arrows. Touch screens keep
+   their overlay ones. */
+@media (hover: hover) and (pointer: fine) {
+  ::-webkit-scrollbar {
+    width: 12px;
+    height: 12px;
+  }
+  ::-webkit-scrollbar-track,
+  ::-webkit-scrollbar-corner {
+    background: none;
+  }
+  ::-webkit-scrollbar-thumb {
+    min-width: 40px;
+    min-height: 40px;
+    border: 3px solid transparent; /* easier to grab than it looks */
+    border-radius: 6px;
+    background: var(--muted) content-box;
+  }
+  ::-webkit-scrollbar-thumb:hover,
+  ::-webkit-scrollbar-thumb:active {
+    border-width: 2px;
+    background-color: var(--accent);
+  }
+  /* Firefox. Not for the others: these properties would turn the rules above off. */
+  @supports not selector(::-webkit-scrollbar) {
+    * {
+      scrollbar-width: thin;
+      scrollbar-color: var(--muted) transparent;
+    }
+  }
+}
+
 html,
 body,
 #app {
