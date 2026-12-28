@@ -74,11 +74,11 @@
     display: flex;
     flex-direction: column;
     gap: 8px;
-    /* 4 px at the usual width, down to 2 px for a narrow strip */
-    padding: 8px clamp(2px, calc((var(--strip-w, 80px) - 60px) / 4), 4px);
+    /* 3 px at the usual width, down to 1 px for a narrow strip */
+    padding: 7px clamp(1px, calc((var(--strip-w, 80px) - 64px) / 4), 3px);
     container-type: inline-size; /* Fader narrows its knob in a very narrow strip */
     background: var(--panel);
-    border: 1px solid var(--line);
+    border: var(--box-line) solid var(--line);
     border-radius: var(--radius);
   }
   .name {
@@ -147,7 +147,7 @@
   @media (max-height: 499px) {
     .strip {
       gap: 4px;
-      padding-block: 4px;
+      padding-block: 3px;
     }
     .name {
       flex: none; /* the fader shrinks first: the name stays readable */

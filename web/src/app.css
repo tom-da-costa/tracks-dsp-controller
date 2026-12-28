@@ -14,6 +14,13 @@
   --radius: 10px;
   --tap: 44px;
   --zoom: 1;
+  /* Line between two neighbouring sliders: the stops of a gradient along it, so that it fades out
+     at both ends, and its thickness, one screen pixel whatever the zoom. */
+  --fade: transparent, #454c59 25% 75%, transparent;
+  --hairline: calc(1px / var(--zoom));
+  /* Outline of the enclosing boxes (cards, channel strips), thicker than those of the elements
+     inside: two screen pixels whatever the zoom (2px would round down to one on a computer). */
+  --box-line: calc(2px / var(--zoom));
   font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
   font-size: 15px;
   line-height: 1.35;
@@ -136,7 +143,7 @@ h2 {
 
 .card {
   background: var(--panel);
-  border: 1px solid var(--line);
+  border: var(--box-line) solid var(--line);
   border-radius: var(--radius);
   padding: 14px;
 }
@@ -171,6 +178,31 @@ button.switch.danger.on {
   box-shadow: inset 0 -3px 0 var(--ch);
 }
 
+/* Fields one under the other, with horizontal sliders: a fine line between them. */
+.hfields > * + * {
+  background: linear-gradient(to right, var(--fade)) top / 100% var(--hairline) no-repeat;
+}
+/* The same in a grid of any number of columns (an EQ band's editor): a line above and at the left
+   of each field, in the middle of the gaps. Those of the first row and column fall outside the
+   grid, which clips them (its padding: at most 4 px above, 12 px at the left). */
+.hfields-grid {
+  display: grid;
+  gap: 8px 24px;
+  overflow: clip;
+}
+.hfields-grid > * {
+  position: relative;
+}
+.hfields-grid > *::before {
+  content: "";
+  position: absolute;
+  inset: -5px -12px -4px -12.5px;
+  background:
+    linear-gradient(to right, var(--fade)) top / 100% var(--hairline) no-repeat,
+    linear-gradient(to bottom, var(--fade)) left / var(--hairline) 100% no-repeat;
+  pointer-events: none;
+}
+
 /* Fields of a strip (lib/layout.ts): columns with a vertical slider, side by side; with
    `.two-rows` (compressor), on two rows filled column by column (threshold above knee, attack
    above release). */
@@ -182,12 +214,24 @@ button.switch.danger.on {
   --vlabel: 0.72rem; /* the fields' labels (Field) */
   grid-template-rows: minmax(min-content, 1fr);
   justify-content: center;
-  gap: 10px 4px;
+  --col-gap: 4px;
+  gap: 10px var(--col-gap);
+}
+/* A fine line between two columns, in the middle of the gap. */
+.vfields-grid > * {
+  position: relative;
+}
+.vfields-grid > * + *::before {
+  content: "";
+  position: absolute;
+  inset: 0 auto 0 calc((var(--col-gap) + 1px) / -2);
+  width: var(--hairline);
+  background: linear-gradient(to bottom, var(--fade));
 }
 .vfields-grid.two-rows {
   grid-auto-columns: 74px;
   --vlabel: 0.8rem;
-  column-gap: 8px;
+  --col-gap: 8px;
   grid-template-rows: repeat(2, minmax(min-content, 1fr));
 }
 /* Short screen (a phone in landscape): the compressor's four fields on one row too, so that they
@@ -195,6 +239,12 @@ button.switch.danger.on {
 @media (max-height: 499px) {
   .vfields-grid.two-rows {
     grid-template-rows: minmax(min-content, 1fr);
+  }
+}
+/* On two rows, the second field is under the first: no line at its left. */
+@media (min-height: 500px) {
+  .vfields-grid.two-rows > :nth-child(2)::before {
+    content: none;
   }
 }
 /* Strips of a width set on a phone (ParamStrips `.sized`): the columns share it. */

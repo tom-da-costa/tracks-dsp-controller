@@ -263,7 +263,7 @@
   );
 </script>
 
-<section class="card graph" class:compact>
+<section class="graph" class:card={!compact} class:compact>
   <header>
     <h2>{title ?? t("graph.title")}</h2>
     <span class="legend">
@@ -366,7 +366,8 @@
     padding: 10px 12px;
   }
   .graph.compact {
-    margin: 0;
+    margin: 0; /* inside its parent's card */
+    padding: 0;
   }
   header {
     display: flex;

@@ -21,7 +21,7 @@
     margin: 0 4px;
     padding: 8px 0;
     background: var(--panel-2);
-    border: 1px solid var(--line);
+    border: var(--box-line) solid var(--line);
     border-radius: var(--radius);
   }
   span {

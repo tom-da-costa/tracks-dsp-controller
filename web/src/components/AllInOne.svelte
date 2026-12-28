@@ -187,7 +187,7 @@
     gap: 8px;
     padding: 8px;
     background: var(--panel);
-    border: 1px solid var(--line);
+    border: var(--box-line) solid var(--line);
     border-radius: var(--radius);
   }
   .mute {
