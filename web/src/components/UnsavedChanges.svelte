@@ -115,7 +115,7 @@
   .changes {
     margin: 4px 0 12px;
     padding: 8px 10px;
-    border: var(--box-line) solid var(--warn);
+    border: 1px solid var(--warn);
     border-radius: var(--radius);
   }
   .head {

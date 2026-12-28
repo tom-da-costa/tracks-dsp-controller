@@ -286,7 +286,7 @@
     text-overflow: ellipsis;
   }
   .vfield .value {
-    padding: 0 1px;
+    padding: 0 2px;
     font-size: 0.9rem;
   }
   .vfield .unit {

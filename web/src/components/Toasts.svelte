@@ -24,7 +24,7 @@
     padding: 10px 14px;
     border-radius: var(--radius);
     background: var(--panel-2);
-    border: var(--box-line) solid var(--line);
+    border: 1px solid var(--line);
     box-shadow: 0 6px 20px rgba(0, 0, 0, 0.4);
   }
   .toast.error {

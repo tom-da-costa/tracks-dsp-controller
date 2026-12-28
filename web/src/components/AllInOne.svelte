@@ -205,7 +205,7 @@
     background: var(--panel-2);
   }
   .head {
-    border: var(--box-line) solid var(--ch);
+    border: 2px solid var(--ch);
     color: var(--ch);
     display: grid;
     justify-items: start;

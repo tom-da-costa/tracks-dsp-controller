@@ -225,7 +225,7 @@
     letter-spacing: 0.02em;
     background: var(--panel-2);
     color: var(--muted);
-    border: var(--box-line) solid var(--line);
+    border: 1px solid var(--line);
   }
   .compact .big {
     height: 24px;

@@ -160,7 +160,7 @@
     min-height: 48px;
     margin: 0 6px;
     padding: 0 5px;
-    border: var(--box-line) solid var(--line);
+    border: 1px solid var(--line);
     border-radius: 8px;
     background: var(--panel-2);
     text-align: left;
@@ -260,7 +260,7 @@
     max-height: calc(100vh / var(--zoom) - 16px);
     overflow: auto;
     padding: 8px;
-    border: var(--box-line) solid var(--line);
+    border: 1px solid var(--line);
     border-radius: 10px;
     background: var(--panel);
     box-shadow: 0 8px 24px #0009;
@@ -302,7 +302,7 @@
     min-width: 0;
     min-height: 52px;
     padding: 6px 10px;
-    border: var(--box-line) solid transparent;
+    border: 1px solid transparent;
     border-radius: 8px;
     background: none;
     text-align: left;

@@ -249,7 +249,7 @@
     padding: 10px;
     border-radius: 8px;
     background: var(--panel-2);
-    border: var(--box-line) solid var(--warn);
+    border: 1px solid var(--warn);
   }
   .confirm p {
     margin: 0 0 10px;

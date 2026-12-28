@@ -108,7 +108,7 @@
     opacity: 0.55;
   }
   li {
-    border: var(--box-line) solid var(--line);
+    border: 1px solid var(--line);
     border-radius: var(--radius);
     background: var(--panel-2);
   }
@@ -190,7 +190,7 @@
   .horizontal .editor {
     grid-template-columns: repeat(auto-fit, minmax(min(100%, 240px), 1fr));
     margin-top: 6px;
-    border: var(--box-line) solid var(--muted);
+    border: 1px solid var(--muted);
     border-radius: var(--radius);
     background: var(--panel-2);
   }

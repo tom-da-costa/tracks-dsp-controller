@@ -140,7 +140,7 @@
     justify-self: start;
     max-width: 100%;
     padding: 2px 12px;
-    border: var(--box-line) solid var(--ch);
+    border: 2px solid var(--ch);
     border-radius: var(--radius);
     color: var(--ch);
     white-space: nowrap;

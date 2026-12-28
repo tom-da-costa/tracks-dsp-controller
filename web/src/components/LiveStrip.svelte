@@ -126,7 +126,7 @@
     min-height: 0;
   }
   .name {
-    border: var(--box-line) solid var(--ch);
+    border: 2px solid var(--ch);
     color: var(--ch);
     display: grid;
     min-height: 40px;
@@ -169,7 +169,7 @@
     letter-spacing: 0.02em;
     background: var(--panel-2);
     color: var(--muted);
-    border: var(--box-line) solid var(--line);
+    border: 1px solid var(--line);
   }
   .led.on {
     background: var(--c);

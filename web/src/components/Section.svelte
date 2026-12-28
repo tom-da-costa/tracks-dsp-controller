@@ -96,7 +96,7 @@
     letter-spacing: 0.04em;
     padding: 2px 6px;
     border-radius: 4px;
-    border: var(--box-line) solid var(--warn);
+    border: 1px solid var(--warn);
     color: var(--warn);
     white-space: nowrap;
   }

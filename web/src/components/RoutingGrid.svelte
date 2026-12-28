@@ -151,7 +151,7 @@
     width: 100%;
     min-height: var(--tap);
     padding: 0;
-    border: var(--box-line) solid color-mix(in srgb, var(--ch) 45%, var(--line));
+    border: 1px solid color-mix(in srgb, var(--ch) 45%, var(--line));
     border-radius: 6px;
     color: #000;
     font-weight: 700;

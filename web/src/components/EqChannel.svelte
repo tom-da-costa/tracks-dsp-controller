@@ -179,7 +179,7 @@
     grid-template-columns: minmax(0, 1fr);
     margin-top: 6px;
     padding: 4px 10px;
-    border: var(--box-line) solid var(--line);
+    border: 1px solid var(--line);
     border-radius: var(--radius);
     background: var(--panel-2);
   }

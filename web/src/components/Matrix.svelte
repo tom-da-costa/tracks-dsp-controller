@@ -428,7 +428,7 @@
     align-content: center;
     min-height: 0;
     padding: 2px 16px 2px 10px;
-    border: var(--box-line) solid var(--ch);
+    border: 2px solid var(--ch);
     color: var(--ch);
     line-height: 1.15;
     text-align: left;
