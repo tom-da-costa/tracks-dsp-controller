@@ -80,7 +80,7 @@
       </ol>
       {#each channel.peq[selected] ? [selected] : [] as n (n)}
         <!-- keyed: an editor per band (BandEditor) -->
-        <div class="editor" role="group" aria-label={t("graph.band", { n: n + 1 })}>
+        <div class="editor hfields-grid" role="group" aria-label={t("graph.band", { n: n + 1 })}>
           <BandEditor band={channel.peq[n]!} {n} {path} />
         </div>
       {/each}
@@ -164,9 +164,7 @@
     opacity: 0.45;
   }
   .editor {
-    display: grid;
     grid-template-columns: minmax(0, 1fr);
-    gap: 0 24px;
     margin-top: 6px;
     padding: 4px 10px;
     border: 1px solid var(--accent);

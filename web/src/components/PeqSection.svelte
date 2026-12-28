@@ -84,14 +84,14 @@
             {@render toggle(band, n)}
           </div>
           {#if expanded === n && !horizontal}
-            <div class="editor"><BandEditor {band} {n} {path} /></div>
+            <div class="editor hfields"><BandEditor {band} {n} {path} /></div>
           {/if}
         </li>
       {/each}
     </ol>
     {#each horizontal && expanded !== null && channel.peq[expanded] ? [expanded] : [] as n (n)}
       <!-- keyed: an editor per band (BandEditor) -->
-      <div class="editor"><BandEditor band={channel.peq[n]!} {n} {path} /></div>
+      <div class="editor hfields-grid"><BandEditor band={channel.peq[n]!} {n} {path} /></div>
     {/each}
   </div>
 </Section>
@@ -188,9 +188,7 @@
     grid-column: 1 / -1;
   }
   .horizontal .editor {
-    display: grid;
     grid-template-columns: repeat(auto-fit, minmax(min(100%, 240px), 1fr));
-    gap: 0 24px;
     margin-top: 6px;
     border: 1px solid var(--muted);
     border-radius: var(--radius);

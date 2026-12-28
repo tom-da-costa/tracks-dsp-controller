@@ -171,6 +171,30 @@ button.switch.danger.on {
   box-shadow: inset 0 -3px 0 var(--ch);
 }
 
+/* Fields one under the other, with horizontal sliders: a fine line between them. */
+.hfields > * + * {
+  border-top: 1px solid var(--line);
+}
+/* The same in a grid of any number of columns (an EQ band's editor): a line above and at the left
+   of each field, in the middle of the gaps. Those of the first row and column fall outside the
+   grid, which clips them (its padding: at most 4 px above, 12 px at the left). */
+.hfields-grid {
+  display: grid;
+  gap: 8px 24px;
+  overflow: clip;
+}
+.hfields-grid > * {
+  position: relative;
+}
+.hfields-grid > *::before {
+  content: "";
+  position: absolute;
+  inset: -5px -12px -4px -12.5px;
+  border: solid var(--line);
+  border-width: 1px 0 0 1px;
+  pointer-events: none;
+}
+
 /* Fields of a strip (lib/layout.ts): columns with a vertical slider, side by side; with
    `.two-rows` (compressor), on two rows filled column by column (threshold above knee, attack
    above release). */
