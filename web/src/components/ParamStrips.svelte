@@ -110,7 +110,8 @@
     gap: 8px;
     padding: 8px 6px;
     background: var(--panel);
-    border: 1px solid var(--line);
+    /* The channel's colour, dimmed: stands out from the lines between the sliders inside. */
+    border: 1px solid color-mix(in srgb, var(--ch) 50%, var(--line));
     border-radius: var(--radius);
   }
   .strip.muted {

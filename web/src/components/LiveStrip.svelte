@@ -121,7 +121,8 @@
     /* 6 px at the usual width, down to 3 px for a narrow strip */
     padding: 8px clamp(3px, calc((var(--strip-w, 132px) - 84px) / 8), 6px);
     background: var(--panel);
-    border: 1px solid var(--line);
+    /* The channel's colour, dimmed, as in ParamStrips. */
+    border: 1px solid color-mix(in srgb, var(--ch) 50%, var(--line));
     border-radius: var(--radius);
     min-height: 0;
   }

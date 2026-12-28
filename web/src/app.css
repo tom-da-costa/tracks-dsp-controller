@@ -16,7 +16,7 @@
   --zoom: 1;
   /* Line between two neighbouring sliders: the stops of a gradient along it, so that it fades out
      at both ends, and its thickness, one screen pixel whatever the zoom. */
-  --fade: transparent, #454c59 25% 75%, transparent;
+  --fade: transparent, #363c47 25% 75%, transparent;
   --hairline: calc(1px / var(--zoom));
   font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
   font-size: 15px;
