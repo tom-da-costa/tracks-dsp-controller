@@ -294,8 +294,8 @@ Other commands, for diagnostics (`tracks-dsp-controller <command> --help` for th
   (signal above a threshold set in Settings, −60 dBu by default), the gain fader with − / + and MUTE. The meters' range
   (−40 to +20 dBu by default) and LED-style segments (continuous by default) are set in
   Settings.
-- **Params** view: one setting at a time, each in a sub-tab that opens under Params in the tab
-  bar. **Link** (channel links, with each channel's name) and **Routing** cover the whole system
+- **Params** view: one setting at a time, each in a sub-tab. Params in the tab bar unfolds or
+  folds the list of its sub-tabs; the view changes once one is picked. **Link** (channel links, with each channel's name) and **Routing** cover the whole system
   at once; the routing is a patch bay: inputs on the left, outputs on the right, drag one onto the
   other to connect them; each output shows the inputs it receives. Above it, a matrix (inputs in rows,
   outputs in columns) sets the same routing one cell at a time; show
@@ -314,7 +314,7 @@ Other commands, for diagnostics (`tracks-dsp-controller <command> --help` for th
   picks the channels shown (all, inputs, outputs or any set), the width of the strips (Live,
   Params) and the settings shown (All-in-one). The choices are remembered in the browser; Live
   and Params share theirs.
-- **…** tab (*More*): **DJ light** and **Limiter calc**, as sub-tabs. DJ light is one indicator, *TOO LOUD*, that
+- **…** tab (*More*): **DJ light** and **Limiter calc**, as sub-tabs that unfold like those of Params. DJ light is one indicator, *TOO LOUD*, that
   fills the screen, for whoever sets the volume. It lights in the compressor's colour when at least
   one output's compressor or limiter acts (and names those outputs); otherwise it stays grey and says *VOLUME OK*. Its
   brightness is adjustable (per browser). Flashing now and then is fine; if it stays lit, turn the

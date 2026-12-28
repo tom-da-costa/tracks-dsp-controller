@@ -81,7 +81,8 @@
     </dd>
     <dt>🎚 Parameter</dt>
     <dd>
-      Eine Einstellung nach der anderen; die Unter-Tabs öffnen sich darunter in der Tab-Leiste.
+      Eine Einstellung nach der anderen. <em>Parameter</em> antippen klappt die Unter-Tabs in der
+      Tab-Leiste auf oder wieder zu; dann einen auswählen (<em>Mehr</em> funktioniert genauso).
       <em>Link</em> gruppiert Kanäle, damit sie sich gemeinsam bewegen, und benennt sie um;
       <em>Routing</em> verbindet die Eingänge links über Kabel mit den Ausgängen rechts (beides
       siehe unten). Die übrigen zeigen die gewählten Kanäle: Gain, Delay, EQ, Filter, Comp, Limiter, Gate und GEQ. Die meisten erscheinen als ein Kanalzug pro Kanal nebeneinander,

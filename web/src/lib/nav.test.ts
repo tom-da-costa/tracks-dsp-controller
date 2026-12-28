@@ -56,6 +56,33 @@ describe("navigation", () => {
     }
   });
 
+  it("a menu folds and unfolds without changing the view", async () => {
+    const nav = await load("#live");
+    expect(nav.menu).toBe(null);
+    nav.toggleMenu("params");
+    expect([nav.menu, nav.tab, location.hash]).toEqual(["params", "live", "#live"]);
+    nav.toggleMenu("more"); // one at a time
+    expect([nav.menu, nav.tab]).toEqual(["more", "live"]);
+    nav.toggleMenu("more");
+    expect([nav.menu, nav.tab]).toEqual([null, "live"]);
+  });
+
+  it("shows a sub-tab once picked, and its menu can then be folded", async () => {
+    const nav = await load("#live");
+    nav.toggleMenu("params");
+    nav.selectParam("delay");
+    expect([nav.menu, nav.tab, location.hash]).toEqual(["params", "params", "#params/delay"]);
+    nav.toggleMenu("params");
+    expect([nav.menu, nav.tab, nav.param]).toEqual([null, "params", "delay"]);
+  });
+
+  it("unfolds the menu of the view opened by its address, and folds it on another tab", async () => {
+    const nav = await load("#more/limiter");
+    expect(nav.menu).toBe("more");
+    nav.select("presets");
+    expect(nav.menu).toBe(null);
+  });
+
   it("folds and unfolds a section from its starting state", async () => {
     const nav = await load("#channels/inputs.0");
     expect([nav.isOpen("peq"), nav.isOpen("geq", false)]).toEqual([true, false]);

@@ -43,6 +43,13 @@ export const TOOLS = [
 ] as const satisfies readonly (readonly [string, TextKey])[];
 export type Tool = (typeof TOOLS)[number][0];
 
+/** The tabs that are a menu of sub-tabs in the rail, instead of a view of their own. */
+export type Menu = Extract<Tab, "params" | "more">;
+
+export function isMenu(tab: Tab): tab is Menu {
+  return tab === "params" || tab === "more";
+}
+
 /** Which channels a setting exists on. */
 export const PARAM_SCOPE: Record<Param, "all" | "inputs" | "outputs"> = {
   gain: "all",
@@ -88,6 +95,8 @@ class Nav {
   param = $state<Param>("gain");
   tool = $state<Tool>("loud");
   channel = $state("inputs.0");
+  /** The menu unfolded in the rail, one at most; it can be another one than the current tab's. */
+  menu = $state<Menu | null>(null);
   /** Open/closed state of collapsible sections, by section id. */
   sections = $state<Record<string, boolean>>({});
 
@@ -112,6 +121,11 @@ class Nav {
       this.go(false); // back / forward while locked: put the current view's URL back
       return;
     }
+    this.readHash();
+    this.menu = isMenu(this.tab) ? this.tab : null;
+  }
+
+  private readHash(): void {
     const [head = "", sub = ""] = location.hash.slice(1).split("/");
     if (head === "link" || head === "matrix") {
       this.tab = "params"; // their address when they were tabs of their own
@@ -144,22 +158,29 @@ class Nav {
     else history.replaceState(history.state, "", url);
   }
 
-  select(tab: Tab): void {
+  /** Unfolds the sub-tabs of a menu, or folds them back; the view shown stays the same. */
+  toggleMenu(menu: Menu): void {
+    if (this.frozen) return;
+    this.menu = this.menu === menu ? null : menu;
+  }
+
+  select(tab: Exclude<Tab, Menu>): void {
     if (this.frozen) return;
     this.tab = tab;
+    this.menu = null;
     this.go(false);
   }
 
   selectParam(param: Param): void {
     if (this.frozen) return;
-    this.tab = "params";
+    this.tab = this.menu = "params";
     this.param = param;
     this.go(false);
   }
 
   selectTool(tool: Tool): void {
     if (this.frozen) return;
-    this.tab = "more";
+    this.tab = this.menu = "more";
     this.tool = tool;
     this.go(false);
   }
@@ -167,6 +188,7 @@ class Nav {
   selectChannel(path: string): void {
     if (this.frozen) return;
     this.tab = "channels";
+    this.menu = null;
     this.channel = path;
     this.go(false);
   }
@@ -175,6 +197,7 @@ class Nav {
   open(path: string): void {
     if (this.frozen) return;
     this.tab = "channels";
+    this.menu = null;
     this.channel = path;
     this.go(true);
   }
