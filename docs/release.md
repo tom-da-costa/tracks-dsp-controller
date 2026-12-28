@@ -4,7 +4,7 @@ The launch modes of the [README](../README.md#usage) and how each is produced.
 
 | Mode | Built by | Output |
 |---|---|---|
-| `uv run` from a clone | nothing to build: the UI build is committed in `src/tracks_dsp_controller/web/` | — |
+| `uv run` from a clone | `make web` (Node 22 or Docker) | the UI in `src/tracks_dsp_controller/web/`, git-ignored |
 | Standalone executable | `packaging/exe.Dockerfile` (Linux, any arch) and `packaging/build_exe.sh` (Windows runner) | `tracks-dsp-controller-vX.Y.Z-linux-amd64`, `…-linux-arm64`, `…-windows-amd64.exe` (the simulator is its `sim` command), attached to the GitHub release |
 | Android app | `android/` (Gradle, in `.github/workflows/release.yml`) | `tracks-dsp-controller-vX.Y.Z-android.apk`, attached to the GitHub release |
 | `docker run` / `docker compose` | `Dockerfile` (multi-arch with buildx) | `ghcr.io/tom-da-costa/tracks-dsp-controller:X.Y.Z` and `:latest` (`:main` for the rolling build) |
@@ -23,10 +23,14 @@ https://github.com/tom-da-costa/tracks-dsp-controller/releases/download/main-lat
 Nothing is published unless the unit and end-to-end tests pass on that commit. The Docker image is
 tagged `:main`. Being a pre-release, it never shows as the "latest release".
 
-## Keeping the committed UI up to date
+## The web UI in the builds
 
-After any change in `web/`, run `make web` and commit `src/tracks_dsp_controller/web/` together with the
-sources. The `web` CI job rebuilds the UI and fails if the committed build differs.
+The built UI is not in git, so every artefact builds it from `web/` at the same commit:
+
+- the Dockerfiles (`Dockerfile`, `packaging/*.Dockerfile`) in a Node stage;
+- the Windows and Android jobs with the `.github/actions/build-web` action.
+
+The `docker` CI job builds the image on every pull request and checks that it serves the UI.
 
 ## Making a release
 
@@ -50,8 +54,8 @@ are the optional Android signing key (below).
 |---|---|---|
 | `exe-linux` amd64 | `ubuntu-24.04` | `packaging/exe.Dockerfile` (Debian bookworm, so the executable runs on glibc ≥ 2.36: Debian 12, Raspberry Pi OS bookworm, Ubuntu 24.04) |
 | `exe-linux` arm64 | `ubuntu-24.04-arm` | same Dockerfile, built natively on the arm64 runner (no emulation) |
-| `exe-windows` | `windows-latest` | `packaging/build_exe.sh` under Git Bash, Python 3.12 from `actions/setup-python` |
-| `apk` | `ubuntu-latest` | `actions/setup-java` (JDK 17), the runner's Android SDK, `./gradlew assembleRelease` in `android/` |
+| `exe-windows` | `windows-latest` | `build-web`, then `packaging/build_exe.sh` under Git Bash, Python 3.12 from `actions/setup-python` |
+| `apk` | `ubuntu-latest` | `build-web`, `actions/setup-java` (JDK 17), the runner's Android SDK, `./gradlew assembleRelease` in `android/` |
 | `docker` | `ubuntu-latest` | `docker/build-push-action`, amd64 + arm64 (arm64 through QEMU), layer cache in the Actions cache |
 
 The first push creates the `tracks-dsp-controller` package on `ghcr.io`. GitHub makes a new package
@@ -74,7 +78,7 @@ docker build -t tracks-dsp-controller .
 ```
 
 Without Docker, `packaging/build_exe.sh` builds the executable for the
-current platform; it needs Python ≥ 3.12 and uv.
+current platform; it needs Python ≥ 3.12, uv and the built UI (`make web`).
 
 ## Android signing key
 

@@ -16,6 +16,8 @@ htmlcov/
 # Node (UI sources live in web/)
 web/node_modules/
 web/.svelte-kit/
+# Built UI (make web)
+/src/tracks_dsp_controller/web/
 
 # Local
 .env

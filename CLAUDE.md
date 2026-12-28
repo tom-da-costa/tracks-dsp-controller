@@ -32,8 +32,8 @@ credentials). Release notes come from the merged PRs (`gh release create --gener
 - **No database.** Presets live in the DSP; server state is in memory only.
 - **Fully offline.** No CDN, web fonts, telemetry or other external requests, at runtime or in
   the built UI.
-- **One-command launch** in every mode: `uv run` from a clone (works without Node, because the
-  built UI in `src/tracks_dsp_controller/web/` is committed), standalone PyInstaller executable,
+- **One-command launch** in every mode: `uv run` from a clone (after `make web`: the built
+  UI in `src/tracks_dsp_controller/web/` is git-ignored, never commit it), standalone PyInstaller executable,
   `docker run`, `docker compose up`.
 - **Develop and test against the simulator.** It reproduces the DSP 408's recorded behaviour
   (`tests/hardware/`), and plays a DSP 206 or 204 with `--model` (docs/PROTOCOL.md §10).
@@ -81,14 +81,14 @@ uv run pytest                                      # tests
 make e2e                                           # simulator + app as two processes over TCP
 uv run ruff check . && uv run ruff format --check . && uv run mypy
 make dev                                           # UI hot reload on :5173 + backend --dsp demo on :8080
-make web                                           # rebuild the committed UI (CI fails if stale)
+make web                                           # build the UI for uv run (git-ignored)
 make web-test                                      # svelte-check + vitest
 make apk                                           # Android app (JDK 17 + Android SDK, android/README.md)
 ```
 
 - Python ≥ 3.12, uv, hatchling. FastAPI + uvicorn, Pydantic v2.
 - UI: Svelte 5 + TypeScript + Vite.
-- Android app (`android/`): Kotlin, the committed UI in a WebView; APK attached to the releases.
+- Android app (`android/`): Kotlin, the built UI in a WebView; APK attached to the releases.
 - mypy is strict on `protocol/` and `state/`. Coverage on `protocol/` must stay ≥ 90 %.
 
 ## Repository conventions

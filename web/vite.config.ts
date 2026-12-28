@@ -6,7 +6,7 @@ const backend = process.env.TDSP_BACKEND ?? "http://127.0.0.1:8080";
 export default defineConfig({
   plugins: [svelte()],
   build: {
-    // The built UI is committed inside the Python package (docs/ARCHITECTURE.md §2).
+    // The UI is built into the Python package, git-ignored (docs/ARCHITECTURE.md §2).
     outDir: "../src/tracks_dsp_controller/web",
     emptyOutDir: true,
     target: "es2022",

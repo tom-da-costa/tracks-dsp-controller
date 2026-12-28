@@ -1,4 +1,4 @@
-// The Android app: the web UI (the committed build in src/tracks_dsp_controller/web/) in a
+// The Android app: the web UI (built by `make web` into src/tracks_dsp_controller/web/) in a
 // full-screen WebView, which asks at login which server to use. See android/README.md.
 
 plugins {
@@ -18,7 +18,14 @@ val keystorePath: String? = System.getenv("ANDROID_KEYSTORE_PATH")?.takeIf { it.
 // The web UI, copied into the APK's assets (web/...).
 val webBuild = rootDir.resolve("../src/tracks_dsp_controller/web")
 val webAssets = layout.buildDirectory.dir("generated/webassets")
+val checkWebUi by tasks.registering {
+    val index = webBuild.resolve("index.html")
+    doLast {
+        if (!index.isFile) throw GradleException("The web UI is not built: run `make web` first ($index)")
+    }
+}
 val copyWebUi by tasks.registering(Sync::class) {
+    dependsOn(checkWebUi)
     from(webBuild) {
         exclude("**/*.py", "**/__pycache__/**")
     }

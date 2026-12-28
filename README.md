@@ -127,7 +127,8 @@ devices are welcome.
 | macOS | 🟡 `uv run` or Docker (no executable) |
 
 The Linux executables need glibc ≥ 2.36 (Debian 12, Ubuntu 24.04, Raspberry Pi OS bookworm and
-later). From source: Python ≥ 3.12 with [uv](https://docs.astral.sh/uv/); Node is not needed.
+later). From source: Python ≥ 3.12 with [uv](https://docs.astral.sh/uv/), and Node 22 or Docker to
+build the UI.
 Browsers: current Safari (iOS), Chrome (Android), Firefox and Chrome (desktop), from 360 px wide.
 
 ## Usage
@@ -171,8 +172,8 @@ with fixed file names (`tracks-dsp-controller-main-linux-amd64` …), rebuilt on
 
 ### From a clone, with uv
 
-[uv](https://docs.astral.sh/uv/) installs the right Python by itself; Node is not needed. Install
-it with one command:
+You need [Node 22](https://nodejs.org/) to build the UI, and [uv](https://docs.astral.sh/uv/), which
+installs the right Python by itself. Install uv with one command:
 
 ```bash
 # Linux, macOS
@@ -185,10 +186,13 @@ Then:
 
 ```bash
 git clone https://github.com/tom-da-costa/tracks-dsp-controller.git && cd tracks-dsp-controller
+make web   # build the UI: once, then after each git pull (without Node, it uses Docker)
 uv run tracks-dsp-controller --dsp 192.168.1.50 --pin 1234
 uv run tracks-dsp-controller --dsp demo   # demo without a DSP
 uv run tracks-dsp-controller              # no DSP yet: add a real or demo one in the app (forgotten on restart)
 ```
+
+Without `make` (Windows), build the UI with `cd web`, `npm ci`, `npm run build`, then `cd ..`.
 
 Each DSP is a `--dsp [NAME=][MODEL@]HOST[:PORT][/ID][#CODE]`, repeated for several. The name is the
 DSP's label in the app (default `dsp`, then `dsp2`…); the model, port and front-panel ID are

@@ -41,7 +41,7 @@ src/tracks_dsp_controller/
               WebSocket hub (fan-out) · LockManager · static file serving of the built UI
   simulator/  protocol-accurate fake DSP 408, 206 or 204 (asyncio TCP server), see §5
   tools/      CLI sub-commands: probe, proxy (frame logger)
-  web/        built UI, generated from /web and committed
+  web/        built UI, generated from /web (`make web`), git-ignored
 web/          Svelte 5 + TypeScript + Vite sources of the UI
 android/      Android app: the built UI in a full-screen WebView (Kotlin, android/README.md)
 ```
@@ -53,8 +53,9 @@ Rules:
 - Only `DeviceSession` talks to the transport.
 - No global singleton for the device: the server reaches each DSP through its `Device`
   (`server/devices.py`).
-- The built UI is committed, so `git clone && uv run` works without Node. CI fails when it is out
-  of date with the sources in `web/`.
+- The built UI is not in git. `make web` builds it for a clone; the Docker image, the executables
+  and the APK build it themselves, in a Dockerfile stage or with `.github/actions/build-web` in CI.
+  Without it, the server runs and `/` says how to build it.
 
 ### DSPs
 
@@ -508,4 +509,4 @@ tracks-dsp-controller sim [--model 408|206|204] [--host 0.0.0.0] [--port 9761] [
 | Simulator first, protocol profile for uncertain details | Development and CI without a DSP; hardware verification only adjusts the profile |
 | Standalone executables with PyInstaller (linux-amd64, linux-arm64, windows-amd64) | One downloadable file, no Python needed on the target machine |
 | USB through hidraw on Linux, `hidapi` elsewhere | Linux (servers, Docker, Raspberry Pi) needs no native package and keeps `flock`; Windows and macOS have no hidraw, and `hidapi` ships wheels for them |
-| Android app: the committed UI in a WebView, plain Kotlin, APK in the releases | A browser cannot keep Android on a Wi-Fi network without internet, go full screen over `http://`, or trust a self-signed certificate for good. The same UI build serves both, and the bridge (`window.TdspAndroid`) is only used when present. No cross-platform framework, no Play Store, no iOS (an iPhone adds the web app to its home screen). |
+| Android app: the built UI in a WebView, plain Kotlin, APK in the releases | A browser cannot keep Android on a Wi-Fi network without internet, go full screen over `http://`, or trust a self-signed certificate for good. The same UI build serves both, and the bridge (`window.TdspAndroid`) is only used when present. No cross-platform framework, no Play Store, no iOS (an iPhone adds the web app to its home screen). |

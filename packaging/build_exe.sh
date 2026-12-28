@@ -2,13 +2,17 @@
 # Build the standalone executable for the current platform into dist/<name>. It holds the web
 # application and the simulated DSP (`<name> sim`).
 # Usage: packaging/build_exe.sh <output-name>     (run from the repository root)
-# Needs Python >= 3.12 and uv; on Windows, run it under Git Bash or adapt the commands.
+# Needs Python >= 3.12, uv and the built web UI (make web); on Windows, run it under Git Bash or adapt the commands.
 set -eu
 NAME="${1:-tracks-dsp-controller}"
 SEP=":"
 case "$(uname -s 2>/dev/null || echo Windows)" in
   MINGW*|MSYS*|CYGWIN*|Windows) SEP=";" ;;
 esac
+if [ ! -f src/tracks_dsp_controller/web/index.html ]; then
+  echo "the web UI is not built: run 'make web' first" >&2
+  exit 1
+fi
 PROFILES="src/tracks_dsp_controller/protocol/profiles${SEP}tracks_dsp_controller/protocol/profiles"
 uv sync --frozen --no-dev
 pyinstaller() {

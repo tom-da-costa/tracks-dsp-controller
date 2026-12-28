@@ -8,6 +8,8 @@
 dist
 build
 web/node_modules
+# built inside the images, never copied from the host
+src/tracks_dsp_controller/web
 tests
 docs
 *.jsonl
