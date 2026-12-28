@@ -249,6 +249,10 @@ finds the DSP again when it is plugged back in.
   events and `getBoundingClientRect()` are in screen px but SVG coordinates, `clientWidth` and
   `scrollLeft` are in layout px (convert with `pointIn` / `layoutScale`), and viewport units must
   be divided by `--zoom`. A browser that measures zoomed elements the old way keeps the full size.
+- **Scrollbars** (`web/src/app.css`): with a mouse or trackpad they are thin and in the app's
+  colours; touch screens keep their own, and show none under the rows of chips
+  (`ChipBar.svelte`). The tab rail is widened by its scrollbar's measured width (`--bar` in
+  `App.svelte`), so that it never covers the tabs.
 - **Level history** (`web/src/lib/history.ts`, `LevelHistory.svelte` on the channel page): each
   browser keeps the meter frames it receives for 5 minutes, in memory, for every channel; the
   server stores nothing. It starts empty when the page is loaded or another DSP is picked, and the

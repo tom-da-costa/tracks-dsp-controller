@@ -182,6 +182,7 @@
 
 <style>
   .windows :global(.chips) {
+    margin: 0;
     padding: 0;
   }
   .windows :global(.chips button) {

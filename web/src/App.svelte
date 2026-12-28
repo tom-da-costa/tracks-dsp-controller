@@ -43,6 +43,12 @@
     }
   }
 
+  // The width the rail's scrollbar takes (0: none, or an overlay one). The rail is widened by as
+  // much, so that the scrollbar never covers or squeezes the tabs.
+  let railOuter = $state(0);
+  let railInner = $state(0);
+  const railBar = $derived(Math.max(0, railOuter - railInner - 1)); // 1: its border
+
   // Full screen (Android, desktop, iPad). On an iPhone the button says how to add the app to the
   // home screen instead; hidden in an installed app (lib/fullscreen.ts).
   let fullscreen = $state(false);
@@ -128,8 +134,12 @@
 {:else if app.view === "login"}
   <Login />
 {:else if app.view === "app"}
-  <div class="layout" class:expanded>
-    <nav aria-label={t("app.views")}>
+  <div class="layout" class:expanded style:--bar="{railBar}px">
+    <nav
+      aria-label={t("app.views")}
+      bind:offsetWidth={railOuter}
+      bind:clientWidth={railInner}
+    >
       <button
         class="fold"
         onclick={toggleRail}
@@ -231,7 +241,7 @@
     position: relative;
     height: 100%;
     display: grid;
-    grid-template-columns: var(--rail) 1fr;
+    grid-template-columns: calc(var(--rail) + var(--bar)) 1fr;
     /* Installed app with a translucent status bar, notches in landscape */
     padding-top: env(safe-area-inset-top);
     padding-left: env(safe-area-inset-left);
@@ -241,7 +251,7 @@
   nav {
     position: relative;
     z-index: 5;
-    width: var(--rail);
+    width: calc(var(--rail) + var(--bar));
     display: flex;
     flex-direction: column;
     gap: 2px;
@@ -338,7 +348,7 @@
   }
 
   .expanded nav {
-    width: var(--rail-open);
+    width: calc(var(--rail-open) + var(--bar));
   }
   .expanded nav .text {
     opacity: 1;
@@ -386,7 +396,7 @@
   /* Wider screens: the expanded rail pushes the page. */
   @media (min-width: 700px) {
     .expanded {
-      grid-template-columns: var(--rail-open) 1fr;
+      grid-template-columns: calc(var(--rail-open) + var(--bar)) 1fr;
     }
   }
 </style>

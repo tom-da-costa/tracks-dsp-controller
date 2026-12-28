@@ -208,6 +208,7 @@
   }
   .panel :global(.chips) {
     flex-wrap: wrap;
+    margin: 0;
     padding: 0;
   }
   .picker {

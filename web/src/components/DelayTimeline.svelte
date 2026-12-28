@@ -161,6 +161,7 @@
 
 <style>
   .unit :global(.chips) {
+    margin: 0;
     padding: 0;
   }
   .unit :global(.chips button) {

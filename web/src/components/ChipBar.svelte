@@ -75,10 +75,11 @@
   .chips {
     display: flex;
     gap: 6px;
-    overflow-x: auto;
+    overflow: auto hidden;
     overscroll-behavior-x: contain;
-    scrollbar-width: none;
-    padding: 0 0 10px;
+    /* the scrollbar, if any, goes between the two */
+    padding: 0 0 4px;
+    margin-bottom: 6px;
   }
   /* Auto margins, not justify-content: when the row scrolls, its first chips stay reachable. */
   .centered > :first-child {
@@ -87,8 +88,14 @@
   .centered > :last-child {
     margin-right: auto;
   }
-  .chips::-webkit-scrollbar {
-    display: none;
+  /* Touch screens: no scrollbar, the row is swiped. */
+  @media not all and (hover: hover) and (pointer: fine) {
+    .chips {
+      scrollbar-width: none;
+    }
+    .chips::-webkit-scrollbar {
+      display: none;
+    }
   }
   button {
     flex: 0 0 auto;
