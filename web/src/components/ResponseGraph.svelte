@@ -466,6 +466,7 @@
     font-size: 0.8rem;
   }
   .compare :global(.chips) {
+    margin: 0;
     padding-bottom: 6px;
   }
   .compare :global(.chips button) {
