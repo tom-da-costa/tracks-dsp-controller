@@ -18,6 +18,9 @@
      at both ends, and its thickness, one screen pixel whatever the zoom. */
   --fade: transparent, #454c59 25% 75%, transparent;
   --hairline: calc(1px / var(--zoom));
+  /* Outline of a channel strip, thicker than the lines between the sliders inside: two screen
+     pixels whatever the zoom (2px would round down to one on a computer). */
+  --strip-border: calc(2px / var(--zoom)) solid var(--line);
   font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
   font-size: 15px;
   line-height: 1.35;

@@ -108,9 +108,9 @@
     display: flex;
     flex-direction: column;
     gap: 8px;
-    padding: 8px 6px;
+    padding: 7px 5px;
     background: var(--panel);
-    border: 1px solid var(--line);
+    border: var(--strip-border);
     border-radius: var(--radius);
   }
   .strip.muted {
@@ -156,7 +156,7 @@
     }
     .strip {
       gap: 4px;
-      padding-block: 4px;
+      padding-block: 3px;
     }
     .name {
       flex: none;
