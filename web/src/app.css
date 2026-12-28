@@ -18,9 +18,9 @@
      at both ends, and its thickness, one screen pixel whatever the zoom. */
   --fade: transparent, #454c59 25% 75%, transparent;
   --hairline: calc(1px / var(--zoom));
-  /* Outline of a channel strip, thicker than the lines between the sliders inside: two screen
-     pixels whatever the zoom (2px would round down to one on a computer). */
-  --strip-border: calc(2px / var(--zoom)) solid var(--line);
+  /* Outline of the boxes (cards, strips, buttons, values): two screen pixels whatever the zoom
+     (2px would round down to one on a computer). */
+  --box-line: calc(2px / var(--zoom));
   font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
   font-size: 15px;
   line-height: 1.35;
@@ -92,7 +92,7 @@ select {
 button {
   min-height: var(--tap);
   padding: 0 14px;
-  border: 1px solid var(--line);
+  border: var(--box-line) solid var(--line);
   border-radius: var(--radius);
   background: var(--panel-2);
   cursor: pointer;
@@ -126,7 +126,7 @@ input[type="number"],
 select {
   min-height: var(--tap);
   padding: 0 12px;
-  border: 1px solid var(--line);
+  border: var(--box-line) solid var(--line);
   border-radius: var(--radius);
   background: var(--bg);
   width: 100%;
@@ -143,7 +143,7 @@ h2 {
 
 .card {
   background: var(--panel);
-  border: 1px solid var(--line);
+  border: var(--box-line) solid var(--line);
   border-radius: var(--radius);
   padding: 14px;
 }

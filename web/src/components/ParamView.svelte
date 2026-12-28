@@ -106,14 +106,14 @@
   }
   .graph-block > :global(.graph h2) {
     padding: 2px 10px;
-    border: 2px solid var(--ch);
+    border: var(--box-line) solid var(--ch);
     border-radius: var(--radius);
     color: var(--ch);
   }
   .block > :global(.card .title) {
     margin: 6px 0;
     padding: 4px 10px;
-    border: 2px solid var(--ch);
+    border: var(--box-line) solid var(--ch);
     border-radius: var(--radius);
     color: var(--ch);
   }

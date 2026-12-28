@@ -167,7 +167,7 @@
     grid-template-columns: minmax(0, 1fr);
     margin-top: 6px;
     padding: 4px 10px;
-    border: 1px solid var(--accent);
+    border: var(--box-line) solid var(--accent);
     border-radius: var(--radius);
     background: var(--panel-2);
   }

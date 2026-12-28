@@ -185,7 +185,7 @@
     overscroll-behavior: contain;
     padding: 8px;
     background: var(--panel);
-    border: 1px solid var(--line);
+    border: var(--box-line) solid var(--line);
     border-radius: var(--radius);
     box-shadow: 4px 4px 16px #0008;
   }

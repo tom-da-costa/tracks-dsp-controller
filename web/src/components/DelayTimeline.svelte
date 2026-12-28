@@ -214,7 +214,7 @@
     min-width: 0;
     min-height: 36px;
     padding: 2px 8px;
-    border: 2px solid var(--ch);
+    border: var(--box-line) solid var(--ch);
     color: var(--ch);
     text-align: left;
     white-space: nowrap;

@@ -195,7 +195,7 @@
     margin-bottom: 14px;
     padding: 12px 16px;
     background: var(--panel);
-    border: 1px solid var(--line);
+    border: var(--box-line) solid var(--line);
     border-radius: var(--radius);
     scroll-margin-top: 8px;
   }

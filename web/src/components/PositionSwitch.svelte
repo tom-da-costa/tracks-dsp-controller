@@ -47,7 +47,7 @@
     grid-template-columns: repeat(var(--count), minmax(var(--tap), 1fr));
     min-height: var(--tap);
     padding: 3px;
-    border: 1px solid var(--line);
+    border: var(--box-line) solid var(--line);
     border-radius: 3px;
     background: var(--bg);
     box-shadow: inset 0 1px 4px #0008;

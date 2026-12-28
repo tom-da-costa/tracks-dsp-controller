@@ -300,7 +300,7 @@
     margin: 10px 0;
   }
   fieldset {
-    border: 1px solid var(--line);
+    border: var(--box-line) solid var(--line);
     border-radius: 8px;
     margin: 8px 0 0;
     padding: 6px 10px 8px;
@@ -402,7 +402,7 @@
     padding: 10px;
     border-radius: 8px;
     background: var(--panel-2);
-    border: 1px solid var(--warn);
+    border: var(--box-line) solid var(--warn);
   }
   .confirm p {
     margin: 0;

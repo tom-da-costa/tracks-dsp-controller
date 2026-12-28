@@ -121,12 +121,12 @@
     /* 5 px at the usual width, down to 2 px for a narrow strip */
     padding: 7px clamp(2px, calc((var(--strip-w, 132px) - 92px) / 8), 5px);
     background: var(--panel);
-    border: var(--strip-border);
+    border: var(--box-line) solid var(--line);
     border-radius: var(--radius);
     min-height: 0;
   }
   .name {
-    border: 2px solid var(--ch);
+    border: var(--box-line) solid var(--ch);
     color: var(--ch);
     display: grid;
     min-height: 40px;
@@ -169,7 +169,7 @@
     letter-spacing: 0.02em;
     background: var(--panel-2);
     color: var(--muted);
-    border: 1px solid var(--line);
+    border: var(--box-line) solid var(--line);
   }
   .led.on {
     background: var(--c);

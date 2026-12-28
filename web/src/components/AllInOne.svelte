@@ -187,7 +187,7 @@
     gap: 8px;
     padding: 8px;
     background: var(--panel);
-    border: 1px solid var(--line);
+    border: var(--box-line) solid var(--line);
     border-radius: var(--radius);
   }
   .mute {
@@ -205,7 +205,7 @@
     background: var(--panel-2);
   }
   .head {
-    border: 2px solid var(--ch);
+    border: var(--box-line) solid var(--ch);
     color: var(--ch);
     display: grid;
     justify-items: start;

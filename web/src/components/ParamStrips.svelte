@@ -110,7 +110,7 @@
     gap: 8px;
     padding: 7px 5px;
     background: var(--panel);
-    border: var(--strip-border);
+    border: var(--box-line) solid var(--line);
     border-radius: var(--radius);
   }
   .strip.muted {
@@ -122,7 +122,7 @@
     );
   }
   .name {
-    border: 2px solid var(--ch);
+    border: var(--box-line) solid var(--ch);
     color: var(--ch);
     display: grid;
     min-height: 40px;
