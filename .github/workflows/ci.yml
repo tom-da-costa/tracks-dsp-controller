@@ -89,17 +89,26 @@ jobs:
       - name: Unit tests
         run: npm test
 
-      - name: The committed build is up to date
+      - name: Build
+        run: npm run build
+
+  docker:
+    # The image builds the UI itself: check that it is served.
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+
+      - name: Build the image
+        run: docker build -t tracks-dsp-controller .
+
+      - name: The image serves the UI
         run: |
-          npm run build
-          if [ -n "$(git status --porcelain -- ../src/tracks_dsp_controller/web)" ]; then
-            git status --short -- ../src/tracks_dsp_controller/web
-            echo "::error::src/tracks_dsp_controller/web is stale: run 'make web' and commit the result"
-            exit 1
-          fi
+          docker run -d --name app -p 8080:8080 tracks-dsp-controller --dsp demo
+          curl -fsS --retry 20 --retry-delay 1 --retry-all-errors -o index.html http://127.0.0.1:8080/
+          grep -q '/assets/index-' index.html || { cat index.html; docker logs app; exit 1; }
 
   android:
-    # The Android app (android/): lint and build, with the committed UI inside.
+    # The Android app (android/): lint and build, with the web UI inside.
     runs-on: ubuntu-latest
     defaults:
       run:
@@ -115,6 +124,8 @@ jobs:
           distribution: temurin
           java-version: "17"
           cache: gradle
+
+      - uses: ./.github/actions/build-web
 
       - name: Lint and build
         run: ./gradlew --no-daemon lintDebug assembleDebug

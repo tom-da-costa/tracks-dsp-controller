@@ -48,8 +48,9 @@ PLACEHOLDER_HTML = """<!doctype html>
 <body style="font-family: system-ui, sans-serif; margin: 2rem; background: #111; color: #eee">
 <h1>The web UI is not built</h1>
 <p>The server is running, but <code>src/tracks_dsp_controller/web/</code> has no
-<code>index.html</code>. Build it with <code>make web</code> (needs Node), or use a release
-package.</p>
+<code>index.html</code>. Build it with <code>make web</code> (Node or Docker), or with
+<code>npm ci &amp;&amp; npm run build</code> in <code>web/</code>, then reload this page. The
+releases have it built in.</p>
 </body></html>
 """
 

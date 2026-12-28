@@ -98,6 +98,8 @@ jobs:
         with:
           version: "0.13.0"
 
+      - uses: ./.github/actions/build-web
+
       - name: Build
         run: |
           eval "$(packaging/release.sh env)"
@@ -123,6 +125,8 @@ jobs:
           distribution: temurin
           java-version: "17"
           cache: gradle
+
+      - uses: ./.github/actions/build-web
 
       - name: Signing key
         run: |

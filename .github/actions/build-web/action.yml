@@ -1,0 +1,19 @@
+# The built UI is not in git: every job that packages it builds it with this action.
+name: Build the web UI
+description: Build web/ into src/tracks_dsp_controller/web
+
+runs:
+  using: composite
+  steps:
+    - uses: actions/setup-node@v5
+      with:
+        node-version-file: .nvmrc
+        cache: npm
+        cache-dependency-path: web/package-lock.json
+
+    - name: Build the web UI
+      shell: bash
+      working-directory: web
+      run: |
+        npm ci --no-audit --no-fund
+        npm run build

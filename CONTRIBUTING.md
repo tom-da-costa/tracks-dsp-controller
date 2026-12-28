@@ -8,12 +8,12 @@ and, for anything that touches the device, [docs/PROTOCOL.md](docs/PROTOCOL.md).
 
 ## Development setup
 
-You need [uv](https://docs.astral.sh/uv/) (it installs Python ≥ 3.12 if needed). Node 22 is only
-needed to work on the UI; without it, the `make` targets fall back to a `node:22-alpine` Docker
-image.
+You need [uv](https://docs.astral.sh/uv/) (it installs Python ≥ 3.12 if needed). Node 22
+builds the UI; without it, the `make` targets fall back to a `node:22-alpine` Docker image.
 
 ```bash
 uv sync                              # install the backend and dev tools
+make web                             # build the UI (not needed for make dev)
 uv run tracks-dsp-controller --dsp demo  # app + in-process simulated DSP on :8080 (code 0000)
 make dev                                 # UI with hot reload on :5173, backend --dsp demo on :8080
 ```
@@ -37,8 +37,7 @@ Against a real DSP, every change made in the UI is sent to the device: read
 [Device safety](#device-safety) first.
 
 The Android app (`android/`) needs JDK 17 and the Android SDK: see
-[android/README.md](android/README.md). It bundles the committed UI build, so run `make web`
-before `make apk` after a UI change.
+[android/README.md](android/README.md). It bundles the UI, which `make apk` builds first.
 
 ## Checks
 
@@ -47,13 +46,11 @@ Run what CI runs before opening a pull request:
 ```bash
 make check     # ruff lint + format check, mypy, pytest, end-to-end tests
 make web-test  # svelte-check + vitest (UI changes)
-make web       # rebuild the committed UI (UI changes)
 ```
 
 - `mypy` is strict on `protocol/` and `state/`; coverage on `protocol/` must stay at 90 % or more.
-- The built UI in `src/tracks_dsp_controller/web/` is committed, so that `uv run` works without Node.
-  After any change in `web/`, run `make web` and commit the result with your sources; CI fails if
-  the build is stale.
+- The built UI in `src/tracks_dsp_controller/web/` is git-ignored: never commit it. `uv run` serves
+  the last `make web`, so run it again after a change in `web/` or a `git pull`, or use `make dev`.
 
 ## Rules of the code base
 

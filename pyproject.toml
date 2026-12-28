@@ -39,6 +39,10 @@ dev = [
 requires = ["hatchling>=1.26"]
 build-backend = "hatchling.build"
 
+[tool.hatch.build]
+# The built UI is git-ignored, and hatchling leaves ignored files out unless told otherwise.
+artifacts = ["/src/tracks_dsp_controller/web/"]
+
 [tool.hatch.build.targets.wheel]
 packages = ["src/tracks_dsp_controller"]
 

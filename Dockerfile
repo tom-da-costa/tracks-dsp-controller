@@ -1,7 +1,14 @@
 # syntax=docker/dockerfile:1
 # tracks-dsp-controller: single-process web controller for the t.racks DSP 408.
 # The image also contains the simulated DSP: run it with the `sim` command (compose.sim.yaml).
-# The web UI is pre-built and committed (src/tracks_dsp_controller/web), so no Node stage is needed.
+# The web UI is built in its own stage, on the build host's platform (the files are the same for all).
+
+FROM --platform=$BUILDPLATFORM node:22-alpine AS web
+WORKDIR /app/web
+COPY web/package.json web/package-lock.json ./
+RUN npm ci --no-audit --no-fund
+COPY web ./
+RUN npm run build   # into /app/src/tracks_dsp_controller/web
 
 FROM python:3.12-slim AS build
 COPY --from=ghcr.io/astral-sh/uv:0.13.0 /uv /usr/local/bin/uv
@@ -10,6 +17,7 @@ WORKDIR /app
 COPY pyproject.toml uv.lock README.md LICENSE ./
 RUN uv sync --frozen --no-dev --no-install-project
 COPY src ./src
+COPY --from=web /app/src/tracks_dsp_controller/web ./src/tracks_dsp_controller/web
 RUN uv sync --frozen --no-dev --no-editable
 
 FROM python:3.12-slim

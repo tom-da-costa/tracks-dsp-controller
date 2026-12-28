@@ -1,7 +1,7 @@
 # Android app
 
 The Android app is a native wrapper around the web UI, with nothing on top of it. The APK bundles
-the committed UI build (`src/tracks_dsp_controller/web/`, copied in at build time) and shows it in
+the built UI (`src/tracks_dsp_controller/web/`, copied in at build time) and shows it in
 a full-screen WebView. At login, the UI asks which server to use. The *Server* field and the token
 used with a server on another origin are in `web/src/lib/backend.ts`.
 
@@ -34,8 +34,7 @@ without it:
 export JAVA_HOME=/path/to/jdk-17 ANDROID_HOME=~/Android/Sdk
 sdkmanager "platform-tools" "platforms;android-35" "build-tools;35.0.0"
 
-make web   # the APK takes the committed UI build: rebuild it after a UI change
-make apk   # lint + debug and release APKs in android/app/build/outputs/apk/
+make apk   # builds the UI (Node 22 or Docker), then lint + debug and release APKs in android/app/build/outputs/apk/
 ```
 
 The version is the project's (`pyproject.toml`): `versionName` 0.13.0, `versionCode` 1300.

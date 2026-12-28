@@ -38,7 +38,7 @@ NPM_DEV = $(if $(shell command -v npm 2>/dev/null),cd web && npm,docker run --rm
 	$$([ -t 0 ] && echo -it) --network host -u $$(id -u):$$(id -g) -e HOME=/tmp \
 	-e npm_config_update_notifier=false -v $(CURDIR):/app -w /app/web node:22-alpine npm)
 
-web:  ## Build the UI into src/tracks_dsp_controller/web (the build is committed)
+web:  ## Build the UI into src/tracks_dsp_controller/web (git-ignored)
 	$(NPM) ci --no-audit --no-fund
 	$(NPM) run build
 
@@ -47,7 +47,7 @@ web-test:  ## Type-check and unit-test the UI
 	$(NPM) run check
 	$(NPM) test
 
-apk:  ## Build the Android app (needs JDK 17 and the Android SDK; see android/README.md)
+apk: web  ## Build the UI and the Android app (needs JDK 17 and the Android SDK; see android/README.md)
 	cd android && ./gradlew lintDebug assembleDebug assembleRelease
 
 web-dev:  ## Vite dev server only, hot reload on :5173 (start a backend on :8080 alongside)
