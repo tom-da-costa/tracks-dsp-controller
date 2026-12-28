@@ -81,7 +81,8 @@
     </dd>
     <dt>🎚 Paramètres</dt>
     <dd>
-      Un réglage à la fois ; ses sous-onglets s'ouvrent en dessous, dans la barre d'onglets.
+      Un réglage à la fois. Touchez <em>Paramètres</em> pour dérouler ses sous-onglets dans la barre
+      d'onglets, ou les replier, puis choisissez-en un (<em>Plus</em> fonctionne de la même façon).
       <em>Liens</em> regroupe des voies pour qu'elles bougent ensemble, et permet de les renommer ;
       <em>Routage</em> relie les entrées, à gauche, aux sorties, à droite, par des câbles (voir
       les deux plus bas). Les autres montrent les voies choisies : Gain, Délai, EQ, Filtres, Comp,

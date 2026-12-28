@@ -20,7 +20,7 @@
   import { app } from "./lib/app.svelte";
   import { browserFullscreenMode } from "./lib/fullscreen";
   import { t, type TextKey } from "./lib/i18n/index.svelte";
-  import { nav, PARAMS, TABS, TOOLS, type Param, type Tab, type Tool } from "./lib/nav.svelte";
+  import { isMenu, nav, PARAMS, TABS, TOOLS, type Menu, type Param, type Tab, type Tool } from "./lib/nav.svelte";
 
   // The tab rail is always on the left; expanded it shows the labels (remembered per browser).
   const RAIL_KEY = "dsp408.rail.expanded";
@@ -67,18 +67,26 @@
   }
 
   function select(tab: Tab) {
+    if (isMenu(tab)) {
+      nav.toggleMenu(tab); // the view only changes once a sub-tab is picked
+      return;
+    }
     nav.select(tab);
-    if (!subTabs(tab)) foldOnPhone(); // otherwise its sub-tabs open, to pick one
+    foldOnPhone();
   }
 
-  /** The sub-tabs of a tab, shown under it in the rail while it is the current one. */
-  function subTabs(tab: Tab): readonly (readonly [Param | Tool, TextKey])[] | null {
-    return tab === "params" ? PARAMS : tab === "more" ? TOOLS : null;
-  }
-  const currentSub = $derived(nav.tab === "params" ? nav.param : nav.tool);
+  /** The sub-tabs of a menu, shown under it in the rail while it is unfolded. */
+  const SUBS: Record<Menu, readonly (readonly [Param | Tool, TextKey])[]> = {
+    params: PARAMS,
+    more: TOOLS,
+  };
+  /** The sub-tab shown, if any: the unfolded menu may not be the current tab's. */
+  const currentSub = $derived(
+    nav.tab === "params" ? nav.param : nav.tab === "more" ? nav.tool : null,
+  );
 
-  function selectSub(key: Param | Tool) {
-    if (nav.tab === "params") nav.selectParam(key as Param);
+  function selectSub(menu: Menu, key: Param | Tool) {
+    if (menu === "params") nav.selectParam(key as Param);
     else nav.selectTool(key as Tool);
     foldOnPhone();
   }
@@ -138,20 +146,20 @@
           class:selected={nav.tab === key}
           onclick={() => select(key)}
           aria-current={nav.tab === key}
+          aria-expanded={isMenu(key) ? nav.menu === key : undefined}
           disabled={app.screenLocked && nav.tab !== key}
           title={text}
         >
           <span class="icon" aria-hidden="true">{icon}</span>
           <span class="text">{text}</span>
         </button>
-        {@const subs = subTabs(key)}
-        {#if subs && nav.tab === key}
+        {#if isMenu(key) && nav.menu === key}
           <div class="subs" role="group" aria-label={text} {@attach reveal}>
-            {#each subs as [sub, subKey] (sub)}
+            {#each SUBS[key] as [sub, subKey] (sub)}
               <button
                 data-sub={sub}
                 class:selected={currentSub === sub}
-                onclick={() => selectSub(sub)}
+                onclick={() => selectSub(key, sub)}
                 aria-current={currentSub === sub}
                 disabled={app.screenLocked && currentSub !== sub}
                 title={t(subKey)}><SubTabIcon name={sub} /><span>{t(subKey)}</span></button

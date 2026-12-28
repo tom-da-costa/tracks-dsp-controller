@@ -70,7 +70,8 @@
     </dd>
     <dt>🎚 Params</dt>
     <dd>
-      One setting at a time; its sub-tabs open under it in the tab bar. <em>Link</em> groups
+      One setting at a time. Tap <em>Params</em> to unfold its sub-tabs in the tab bar, or fold them
+      back, then pick one (<em>More</em> works the same way). <em>Link</em> groups
       channels so that they move together, and renames them; <em>Routing</em> joins the inputs, on
       the left, to the outputs, on the right, with cables (see both below). The others show the
       channels you pick: Gain, Delay, EQ, Filters, Comp, Limit, Gate and GEQ. Most are shown as one strip per channel, side by side, to compare and
