@@ -112,6 +112,14 @@
     flex-direction: column;
     align-items: center;
     border-radius: 6px;
+    position: relative;
+  }
+  /* A fine line between two bands, in the middle of the gap. */
+  .band + .band::before {
+    content: "";
+    position: absolute;
+    inset: 0 auto 0 -1.5px;
+    border-left: 1px solid var(--line);
   }
   .band.selected {
     background: var(--panel-2);

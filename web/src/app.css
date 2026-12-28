@@ -182,12 +182,24 @@ button.switch.danger.on {
   --vlabel: 0.72rem; /* the fields' labels (Field) */
   grid-template-rows: minmax(min-content, 1fr);
   justify-content: center;
-  gap: 10px 4px;
+  --col-gap: 4px;
+  gap: 10px var(--col-gap);
+}
+/* A fine line between two columns, in the middle of the gap. A border, not a 1 px box: it never
+   rounds down to nothing at the computers' zoom. */
+.vfields-grid > * {
+  position: relative;
+}
+.vfields-grid > * + *::before {
+  content: "";
+  position: absolute;
+  inset: 0 auto 0 calc((var(--col-gap) + 1px) / -2);
+  border-left: 1px solid var(--line);
 }
 .vfields-grid.two-rows {
   grid-auto-columns: 74px;
   --vlabel: 0.8rem;
-  column-gap: 8px;
+  --col-gap: 8px;
   grid-template-rows: repeat(2, minmax(min-content, 1fr));
 }
 /* Short screen (a phone in landscape): the compressor's four fields on one row too, so that they
@@ -195,6 +207,12 @@ button.switch.danger.on {
 @media (max-height: 499px) {
   .vfields-grid.two-rows {
     grid-template-rows: minmax(min-content, 1fr);
+  }
+}
+/* On two rows, the second field is under the first: no line at its left. */
+@media (min-height: 500px) {
+  .vfields-grid.two-rows > :nth-child(2)::before {
+    content: none;
   }
 }
 /* Strips of a width set on a phone (ParamStrips `.sized`): the columns share it. */
