@@ -54,8 +54,10 @@ export function signalLit(level: () => number | null): { readonly lit: boolean }
   let now = $state(0);
   $effect(() => {
     const above = hasSignal(level(), signal.threshold);
-    now = performance.now();
-    if (above) until = now + SIGNAL_HOLD_MS;
+    // `now` is only written here: reading it back would make the effect trigger itself, endlessly.
+    const t = performance.now();
+    now = t;
+    if (above) until = t + SIGNAL_HOLD_MS;
   });
   $effect(() => {
     if (until <= now) return;

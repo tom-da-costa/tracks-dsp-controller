@@ -43,8 +43,9 @@
   let clipUntil = $state(0);
   let now = $state(0);
   $effect(() => {
-    now = performance.now();
-    if (clipNow) clipUntil = now + CLIP_LATCH_MS;
+    const t = performance.now(); // `now` is not read here (see signalLit)
+    now = t;
+    if (clipNow) clipUntil = t + CLIP_LATCH_MS;
   });
   $effect(() => {
     if (clipUntil <= now) return;
