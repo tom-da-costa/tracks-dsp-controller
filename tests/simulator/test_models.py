@@ -102,6 +102,8 @@ def test_scenarios_fit_every_model(model: str, scenario: str) -> None:
     if scenario == "demo":
         expected = "Demo 4-way" if model == "206" else "Demo 2-way"
         assert device.presets[1].preset_name == expected
+        # Read back over the protocol, as the app does.
+        assert [ch.name for ch in read_config(device).inputs] == ["In Left", "In Right"]
 
 
 def test_cli_model_option(monkeypatch: pytest.MonkeyPatch) -> None:

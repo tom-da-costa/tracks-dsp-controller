@@ -40,17 +40,18 @@ def _system_name(device: SimulatedDevice) -> str:
 
 
 def _system(name: str, device: SimulatedDevice) -> cm.RawConfig:
-    """A system on In A/B: 4-way on Out1-6 (mono sub and kick, stereo mid and high), or stereo
-    2-way on Out1-4 for a 4-output model. On a 4 x 8 model, Out7/8 are monitors fed by In C/D."""
+    """A system on In A/B (left / right): 4-way on Out1-6 (mono sub and kick, stereo mid and high),
+    or stereo 2-way on Out1-4 for a 4-output model. On a 4 x 8 model, Out7/8 are monitors fed by
+    In C/D."""
     p = device.profile
     base = cm.default_config(name, device.layout)
     ways = FOUR_WAY if device.layout.outputs >= 6 else TWO_WAY
     outputs = list(base.outputs)
-    for i, (label, inputs, (hpf, hpf_slope), (lpf, lpf_slope)) in enumerate(ways):
+    for i, (label, matrix, (hpf, hpf_slope), (lpf, lpf_slope)) in enumerate(ways):
         outputs[i] = replace(
             outputs[i],
             name=label,
-            matrix=inputs,
+            matrix=matrix,
             crossover=cm.RawCrossover(
                 freq_hz_to_raw(hpf, p), freq_hz_to_raw(lpf, p), hpf_slope, lpf_slope
             ),
@@ -59,7 +60,12 @@ def _system(name: str, device: SimulatedDevice) -> cm.RawConfig:
     if device.layout.outputs >= 8 and device.layout.inputs >= 4:
         outputs[6] = replace(outputs[6], name="Mon L", matrix=IN_C)
         outputs[7] = replace(outputs[7], name="Mon R", matrix=IN_D)
-    config = replace(base, marker=cm.MARKER_MODIFIED, outputs=tuple(outputs))
+    inputs = (
+        replace(base.inputs[0], name="In Left"),
+        replace(base.inputs[1], name="In Right"),
+        *base.inputs[2:],
+    )
+    config = replace(base, marker=cm.MARKER_MODIFIED, inputs=inputs, outputs=tuple(outputs))
     return replace(config, image=cm.encode_config(config))
 
 
