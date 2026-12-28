@@ -99,12 +99,11 @@
   .graph-block {
     display: grid;
     grid-template-columns: minmax(0, 1fr);
-    gap: 6px;
   }
   .graph-block > :global(.card) {
     margin: 0;
   }
-  .graph-block > :global(.graph h2) {
+  .graph-block :global(.graph h2) {
     padding: 2px 10px;
     border: var(--box-line) solid var(--ch);
     border-radius: var(--radius);

@@ -1,8 +1,8 @@
 <script lang="ts">
   import { t, tn } from "../lib/i18n/index.svelte";
-  // Params › EQ, one channel: its response graph, its bands side by side (one tile each, on two
-  // lines) and, always shown, the settings of the band selected. A band is selected by its tile
-  // or by its marker on the graph.
+  // Params › EQ, one channel, in one card: its response graph, its bands side by side (one tile
+  // each, on two lines) and, always shown, the settings of the band selected. A band is selected
+  // by its tile or by its marker on the graph.
   import { app } from "../lib/app.svelte";
   import { usesGain } from "../lib/response";
   import { formatDb, formatHz, formatQ } from "../lib/scale";
@@ -31,64 +31,76 @@
 </script>
 
 {#if channel}
-  <ResponseGraph {path} compact {title} {selected} onselect={(n) => (picked = n)} />
-  <Section id={`eq@${path}`} title={tn("peq.title", channel.peq.length)} kind="peq">
-    {#snippet actions()}
-      <button
-        class="switch danger"
-        class:on={channel.peq_bypass}
-        disabled={!app.editable("peq_bypass")}
-        aria-pressed={channel.peq_bypass}
-        onclick={() => app.set(`${path}.peq_bypass`, !channel.peq_bypass)}
-        title={t("peq.bypass_title")}>{t("peq.bypass")}</button
-      >
-    {/snippet}
-    <div class="eq" class:bypassed={channel.peq_bypass}>
-      <ol>
-        {#each channel.peq as band, n (n)}
-          {@const gain = usesGain(types[band.type] ?? "Peak")}
-          <!-- "neutral": on, but a peak / shelf at 0 dB does nothing: greyed like an off band -->
-          {@const neutral = !band.bypass && gain && band.gain_db === 0}
-          <li
-            class:selected={selected === n}
-            class:off={band.bypass}
-            class:neutral
-            title={neutral ? t("peq.neutral") : undefined}
-          >
-            <button class="tile" aria-pressed={selected === n} onclick={() => (picked = n)}>
-              <span class="head">
-                <span class="n">{n + 1}</span>
-                <span class="type">{types[band.type] ?? band.type}</span>
-              </span>
-              <span class="values">
-                <span>{formatHz(band.freq_hz)}</span>
-                <span class:dim={!gain}>{formatDb(band.gain_db)}</span>
-                <span><span class="q">Q&nbsp;</span>{formatQ(band.q)}</span>
-              </span>
-            </button>
-            <button
-              class="switch"
-              class:on={!band.bypass}
-              disabled={!editable}
-              aria-pressed={!band.bypass}
-              aria-label={t(band.bypass ? "peq.band_off" : "peq.band_on", { n: n + 1 })}
-              onclick={() => app.set(`${path}.peq.${n}`, { bypass: !band.bypass })}
-              >{band.bypass ? t("common.off") : t("common.on")}</button
+  <div class="card channel">
+    <ResponseGraph {path} compact {title} {selected} onselect={(n) => (picked = n)} />
+    <Section id={`eq@${path}`} title={tn("peq.title", channel.peq.length)} kind="peq">
+      {#snippet actions()}
+        <button
+          class="switch danger"
+          class:on={channel.peq_bypass}
+          disabled={!app.editable("peq_bypass")}
+          aria-pressed={channel.peq_bypass}
+          onclick={() => app.set(`${path}.peq_bypass`, !channel.peq_bypass)}
+          title={t("peq.bypass_title")}>{t("peq.bypass")}</button
+        >
+      {/snippet}
+      <div class="eq" class:bypassed={channel.peq_bypass}>
+        <ol>
+          {#each channel.peq as band, n (n)}
+            {@const gain = usesGain(types[band.type] ?? "Peak")}
+            <!-- "neutral": on, but a peak / shelf at 0 dB does nothing: greyed like an off band -->
+            {@const neutral = !band.bypass && gain && band.gain_db === 0}
+            <li
+              class:selected={selected === n}
+              class:off={band.bypass}
+              class:neutral
+              title={neutral ? t("peq.neutral") : undefined}
             >
-          </li>
+              <button class="tile" aria-pressed={selected === n} onclick={() => (picked = n)}>
+                <span class="head">
+                  <span class="n">{n + 1}</span>
+                  <span class="type">{types[band.type] ?? band.type}</span>
+                </span>
+                <span class="values">
+                  <span>{formatHz(band.freq_hz)}</span>
+                  <span class:dim={!gain}>{formatDb(band.gain_db)}</span>
+                  <span><span class="q">Q&nbsp;</span>{formatQ(band.q)}</span>
+                </span>
+              </button>
+              <button
+                class="switch"
+                class:on={!band.bypass}
+                disabled={!editable}
+                aria-pressed={!band.bypass}
+                aria-label={t(band.bypass ? "peq.band_off" : "peq.band_on", { n: n + 1 })}
+                onclick={() => app.set(`${path}.peq.${n}`, { bypass: !band.bypass })}
+                >{band.bypass ? t("common.off") : t("common.on")}</button
+              >
+            </li>
+          {/each}
+        </ol>
+        {#each channel.peq[selected] ? [selected] : [] as n (n)}
+          <!-- keyed: an editor per band (BandEditor) -->
+          <div class="editor hfields-grid" role="group" aria-label={t("graph.band", { n: n + 1 })}>
+            <BandEditor band={channel.peq[n]!} {n} {path} />
+          </div>
         {/each}
-      </ol>
-      {#each channel.peq[selected] ? [selected] : [] as n (n)}
-        <!-- keyed: an editor per band (BandEditor) -->
-        <div class="editor hfields-grid" role="group" aria-label={t("graph.band", { n: n + 1 })}>
-          <BandEditor band={channel.peq[n]!} {n} {path} />
-        </div>
-      {/each}
-    </div>
-  </Section>
+      </div>
+    </Section>
+  </div>
 {/if}
 
 <style>
+  /* One card for the graph and its bands: the section drops its own. */
+  .channel {
+    padding: 10px 12px;
+  }
+  .channel > :global(section.card) {
+    margin: 4px 0 0;
+    padding: 0;
+    border: none;
+    background: none;
+  }
   .eq {
     container-type: inline-size;
   }
@@ -167,7 +179,7 @@
     grid-template-columns: minmax(0, 1fr);
     margin-top: 6px;
     padding: 4px 10px;
-    border: var(--box-line) solid var(--accent);
+    border: var(--box-line) solid var(--line);
     border-radius: var(--radius);
     background: var(--panel-2);
   }
