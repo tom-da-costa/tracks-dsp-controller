@@ -14,6 +14,10 @@
   --radius: 10px;
   --tap: 44px;
   --zoom: 1;
+  /* Line between two neighbouring sliders: the stops of a gradient along it, so that it fades out
+     at both ends, and its thickness, one screen pixel whatever the zoom. */
+  --fade: transparent, #454c59 25% 75%, transparent;
+  --hairline: calc(1px / var(--zoom));
   font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
   font-size: 15px;
   line-height: 1.35;
@@ -173,7 +177,7 @@ button.switch.danger.on {
 
 /* Fields one under the other, with horizontal sliders: a fine line between them. */
 .hfields > * + * {
-  border-top: 1px solid var(--line);
+  background: linear-gradient(to right, var(--fade)) top / 100% var(--hairline) no-repeat;
 }
 /* The same in a grid of any number of columns (an EQ band's editor): a line above and at the left
    of each field, in the middle of the gaps. Those of the first row and column fall outside the
@@ -190,8 +194,9 @@ button.switch.danger.on {
   content: "";
   position: absolute;
   inset: -5px -12px -4px -12.5px;
-  border: solid var(--line);
-  border-width: 1px 0 0 1px;
+  background:
+    linear-gradient(to right, var(--fade)) top / 100% var(--hairline) no-repeat,
+    linear-gradient(to bottom, var(--fade)) left / var(--hairline) 100% no-repeat;
   pointer-events: none;
 }
 
@@ -209,8 +214,7 @@ button.switch.danger.on {
   --col-gap: 4px;
   gap: 10px var(--col-gap);
 }
-/* A fine line between two columns, in the middle of the gap. A border, not a 1 px box: it never
-   rounds down to nothing at the computers' zoom. */
+/* A fine line between two columns, in the middle of the gap. */
 .vfields-grid > * {
   position: relative;
 }
@@ -218,7 +222,8 @@ button.switch.danger.on {
   content: "";
   position: absolute;
   inset: 0 auto 0 calc((var(--col-gap) + 1px) / -2);
-  border-left: 1px solid var(--line);
+  width: var(--hairline);
+  background: linear-gradient(to bottom, var(--fade));
 }
 .vfields-grid.two-rows {
   grid-auto-columns: 74px;

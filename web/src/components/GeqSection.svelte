@@ -119,7 +119,8 @@
     content: "";
     position: absolute;
     inset: 0 auto 0 -1.5px;
-    border-left: 1px solid var(--line);
+    width: var(--hairline);
+    background: linear-gradient(to bottom, var(--fade));
   }
   .band.selected {
     background: var(--panel-2);

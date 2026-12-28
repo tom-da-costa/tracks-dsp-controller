@@ -126,8 +126,8 @@
     content: "";
     position: absolute;
     inset: 0 auto 0 -6.5px; /* the middle of the gap */
-    width: 1px;
-    background: var(--line);
+    width: var(--hairline);
+    background: linear-gradient(to bottom, var(--fade));
   }
   .cols .head {
     grid-template-columns: minmax(0, 1fr);
