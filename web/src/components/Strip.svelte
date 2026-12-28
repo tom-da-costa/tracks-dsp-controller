@@ -78,8 +78,7 @@
     padding: 8px clamp(2px, calc((var(--strip-w, 80px) - 60px) / 4), 4px);
     container-type: inline-size; /* Fader narrows its knob in a very narrow strip */
     background: var(--panel);
-    /* The channel's colour, dimmed, as in ParamStrips. */
-    border: 1px solid color-mix(in srgb, var(--ch) 50%, var(--line));
+    border: 1px solid var(--line);
     border-radius: var(--radius);
   }
   .name {
