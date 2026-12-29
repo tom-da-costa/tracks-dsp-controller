@@ -163,13 +163,16 @@ export interface ChannelCounters {
   by: string | null;
   peak_db: number | null;
   peak_at: number | null;
-  /** How many times CLIP came on, for how long in all, and when it last did. */
+  /** How many times CLIP came on, for how long in all and at a stretch, and when it last did. */
   clips: number;
   clip_s: number;
+  clip_max_s: number;
   clip_at: number | null;
-  /** Time spent limiting and compressing (outputs only). */
+  /** Time spent limiting and compressing, in all and at a stretch (outputs only). */
   limit_s: number | null;
+  limit_max_s: number | null;
   comp_s: number | null;
+  comp_max_s: number | null;
 }
 
 export interface Counters {

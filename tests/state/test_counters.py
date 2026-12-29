@@ -88,6 +88,29 @@ def test_time_spent_limiting_and_compressing(rig: Rig) -> None:
     assert (rig.input()["limit_s"], rig.input()["comp_s"]) == (None, None)  # outputs only
 
 
+def test_the_longest_time_at_a_stretch(rig: Rig) -> None:
+    on, off = (True, False), (False, False)
+    rig.poll()
+    for flags in (on, on, on, off, on, on, off):
+        rig.poll(13 if flags[0] else 0, limit=flags, comp=on)
+    assert (rig.output()["limit_s"], rig.output()["limit_max_s"]) == (1.0, 0.6)
+    assert (rig.output()["comp_s"], rig.output()["comp_max_s"]) == (1.4, 1.4)
+    assert (rig.input()["clip_s"], rig.input()["clip_max_s"]) == (1.0, 0.6)
+    assert (rig.input()["limit_max_s"], rig.input()["comp_max_s"]) == (None, None)
+    rig.counters.reset(None, "Alice")
+    rig.poll(13, limit=on)
+    assert (rig.output()["limit_max_s"], rig.input()["clip_max_s"]) == (0.2, 0.2)
+
+
+def test_no_stretch_goes_on_across_a_time_without_meters(rig: Rig) -> None:
+    rig.poll()
+    rig.poll(13, limit=(True, True))
+    rig.poll(13, limit=(True, True), after=MAX_GAP_S + 60)
+    rig.poll(13, limit=(True, True), after=0.5)
+    assert (rig.output()["limit_s"], rig.output()["limit_max_s"]) == (0.7, 0.5)
+    assert (rig.input()["clip_s"], rig.input()["clip_max_s"]) == (0.7, 0.5)
+
+
 def test_a_profile_without_limiter_flags_reports_none(rig: Rig) -> None:
     rig.poll(limit=None, comp=None)
     assert (rig.output()["limit_s"], rig.output()["comp_s"]) == (None, None)

@@ -487,8 +487,10 @@ export const de: Messages = {
   "peaks.reset_title": "Auf diesem Kanal neu zählen, für alle",
   "peaks.reset_confirm": "Spitzenpegel und Clips aller Kanäle zurücksetzen? Sie gehen für alle verloren.",
   "peaks.last_clip": "Letzter Clip",
+  "peaks.longest": "max. {time}",
+  "peaks.longest_title": "Längste Dauer am Stück",
   "peaks.note":
-    "Vom Server für alle Clients gezählt, bis er beendet wird. CLIP: wie oft die Anzeige anging, wie lange sie leuchtete und wann sie zuletzt anging. CMP und LIM: wie lange Kompressor und Limiter gearbeitet haben. Was zwischen zwei Messungen der Anzeigen (standardmäßig 5 pro Sekunde) geschieht, wird nicht erfasst.",
+    "Vom Server für alle Clients gezählt, bis er beendet wird. CLIP: wie oft die Anzeige anging, wie lange sie leuchtete und wann sie zuletzt anging. CMP und LIM: wie lange Kompressor und Limiter gearbeitet haben. „max.“ ist die längste Dauer am Stück. Was zwischen zwei Messungen der Anzeigen (standardmäßig 5 pro Sekunde) geschieht, wird nicht erfasst.",
 
   // --- Limiter calculator ----------------------------------------------------------------------------
   "lim.title": "Limiter-Rechner",

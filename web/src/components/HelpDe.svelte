@@ -136,7 +136,7 @@
     <dt>⋯ Mehr › Spitzen</dt>
     <dd>
       Was während der Show passiert ist, für jeden Kanal: der höchste Pegel, wie oft und wie lange er übersteuert
-      hat und wie lange Kompressor und Limiter gearbeitet haben. Der Server zählt: Nichts geht verloren, während
+      hat und wie lange Kompressor und Limiter gearbeitet haben, insgesamt und am Stück (<em>max.</em>). Der Server zählt: Nichts geht verloren, während
       ein Telefon schläft, und alle sehen dieselben Zahlen. ↺ beginnt für einen Kanal von vorn, <em>Alle
       zurücksetzen</em> für jeden Kanal, für alle; die Seite zeigt, wer es war. Ein Clip zählt einmal, egal wie
       lange er dauert. Die Zahlen gehen verloren, wenn der Server beendet wird.

@@ -1,7 +1,7 @@
 <script lang="ts">
   import { i18n, t } from "../lib/i18n/index.svelte";
   // "Peaks" tab: what happened during the show, one row per channel, since the last reset: highest
-  // level, clips, time spent compressing and limiting. Counted by the server (state/counters.py),
+  // level, clips, time spent compressing and limiting (in all, and the longest at a stretch). Counted by the server (state/counters.py),
   // so every client sees the same numbers, and a reset is for everyone.
   import { app } from "../lib/app.svelte";
   import { formatDuration, formatTime } from "../lib/counters";
@@ -36,6 +36,14 @@
     if (confirm(t("peaks.reset_confirm"))) void app.resetCounters();
   }
 </script>
+
+{#snippet longest(seconds: number | null)}
+  {#if seconds}
+    <small title={t("peaks.longest_title")}
+      >{t("peaks.longest", { time: formatDuration(seconds) })}</small
+    >
+  {/if}
+{/snippet}
 
 <div class="peaks card">
   <div class="head">
@@ -77,11 +85,16 @@
               {c.clips}
               {#if c.clip_at !== null}
                 <small>{formatDuration(c.clip_s)}</small>
+                {@render longest(c.clip_max_s)}
                 <small title={t("peaks.last_clip")}>{time(c.clip_at)}</small>
               {/if}
             </td>
-            <td class="time">{c.comp_s === null ? "" : formatDuration(c.comp_s)}</td>
-            <td class="time">{c.limit_s === null ? "" : formatDuration(c.limit_s)}</td>
+            <td class="time"
+              >{c.comp_s === null ? "" : formatDuration(c.comp_s)}{@render longest(c.comp_max_s)}</td
+            >
+            <td class="time"
+              >{c.limit_s === null ? "" : formatDuration(c.limit_s)}{@render longest(c.limit_max_s)}</td
+            >
             <td class="action">
               <button
                 class="reset"

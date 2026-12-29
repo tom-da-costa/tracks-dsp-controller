@@ -138,7 +138,7 @@
     <dt>⋯ Plus › Crêtes</dt>
     <dd>
       Ce qui s'est passé pendant le concert, pour chaque voie : son niveau le plus haut, combien de fois et combien
-      de temps elle a saturé, et combien de temps son compresseur et son limiteur ont agi. C'est le serveur qui
+      de temps elle a saturé, et combien de temps son compresseur et son limiteur ont agi, au total et d'affilée (<em>max</em>). C'est le serveur qui
       compte : rien n'est manqué pendant qu'un téléphone est en veille, et tout le monde voit les mêmes chiffres.
       ↺ recommence pour une voie, <em>Tout remettre à zéro</em> pour toutes, pour tout le monde ; la page dit qui
       l'a fait. Un clip compte une fois, quelle que soit sa durée. Les chiffres sont perdus à l'arrêt du serveur.

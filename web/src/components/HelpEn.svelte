@@ -120,7 +120,7 @@
     <dt>⋯ More › Peaks</dt>
     <dd>
       What happened during the show, for every channel: its highest level, how many times it clipped and for how
-      long, and how long its compressor and limiter acted. The server counts, so nothing is missed while a phone
+      long, and how long its compressor and limiter acted, in all and at a stretch (<em>max</em>). The server counts, so nothing is missed while a phone
       sleeps, and everyone sees the same numbers. ↺ starts one channel again, <em>Reset all</em> every channel, for
       everyone; the page says who did it. A clip counts once, however long it lasts. The numbers are lost when the
       server stops.

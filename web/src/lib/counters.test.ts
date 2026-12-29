@@ -10,17 +10,20 @@ function counters(over: Partial<ChannelCounters> = {}): ChannelCounters {
     peak_at: null,
     clips: 0,
     clip_s: 0,
+    clip_max_s: 0,
     clip_at: null,
     limit_s: null,
+    limit_max_s: null,
     comp_s: null,
+    comp_max_s: null,
     ...over,
   };
 }
 
 describe("counters", () => {
   it("shows a merged group as the highest of its members, with the matching times", () => {
-    const a = counters({ since: 1500, by: "Bob", peak_db: 3, peak_at: 1600, clips: 2, clip_s: 1, clip_at: 1700 });
-    const b = counters({ since: 1000, by: "Alice", peak_db: 9, peak_at: 1200, clips: 1, clip_s: 4, clip_at: 1300, limit_s: 5, comp_s: 0 });
+    const a = counters({ since: 1500, by: "Bob", peak_db: 3, peak_at: 1600, clips: 2, clip_s: 1, clip_max_s: 0.8, clip_at: 1700 });
+    const b = counters({ since: 1000, by: "Alice", peak_db: 9, peak_at: 1200, clips: 1, clip_s: 4, clip_max_s: 4, clip_at: 1300, limit_s: 5, limit_max_s: 3, comp_s: 0, comp_max_s: 0 });
     expect(mergeCounters([a, b])).toEqual({
       since: 1000,
       by: "Alice",
@@ -28,9 +31,12 @@ describe("counters", () => {
       peak_at: 1200,
       clips: 2,
       clip_s: 4,
+      clip_max_s: 4,
       clip_at: 1700,
       limit_s: 5,
+      limit_max_s: 3,
       comp_s: 0,
+      comp_max_s: 0,
     });
     expect(a.clips).toBe(2); // left as it is
     expect(a.peak_db).toBe(3);

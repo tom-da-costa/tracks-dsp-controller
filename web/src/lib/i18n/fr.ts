@@ -487,8 +487,10 @@ export const fr: Messages = {
   "peaks.reset_title": "Recommencer à compter sur cette voie, pour tout le monde",
   "peaks.reset_confirm": "Remettre à zéro les crêtes et les clips de toutes les voies ? Ils sont perdus pour tout le monde.",
   "peaks.last_clip": "Dernier clip",
+  "peaks.longest": "max {time}",
+  "peaks.longest_title": "Plus longue durée d'affilée",
   "peaks.note":
-    "Compté par le serveur pour tous les clients, jusqu'à son arrêt. CLIP : combien de fois il s'est allumé, combien de temps, et quand pour la dernière fois. CMP et LIM : combien de temps le compresseur et le limiteur ont agi. Ce qui se passe entre deux lectures des vumètres (5 par seconde par défaut) n'est pas vu.",
+    "Compté par le serveur pour tous les clients, jusqu'à son arrêt. CLIP : combien de fois il s'est allumé, combien de temps, et quand pour la dernière fois. CMP et LIM : combien de temps le compresseur et le limiteur ont agi. « max » est la plus longue durée d'affilée. Ce qui se passe entre deux lectures des vumètres (5 par seconde par défaut) n'est pas vu.",
 
   // --- Limiter calculator ----------------------------------------------------------------------------
   "lim.title": "Calcul de limiteur",

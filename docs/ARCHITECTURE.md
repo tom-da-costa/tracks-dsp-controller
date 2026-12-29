@@ -118,6 +118,7 @@ so meters only flow for the DSP a tab shows. Parameters are not linked across DS
   reset, the highest level, the clips, and the time spent limiting and compressing. Fed by every
   meter poll, whether or not a client is connected. A clip is counted when CLIP comes on, not at
   each poll: a channel that stays above the clip level clipped once (`clip_s` says for how long).
+  Each duration comes with its longest stretch (`clip_max_s`…): one poll with the indicator off ends it.
   A sampled count all the same: what happens between two polls is not seen, and a faster meter rate
   can tell apart clips that a slower one sees as one. Time without meters (the DSP away for more
   than 2.5 s) is not counted. A preset recall or a reconnection keeps the counters; another
@@ -466,7 +467,7 @@ JSON messages `{type, ...}`:
 | S→C | `snapshot` | `rev`, full `state` (device info, presets, channels, `modified`: the live setup changed since the last recall or store, `null` when unknown) |
 | S→C | `patch` | `rev`, `changes: [{path, value}]`, `origin` (client_id or `device`) |
 | S→C | `meters` | `seq`, `levels` (12 values in dB or `null`; the whole field is `null` when the poll failed), `clip` (12 bools), `limit` (8 bools or `null`), `comp` (8 bools or `null`), `input_clip` |
-| S→C | `counters` | `inputs`, `outputs`: per channel `{since, by, peak_db, peak_at, clips, clip_s, clip_at, limit_s, comp_s}` since its last reset (§3): `by` who reset it (`null`: nobody), times in Unix seconds, durations in seconds, `limit_s` and `comp_s` `null` on an input. Whole each time; sent on connect, then once per second at most, when something changed |
+| S→C | `counters` | `inputs`, `outputs`: per channel `{since, by, peak_db, peak_at, clips, clip_at, clip_s, clip_max_s, limit_s, limit_max_s, comp_s, comp_max_s}` since its last reset (§3): `by` who reset it (`null`: nobody), times in Unix seconds, durations in seconds (`_s`: in all, `_max_s`: the longest at a stretch), those of `limit` and `comp` `null` on an input. Whole each time; sent on connect, then once per second at most, when something changed |
 | S→C | `device` | `status` (`connecting`, `initialising`, `online`, `offline`, `locked`: waits for its code, `stopped`), `error?`, `model`, `firmware`, `identity`, `model_tested`, `interrupted_import` (name of the preset file that stopped loading half-way, §4; else `null`) |
 | S→C | `devices` | every DSP: `{id, target, demo, removable, status, error, model, active_slot, preset_name, modified}` (`removable`: added with `device.add`; sent on connect and when one of these changes) |
 | S→C | `mute_all` | Mute all: `active`; while there is something to restore, `by` (a name), `at` (Unix time) and `dsps`: `[{id, status}]`, `status` being `muting`, `waiting` (offline: muted when it is back), `muted` or `partly` (some inputs are back on). Sent on connect and on every change |

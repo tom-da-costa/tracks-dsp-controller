@@ -18,7 +18,7 @@ from .test_server import login, receive_until, request
 
 @pytest.fixture
 def hot(tmp_path: Path) -> Iterator[TestClient]:
-    """Two DSPs whose In A clips without end, and drives the limiters it feeds."""
+    """Two DSPs whose In A clips without end."""
     (tmp_path / "index.html").write_text("<!doctype html><title>UI</title>")
     config = ServerConfig(
         [DspSpec("main", "demo"), DspSpec("delay", "demo", model="206")],

@@ -14,9 +14,12 @@ export function mergeCounters(channels: ChannelCounters[]): ChannelCounters | nu
       [merged.peak_db, merged.peak_at] = [c.peak_db, c.peak_at];
     merged.clips = Math.max(merged.clips, c.clips);
     merged.clip_s = Math.max(merged.clip_s, c.clip_s);
+    merged.clip_max_s = Math.max(merged.clip_max_s, c.clip_max_s);
     merged.clip_at = highest(merged.clip_at, c.clip_at);
     merged.limit_s = highest(merged.limit_s, c.limit_s);
+    merged.limit_max_s = highest(merged.limit_max_s, c.limit_max_s);
     merged.comp_s = highest(merged.comp_s, c.comp_s);
+    merged.comp_max_s = highest(merged.comp_max_s, c.comp_max_s);
   }
   return merged;
 }

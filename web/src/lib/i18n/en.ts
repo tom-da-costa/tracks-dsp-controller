@@ -491,8 +491,10 @@ export const en = {
   "peaks.reset_title": "Start counting again on this channel, for everyone",
   "peaks.reset_confirm": "Reset the peaks and clips of every channel? They are lost for everyone.",
   "peaks.last_clip": "Last clip",
+  "peaks.longest": "max {time}",
+  "peaks.longest_title": "Longest at a stretch",
   "peaks.note":
-    "Counted by the server for every client, until it stops. CLIP: how many times it came on, how long it was lit, and when it last came on. CMP and LIM: how long the compressor and the limiter acted. What happens between two readings of the meters (5 per second by default) is not seen.",
+    "Counted by the server for every client, until it stops. CLIP: how many times it came on, how long it was lit, and when it last came on. CMP and LIM: how long the compressor and the limiter acted. “max” is the longest time at a stretch. What happens between two readings of the meters (5 per second by default) is not seen.",
 
   // --- Limiter calculator ----------------------------------------------------------------------------
   "lim.title": "Limiter calculator",

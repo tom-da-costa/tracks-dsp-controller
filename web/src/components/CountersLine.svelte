@@ -11,6 +11,12 @@
   let { path }: { path: string } = $props();
 
   const c = $derived(links.counters(path));
+
+  /** "1 min 05 s, max 12 s": in all, and the longest at a stretch. */
+  function active(total: number, longest: number | null): string {
+    const all = formatDuration(total);
+    return longest ? `${all}, ${t("peaks.longest", { time: formatDuration(longest) })}` : all;
+  }
 </script>
 
 {#if c}
@@ -22,10 +28,10 @@
     </span>
     <span>max {formatDb(c.peak_db)} dBu</span>
     <span class:clipped={c.clips > 0}
-      >{tn("peaks.clips_n", c.clips)}{c.clips ? ` (${formatDuration(c.clip_s)})` : ""}</span
+      >{tn("peaks.clips_n", c.clips)}{c.clips ? ` (${active(c.clip_s, c.clip_max_s)})` : ""}</span
     >
-    {#if c.comp_s !== null}<span>CMP {formatDuration(c.comp_s)}</span>{/if}
-    {#if c.limit_s !== null}<span>LIM {formatDuration(c.limit_s)}</span>{/if}
+    {#if c.comp_s !== null}<span>CMP {active(c.comp_s, c.comp_max_s)}</span>{/if}
+    {#if c.limit_s !== null}<span>LIM {active(c.limit_s, c.limit_max_s)}</span>{/if}
     <button
       disabled={!app.canResetCounters}
       title={t("peaks.reset_title")}
