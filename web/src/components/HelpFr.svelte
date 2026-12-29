@@ -392,7 +392,7 @@
       pendant ce temps). Sert à aligner des enceintes placées à des distances différentes du
       public, pour que leurs sons arrivent ensemble. Les − / + à côté
       d'<em>Auto</em> zooment le curseur : ils choisissent où il s'arrête, de 2 ms (réglage fin) au
-      maximum du DSP ; <em>Auto</em> suit les délais réglés. Un délai au-delà de la fin du curseur
+      maximum du DSP ; <em>Auto</em> suit les délais réglés (10 ms au moins). Un délai au-delà de la fin du curseur
       (») se modifie avec ses propres − / + ou en le tapant.
     </dd>
     <dt>Filtres (passe-haut / passe-bas)</dt>

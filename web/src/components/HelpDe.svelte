@@ -389,7 +389,7 @@
       Schall in dieser Zeit zurücklegt). Dient dazu, unterschiedlich weit vom Publikum entfernte
       Lautsprecher so abzustimmen, dass ihr Schall gleichzeitig ankommt. Die − / +
       neben <em>Auto</em> zoomen den Regler: Sie legen fest, wo er endet, von 2 ms (feine
-      Einstellung) bis zum Maximum des DSP; <em>Auto</em> folgt den eingestellten Delays. Ein
+      Einstellung) bis zum Maximum des DSP; <em>Auto</em> folgt den eingestellten Delays (mindestens 10 ms). Ein
       Delay jenseits des Reglerendes (») wird mit seinen eigenen − / + oder durch Eintippen
       geändert.
     </dd>

@@ -355,7 +355,7 @@
       that time). Used to align speakers placed at different distances from the listeners, so
       that their sound arrives together. The − / + next to
       <em>Auto</em> zoom the slider: they set where it ends, from 2 ms (fine adjustment) to the
-      DSP's maximum; <em>Auto</em> follows the delays set. A delay beyond the slider's end (») is
+      DSP's maximum; <em>Auto</em> follows the delays set (10 ms at least). A delay beyond the slider's end (») is
       changed with its own − / + or by typing it.
     </dd>
     <dt>Filters (high-pass / low-pass)</dt>

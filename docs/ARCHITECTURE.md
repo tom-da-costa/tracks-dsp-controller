@@ -296,7 +296,7 @@ finds the DSP again when it is plugged back in.
   level history then do not mark their threshold; the CMP/LIM line of the Live strips stays.
 - **Delay range** (`web/src/lib/delayrange.svelte.ts`): the delay sliders end at a range set in
   the browser with a zoom (`DelayZoom.svelte`: − / + from 2 ms to the DSP's maximum on a 1-2-5
-  scale, or auto), not always at the DSP's 680 ms. In auto the
+  scale, or auto: the delays set, 10 ms at least), not always at the DSP's 680 ms. In auto the
   axis does not move during a drag; a delay beyond the range disables its slider, so that touching
   it cannot shorten the delay by accident. − / + and typed values keep the whole range.
 - **Routing** (Params › Routing, `Matrix.svelte`, geometry in `web/src/lib/patchbay.ts`): a patch bay, drawn from
