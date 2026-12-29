@@ -490,9 +490,9 @@ The threat model is a trusted private LAN; the goal is to stop casual or acciden
   against the server, within the login rate limit. The default code is refused to it (above).
 - The server validates, clamps and quantises every value; it never trusts client ranges or name
   lengths (a preset name over 14 characters can crash the DSP firmware).
-- The app is always served on two ports (`server/listener.py`): HTTP (`--port`, 8080) and HTTPS
-  (`--https-port`, 8083), which must differ. HTTP does not redirect to HTTPS (owner's choice): the
-  access code travels in clear there. HTTPS uses `--tls-cert` / `--tls-key`, else a self-signed
+- The app is always served over HTTP (`--port`, 8080). `--https` adds HTTPS on a second port
+  (`--https-port`, 8083; `server/listener.py`), which must differ. HTTP does not redirect to HTTPS
+  (owner's choice): the access code travels in clear there. HTTPS uses `--tls-cert` / `--tls-key`, else a self-signed
   certificate (`server/tls.py`: EC P-256, for this machine's names and addresses plus
   `--tls-names`, generated offline with `cryptography`, kept in `--tls-dir` with a private key
   file, renewed when it expires or a name is missing, so a browser's exception survives restarts).
@@ -531,7 +531,7 @@ tracks-dsp-controller [serve] --dsp 192.168.1.50 [options]   # "serve" is the de
   --model auto              (default of every --dsp; auto: detected; or 408, 206, 204)
   --device-id N             (default of every --dsp: front-panel ID, 1–250; default: searched for)
   --demo-scenario demo      (of the demo DSPs: demo|silent|clipping|stress)
-  --https-port 8083         (differs from --port; both always serve the app)
+  --https                   (HTTPS too)          --https-port 8083   (differs from --port)
   --tls-cert cert.pem --tls-key key.pem  |  [--tls-names IP,name] [--tls-dir DIR]  (self-signed)
   --log-level info
 tracks-dsp-controller usb                                     # the DSPs on USB (usb:N)

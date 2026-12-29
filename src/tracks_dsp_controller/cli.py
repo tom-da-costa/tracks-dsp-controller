@@ -13,6 +13,7 @@ import asyncio
 import contextlib
 import logging
 import os
+import ssl
 import sys
 from collections.abc import Sequence
 from dataclasses import replace
@@ -144,8 +145,15 @@ def build_parser() -> argparse.ArgumentParser:
     )
     tls = serve.add_argument_group(
         "HTTPS",
-        "The web UI is also served over HTTPS, with your certificate or a self-signed one "
-        "(generated, kept in --tls-dir, renewed when needed: browsers ask to accept it).",
+        "With --https, the web UI is also served over HTTPS, with your certificate or a "
+        "self-signed one (generated, kept in --tls-dir, renewed when needed: browsers ask to "
+        "accept it).",
+    )
+    tls.add_argument(
+        "--https",
+        action="store_true",
+        default=_env_flag("HTTPS"),
+        help="serve the web UI over HTTPS too (default: HTTP only)",
     )
     tls.add_argument(
         "--https-port",
@@ -155,11 +163,6 @@ def build_parser() -> argparse.ArgumentParser:
     )
     tls.add_argument("--tls-cert", default=_env("TLS_CERT"), help="your certificate (PEM)")
     tls.add_argument("--tls-key", default=_env("TLS_KEY"), help="its private key (PEM)")
-    tls.add_argument(
-        "--tls-self-signed",  # the default since 0.18: still accepted, does nothing
-        action="store_true",
-        help=argparse.SUPPRESS,
-    )
     tls.add_argument(
         "--tls-names",
         default=_env("TLS_NAMES", ""),
@@ -237,15 +240,29 @@ def build_parser() -> argparse.ArgumentParser:
 
 
 # --- commands ---
+def _tls_context(args: argparse.Namespace) -> ssl.SSLContext:
+    """--https: the certificate given, else the self-signed one."""
+    from tracks_dsp_controller.server import tls
+
+    if bool(args.tls_cert) != bool(args.tls_key):
+        raise ValueError("--tls-cert and --tls-key go together")
+    if args.tls_cert:
+        return tls.server_context(tls.TlsFiles(Path(args.tls_cert), Path(args.tls_key)))
+    names = tls.local_names(args.host) + tls.parse_names(args.tls_names)
+    return tls.server_context(tls.self_signed(Path(args.tls_dir or tls.default_dir()), names))
+
+
 async def _serve(args: argparse.Namespace, profile: ProtocolProfile) -> int:
     import uvicorn
 
-    from tracks_dsp_controller.server import addresses, tls
+    from tracks_dsp_controller.server import addresses
     from tracks_dsp_controller.server.app import create_app
     from tracks_dsp_controller.server.listener import HttpAndHttpsServer
     from tracks_dsp_controller.server.settings import ServerConfig, parse_dsps, view_pin_for
 
     _check_removed_variables(args)
+    if not args.https and (args.tls_cert or args.tls_key or _env_flag("TLS_SELF_SIGNED")):
+        raise ValueError("HTTPS is only on with --https (TDSP_HTTPS=true): add it")
     view_pin, generated = view_pin_for(args.view_pin, args.pin)
     config = ServerConfig(
         dsps=parse_dsps(
@@ -255,6 +272,7 @@ async def _serve(args: argparse.Namespace, profile: ProtocolProfile) -> int:
         ),
         host=args.host,
         port=args.port,
+        https=args.https,
         https_port=args.https_port,
         pin=args.pin,
         view_pin=view_pin,
@@ -265,26 +283,17 @@ async def _serve(args: argparse.Namespace, profile: ProtocolProfile) -> int:
         experimental=args.experimental,
         demo_scenario=args.demo_scenario,
     )
-    if bool(args.tls_cert) != bool(args.tls_key):
-        raise ValueError("--tls-cert and --tls-key go together")
-    if args.tls_cert:
-        files = tls.TlsFiles(Path(args.tls_cert), Path(args.tls_key))
-    else:
-        names = tls.local_names(args.host) + tls.parse_names(args.tls_names)
-        files = tls.self_signed(Path(args.tls_dir or tls.default_dir()), names)
-    context = tls.server_context(files)
+    context = _tls_context(args) if args.https else None
     app = create_app(config, profile, profile_for=lambda key: load_profile(args.profile, key))
     target = (
         ", ".join(f"{spec.name}={spec.target}" for spec in config.dsps)
         or "no DSP yet (add it in the app, or start with --dsp)"
     )
-    print(
-        f"tracks-dsp-controller {__version__}: http://{config.host}:{config.port}, "
-        f"https://{config.host}:{config.https_port} -> {target}",
-        flush=True,
-    )
-    print(addresses.open_line("http", config.host, config.port), flush=True)
-    print(addresses.open_line("https", config.host, config.https_port), flush=True)
+    served = {"http": config.port} | ({"https": config.https_port} if config.https else {})
+    urls = ", ".join(f"{scheme}://{config.host}:{port}" for scheme, port in served.items())
+    print(f"tracks-dsp-controller {__version__}: {urls} -> {target}", flush=True)
+    for scheme, port in served.items():
+        print(addresses.open_line(scheme, config.host, port), flush=True)
     if config.view_pin is None:
         print("read-only access: off", flush=True)
     else:
@@ -298,7 +307,11 @@ async def _serve(args: argparse.Namespace, profile: ProtocolProfile) -> int:
         access_log=False,
         ws_ping_interval=20,
     )
-    server = HttpAndHttpsServer(uv_config, context, config.https_port)
+    server = (
+        HttpAndHttpsServer(uv_config, context, config.https_port)
+        if context
+        else uvicorn.Server(uv_config)
+    )
 
     def request_exit() -> None:  # "Disconnect from DSP and shutdown" in the UI
         server.should_exit = True
@@ -416,11 +429,12 @@ async def _usb(args: argparse.Namespace, profile: ProtocolProfile) -> int:
 
 
 COMMANDS = {"serve": _serve, "probe": _probe, "proxy": _proxy, "usb": _usb}
-# Options and variables replaced by --dsp (0.10): what to use instead.
+# Options and variables replaced by --dsp (0.10) and --https (0.18): what to use instead.
 REMOVED_OPTIONS = {
     "--dsp-host": "--dsp HOST",
     "--dsp-port": "--dsp HOST:PORT",
     "--demo": "--dsp demo",
+    "--tls-self-signed": "--https",
 }
 REMOVED_VARIABLES = {
     "TDSP_HOST": "TDSP_DSP=HOST",
@@ -430,11 +444,11 @@ REMOVED_VARIABLES = {
 
 
 def _removed_options(argv: list[str]) -> str | None:
-    """The message for an option that --dsp replaced (None when there is none)."""
+    """The message for an option that was replaced (None when there is none)."""
     for arg in argv:
         option = arg.partition("=")[0]
         if option in REMOVED_OPTIONS:
-            return f"{option} was replaced by --dsp: use {REMOVED_OPTIONS[option]}"
+            return f"{option} was replaced: use {REMOVED_OPTIONS[option]}"
     return None
 
 

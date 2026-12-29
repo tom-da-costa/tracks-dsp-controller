@@ -108,7 +108,7 @@ class Stack:
                 *command("TDSP_E2E_APP_CMD"),
                 "--dsp", f"127.0.0.1:{self.sim_port}",
                 "--host", "127.0.0.1", "--port", str(self.app_port), "--pin", PIN,
-                "--https-port", str(self.https_port), "--tls-dir", str(self.tls_dir),
+                "--https", "--https-port", str(self.https_port), "--tls-dir", str(self.tls_dir),
                 "--meter-rate", "10",
             ],
         )  # fmt: skip
@@ -350,7 +350,6 @@ async def test_two_dsps_from_one_server(tmp_path: Path) -> None:
         "--dsp", f"main=127.0.0.1:{ports['main']}",
         "--dsp", f"delay=127.0.0.1:{ports['delay']}",
         "--host", "127.0.0.1", "--port", str(app_port), "--pin", PIN,
-        "--https-port", str(free_port()), "--tls-dir", str(tmp_path / "tls"),
     ])  # fmt: skip
     try:
         deadline = time.monotonic() + STARTUP_S
@@ -419,7 +418,6 @@ async def test_dsps_locked_with_a_code(tmp_path: Path) -> None:
     spawn("app", [
         *command("TDSP_E2E_APP_CMD"),
         "--host", "127.0.0.1", "--port", str(app_port), "--pin", PIN,
-        "--https-port", str(free_port()), "--tls-dir", str(tmp_path / "tls"),
     ], env={"TDSP_DSP": dsps})  # fmt: skip
 
     def statuses() -> list[str]:

@@ -205,6 +205,7 @@ class ServerConfig:
     dsps: list[DspSpec] = field(default_factory=list)
     host: str = "0.0.0.0"
     port: int = 8080  # HTTP
+    https: bool = False  # --https: served over HTTPS too, on https_port
     https_port: int = 8083
     pin: str = DEFAULT_PIN
     view_pin: str | None = None  # opens read-only sessions (--view-pin; view_pin_for)
@@ -216,7 +217,7 @@ class ServerConfig:
     demo_scenario: str = "demo"  # presets and signals of the simulated (demo) DSPs
 
     def __post_init__(self) -> None:
-        if self.port == self.https_port:
+        if self.https and self.port == self.https_port:
             raise ValueError(f"--port and --https-port must differ (both are {self.port})")
         if not self.pin:
             raise ValueError("the access code must not be empty")

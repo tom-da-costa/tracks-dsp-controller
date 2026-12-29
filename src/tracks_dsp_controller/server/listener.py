@@ -1,4 +1,4 @@
-"""The app over HTTP on one port (``--port``) and over HTTPS on another (``--https-port``).
+"""The app over HTTP on one port (``--port``) and, with ``--https``, over HTTPS on another.
 
 uvicorn serves one port, over HTTP here: the HTTPS one is added to it. To answer someone who
 types the address of the HTTPS port without ``https://``, the first byte of each connection to it

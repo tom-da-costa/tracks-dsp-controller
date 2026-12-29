@@ -9,6 +9,7 @@ from pathlib import Path
 import pytest
 import uvicorn
 
+from tracks_dsp_controller import cli
 from tracks_dsp_controller.server import tls
 from tracks_dsp_controller.server.listener import (
     DualListener,
@@ -184,3 +185,32 @@ async def test_a_busy_port_stops_the_start(tmp_path: Path, busy_is_https: bool) 
         with pytest.raises(SystemExit):
             await server.startup()
     socket.create_server(("127.0.0.1", free)).close()  # released
+
+
+@pytest.mark.parametrize(
+    ("options", "variables"),
+    [
+        (["--tls-cert", "c.pem", "--tls-key", "k.pem"], {}),
+        ([], {"TDSP_TLS_CERT": "c.pem", "TDSP_TLS_KEY": "k.pem"}),
+        ([], {"TDSP_TLS_SELF_SIGNED": "true"}),
+    ],
+)
+def test_https_settings_without_https_are_refused(
+    options: list[str],
+    variables: dict[str, str],
+    monkeypatch: pytest.MonkeyPatch,
+    capsys: pytest.CaptureFixture[str],
+) -> None:
+    """Not ignored: the server would silently be on HTTP only."""
+    for name, value in variables.items():
+        monkeypatch.setenv(name, value)
+    assert cli.main(["--dsp", "demo", *options]) == 1
+    assert "--https" in capsys.readouterr().err
+
+
+def test_the_old_self_signed_option_names_its_replacement(
+    capsys: pytest.CaptureFixture[str],
+) -> None:
+    with pytest.raises(SystemExit):
+        cli.main(["--dsp", "demo", "--tls-self-signed"])
+    assert "use --https" in capsys.readouterr().err

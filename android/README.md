@@ -16,7 +16,7 @@ add the web app to the home screen.
 | Traffic over Wi-Fi, even with no internet | `ConnectivityManager.bindProcessToNetwork` on the Wi-Fi network. Without it, Android sends traffic over mobile data when the Wi-Fi has no internet access, and the LAN address cannot be reached. |
 | Full screen, screen kept on | Immersive mode (swipe from the edge to show the bars) and `FLAG_KEEP_SCREEN_ON` |
 | Servers in plain `http://` | The UI is served at `http://appassets.androidplatform.net/` (`WebViewAssetLoader`), so calls to an `http://` server are not mixed content. Cleartext is allowed (`network_security_config.xml`). |
-| Self-signed certificate (the server's default over HTTPS) | Asked once per server with its SHA-256 fingerprint, then pinned (`CertificateTrust`). A changed certificate is asked about again. |
+| Self-signed certificate (`--https`) | Asked once per server with its SHA-256 fingerprint, then pinned (`CertificateTrust`). A changed certificate is asked about again. |
 | Preset files | Export: the UI calls `TdspAndroid.saveFile`, which opens Android's *Save as* (a WebView ignores `<a download>`). Import: `<input type=file>` opens Android's file picker. |
 | App version | `TdspAndroid.appVersion()`. The UI warns when it differs from the server's minor version. |
 

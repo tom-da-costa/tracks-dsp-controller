@@ -85,7 +85,8 @@ def test_server_config_validation() -> None:
     with pytest.raises(ValueError, match="differ"):
         ServerConfig(DEMO, pin="1234", view_pin="1234")
     with pytest.raises(ValueError, match="must differ"):
-        ServerConfig(DEMO, port=8083)
+        ServerConfig(DEMO, port=8083, https=True)
+    assert ServerConfig(DEMO, port=8083).port == 8083  # https is off
     assert ServerConfig(DEMO, view_pin="").view_pin is None
     real = DspSpec("dsp", "10.0.0.9")
     assert ServerConfig(DEMO).allow_unverified(DEMO[0])

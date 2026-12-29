@@ -103,7 +103,7 @@ jobs:
 
       - name: The image serves the UI
         run: |
-          docker run -d --name app -p 8080:8080 -p 8083:8083 tracks-dsp-controller --dsp demo
+          docker run -d --name app -p 8080:8080 -p 8083:8083 tracks-dsp-controller --dsp demo --https
           curl -fsS --retry 20 --retry-delay 1 --retry-all-errors -o index.html http://127.0.0.1:8080/
           curl -fsSk -o /dev/null https://127.0.0.1:8083/  # self-signed certificate
           grep -q '/assets/index-' index.html || { cat index.html; docker logs app; exit 1; }
