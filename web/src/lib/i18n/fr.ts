@@ -73,8 +73,11 @@ export const fr: Messages = {
   "error.device_exists": "Ce DSP est déjà dans la liste",
   "error.rate_limited": "Trop de tentatives : patientez un peu et réessayez",
   "error.logins_blocked": "Les nouvelles connexions sont bloquées par {name}",
+  "error.default_code": "Ce serveur a encore le code d'accès par défaut, qui ne marche que sur sa propre page : ouvrez l'adresse du serveur dans le navigateur, ou donnez-lui un autre code (--pin)",
   "error.device_offline": "Le DSP est injoignable",
   "error.device_timeout": "Le DSP n'a pas répondu",
+  "error.preset_changed": "Un autre preset a été rappelé sur le DSP lui-même : rien n'a été envoyé. Vérifiez les réglages maintenant affichés.",
+  "error.import_interrupted": "Le chargement du preset s'est arrêté en route : les sorties sont peut-être restées coupées. Quand le DSP sera revenu, les réglages d'avant pourront être remis.",
   "error.experimental":
     "Pas vérifié sur un vrai DSP 408 : le serveur doit être lancé avec --experimental",
   "error.unsupported": "Ce serveur ne peut pas être arrêté depuis l'application",
@@ -118,6 +121,12 @@ export const fr: Messages = {
   "banner.dsp_code_wrong": "Code du DSP incorrect",
   "banner.dsp_code_hint": "4 caractères (chiffres ou lettres A–Z), comme réglé sur le DSP.",
   "banner.dsp_locked_read_only": "Une personne avec un accès complet doit saisir son code.",
+  "banner.import_interrupted": "L'import de « {name} » s'est arrêté en route.",
+  "banner.import_hint": "Il manque des réglages et les sorties sont peut-être coupées.",
+  "banner.import_undo": "Remettre les réglages d'avant",
+  "banner.import_undoing": "Remise en place…",
+  "banner.import_keep": "Laisser comme ça",
+  "banner.import_undone": "Les réglages d'avant l'import sont remis",
 
   // --- DSP status ---------------------------------------------------------------------------------
   "status.online": "en ligne",
@@ -466,9 +475,11 @@ export const fr: Messages = {
   "loud.no_compressor": "Aucun compresseur n'agit",
   "loud.limiter": "Limiteur : {names}",
   "loud.no_limiter": "Aucun limiteur n'agit",
+  "loud.clip": "Saturation : {names}",
+  "loud.no_clip": "Rien ne sature",
   "loud.no_data": "Pas de données de vumètre",
   "loud.no_data_long": "Pas de données de vumètre : le DSP ou le serveur est injoignable",
-  "loud.aria_lit": "Trop fort. {comp}. {limit}.",
+  "loud.aria_lit": "Trop fort. {comp}. {limit}. {clip}.",
   "loud.hint": "Qu'il clignote de temps en temps, ça va. S'il reste allumé, baissez le volume.",
   "loud.brightness": "Luminosité",
 

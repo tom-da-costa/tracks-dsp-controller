@@ -15,6 +15,7 @@ from urllib.parse import urlsplit
 from fastapi import FastAPI, Request, Response, WebSocket
 from fastapi.responses import FileResponse, HTMLResponse, JSONResponse
 from pydantic import BaseModel
+from starlette.datastructures import Headers
 from starlette.middleware.cors import CORSMiddleware
 
 from tracks_dsp_controller import __version__
@@ -121,13 +122,18 @@ def websocket_token(websocket: WebSocket) -> str | None:
     return None
 
 
-def _origin_allowed(websocket: WebSocket) -> bool:
-    """Reject cross-site WebSocket connections that rely on the cookie (the Origin host must
-    match the Host header)."""
-    origin = websocket.headers.get("origin")
+# Where the Android app serves its copy of the UI: no website can be at that address (it is
+# reserved by Android, android/README.md).
+ANDROID_APP_ORIGIN = "http://appassets.androidplatform.net"
+
+
+def _same_origin(headers: Headers) -> bool:
+    """Whether a request comes from this server's own pages (the Origin host must match the Host
+    header) or from something else than a browser."""
+    origin = headers.get("origin")
     if origin is None:  # non-browser client
         return True
-    return urlsplit(origin).netloc == websocket.headers.get("host", "")
+    return urlsplit(origin).netloc == headers.get("host", "")
 
 
 def create_app(
@@ -168,7 +174,11 @@ def create_app(
     @contextlib.asynccontextmanager
     async def lifespan(app: FastAPI) -> AsyncIterator[None]:
         if config.pin == DEFAULT_PIN:
-            log.warning("using the default access code %s: set --pin or TDSP_PIN", DEFAULT_PIN)
+            log.warning(
+                "using the default access code %s: set --pin or TDSP_PIN (until then, it is "
+                "refused to pages served elsewhere)",
+                DEFAULT_PIN,
+            )
         await devices.start()
         tasks = [asyncio.create_task(_ticker(lock, master))]
         if config.resync_interval_s > 0:
@@ -197,6 +207,25 @@ def create_app(
     @app.post("/api/login")
     async def login(body: LoginBody, request: Request, response: Response) -> dict[str, Any]:
         address = request.client.host if request.client else "unknown"
+        if (
+            body.pin == config.pin == DEFAULT_PIN
+            and not _same_origin(request.headers)
+            and request.headers.get("origin") != ANDROID_APP_ORIGIN
+        ):
+            # Everybody knows this code: any website open in a browser of the network could log
+            # in with it and drive the DSP. A code of one's own opens the server to any origin.
+            log.warning(
+                "login with the default access code refused from another site (%s): set --pin",
+                request.headers.get("origin"),
+            )
+            return JSONResponse(  # type: ignore[return-value]
+                {
+                    "error": "default_code",
+                    "message": "the default access code only works on this server's own page: "
+                    "set another one (--pin or TDSP_PIN)",
+                },
+                status_code=403,
+            )
         try:
             read_only = auth.check_pin(body.pin, address)
         except RateLimitedError as exc:
@@ -278,7 +307,8 @@ def create_app(
     async def websocket_endpoint(websocket: WebSocket) -> None:
         token = websocket_token(websocket)
         if token is None:  # the cookie: only from this server's own pages
-            if not _origin_allowed(websocket):
+            # Not from another site, which would use the cookie without the user knowing.
+            if not _same_origin(websocket.headers):
                 await websocket.close(code=4403)
                 return
             client = auth.get(websocket.cookies.get(SESSION_COOKIE))

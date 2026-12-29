@@ -117,7 +117,13 @@ class CommandPipeline:
     async def submit(
         self, request: cmd.Request, *, on_ack: Callable[[], object] | None = None
     ) -> rsp.Response:
-        """Queue a request and wait for its response.
+        """Queue a request and wait for its response (see ``enqueue``)."""
+        return await self.enqueue(request, on_ack=on_ack)
+
+    def enqueue(
+        self, request: cmd.Request, *, on_ack: Callable[[], object] | None = None
+    ) -> asyncio.Future[rsp.Response]:
+        """Queue a request at once; the future returned gets its response.
 
         ``on_ack`` runs once, when the device acknowledged the request actually sent; for
         coalesced writes that is the newest one.
@@ -138,7 +144,7 @@ class CommandPipeline:
             if key is not None:
                 self._by_key[key] = item
         self._wake.set()
-        return await future
+        return future
 
     @contextlib.asynccontextmanager
     async def exclusive(self) -> AsyncIterator[Requester]:
@@ -177,6 +183,11 @@ class CommandPipeline:
             self._close(exc)
         except _TooManyFailuresError as exc:
             log.warning("%s", exc)
+            self._close(exc)
+        except Exception as exc:
+            # An answer that cannot be decoded, a bug: without this the worker would be gone and
+            # the session would stay "online" for ever, with nothing sent any more.
+            log.exception("unexpected error in the command pipeline")
             self._close(exc)
 
     async def _send(self, request: cmd.Request) -> rsp.Response:

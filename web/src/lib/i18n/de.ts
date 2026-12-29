@@ -73,8 +73,11 @@ export const de: Messages = {
   "error.device_exists": "Dieser DSP ist schon in der Liste",
   "error.rate_limited": "Zu viele Versuche: kurz warten und erneut versuchen",
   "error.logins_blocked": "Neue Verbindungen sind von {name} gesperrt",
+  "error.default_code": "Dieser Server hat noch den Standard-Zugangscode, der nur auf seiner eigenen Seite gilt: die Adresse des Servers im Browser öffnen oder ihm einen anderen Code geben (--pin)",
   "error.device_offline": "Der DSP ist nicht erreichbar",
   "error.device_timeout": "Der DSP hat nicht geantwortet",
+  "error.preset_changed": "Am DSP selbst wurde ein anderes Preset geladen: es wurde nichts gesendet. Die jetzt angezeigten Einstellungen prüfen.",
+  "error.import_interrupted": "Das Laden des Presets ist mittendrin abgebrochen: die Ausgänge sind möglicherweise noch stumm. Sobald der DSP wieder da ist, lassen sich die vorherigen Einstellungen wiederherstellen.",
   "error.experimental":
     "Nicht an einem echten DSP 408 geprüft: der Server braucht dafür --experimental",
   "error.unsupported": "Dieser Server lässt sich nicht aus der App beenden",
@@ -118,6 +121,12 @@ export const de: Messages = {
   "banner.dsp_code_wrong": "Falscher DSP-Code",
   "banner.dsp_code_hint": "4 Zeichen (Ziffern oder Buchstaben A–Z), wie am DSP eingestellt.",
   "banner.dsp_locked_read_only": "Jemand mit Vollzugriff muss seinen Code eingeben.",
+  "banner.import_interrupted": "Der Import von „{name}“ ist mittendrin abgebrochen.",
+  "banner.import_hint": "Einstellungen fehlen, und die Ausgänge sind möglicherweise stumm.",
+  "banner.import_undo": "Vorherige Einstellungen wiederherstellen",
+  "banner.import_undoing": "Wird wiederhergestellt…",
+  "banner.import_keep": "So lassen",
+  "banner.import_undone": "Die Einstellungen von vor dem Import sind wiederhergestellt",
 
   // --- DSP status ---------------------------------------------------------------------------------
   "status.online": "online",
@@ -465,9 +474,11 @@ export const de: Messages = {
   "loud.no_compressor": "Kein Kompressor greift",
   "loud.limiter": "Limiter: {names}",
   "loud.no_limiter": "Kein Limiter greift",
+  "loud.clip": "Clipping: {names}",
+  "loud.no_clip": "Kein Clipping",
   "loud.no_data": "Keine Pegeldaten",
   "loud.no_data_long": "Keine Pegeldaten: der DSP oder der Server ist nicht erreichbar",
-  "loud.aria_lit": "Zu laut. {comp}. {limit}.",
+  "loud.aria_lit": "Zu laut. {comp}. {limit}. {clip}.",
   "loud.hint":
     "Gelegentliches Aufblinken ist in Ordnung. Bleibt es an, die Lautstärke verringern.",
   "loud.brightness": "Helligkeit",

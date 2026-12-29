@@ -165,3 +165,17 @@ async def test_on_ack_errors_are_contained() -> None:
     assert await pipe.submit(c.SetMute(0, True), on_ack=boom) == r.Ack()
     assert pipe.queue_depth == 0
     await pipe.stop()
+
+
+async def test_an_unexpected_error_closes_the_pipeline() -> None:
+    # An answer that cannot be decoded: the worker must not die without a word, which would leave
+    # the session "online" with nothing sent any more.
+    conn = FakeConn()
+    pipe = CommandPipeline(conn, meter_interval=100, on_meters=lambda d: None)
+    pipe.start()
+    await asyncio.sleep(0.01)
+    conn.fail_with = r.ResponseError("unknown opcode")
+    with pytest.raises(PipelineClosedError):
+        await pipe.submit(c.SetMute(0, True))
+    assert isinstance(await asyncio.wait_for(pipe.wait_closed(), 1), r.ResponseError)
+    await pipe.stop()

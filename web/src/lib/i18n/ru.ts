@@ -72,8 +72,11 @@ export const ru: Messages = {
   "error.device_exists": "Этот DSP уже есть в списке",
   "error.rate_limited": "Слишком много попыток: подождите немного и попробуйте снова",
   "error.logins_blocked": "Новые подключения заблокированы пользователем {name}",
+  "error.default_code": "На этом сервере ещё стоит код доступа по умолчанию, он действует только на его собственной странице: откройте адрес сервера в браузере или задайте другой код (--pin)",
   "error.device_offline": "DSP недоступен",
   "error.device_timeout": "DSP не ответил",
+  "error.preset_changed": "На самом DSP загружен другой пресет: ничего не отправлено. Проверьте показанные теперь настройки.",
+  "error.import_interrupted": "Загрузка пресета прервалась на полпути: выходы могли остаться заглушенными. Когда DSP снова будет доступен, прежние настройки можно будет вернуть.",
   "error.experimental":
     "Не проверено на настоящем DSP 408: серверу для этого нужен --experimental",
   "error.unsupported": "Этот сервер нельзя остановить из приложения",
@@ -117,6 +120,12 @@ export const ru: Messages = {
   "banner.dsp_code_wrong": "Неверный код DSP",
   "banner.dsp_code_hint": "4 символа (цифры или буквы A–Z), как задано на DSP.",
   "banner.dsp_locked_read_only": "Код должен ввести пользователь с полным доступом.",
+  "banner.import_interrupted": "Импорт «{name}» прервался на полпути.",
+  "banner.import_hint": "Часть настроек не загружена, выходы могут быть заглушены.",
+  "banner.import_undo": "Вернуть прежние настройки",
+  "banner.import_undoing": "Возвращаем…",
+  "banner.import_keep": "Оставить так",
+  "banner.import_undone": "Настройки, бывшие до импорта, возвращены",
 
   // --- DSP status ---------------------------------------------------------------------------------
   "status.online": "в сети",
@@ -462,9 +471,11 @@ export const ru: Messages = {
   "loud.no_compressor": "Компрессоры не работают",
   "loud.limiter": "Лимитер: {names}",
   "loud.no_limiter": "Лимитеры не работают",
+  "loud.clip": "Перегрузка: {names}",
+  "loud.no_clip": "Перегрузки нет",
   "loud.no_data": "Нет данных индикаторов",
   "loud.no_data_long": "Нет данных индикаторов: DSP или сервер недоступен",
-  "loud.aria_lit": "Слишком громко. {comp}. {limit}.",
+  "loud.aria_lit": "Слишком громко. {comp}. {limit}. {clip}.",
   "loud.hint": "Изредка мигает — нормально. Если горит постоянно, убавьте громкость.",
   "loud.brightness": "Яркость",
 

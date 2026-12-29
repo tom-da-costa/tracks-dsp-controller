@@ -82,7 +82,10 @@ class AuthManager:
                 attempts.failures = 0
                 attempts.blocked_until = now + COOLDOWN_S
             raise LoginError("wrong code")
-        self._attempts.pop(address, None)
+        if full:
+            # Only the access code clears the failures: a guest who knows the view code could
+            # otherwise send it between two guesses and try every access code.
+            self._attempts.pop(address, None)
         return not full
 
     def login(self, pin: str, name: str | None, address: str) -> ClientSession:
