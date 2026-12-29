@@ -80,7 +80,7 @@
   {#if kind === "gate"}
     <DynamicsGraph {kind} gate={{ threshold_db: values.threshold_db ?? 0 }} />
   {:else if output}
-    <DynamicsGraph {kind} compressor={output.compressor} limiter={output.limiter} />
+    <DynamicsGraph {kind} compressor={output.compressor} limiter={output.limiter} fill={upright} />
   {/if}
   {#if limits && kind === "compressor"}
       <div class="bare-ratio">
@@ -174,6 +174,10 @@
       display: grid;
       grid-template-columns: minmax(0, 1fr) auto;
       gap: 16px;
+    }
+    .upright .curve {
+      display: flex;
+      flex-direction: column;
     }
     .upright .fields {
       grid-auto-columns: 76px;

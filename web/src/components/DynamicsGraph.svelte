@@ -8,9 +8,11 @@
   import { COMP_COLOR, LIMIT_COLOR, toPos } from "../lib/scale";
   import type { Compressor, Gate, Limiter } from "../lib/types";
 
-  type Props =
+  /** `fill`: as tall as its parent (a flex column) allows, instead of a fixed height. */
+  type Props = { fill?: boolean } & (
     | { kind: "compressor" | "limiter"; compressor: Compressor; limiter: Limiter }
-    | { kind: "gate"; gate: Pick<Gate, "threshold_db"> };
+    | { kind: "gate"; gate: Pick<Gate, "threshold_db"> }
+  );
   interface Stage {
     d: string;
     color: string;
@@ -21,10 +23,12 @@
   const props: Props = $props();
 
   const strip = inStrip();
-  const HEIGHT = strip ? 96 : 150;
+  const MIN_HEIGHT = strip ? 96 : 150;
   const PAD = { left: 24, right: 4, top: 4, bottom: 13 };
 
   let width = $state(140);
+  let measured = $state(0);
+  const HEIGHT = $derived(props.fill ? Math.max(MIN_HEIGHT, measured) : MIN_HEIGHT);
   const bottom = $derived(
     props.kind === "gate"
       ? GATE_BOTTOM
@@ -70,7 +74,7 @@
   });
 </script>
 
-<div class="graph" class:strip bind:clientWidth={width}>
+<div class="graph" class:strip class:fill={props.fill} bind:clientWidth={width} bind:clientHeight={measured}>
   <svg {width} height={HEIGHT} role="img" aria-label={t("dyn.curve")}>
     <title>{t("dyn.curve")}</title>
     {#each ticks as db (db)}
@@ -101,6 +105,18 @@
     width: 0;
     min-width: 100%;
     margin-bottom: 0;
+  }
+  /* The drawing follows the box, never the reverse. */
+  .graph.fill {
+    flex: 1;
+    position: relative;
+    width: 100%;
+    max-width: none;
+    min-height: 150px;
+  }
+  .fill svg {
+    position: absolute;
+    inset: 0;
   }
   svg {
     display: block;
