@@ -103,6 +103,8 @@ update these together:
   (`i18n.test.ts` checks it); the in-app help of each language names buttons and tabs as its
   catalogue does. Say in the pull request which translations need a native speaker's review.
 - Keep a pull request focused on one topic, and update the docs it affects.
+- If users must know or do something before updating, say it in
+  [docs/upgrade-notes.md](docs/upgrade-notes.md), under the next version.
 - Code or test vectors copied from another project keep their origin and copyright notice in
   the file itself (its header, or the `.meta.toml` of a fixture); the projects are listed in
   the [README](README.md#sources-and-credits). Reference projects can be cloned outside the

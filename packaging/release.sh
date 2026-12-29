@@ -64,7 +64,14 @@ build to the next, so download links stay valid." "$@"
     elif gh release view "$RELEASE_TAG" >/dev/null 2>&1; then
       gh release upload "$RELEASE_TAG" "$@" --clobber # the workflow was run again
     else
-      gh release create "$RELEASE_TAG" --verify-tag --title "$RELEASE_TITLE" --generate-notes "$@"
+      # The version's upgrade notes, if it has any, go above the generated list of changes.
+      NOTES="$(awk -v title="## ${RELEASE_TAG#v}" \
+        '/^## / { on = ($0 == title); next } on' docs/upgrade-notes.md)"
+      [ -z "$NOTES" ] || NOTES="## Before you update
+$NOTES
+"
+      gh release create "$RELEASE_TAG" --verify-tag --title "$RELEASE_TITLE" --generate-notes \
+        --notes "$NOTES" "$@"
     fi
     echo "release $RELEASE_TAG published for $GITHUB_SHA"
     ;;

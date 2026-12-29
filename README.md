@@ -171,6 +171,10 @@ Invoke-WebRequest -OutFile tracks-dsp-controller-$VERSION-windows-amd64.exe `
 .\tracks-dsp-controller-$VERSION-windows-amd64.exe --dsp 192.168.1.50 --pin 1234
 ```
 
+To check a download, get `SHA256SUMS` from the same release (from 0.18.0 on) and run
+`sha256sum --ignore-missing -c SHA256SUMS` next to the file. On Windows, compare it with
+`Get-FileHash FILE`. Before updating, read the [upgrade notes](docs/upgrade-notes.md).
+
 On an Android phone or tablet, the app (`…-android.apk` in the same release) connects to the
 server: type its address on the login screen.
 
