@@ -285,7 +285,8 @@ finds the DSP again when it is plugged back in.
 - **Level history** (`web/src/lib/history.ts`, `LevelHistory.svelte` on the channel page): each
   browser keeps the meter frames it receives for 5 minutes, in memory, for every channel; the
   server stores nothing. The Live strips show its last minute under the channel's name
-  (`MiniHistory.svelte`), unless it is turned off in the channel picker's panel (per browser). It starts empty when the page is loaded or another DSP is picked, and the
+  (`MiniHistory.svelte`). The channel picker's panel turns it off, and the frequency response under
+  it (`web/src/lib/liveoptions.svelte.ts`, per browser). It starts empty when the page is loaded or another DSP is picked, and the
   curve is cut where the meters stopped.
 - **Signal path** (`web/src/lib/chain.ts`, `SignalChain.svelte` at the top of the channel page): the
   blocks a channel's signal goes through, in the order of [PROTOCOL.md §8](PROTOCOL.md), up to the

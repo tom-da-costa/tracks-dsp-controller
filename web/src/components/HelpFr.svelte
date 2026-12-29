@@ -170,8 +170,8 @@
       défaut. Mémorisé sur cet appareil.
     </li>
     <li>
-      Dans Live, <strong>Historique du niveau</strong> affiche ou masque la petite courbe de niveau
-      sous le nom des voies. Mémorisé sur cet appareil.
+      Dans Live, <strong>Historique du niveau</strong> et <strong>Réponse en fréquence</strong>
+      affichent ou masquent les deux petits graphes sous le nom des voies. Mémorisé sur cet appareil.
     </li>
     <li>
       Live et Paramètres partagent le même choix (et la même largeur), Tout-en-un a le sien ;

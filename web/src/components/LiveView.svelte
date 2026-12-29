@@ -4,7 +4,7 @@
   // The channels shown are picked in the panel of the mini button (ChannelPicker) and remembered in this browser, shared with
   // Params (same choice, same strip width).
   import { app } from "../lib/app.svelte";
-  import { liveHistory } from "../lib/livehistory.svelte";
+  import { liveHistory, liveResponse, type LiveOption } from "../lib/liveoptions.svelte";
   import { ChannelSelection } from "../lib/selection.svelte";
   import { stripSpace } from "../lib/stripfit";
   import { stripPx, stripWidth } from "../lib/stripwidth.svelte";
@@ -24,18 +24,25 @@
   });
 </script>
 
-<div class="live" class:history={liveHistory.shown}>
+{#snippet check(option: LiveOption, label: string)}
+  <label>
+    <input
+      type="checkbox"
+      checked={option.shown}
+      disabled={app.screenLocked}
+      onchange={(e) => option.set(e.currentTarget.checked)}
+    />
+    {label}
+  </label>
+{/snippet}
+
+<div class="live" class:history={liveHistory.shown} class:response={liveResponse.shown}>
   <ChannelPicker {selection} width={stripWidth}>
     {#snippet options()}
-      <label class="check">
-        <input
-          type="checkbox"
-          checked={liveHistory.shown}
-          disabled={app.screenLocked}
-          onchange={(e) => liveHistory.set(e.currentTarget.checked)}
-        />
-        {t("history.title")}
-      </label>
+      <div class="options">
+        {@render check(liveHistory, t("history.title"))}
+        {@render check(liveResponse, t("graph.title"))}
+      </div>
     {/snippet}
   </ChannelPicker>
 
@@ -57,22 +64,33 @@
     height: 100%;
     display: flex;
     flex-direction: column;
-    /* A strip with its fader at its minimum height: below that, the page scrolls. */
-    min-height: 544px;
+    /* A strip with its fader at its minimum height, and its small graphs with their gaps: below
+       that, the page scrolls. */
+    --history: 0px;
+    --response: 0px;
+    min-height: calc(509px + var(--history) + var(--response));
   }
-  .live.history {
-    min-height: 578px; /* and its level history (MiniHistory and a gap) */
+  .history {
+    --history: 34px;
   }
-  .check {
+  .response {
+    --response: 35px;
+  }
+  .options {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0 20px;
+    padding-top: 4px;
+    border-top: 1px solid var(--line);
+  }
+  label {
     display: flex;
     align-items: center;
     gap: 10px;
     min-height: 38px;
-    padding-top: 8px;
-    border-top: 1px solid var(--line);
     font-size: 0.85rem;
   }
-  .check input {
+  input {
     width: 22px;
     height: 22px;
     margin: 0;
@@ -89,8 +107,7 @@
   }
   /* Short screen (a phone in landscape): the strips are tighter (LiveStrip, Strip, Fader). */
   @media (max-height: 499px) {
-    .live,
-    .live.history {
+    .live {
       min-height: 274px;
     }
   }

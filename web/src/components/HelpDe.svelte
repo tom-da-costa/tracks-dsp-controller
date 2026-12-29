@@ -172,8 +172,8 @@
       die Standardbreite wieder her. Wird auf diesem Gerät gespeichert.
     </li>
     <li>
-      In Live blendet <strong>Pegelverlauf</strong> die kleine Pegelkurve unter den Kanalnamen ein
-      oder aus. Wird auf diesem Gerät gespeichert.
+      In Live blenden <strong>Pegelverlauf</strong> und <strong>Frequenzgang</strong> die beiden
+      kleinen Kurven unter den Kanalnamen ein oder aus. Wird auf diesem Gerät gespeichert.
     </li>
     <li>
       Live und Parameter teilen eine Auswahl (und eine Breite), die Gesamtansicht hat seine eigene; auf

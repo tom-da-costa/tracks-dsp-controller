@@ -325,7 +325,7 @@ Other commands, for diagnostics (`tracks-dsp-controller <command> --help` for th
   inputs' gate and GEQ), with a tiny EQ + filter curve on top and MUTE under each meter.
 - In Live, Params and All-in-one, a small button at the top right (`12/12`) opens a panel that
   picks the channels shown (all, inputs, outputs or any set), the width of the strips (Live,
-  Params), whether the strips have a level history (Live) and the settings shown (All-in-one). The choices are remembered in the browser; Live
+  Params), the small graphs of the strips (level history, frequency response; Live) and the settings shown (All-in-one). The choices are remembered in the browser; Live
   and Params share theirs.
 - **…** tab (*More*): **DJ light** and **Limiter calc**, as sub-tabs that unfold like those of Params. DJ light is one indicator, *TOO LOUD*, that
   fills the screen, for whoever sets the volume. It lights in the compressor's colour when at least

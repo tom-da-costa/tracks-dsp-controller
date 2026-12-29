@@ -149,8 +149,8 @@
       device.
     </li>
     <li>
-      In Live, <strong>Level history</strong> shows or hides the small level curve under the
-      channels' names. Remembered on this device.
+      In Live, <strong>Level history</strong> and <strong>Frequency response</strong> show or
+      hide the two small graphs under the channels' names. Remembered on this device.
     </li>
     <li>
       Live and Params share one choice (and one width), All-in-one has its own; remembered on
