@@ -3,7 +3,7 @@
   // One numeric parameter: label, value (tap to type), − / + steppers and a knob-drag slider.
   // A row with a horizontal slider, or a column with a vertical one (lib/layout.ts).
   import type { Snippet } from "svelte";
-  import { inStrip } from "../lib/layout";
+  import { uprightFields } from "../lib/layout";
   import { holdRepeat } from "../lib/repeat";
   import { throttleLatest } from "../lib/throttle";
   import { type Direction, parseNumber, type Scale, snap } from "../lib/scale";
@@ -57,7 +57,7 @@
     onchange,
   }: Props = $props();
 
-  const vertical = inStrip();
+  const vertical = uprightFields();
 
   let preview = $state<number | null>(null);
   let editing = $state(false);

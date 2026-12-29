@@ -149,8 +149,8 @@
     {#if output}
       <div class="dynamics">
         <div class="pair">
-          <DynamicsSection kind="compressor" {path} values={{ ...output.compressor }} {output} reduction={comp} />
-          <DynamicsSection kind="limiter" {path} values={{ ...output.limiter }} {output} reduction={limit} />
+          <DynamicsSection kind="compressor" {path} values={{ ...output.compressor }} {output} reduction={comp} upright />
+          <DynamicsSection kind="limiter" {path} values={{ ...output.limiter }} {output} reduction={limit} upright />
         </div>
       </div>
     {/if}

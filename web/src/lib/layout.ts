@@ -5,6 +5,7 @@
 import { getContext, setContext } from "svelte";
 
 const STRIP = Symbol("strip-layout");
+const UPRIGHT = Symbol("upright-fields");
 
 export function setStripLayout(on = true): void {
   setContext(STRIP, on);
@@ -12,4 +13,14 @@ export function setStripLayout(on = true): void {
 
 export function inStrip(): boolean {
   return getContext<boolean | undefined>(STRIP) ?? false;
+}
+
+/** Vertical fields in an ordinary card (compressor and limiter of the channel page). */
+export function setUprightFields(): void {
+  setContext(UPRIGHT, true);
+}
+
+/** Fields are columns with a vertical slider: in a strip, or where asked for. */
+export function uprightFields(): boolean {
+  return inStrip() || (getContext<boolean | undefined>(UPRIGHT) ?? false);
 }
