@@ -62,9 +62,9 @@
     list-style: none;
     display: flex;
     flex-wrap: wrap;
-    justify-content: center;
+    justify-content: flex-end;
     gap: 6px 0;
-    margin: 0 0 10px;
+    margin: 0;
     padding: 0;
   }
   li {
@@ -114,6 +114,9 @@
     font-size: 0.8rem;
     font-weight: 700;
     white-space: nowrap;
+  }
+  .end:last-child span {
+    padding-right: 0; /* at the edge of the page */
   }
   .sr {
     position: absolute;

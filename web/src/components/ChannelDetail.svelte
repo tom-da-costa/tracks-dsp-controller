@@ -85,9 +85,12 @@
 {:else}
   <div class="detail">
     <div class="top">
-      <h2 style:--ch={app.color(path)}>
-        {links.slot(path)} <span class="name">{links.name(path)}</span>
-      </h2>
+      <div class="head">
+        <h2 style:--ch={app.color(path)}>
+          {links.slot(path)} <span class="name">{links.name(path)}</span>
+        </h2>
+        <SignalChain {channel} {path} onpick={show} />
+      </div>
       <LevelBar {path} indicators />
     </div>
 
@@ -96,8 +99,6 @@
     {:else if channel.linked.length}
       <p class="linked">{tn("channel.linked", channel.linked.length, { names: linkedNames })}</p>
     {/if}
-
-    <SignalChain {channel} {path} onpick={show} />
 
     <LevelHistory {path} />
     <Section id="channel" title={t("channel.channel")}>
@@ -167,9 +168,18 @@
     gap: 8px;
     margin-bottom: 10px;
   }
+  /* The name, and the signal path at the right end, under it when there is no room. */
+  .head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px 16px;
+  }
+  .head > :global(ol) {
+    margin-left: auto;
+  }
   h2 {
     margin: 0;
-    justify-self: start;
     max-width: 100%;
     padding: 2px 12px;
     border: 2px solid var(--ch);
