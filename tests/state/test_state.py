@@ -1,3 +1,4 @@
+import random
 from pathlib import Path
 from typing import Any
 
@@ -33,6 +34,19 @@ def state() -> DeviceState:
 
 
 # --- conversion --------------------------------------------------------------------------------
+def test_any_config_gives_a_state() -> None:
+    """Whatever the DSP holds, the state can be built: one odd value must not keep the whole DSP
+    out of reach."""
+    rng = random.Random(408)
+    blobs = [bytes([fill]) * cm.LAYOUT_408.size for fill in (0x00, 0x7F, 0xFF)]
+    blobs += [rng.randbytes(cm.LAYOUT_408.size) for _ in range(200)]
+    for blob in blobs:
+        state = build_state(
+            cm.decode_config(blob), P, info=DeviceInfo(), preset_names=[], active_slot=0
+        )
+        DeviceState.model_validate(state.model_dump())
+
+
 def test_build_state_from_real_dump(state: DeviceState) -> None:
     assert state.preset_name == "Forest"
     assert state.active_slot == 3

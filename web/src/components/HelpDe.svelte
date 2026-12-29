@@ -120,7 +120,7 @@
     <dt>⋯ Mehr › DJ-Licht</dt>
     <dd>
       Eine große Anzeige, <em>ZU LAUT</em>, für die Person, die die Lautstärke regelt. Sie leuchtet, sobald
-      mindestens ein Kompressor oder Limiter eines Ausgangs arbeitet, und nennt welche; sonst zeigt sie <em>PEGEL OK</em>.
+      mindestens ein Kompressor oder Limiter eines Ausgangs arbeitet oder ein Kanal übersteuert, und nennt welche; sonst zeigt sie <em>PEGEL OK</em>.
       Gelegentliches Aufblinken ist in Ordnung; bleibt sie an, die Lautstärke senken. Die
       Helligkeit wird unten eingestellt.
     </dd>
@@ -290,7 +290,9 @@
       aktuelle Setup in eine Datei. <em>.prs importieren…</em> lädt eine Datei in den DSP (<strong>alle
       aktuellen Einstellungen werden ersetzt</strong>; die Ausgänge sind während des Ladens stumm)
       und kann sie gleichzeitig in einen Preset-Platz speichern. Matrix-Pegel und der PEQ-Bypass
-      sind in diesen Dateien nicht enthalten.
+      sind in diesen Dateien nicht enthalten. Geht der DSP während des Ladens verloren, bleiben die
+      Ausgänge stumm: ein Banner bietet dann an, die vorherigen Einstellungen wiederherzustellen
+      (bis zum Neustart des Servers).
     </dd>
   </dl>
 </section>
@@ -336,7 +338,8 @@
     <dt>Gerät</dt>
     <dd>
       Status, Modell und Firmware des DSP und die Version der App. <em>Vom Gerät neu lesen</em>
-      liest alle Einstellungen neu aus dem DSP. <em>Vom DSP trennen und beenden</em> beendet
+      liest alle Einstellungen neu aus dem DSP: nötig, wenn eine am Gerät selbst geändert wurde, was
+      die App nicht sieht (ein dort geladenes Preset bemerkt sie von selbst). <em>Vom DSP trennen und beenden</em> beendet
       den Server sauber: Er gibt den DSP frei (der nur ein Programm gleichzeitig annimmt, z. B.
       für den t.racks-Editor) und beendet dann die App für alle. Der DSP behält seine
       Einstellungen. Nicht möglich, solange jemand anderes die Kontrolle hat oder Master ist.

@@ -60,6 +60,19 @@ def test_auth_view_code_opens_read_only_sessions() -> None:
             auth.login("0000", None, "10.0.0.3")
     with pytest.raises(RateLimitedError):
         auth.login("5678", None, "10.0.0.3")
+    # Knowing the view code must not help to guess the access code: it does not clear the count.
+    for n in range(5):
+        assert auth.login("5678", "Guest", "10.0.0.5").read_only
+        with pytest.raises(LoginError):
+            auth.login(f"{n:04}", None, "10.0.0.5")
+    with pytest.raises(RateLimitedError):
+        auth.login("1234", None, "10.0.0.5")
+    # The access code does.
+    for _ in range(3):
+        for _ in range(4):
+            with pytest.raises(LoginError):
+                auth.login("0000", None, "10.0.0.6")
+        assert not auth.login("1234", None, "10.0.0.6").read_only
     # Without a view code, only the access code opens a session.
     with pytest.raises(LoginError):
         AuthManager("1234").login("5678", None, "10.0.0.4")
@@ -161,7 +174,7 @@ def make_app(tmp_path: Path, **overrides: Any) -> tuple[Any, SimulatedDevice]:
     device.timing.recall_s = 0.01
     device.timing.store_s = 0.01
     apply_scenario("demo", device, Faults())
-    config = ServerConfig(DEMO, pin="4321", meter_rate_hz=10, **overrides)
+    config = ServerConfig(DEMO, **{"pin": "4321", "meter_rate_hz": 10, **overrides})
     app = create_app(config, P, web_dir=tmp_path, simulated_device=device)
     return app, device
 
@@ -296,6 +309,35 @@ def test_a_frontend_on_another_origin_uses_the_token(client: TestClient) -> None
     assert "access-control-allow-credentials" not in session.headers
     assert client.post("/api/logout", headers=bearer).json() == {"ok": True}
     assert client.get("/api/session", headers=bearer).status_code == 401
+
+
+def test_the_default_code_only_works_on_the_servers_own_page(web_dir: Path) -> None:
+    """With the code everybody knows, any website open in a browser of the network could log in
+    and drive the DSP. With a code of one's own, any origin may log in (the owner's choice)."""
+    evil = {"origin": "https://evil.example"}
+    app, _ = make_app(web_dir, pin="0000", view_pin="8765")
+    with TestClient(app) as test_client:
+        login = {"pin": "0000"}
+        for origin in ("https://evil.example", "null", "http://testserver.evil.example"):
+            refused = test_client.post("/api/login", json=login, headers={"origin": origin})
+            assert refused.status_code == 403, origin
+            assert refused.json()["error"] == "default_code"
+            assert "token" not in refused.text
+            assert "set-cookie" not in refused.headers
+        for headers in (
+            {},  # not a browser
+            {"origin": "http://testserver"},  # this server's page
+            {"origin": "http://appassets.androidplatform.net"},  # the Android app
+        ):
+            assert test_client.post("/api/login", json=login, headers=headers).status_code == 200
+        # The view code is not the default one: it opens its read-only access from anywhere.
+        guest = test_client.post("/api/login", json={"pin": "8765"}, headers=evil)
+        assert guest.json()["read_only"] is True
+        assert test_client.post("/api/login", json={"pin": "1"}, headers=evil).status_code == 401
+    app, _ = make_app(web_dir)
+    with TestClient(app) as test_client:
+        own = test_client.post("/api/login", json={"pin": "4321"}, headers=evil)
+        assert own.status_code == 200
 
 
 def test_cors_preflight_allows_the_token_header_and_the_lan(client: TestClient) -> None:
@@ -834,6 +876,109 @@ def test_pings_are_answered_during_a_long_request(web_dir: Path) -> None:
             assert device.presets[2].preset_name == "FSMXLmGDLsEq"
 
 
+def test_an_unexpected_error_is_answered(client: TestClient) -> None:
+    """A request is always answered: the UI would otherwise wait, then blame the network."""
+    login(client)
+    with client.websocket_connect("/ws") as ws:
+        receive_until(ws, "snapshot")
+        ctx: AppContext = client.app.state.ctx  # type: ignore[attr-defined]
+
+        def boom() -> None:
+            raise ZeroDivisionError
+
+        ctx.session.unsaved_changes = boom  # type: ignore[method-assign, assignment]
+        result = request(ws, {"type": "changes", "req": 1})
+        assert result["error"] == "internal"
+        assert request(ws, {"type": "set", "req": 2, "path": "outputs.0.mute", "value": True})["ok"]
+
+
+def test_a_guest_cannot_hold_the_dsp_with_exports(web_dir: Path) -> None:
+    app, device = make_app(web_dir, view_pin="8765")
+    reads = 0
+    handle = device.handle
+
+    def spy(payload: bytes, *args: Any) -> Any:
+        nonlocal reads
+        reads += payload == bytes.fromhex("27 00")  # the first page of a config read
+        return handle(payload, *args)
+
+    device.handle = spy  # type: ignore[method-assign]
+    with TestClient(app) as test_client:
+        ctx: AppContext = app.state.ctx
+        deadline = time.monotonic() + 5
+        while ctx.session.status.value != "online" and time.monotonic() < deadline:
+            time.sleep(0.02)
+        test_client.post("/api/login", json={"pin": "8765", "name": "Guest"})
+        with test_client.websocket_connect("/ws") as ws:
+            receive_until(ws, "snapshot")
+            before = reads
+            for n in range(100):
+                ws.send_json({"type": "preset.export", "req": n})
+            answered = 0
+            while answered < 100:
+                message = ws.receive_json()
+                if message["type"] == "result":
+                    assert message["ok"]
+                    answered += 1
+            assert reads - before <= 1
+
+
+def test_an_interrupted_import_is_offered_to_be_undone(web_dir: Path) -> None:
+    app, device = make_app(web_dir)
+    editor_file = Path(__file__).parent.parent / "fixtures" / "presets" / "dsp408_editor.prs"
+    upload = base64.b64encode(editor_file.read_bytes()).decode()
+    with TestClient(app) as test_client:
+        ctx: AppContext = app.state.ctx
+        deadline = time.monotonic() + 5
+        while ctx.session.status.value != "online" and time.monotonic() < deadline:
+            time.sleep(0.02)
+        login(test_client)
+        handle, writes = device.handle, 0
+
+        def dies(payload: bytes, *args: Any) -> Any:
+            nonlocal writes
+            writes += payload[0] == 0x33  # PEQ bands
+            if writes == 3:
+                writes += 1
+                assert ctx.simulator is not None
+                ctx.simulator.faults.disconnect_after = 1
+            elif payload[0] == 0x10 and ctx.simulator is not None:
+                ctx.simulator.faults.disconnect_after = None
+            return handle(payload, *args)
+
+        def status(ws: WebSocketTestSession, wanted: str) -> dict[str, Any]:
+            while True:
+                message = receive_until(ws, "device")
+                if message["status"] == wanted:
+                    return message
+
+        with test_client.websocket_connect("/ws") as ws:
+            assert status(ws, "online")["interrupted_import"] is None
+            device.handle = dies  # type: ignore[method-assign]
+            for kind, req in (("import.undo", 2), ("import.keep", 4)):
+                writes = 0
+                result = request(ws, {"type": "preset.import", "req": req - 1, "data": upload})
+                assert result["error"] == "import_interrupted"
+                assert status(ws, "offline")
+                assert status(ws, "online")["interrupted_import"] == "FSMXLmGDLsEq"
+                assert all(o.mute for o in device.live.outputs)
+                assert request(ws, {"type": kind, "req": req})["ok"]
+                assert status(ws, "online")["interrupted_import"] is None
+                assert all(o.mute for o in device.live.outputs) is (kind == "import.keep")
+
+
+def test_a_recall_on_the_front_panel_refuses_a_store(client: TestClient) -> None:
+    login(client)
+    ctx: AppContext = client.app.state.ctx  # type: ignore[attr-defined]
+    with client.websocket_connect("/ws") as ws:
+        assert receive_until(ws, "snapshot")["state"]["active_slot"] == 1
+        assert ctx.simulator is not None
+        ctx.simulator.device.handle(bytes.fromhex("20 02"))
+        result = request(ws, {"type": "preset.store", "req": 1, "slot": 1, "name": "Demo"})
+        assert result["error"] == "preset_changed"
+        assert receive_until(ws, "snapshot")["state"]["active_slot"] == 2
+
+
 def test_read_only_access(web_dir: Path) -> None:
     """The view code opens a session that sees everything and changes nothing."""
     app, _ = make_app(web_dir, view_pin="8765")
@@ -862,6 +1007,8 @@ def test_read_only_access(web_dir: Path) -> None:
                     {"type": "master.acquire"},
                     {"type": "settings.set", "meter_rate_hz": 2},
                     {"type": "resync"},
+                    {"type": "import.undo"},
+                    {"type": "import.keep"},
                     {"type": "server.shutdown"},
                 ]
             ):

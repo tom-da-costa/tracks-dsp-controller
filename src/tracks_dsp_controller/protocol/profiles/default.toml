@@ -63,3 +63,6 @@ floor_db = -90.0
 command_timeout_s = 0.5
 command_timeout_max_s = 5.0
 slow_command_timeout_s = 10.0  # 408: recall ~3.2 s, store ~7.4 s
+# How often the active preset (0x14) is asked for, to notice a preset recalled on the DSP's front
+# panel; 0 = never. Not verified on a DSP: that 0x14 follows a recall made on the panel.
+active_slot_poll_s = 1.0

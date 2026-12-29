@@ -32,7 +32,13 @@
   let importName = $state("");
 
   // Errors of a request refused before anything reached the DSP.
-  const REFUSED = new Set(["invalid", "locked", "screen_locked", "experimental"]);
+  const REFUSED = new Set([
+    "invalid",
+    "locked",
+    "screen_locked",
+    "experimental",
+    "preset_changed",
+  ]);
 
   function checkName(value: string): string {
     return value.length === 0

@@ -151,6 +151,21 @@ def test_plan_refuses_values_the_dsp_refuses(target: cm.RawConfig) -> None:
     wanted = replace(target, outputs=(bad, *target.outputs[1:]))
     with pytest.raises(pf.PresetFileError, match="gain=999"):
         pf.plan_import(SimulatedDevice(P).live, wanted, P)
+    # Times beyond the editor's (a damaged file): the DSP would hold a value nobody can show.
+    first_in, first_out = target.inputs[0], target.outputs[0]
+    for channel, message in [
+        (replace(first_in, gate=replace(first_in.gate, attack=1500)), "attack=1500"),
+        (replace(first_in, gate=replace(first_in.gate, hold=999)), "hold=999"),
+        (replace(first_in, gate=replace(first_in.gate, release=3000)), "release=3000"),
+        (replace(first_out, limiter=replace(first_out.limiter, attack=999)), "attack=999"),
+        (replace(first_out, compressor=replace(first_out.compressor, release=0xFFFF)), "release"),
+    ]:
+        if isinstance(channel, cm.RawInput):
+            wanted = replace(target, inputs=(channel, *target.inputs[1:]))
+        else:
+            wanted = replace(target, outputs=(channel, *target.outputs[1:]))
+        with pytest.raises(pf.PresetFileError, match=message):
+            pf.plan_import(SimulatedDevice(P).live, wanted, P)
     small = cm.default_config(layout=cm.ConfigLayout(2, 6))
     with pytest.raises(pf.PresetFileError, match="channels"):
         pf.plan_import(SimulatedDevice(P).live, small, P)

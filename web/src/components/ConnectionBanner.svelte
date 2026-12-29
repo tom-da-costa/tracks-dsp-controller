@@ -3,6 +3,8 @@
   // DSP. Values on screen are then the last known ones and every control is disabled. A short
   // grace delay keeps a quick reconnection (a missed update, one lost reply) from flashing it.
   // A DSP locked with a code waits for it: the banner asks for it (full sessions only).
+  // It also stays while a preset file is half-loaded (the DSP was lost during an import): the
+  // outputs are then left muted, and the settings from before the import can be put back.
   import { app } from "../lib/app.svelte";
   import { t } from "../lib/i18n/index.svelte";
 
@@ -48,6 +50,17 @@
     codeError = await app.unlockDsp(code.trim());
     busy = false;
     if (codeError === null) code = "";
+  }
+
+  const interrupted = $derived(
+    app.status?.status === "online" ? app.status.interrupted_import : null,
+  );
+  let undoing = $state(false);
+
+  async function undoImport() {
+    undoing = true;
+    await app.undoImport();
+    undoing = false;
   }
 
   const dspText = $derived.by(() => {
@@ -111,6 +124,27 @@
       <span class="muted">{t("banner.stale")}</span>
     </span>
   </div>
+{:else if app.connected && interrupted}
+  <div class="banner dsp" role="alert">
+    <span class="tag">DSP</span>
+    <span class="text">
+      <strong>{t("banner.import_interrupted", { name: interrupted })}</strong>
+      <span class="hint">{t("banner.import_hint")}</span>
+    </span>
+    {#if !app.viewOnly}
+      <span class="actions">
+        <button class="primary" disabled={app.readOnly || undoing} onclick={undoImport}>
+          {undoing ? t("banner.import_undoing") : t("banner.import_undo")}
+        </button>
+        <button
+          disabled={app.readOnly || undoing}
+          onclick={() => void app.run({ type: "import.keep" })}
+        >
+          {t("banner.import_keep")}
+        </button>
+      </span>
+    {/if}
+  </div>
 {/if}
 
 <style>
@@ -154,8 +188,10 @@
     color: var(--danger);
     margin-left: 6px;
   }
-  .code {
+  .code,
+  .actions {
     display: flex;
+    flex-wrap: wrap;
     gap: 6px;
   }
   .code input {

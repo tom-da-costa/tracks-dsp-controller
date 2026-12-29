@@ -15,11 +15,16 @@ from enum import IntEnum
 from typing import ClassVar, Self
 
 from tracks_dsp_controller.protocol.codecs import (
+    ATTACK_RANGE_MS,
     CHANNEL_NAME_LENGTH,
+    GATE_RELEASE_RANGE_MS,
+    HOLD_RANGE_MS,
     PRESET_NAME_LENGTH,
+    RELEASE_RANGE_MS,
     decode_name,
     encode_name,
     normalise_device_code,
+    time_ms_to_raw,
 )
 from tracks_dsp_controller.protocol.profile import CompressorLayout, ProtocolProfile
 
@@ -472,6 +477,12 @@ class SetDelay(Request):
         return (self.OPCODE, self.channel)
 
 
+def _check_time(label: str, raw: int, range_ms: tuple[float, float]) -> None:
+    """An attack, release or hold: at most the editor's longest (raw = ms - 1). Not held to its
+    shortest: a real config may hold less (the state then shows the shortest)."""
+    _check_range(label, raw, 0, time_ms_to_raw(range_ms[1], *range_ms))
+
+
 @dataclass(frozen=True)
 class SetCompressor(Request):
     OPCODE = Opcode.COMPRESSOR
@@ -486,8 +497,8 @@ class SetCompressor(Request):
         _check_channel(profile, self.channel, "output")
         _check_range("ratio", self.ratio, 0, 15)
         _check_range("knee", self.knee, 0, 12)
-        _check_range("attack", self.attack, 0, 0xFFFF)
-        _check_range("release", self.release, 0, 0xFFFF)
+        _check_time("attack", self.attack, ATTACK_RANGE_MS)
+        _check_time("release", self.release, RELEASE_RANGE_MS)
         _check_range("threshold", self.threshold, 0, 220)
 
     def _pack(self, profile: ProtocolProfile) -> bytes:
@@ -526,6 +537,8 @@ class SetLimiter(Request):
 
     def validate(self, profile: ProtocolProfile) -> None:
         _check_channel(profile, self.channel, "output")
+        _check_time("attack", self.attack, ATTACK_RANGE_MS)
+        _check_time("release", self.release, RELEASE_RANGE_MS)
         _check_range("threshold", self.threshold, 0, 220)
 
     @property
@@ -545,6 +558,9 @@ class SetGate(Request):
 
     def validate(self, profile: ProtocolProfile) -> None:
         _check_channel(profile, self.channel, "input")
+        _check_time("attack", self.attack, ATTACK_RANGE_MS)
+        _check_time("release", self.release, GATE_RELEASE_RANGE_MS)
+        _check_time("hold", self.hold, HOLD_RANGE_MS)
         _check_range("threshold", self.threshold, 0, 180)
 
     @property

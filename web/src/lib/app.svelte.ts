@@ -525,7 +525,7 @@ class App {
     }
     return new Promise((resolve) => {
       const timeout =
-        message.type === "preset.import"
+        message.type === "preset.import" || message.type === "import.undo"
           ? IMPORT_TIMEOUT_MS
           : SLOW_REQUESTS.has(message.type)
             ? SLOW_REQUEST_TIMEOUT_MS
@@ -579,6 +579,14 @@ class App {
     return result.error === "wrong_code" ? t("banner.dsp_code_wrong") : this.errorText(result);
   }
 
+  /** After an import that stopped half-way: put the settings from before it back. */
+  async undoImport(): Promise<void> {
+    const result = await this.call({ type: "import.undo" });
+    if (!result.ok) return;
+    this.toast(t("banner.import_undone"));
+    for (const note of result.notes ?? []) this.toast(note, "error");
+  }
+
   /** Have the server control one more DSP, and show it in this tab; returns the error message,
    * or null on success. */
   async addDsp(dsp: {
@@ -625,6 +633,12 @@ class App {
         return t("error.rate_limited");
       case "logins_blocked":
         return t("error.logins_blocked", { name: result.owner ?? "?" });
+      case "default_code":
+        return t("error.default_code");
+      case "preset_changed":
+        return t("error.preset_changed");
+      case "import_interrupted":
+        return t("error.import_interrupted");
       case "device_offline":
         return t("error.device_offline");
       case "name_taken":

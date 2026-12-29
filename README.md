@@ -84,14 +84,21 @@ On a phone, in landscape:
 - **Unstable networks**: a dead link is detected within ~12 s, browsers and the server reconnect
   by themselves, and the command timeout adapts to the DSP's round trip (a Wi-Fi bridge or a VPN
   is fine). A banner says which link is down, and the controls are disabled meanwhile, so no
-  change is silently lost.
+  change is silently lost. If the DSP is lost while a preset file loads (the outputs are muted
+  meanwhile), the app offers to put the previous settings back.
+- **Front panel**: a preset recalled on the DSP itself shows up in the app within a second or two,
+  and a change prepared for the previous one is refused. (Checked on the simulator, not yet on a
+  DSP.) A single value changed there is only seen when the DSP is read again: *Re-read from
+  device* in Settings, or `--resync-interval`.
 - **Access code and HTTPS**: a shared code (`--pin`, default `0000`), and a view code
   (`--view-pin`, generated at start if not set, shown in Settings) for read-only access:
   everything is shown, nothing can be changed (a guest, a phone left at front of house); optional
   HTTPS with your certificate or a self-signed one, on the
   same port.
 - **Another server**: the login screen's *Server* field (the server that served the page by
-  default) connects to another one, for a frontend embedded in an app or served elsewhere.
+  default) connects to another one, for a frontend embedded in an app or served elsewhere. That
+  server needs an access code of its own: the default `0000` only works on its own page and in
+  the Android app.
 - **Five languages**: the whole UI and its help in English, French, German, Russian or Chinese,
   following the browser's language until one is picked (Settings, the login screen or the Help
   page); units and DSP terms (PEQ, HPF, dBu, U01) stay as they are.
@@ -260,13 +267,13 @@ commands too.
 | `--dsp [NAME=][MODEL@]HOST[:PORT][/ID][#CODE]` | `TDSP_DSP` | | A DSP to control; repeat it for several (in the variable, separate them with spaces). `HOST` is its address, `usb` (or `usb:N`, `usb:PATH`) for a DSP on USB, or `demo` for a DSP simulated inside the app; port 9761 by default. `#CODE`: the code of a DSP locked with one. Without `--dsp`, the server starts with no DSP: add them in the app |
 | `--model auto\|408\|206\|204` | `TDSP_MODEL` | `auto` | Default model of every `--dsp`: `auto` detects it; a number enforces it (refused if the device differs) |
 | `--device-id N` | `TDSP_DEVICE_ID` | searched for | Default ID number (set on the DSP's front panel, 1-250) of every `--dsp`; setting it skips the search |
-| `--pin CODE` | `TDSP_PIN` | `0000` | Access code asked by the web UI |
+| `--pin CODE` | `TDSP_PIN` | `0000` | Access code asked by the web UI. Change it: `0000` is refused to pages served elsewhere (another server, another site) |
 | `--view-pin CODE` | `TDSP_VIEW_PIN` | generated | A second code, for read-only access: the server refuses every change from those sessions (writes, presets, control, settings). Unset: a random 6-digit code, new at each start, printed and shown in Settings; `off`: no read-only access |
 | `--host IP` | `TDSP_LISTEN_HOST` | `0.0.0.0` | Address the web server listens on |
 | `--port N` | `TDSP_LISTEN_PORT` | `8080` | Port of the web UI |
 | `--meter-rate HZ` | `TDSP_METER_RATE` | `5` | Meter refresh rate, 1-10 Hz (also in the app's Settings, per DSP) |
 | `--lock-idle-timeout S` | `TDSP_LOCK_IDLE_TIMEOUT` | `120` | Seconds of inactivity before the control lock is released |
-| `--resync-interval S` | `TDSP_RESYNC_INTERVAL` | `0` (off) | Re-read the whole DSP config every S seconds |
+| `--resync-interval S` | `TDSP_RESYNC_INTERVAL` | `0` (off) | Re-read the whole DSP config every S seconds, to see the values changed on its front panel (a preset recalled there is noticed without it) |
 | `--command-timeout S` | `TDSP_COMMAND_TIMEOUT` | `0.5` | Floor of the adaptive command timeout; it grows on a slow link |
 | `--experimental` | `TDSP_EXPERIMENTAL` | off | Allow parameters not yet verified on a real DSP 408 (always allowed on a `demo` DSP) |
 | `--demo-scenario NAME` | `TDSP_DEMO_SCENARIO` | `demo` | Presets and signals of the `demo` DSPs: `demo`, `silent`, `clipping`, `stress` |
@@ -316,7 +323,7 @@ Other commands, for diagnostics (`tracks-dsp-controller <command> --help` for th
   and Params share theirs.
 - **…** tab (*More*): **DJ light** and **Limiter calc**, as sub-tabs that unfold like those of Params. DJ light is one indicator, *TOO LOUD*, that
   fills the screen, for whoever sets the volume. It lights in the compressor's colour when at least
-  one output's compressor or limiter acts (and names those outputs); otherwise it stays grey and says *VOLUME OK*. Its
+  one output's compressor or limiter acts or a channel clips (and names them); otherwise it stays grey and says *VOLUME OK*. Its
   brightness is adjustable (per browser). Flashing now and then is fine; if it stays lit, turn the
   volume down.
 - **Help** view (in the app's language): how to use the app (tabs, buttons, control, screen

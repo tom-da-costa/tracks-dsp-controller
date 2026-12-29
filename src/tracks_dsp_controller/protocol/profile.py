@@ -63,7 +63,12 @@ _SECTIONS: dict[str, tuple[str, ...]] = {
         "meter_clip_db",
         "meter_floor_db",
     ),
-    "timing": ("command_timeout_s", "command_timeout_max_s", "slow_command_timeout_s"),
+    "timing": (
+        "command_timeout_s",
+        "command_timeout_max_s",
+        "slow_command_timeout_s",
+        "active_slot_poll_s",
+    ),
 }
 # Keys in the [meters] section drop the "meter_" prefix.
 _PREFIXED_SECTIONS = {"meters": "meter_"}
@@ -119,6 +124,9 @@ class ProtocolProfile:
     command_timeout_s: float = 0.5  # floor of the adaptive timeout (device/transport.py)
     command_timeout_max_s: float = 5.0  # its ceiling, on a slow link
     slow_command_timeout_s: float = 10.0
+    # How often the active preset (0x14) is asked for, to notice one recalled on the front panel;
+    # 0 = never. Not verified: that the DSP answers with the preset recalled on its panel.
+    active_slot_poll_s: float = 1.0
 
     def __post_init__(self) -> None:
         positive = (
@@ -143,6 +151,8 @@ class ProtocolProfile:
             raise ProfileError("the meter frame needs a slot for every channel")
         if not 0 < self.command_timeout_s <= self.command_timeout_max_s:
             raise ProfileError("command_timeout_s must be > 0 and <= command_timeout_max_s")
+        if self.active_slot_poll_s < 0:
+            raise ProfileError("active_slot_poll_s must be >= 0 (0 = never)")
         if not self.freq_min_hz < self.freq_max_hz:
             raise ProfileError("freq_min_hz must be < freq_max_hz")
         if not 0 < self.q_min < self.q_max:

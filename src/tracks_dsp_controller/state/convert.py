@@ -61,11 +61,17 @@ def crossover(
     )
 
 
+def _time(raw: int, range_ms: tuple[float, float]) -> float:
+    """An attack, release or hold in ms, brought into the range the state accepts: a config may
+    hold anything (a damaged preset file), and one odd value must not hide the whole DSP."""
+    return max(range_ms[0], min(range_ms[1], c.time_raw_to_ms(raw)))
+
+
 def gate(raw: cm.RawGate) -> Gate:
     return Gate(
-        attack_ms=c.time_raw_to_ms(raw.attack),
-        release_ms=c.time_raw_to_ms(raw.release),
-        hold_ms=max(c.HOLD_RANGE_MS[0], c.time_raw_to_ms(raw.hold)),
+        attack_ms=_time(raw.attack, c.ATTACK_RANGE_MS),
+        release_ms=_time(raw.release, c.GATE_RELEASE_RANGE_MS),
+        hold_ms=_time(raw.hold, c.HOLD_RANGE_MS),
         threshold_db=min(c.GATE_THRESHOLD_MAX_DB, c.threshold_raw_to_db(raw.threshold)),
     )
 
@@ -73,8 +79,8 @@ def gate(raw: cm.RawGate) -> Gate:
 def compressor(raw: cm.RawCompressor) -> Compressor:
     return Compressor(
         ratio=min(raw.ratio, 15),
-        attack_ms=min(999.0, c.time_raw_to_ms(raw.attack)),
-        release_ms=max(10.0, min(3000.0, c.time_raw_to_ms(raw.release))),
+        attack_ms=_time(raw.attack, c.ATTACK_RANGE_MS),
+        release_ms=_time(raw.release, c.RELEASE_RANGE_MS),
         knee_db=min(raw.knee, c.KNEE_MAX_DB),
         threshold_db=min(c.DYNAMICS_THRESHOLD_MAX_DB, c.threshold_raw_to_db(raw.threshold)),
     )
@@ -82,8 +88,8 @@ def compressor(raw: cm.RawCompressor) -> Compressor:
 
 def limiter(raw: cm.RawLimiter) -> Limiter:
     return Limiter(
-        attack_ms=min(999.0, c.time_raw_to_ms(raw.attack)),
-        release_ms=max(10.0, min(3000.0, c.time_raw_to_ms(raw.release))),
+        attack_ms=_time(raw.attack, c.ATTACK_RANGE_MS),
+        release_ms=_time(raw.release, c.RELEASE_RANGE_MS),
         threshold_db=min(c.DYNAMICS_THRESHOLD_MAX_DB, c.threshold_raw_to_db(raw.threshold)),
     )
 

@@ -112,6 +112,9 @@ so meters only flow for the DSP a tab shows. Parameters are not linked across DS
   back. The reference is dropped when the active slot changes behind the session's back (front
   panel, reconnection to another preset): until the next recall or store the changes are not
   known. When every change is undone, `modified` turns false again.
+- **Values out of range.** The DSP may hold anything (a damaged preset file loaded with another
+  program). `state/convert.py` brings every value read into the state's range, so that one odd
+  value never hides the whole DSP.
 - Parameter kinds not yet verified on a DSP 408 are left out of `HARDWARE_VERIFIED` in the
   registry. On a real DSP they are refused unless `--experimental` is given. On a `demo` DSP,
   everything is enabled.
@@ -144,6 +147,27 @@ through a single queue (`device/pipeline.py`):
    from the DSP for 8 × the timeout floor (4 s), it reconnects.
 5. **Ordering.** The state store is updated, and the patch broadcast, **after** the DSP
    acknowledges the write, so every client converges on what the device accepted.
+6. **Pacing the guests.** A config read keeps everything else waiting. The exports of read-only
+   sessions share one, at most every 10 s (reused when nothing changed since), so that a guest
+   cannot hold up the writes and the meters.
+
+**Preset recalled on the DSP's front panel.** The DSP tells nobody, and the state shown is then
+the old preset's: a write merged with it, or a store, would put the old settings over the new
+ones. The session asks for the active preset (`14`) every `active_slot_poll_s` (profile, 1 s),
+before a write when it was last seen more than 0.5 s ago (on a slow link: 10 round trips, 5 s at
+most), and at the start of a store, a link change and an import. When it is not the one shown,
+the request is refused (`preset_changed`), nothing is sent, and the config is read again: at
+once, then 4 s later, when a recall must be over. A **value** changed on the front panel is not
+seen this way, only by a config read (*Re-read from device*, `--resync-interval`).
+
+**Import cut half-way.** The outputs are muted during an import, so losing the DSP then leaves
+them muted, with part of the preset loaded. The session keeps the config read before the import;
+the request fails with `import_interrupted`, and once the DSP is back `device.interrupted_import`
+makes the UI offer to put that config back (`import.undo`, the same sequence as an import) or to
+leave the DSP as it is (`import.keep`). Nothing is written without that answer: someone may have
+taken over on the DSP itself meanwhile. The offer ends with a recall, a complete import, another
+preset on the DSP, or when nothing (or everything) had reached the DSP. It is lost if the server
+stops.
 
 At each connection the session first reads the device's identity (handshake and `13`, on the
 profile's address, then on `01` and `02`) and picks the model's protocol profile (DSP 408, 206
@@ -154,7 +178,9 @@ The parameters verified on the 408 are enabled on the 206 and 204 as well (same 
 records); `device.model_tested` tells the UI that this project has not tested the model.
 
 The device session goes through `connecting → initialising → online ↔ offline`. It reconnects
-with exponential backoff (1 s → 30 s) and re-reads the full state after reconnecting.
+with exponential backoff (1 s → 30 s) and re-reads the full state after reconnecting. An error
+nobody foresaw is no exception: it is logged in full, shown in the status, and the session tries
+again.
 
 **DSP locked with a code** (PROTOCOL.md §5.1). When the `0x2c` reply has the lock flag
 (`lock_flag_byte` of the profile), the init sequence gives the DSP its code (`0x2d`) before going
@@ -360,7 +386,8 @@ captures of a real device, the 204 the notes of an app tested on one ([PROTOCOL.
 Every protocol detail that is not certain is a field of a `ProtocolProfile`
 (`protocol/profile.py`, defaults in `protocol/profiles/default.toml`): meter decoder, slots and
 tail bytes, frequency step count and Q scale, delay sample rate, compressor and limiter layouts,
-slope table, device address, channel counts, config pages, command timeouts. Other models are
+slope table, device address, channel counts, config pages, command timeouts, active preset
+polling. Other models are
 small files layered on top of the 408 defaults (`dsp206.toml`, `dsp204.toml`,
 `load_profile(model=...)`); the config blob layout follows the channel counts
 (`ConfigLayout` in `protocol/config_map.py`). Verifying something on hardware changes profile values
@@ -372,7 +399,7 @@ HTTP (JSON):
 
 | Method | Path | Body / result |
 |---|---|---|
-| `POST` | `/api/login` | `{pin, name?}` → sets the `session` cookie (HttpOnly, SameSite=Strict) and returns `{client_id, name, read_only, token}` (the token, for a frontend on another origin); errors `{error, message}`: 401 `wrong_code`, 429 `rate_limited`, 403 `logins_blocked` (with `owner`, the master's name) |
+| `POST` | `/api/login` | `{pin, name?}` → sets the `session` cookie (HttpOnly, SameSite=Strict) and returns `{client_id, name, read_only, token}` (the token, for a frontend on another origin); errors `{error, message}`: 401 `wrong_code`, 429 `rate_limited`, 403 `logins_blocked` (with `owner`, the master's name), 403 `default_code` (§8) |
 | `POST` | `/api/logout` | Clears the session and releases the control it held (cookie or bearer token) |
 | `GET` | `/api/session` | `{authenticated, client_id, name}` (cookie or bearer token); 401 when not logged in |
 | `GET` | `/api/health` | `{status, device_status, devices, version, demo}`, no auth (Docker healthcheck); `device_status` is the first DSP's (`null` without a DSP), `devices` lists `{id, status, demo}` of each, `demo` is true when every DSP is simulated |
@@ -399,7 +426,7 @@ JSON messages `{type, ...}`:
 | S→C | `snapshot` | `rev`, full `state` (device info, presets, channels, `modified`: the live setup changed since the last recall or store, `null` when unknown) |
 | S→C | `patch` | `rev`, `changes: [{path, value}]`, `origin` (client_id or `device`) |
 | S→C | `meters` | `seq`, `levels` (12 values in dB or `null`; the whole field is `null` when the poll failed), `clip` (12 bools), `limit` (8 bools or `null`), `comp` (8 bools or `null`), `input_clip` |
-| S→C | `device` | `status` (`connecting`, `initialising`, `online`, `offline`, `locked`: waits for its code, `stopped`), `error?`, `model`, `firmware`, `identity`, `model_tested` |
+| S→C | `device` | `status` (`connecting`, `initialising`, `online`, `offline`, `locked`: waits for its code, `stopped`), `error?`, `model`, `firmware`, `identity`, `model_tested`, `interrupted_import` (name of the preset file that stopped loading half-way, §4; else `null`) |
 | S→C | `devices` | every DSP: `{id, target, demo, removable, status, error, model, active_slot, preset_name, modified}` (`removable`: added with `device.add`; sent on connect and when one of these changes) |
 | S→C | `lock` | control: `owner_id?`, `owner_name?`, `idle_remaining_s?`, `idle_timeout_s` |
 | S→C | `shutdown` | `by`: the server was shut down from Settings; the UI stops reconnecting and shows it |
@@ -407,13 +434,14 @@ JSON messages `{type, ...}`:
 | S→C | `screen_lock` | `locked` (to every tab of the session) |
 | S→C | `settings` | `meter_rate_hz` (of this DSP), `lock_idle_timeout_s` (sent on change) |
 | S→C | `clients` | list of `{id, name, read_only, devices}` (the DSPs it has open) |
-| S→C | `result` | `req`, `ok`, extra fields of some requests (`preset.import`: `name`, `notes`; `preset.export`: `filename`, `data`, `notes`; `changes`: `known`, `changes`; `device.add`: `id`), `error?` (`locked`: another client has control, `screen_locked`, `read_only`: a read-only access (view code), `master_taken`, `not_master`, `wrong_code` (also a DSP code the DSP refused), `not_locked`, `name_taken` and `device_exists` (`device.add`), `rate_limited`, `invalid`, `experimental`, `no_device` (the server has no DSP), `device_offline`, `device_timeout`), `message?` |
+| S→C | `result` | `req`, `ok`, extra fields of some requests (`preset.import`: `name`, `notes`; `preset.export`: `filename`, `data`, `notes`; `import.undo`: `notes`; `changes`: `known`, `changes`; `device.add`: `id`), `error?` (`locked`: another client has control, `screen_locked`, `read_only`: a read-only access (view code), `master_taken`, `not_master`, `wrong_code` (also a DSP code the DSP refused), `not_locked`, `name_taken` and `device_exists` (`device.add`), `rate_limited`, `invalid`, `experimental`, `no_device` (the server has no DSP), `preset_changed` (another preset was recalled on the DSP itself: nothing was sent, §4), `import_interrupted` (§4), `device_offline`, `device_timeout`, `internal` (unexpected error, in the server's log)), `message?` |
 | S→C | `pong` | `req` |
 | C→S | `set` | `req`, `path`, `value` |
 | C→S | `preset.recall` | `req`, `slot` |
 | C→S | `preset.store` | `req`, `slot` (1–20), `name` |
 | C→S | `preset.import` | `req`, `data` (a `.prs` file of the official editor, base64, 16 KB max), `slot?` and `name?` to store it too. The whole file is checked before anything is sent; then one exclusive sequence (PROTOCOL.md §7.1): outputs muted, links undone, the parameters that differ written, links set again, outputs unmuted, config re-read and compared. `notes` lists what did not load exactly |
-| C→S | `preset.export` | `req`; the config is re-read and returned as a `.prs` file (`filename`, `data` in base64). Allowed without control (read-only) |
+| C→S | `preset.export` | `req`; the config is re-read and returned as a `.prs` file (`filename`, `data` in base64). Allowed without control (read-only); a read-only session may wait up to 10 s (§4) |
+| C→S | `import.undo` / `import.keep` | `req`; after an import cut half-way (§4): put back the setup from before it, or leave the DSP as it is |
 | C→S | `changes` | `req`; the unsaved changes (§3): `known` (false when the stored preset has not been seen since the server started), `changes`: `[{path, before, after, revert}]`, `revert` being the `{path, value}` of the `set` that undoes it, or `null`. Allowed without control (read-only) |
 | C→S | `lock.acquire` / `lock.release` | `req`; take or release control |
 | C→S | `master.acquire` / `master.release` | `req`; take or give up the master role (giving it up allows new logins again) |
@@ -437,7 +465,10 @@ JSON messages `{type, ...}`:
 The threat model is a trusted private LAN; the goal is to stop casual or accidental access.
 
 - One shared code (`--pin`, or `TDSP_PIN` so that it does not show in `ps` or
-  `docker inspect`); a warning is logged while the default `0000` is in use.
+  `docker inspect`); a warning is logged while the default `0000` is in use. That code, known to
+  everybody, is refused (`default_code`) to a login from another origin, the Android app's
+  excepted: any website open in a browser of the LAN could otherwise drive the DSP. This does not
+  cover DNS rebinding; only a code of one's own does.
 - A view code (`--view-pin`, `TDSP_VIEW_PIN`, different from `--pin`; unset: a random 6-digit
   code made at start, printed and sent in `hello` to full sessions; `off`: none) opens
   **read-only sessions**: the WebSocket hub only accepts `activity`, `changes`, `preset.export`
@@ -446,13 +477,15 @@ The threat model is a trusted private LAN; the goal is to stop casual or acciden
   view code does not unlock the screen of a full session. Logins with either code share the rate
   limit and the master's block on new connections.
 - Sessions are random 256-bit tokens kept in memory; they end on logout or server restart.
-- Login rate limit: 5 failures per IP, then a 30 s cool-down; the screen unlock shares it.
+- Login rate limit: 5 failures per IP, then a 30 s cool-down; the screen unlock shares it. Only the
+  access code clears the failures: the view code does not, or a guest could send it between two
+  guesses and try every access code.
 - With the cookie, the WebSocket `Origin` must match the `Host` header (no cross-site WebSocket
   hijacking); the cookie is `SameSite=Strict`.
 - A frontend on another origin uses the login's token instead, sent explicitly (bearer header,
   WebSocket subprotocol). CORS is open to **any origin** without credentials (owner's choice,
   so that any app or server can embed the UI): a page on another site can then try codes
-  against the server, within the login rate limit. A non-default access code matters even more.
+  against the server, within the login rate limit. The default code is refused to it (above).
 - The server validates, clamps and quantises every value; it never trusts client ranges or name
   lengths (a preset name over 14 characters can crash the DSP firmware).
 - HTTP by default. HTTPS with `--tls-cert` / `--tls-key` (your certificate) or

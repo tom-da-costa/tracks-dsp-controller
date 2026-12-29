@@ -104,7 +104,7 @@
     <dt>⋯ More › DJ light</dt>
     <dd>
       One big indicator, <em>TOO LOUD</em>, for whoever sets the volume. It lights when at least one output's
-      compressor or limiter is acting, and says which; otherwise it shows <em>VOLUME OK</em>. Flashing now and then is fine; if it
+      compressor or limiter is acting or a channel clips, and says which; otherwise it shows <em>VOLUME OK</em>. Flashing now and then is fine; if it
       stays lit, turn the volume down. Its brightness is set at the bottom.
     </dd>
     <dt>⋯ More › Limiter calc</dt>
@@ -260,7 +260,9 @@
       Preset files of the official t.racks editor. <em>Export live setup</em> saves the current
       setup to a file. <em>Import .prs…</em> loads a file into the DSP (<strong>every current
       setting is replaced</strong>; the outputs are muted while it loads) and can store it in a slot
-      at the same time. Matrix levels and the PEQ bypass are not carried by these files.
+      at the same time. Matrix levels and the PEQ bypass are not carried by these files. If the
+      DSP is lost while it loads, the outputs stay muted: a banner then offers to put the
+      previous settings back (until the server is restarted).
     </dd>
   </dl>
 </section>
@@ -303,7 +305,8 @@
     <dt>Device</dt>
     <dd>
       The DSP's status, model and firmware, and the app's version. <em>Refresh from device</em>
-      re-reads every setting from the DSP. <em>Disconnect from DSP and shutdown</em> stops the
+      re-reads every setting from the DSP: use it after changing one on its front panel, which the
+      app does not see (it notices a preset recalled there by itself). <em>Disconnect from DSP and shutdown</em> stops the
       server cleanly: it lets go of the DSP (which accepts one program at a time, e.g. to use
       the t.racks editor), then stops the app for everyone. The DSP keeps its settings. Not
       possible while someone else has control or is the master.

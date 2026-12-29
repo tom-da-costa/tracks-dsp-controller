@@ -398,7 +398,10 @@ original file back (82 writes) and storing it restored U04 byte for byte.
 - After `12`, give the DSP a short grace period before polling again (4x4 Mini: back-to-back
   polls can time out).
 - The front panel of the DSP can change values without notifying the client. Only a periodic
-  config re-read detects that.
+  config re-read detects that. For a **preset recalled** on the panel, the session asks for the
+  active preset (`14`) about once a second and before writes (`active_slot_poll_s` in the
+  profile, 0 = never), and re-reads the config when it changed. UNKNOWN on a real DSP: that `14`
+  follows a recall made on the panel, and what the DSP answers during those ~3 s (Q15).
 - No unsolicited frame was seen during the hardware session (HW).
 
 ---
@@ -424,6 +427,7 @@ with the ▶ choice as default. The hardware session of 2026-11-08 (firmware V01
 | Q12 | Input HPF/LPF and input delay | **Answered (HW)**: both are accepted and stored |
 | Q13 | Compressor ratio table (16 entries, index 15 = "Limit" from the 206) | Open: compare with the editor |
 | Q14 | USB on a DSP 408: same IDs and reports as the 204? Served together with a TCP client? | Open: `tracks-dsp-controller usb`, then `probe --dsp usb info` (read-only) |
+| Q15 | Does `14` give the preset recalled on the front panel, and the slot of the last store? | Open. ▶ yes to both, as on the simulator. Read-only check: `serve`, then recall a preset on the panel and see whether the app follows |
 
 Capture method: Wireshark on the PC that runs the official editor (`tcp.port == 9761`), the
 built-in `proxy` sub-command, or a write + `probe dump-config` + `probe diff-config` cycle on a

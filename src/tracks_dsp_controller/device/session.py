@@ -14,6 +14,7 @@ from __future__ import annotations
 import asyncio
 import contextlib
 import logging
+import time
 from collections.abc import AsyncIterator, Callable
 from dataclasses import dataclass, replace
 from enum import StrEnum
@@ -62,6 +63,19 @@ METER_RATE_MIN_HZ = 1.0
 METER_RATE_MAX_HZ = 10.0
 RESYNC_DELAY_S = 0.5  # after a write left unanswered: let the link settle, then re-read
 WRONG_CODE_DELAY_S = 2.0  # after a refused DSP code: slows down guessing
+# A write is only sent if the DSP was seen on the preset shown less than this long ago (else it
+# is asked first): a preset recalled on the front panel must not be overwritten with the old one.
+SLOT_FRESH_S = 0.5
+# On a slow link, that question would hold up every write: it is asked at most once every 10
+# round trips, and at least every 5 s.
+SLOT_FRESH_ROUND_TRIPS = 10
+SLOT_FRESH_MAX_S = 5.0
+# A recall takes about 3.2 s on a DSP 408: after one made on the front panel, the config is read
+# at once, then again when it must be over.
+RECALL_SETTLE_S = 4.0
+# Exports asked by read-only sessions re-read the DSP at most this often: a config read keeps
+# everything else waiting (writes, meters), and a guest must not hold the console.
+PACED_READ_INTERVAL_S = 10.0
 
 # A multi-request sequence (recall, store, links, config read) can fail with these.
 SEQUENCE_ERRORS = (
@@ -69,6 +83,13 @@ SEQUENCE_ERRORS = (
     TransportTimeoutError,
     reader.UnexpectedResponseError,
     reader.DeviceLockedError,
+    cm.ConfigError,
+)
+# Expected when connecting: anything else is a bug or an answer nobody foresaw, logged in full.
+CONNECT_ERRORS = (
+    TransportError,
+    TransportTimeoutError,
+    reader.UnexpectedResponseError,
     cm.ConfigError,
 )
 
@@ -84,6 +105,15 @@ class DeviceStatus(StrEnum):
 
 class DeviceUnavailableError(RuntimeError):
     """The device is not online."""
+
+
+class PresetChangedError(RuntimeError):
+    """Another preset was recalled on the DSP itself: the request, made for the one shown until
+    then, was not sent. The new one is being read."""
+
+
+class ImportInterruptedError(DeviceUnavailableError):
+    """A preset file stopped loading half-way (the outputs may be left muted)."""
 
 
 class NotLockedError(RuntimeError):
@@ -104,10 +134,28 @@ class PresetImport:
 
 
 @dataclass(frozen=True, slots=True)
+class InterruptedImport:
+    """A preset file whose loading stopped half-way: what is needed to undo it."""
+
+    name: str  # the preset being loaded
+    slot: int  # the active slot meanwhile
+    before: cm.RawConfig  # the live setup before it
+    expected: bytes  # the config it was to leave
+    modified: bool | None  # whether the setup before it had unsaved changes
+
+
+@dataclass(frozen=True, slots=True)
 class PresetExport:
     filename: str
     data: bytes
     notes: tuple[str, ...]
+
+
+def _error_text(exc: BaseException) -> str:
+    """One line for the clients (a validation error, for example, has several)."""
+    text = str(exc).strip()
+    first = text.splitlines()[0] if text else type(exc).__name__
+    return first if isinstance(exc, (*CONNECT_ERRORS, ModelError)) else f"unexpected error: {first}"
 
 
 AUTO = "auto"
@@ -185,6 +233,17 @@ class DeviceSession:
         # The stored preset of the active slot as the session last saw it (right after a recall
         # or a store), for the list of unsaved changes; None = not known (state/changes.py).
         self.reference: DeviceState | None = None
+        # The DSP's front panel can recall a preset without telling anyone (``_watch_slot``).
+        self._slot_seen_at = float("-inf")  # the DSP was on the store's active slot then
+        self._settled_at: float | None = None  # when to read again after a front-panel recall
+        self._write_order = asyncio.Lock()  # writes reach the queue in the order they came
+        self._watch_task: asyncio.Task[None] | None = None
+        # The config read shared by the exports of read-only sessions (``_paced_read``).
+        self._raw_rev = 0  # ``store.rev`` once ``_raw`` was published: no change since if equal
+        self._raw_at = float("-inf")
+        self._paced_at = float("-inf")
+        self._paced_task: asyncio.Task[None] | None = None
+        self._interrupted: InterruptedImport | None = None
 
     def _default_connection(self) -> DspConnection:
         # Built at each attempt, so host/port can change (embedded simulator, reconfiguration).
@@ -222,9 +281,12 @@ class DeviceSession:
         else:
             self._online.clear()
         log.info("device %s%s", status.value, f": {error}" if error else "")
+        self._tell_status()
+
+    def _tell_status(self) -> None:
         for listener in list(self._status_listeners):
             try:
-                listener(status, error)
+                listener(self.status, self.last_error)
             except Exception:
                 log.exception("status listener failed")
 
@@ -258,9 +320,11 @@ class DeviceSession:
             self._task = asyncio.create_task(self._run(), name="dsp-session")
 
     async def stop(self) -> None:
-        if self._resync_task is not None:
-            await cancel_and_wait(self._resync_task)
-            self._resync_task = None
+        for task in (self._resync_task, self._paced_task):
+            if task is not None:
+                with contextlib.suppress(Exception):  # it had failed: whoever waited was told
+                    await cancel_and_wait(task)
+        self._resync_task = self._paced_task = None
         if self._task is not None:
             await cancel_and_wait(self._task)
             self._task = None
@@ -273,6 +337,9 @@ class DeviceSession:
         await asyncio.wait_for(self._online.wait(), timeout)
 
     async def _teardown(self) -> None:
+        if self._watch_task is not None:
+            await cancel_and_wait(self._watch_task)
+            self._watch_task = None
         if self._pipeline is not None:
             await self._pipeline.stop()
             self._pipeline = None
@@ -284,44 +351,55 @@ class DeviceSession:
         delay = self.reconnect_min_s
         while True:
             self._set_status(DeviceStatus.CONNECTING)
-            conn = self._factory()
             try:
-                await conn.connect()
-                self._conn = conn
-                self._set_status(DeviceStatus.INITIALISING)
-                await self._identify(conn)
-                state = await self._read_state(conn, previous=None)
+                pipeline = await self._bring_online()
             except reader.DeviceLockedError as exc:
                 # The connection is closed meanwhile: the DSP stays free for its editor.
                 await self._teardown()
                 await self._wait_for_code(exc)
                 delay = self.reconnect_min_s
                 continue
-            except (TransportError, TransportTimeoutError, reader.UnexpectedResponseError,
-                    cm.ConfigError, ModelError) as exc:  # fmt: skip
+            except Exception as exc:
+                # Whatever went wrong, try again: this loop is the only way back online.
+                if not isinstance(exc, (*CONNECT_ERRORS, ModelError)):
+                    log.exception("unexpected error while connecting to the DSP")
                 await self._teardown()
                 self._unlock_done(exc)
-                self._set_status(DeviceStatus.OFFLINE, str(exc) or type(exc).__name__)
+                self._set_status(DeviceStatus.OFFLINE, _error_text(exc))
                 await asyncio.sleep(delay)
                 delay = min(delay * 2, self.reconnect_max_s)
                 continue
-            self._unlock_done(True)
-            self.store.replace(self._after_reconnect(state))
             delay = self.reconnect_min_s
-            pipeline = CommandPipeline(
-                conn,
-                meter_interval=1.0 / self._meter_rate_hz,
-                on_meters=self._publish_meters,
-                # no frame at all for this long: the link is dead (4 s with the 0.5 s floor)
-                dead_after_s=8 * self.profile.command_timeout_s,
-            )
-            self._pipeline = pipeline
-            pipeline.start()
-            self._set_status(DeviceStatus.ONLINE)
             reason = await pipeline.wait_closed()
             await self._teardown()
             self._set_status(DeviceStatus.OFFLINE, str(reason) or type(reason).__name__)
             await asyncio.sleep(delay)
+
+    async def _bring_online(self) -> CommandPipeline:
+        """Connect, read the whole DSP and start its command pipeline."""
+        conn = self._factory()
+        await conn.connect()
+        self._conn = conn
+        self._set_status(DeviceStatus.INITIALISING)
+        await self._identify(conn)
+        state = await self._read_state(conn, previous=None)
+        self._unlock_done(True)
+        self._review_interrupted(state)
+        self._publish(self._after_reconnect(state))
+        self._settled_at = None
+        pipeline = CommandPipeline(
+            conn,
+            meter_interval=1.0 / self._meter_rate_hz,
+            on_meters=self._publish_meters,
+            # no frame at all for this long: the link is dead (4 s with the 0.5 s floor)
+            dead_after_s=8 * self.profile.command_timeout_s,
+        )
+        self._pipeline = pipeline
+        pipeline.start()
+        self._set_status(DeviceStatus.ONLINE)
+        if self.profile.active_slot_poll_s > 0:
+            self._watch_task = asyncio.create_task(self._watch_slot(pipeline), name="dsp-watch")
+        return pipeline
 
     # --- DSP code ---------------------------------------------------------------------------------
     def _code_to_try(self) -> str | None:
@@ -416,6 +494,7 @@ class DeviceSession:
         raw = cm.decode_config(await reader.read_config_blob(conn), cm.layout_for(self.profile))
         await reader.activate(conn)
         self._raw = raw
+        self._raw_at = time.monotonic()
         parts = summary.identity.split()
         self.info = DeviceInfo(
             identity=summary.identity,
@@ -430,6 +509,57 @@ class DeviceSession:
             active_slot=summary.active_slot,
             previous=previous,
         )
+
+    def _publish(self, state: DeviceState) -> None:
+        """The state just read from the DSP, for every client."""
+        self.store.replace(state)
+        self._raw_rev = self.store.rev
+        self._slot_seen_at = self._raw_at
+
+    # --- a preset recalled on the DSP itself ---------------------------------------------------
+    async def _watch_slot(self, pipeline: CommandPipeline) -> None:
+        """Notice a preset recalled on the DSP's front panel, which tells nobody: ask for the
+        active preset once in a while (``active_slot_poll_s``). A value changed on the panel is
+        not seen this way: only a config read shows it (``--resync-interval``)."""
+        while not pipeline.closed:
+            await asyncio.sleep(max(self.profile.active_slot_poll_s, self._slot_fresh_s()))
+            try:
+                if self._settled_at is not None and time.monotonic() >= self._settled_at:
+                    await self.resync()
+                    self._settled_at = None
+                else:
+                    await self._check_slot(pipeline)
+            except (CommandTimeoutError, PresetChangedError, DeviceUnavailableError):
+                continue  # asked again next time, or being read
+            except PipelineClosedError:
+                return
+            except Exception:
+                log.exception("unexpected error while asking for the active preset")
+
+    def _slot_fresh_s(self) -> float:
+        round_trip = (self._conn.rtt.srtt if self._conn is not None else None) or 0.0
+        return min(SLOT_FRESH_MAX_S, max(SLOT_FRESH_S, SLOT_FRESH_ROUND_TRIPS * round_trip))
+
+    async def _check_slot(self, pipeline: CommandPipeline) -> None:
+        """Ask the DSP for its active preset, unless it was just seen on the one shown."""
+        if self.profile.active_slot_poll_s <= 0:
+            return
+        if time.monotonic() - self._slot_seen_at < self._slot_fresh_s():
+            return
+        reply = await pipeline.submit(cmd.GetActivePreset())
+        self._expect_slot(reader.expect(reply, rsp.ActivePreset).slot)
+
+    def _expect_slot(self, slot: int) -> None:
+        """``slot`` is the DSP's active preset: read everything again if it is not the one the
+        state is about, and refuse the request in progress (``PresetChangedError``)."""
+        now = time.monotonic()
+        if slot == self.store.state.active_slot:
+            self._slot_seen_at = now
+            return
+        log.info("preset %d was recalled on the DSP itself: reading it", slot)
+        self._settled_at = now + RECALL_SETTLE_S
+        self._resync_soon(0.0)
+        raise PresetChangedError(f"preset {slot} was recalled on the DSP itself: nothing was sent")
 
     # --- "modified" (unsaved changes) -------------------------------------------------------
     @staticmethod
@@ -487,20 +617,23 @@ class DeviceSession:
         try:
             async with pipeline.exclusive() as conn:
                 yield conn
-        except SEQUENCE_ERRORS as exc:
+        except (ParamError, PresetChangedError, PipelineClosedError):
+            raise  # refused before anything was sent, or already closed
+        except Exception as exc:
+            if not isinstance(exc, SEQUENCE_ERRORS):
+                log.exception("unexpected error during the %s", what)
             if abort:
                 log.warning("%s failed (%s): reconnecting to re-read the DSP", what, exc)
                 pipeline.abort(exc)
             raise DeviceUnavailableError(f"{what} failed: {exc}") from exc
 
-    def _resync_soon(self) -> None:
-        """A write was left unanswered: the DSP may or may not have applied it. Re-read."""
+    def _resync_soon(self, delay: float) -> None:
+        """The state shown is in doubt: re-read everything in the background."""
         if self._resync_task is None or self._resync_task.done():
-            self._resync_task = asyncio.create_task(self._resync_later(), name="dsp-resync")
+            self._resync_task = asyncio.create_task(self._resync_later(delay), name="dsp-resync")
 
-    async def _resync_later(self) -> None:
-        await asyncio.sleep(RESYNC_DELAY_S)
-        log.info("re-reading the DSP after an unanswered write")
+    async def _resync_later(self, delay: float) -> None:
+        await asyncio.sleep(delay)
         # Failing, it drops the connection: the reconnection re-reads everything.
         with contextlib.suppress(DeviceUnavailableError, PipelineClosedError):
             await self.resync(abort=True)
@@ -513,19 +646,25 @@ class DeviceSession:
     async def write(self, path: str, value: Any, origin: str) -> Write:
         """Send a parameter change; the store is updated after the device's ACK."""
         pipeline = self._require_pipeline()
-        pending = self._inflight.get(path)
-        if pending is not None and isinstance(value, dict):
-            value = {**pending, **value}
-        write = self.resolve(path, value)
-        mine = {p: v for p, v in write.changes if isinstance(v, dict)}
-        self._inflight.update(mine)
-        try:
-            await pipeline.submit(
+        # In turn: a write that finds the preset just checked must not overtake the ones that
+        # wait for that check (without a check, this queues the write without yielding).
+        async with self._write_order:
+            await self._check_slot(pipeline)
+            pending = self._inflight.get(path)
+            if pending is not None and isinstance(value, dict):
+                value = {**pending, **value}
+            write = self.resolve(path, value)
+            acked = pipeline.enqueue(
                 write.request,
                 on_ack=lambda: self._apply_write(write.changes, origin),
             )
+            mine = {p: v for p, v in write.changes if isinstance(v, dict)}
+            self._inflight.update(mine)
+        try:
+            await acked
         except CommandTimeoutError:
-            self._resync_soon()
+            log.info("a write was left unanswered: the DSP will be read again")
+            self._resync_soon(RESYNC_DELAY_S)  # the DSP may or may not have applied it
             raise
         finally:
             for p, v in mine.items():
@@ -540,8 +679,9 @@ class DeviceSession:
             reader.expect(await conn.request(cmd.RecallPreset(slot)), rsp.Ack)
             state = await self._read_state(conn, previous=self.store.state)
         log.info("preset %d recalled by %s", slot, origin)
-        self.store.replace(state.model_copy(update={"modified": False}))
+        self._publish(state.model_copy(update={"modified": False}))
         self.reference = self.store.state.model_copy(deep=True)
+        self._forget_interrupted()
 
     async def store_preset(self, slot: int, name: str, origin: str) -> None:
         if not 1 <= slot <= self.profile.preset_count:
@@ -551,6 +691,7 @@ class DeviceSession:
         except ValueError as exc:
             raise ParamError(str(exc)) from exc
         async with self._sequence(f"store to preset {slot}") as conn:
+            self._expect_slot(await reader.read_active_slot(conn))
             reader.expect(await conn.request(cmd.SetPresetName(name)), rsp.Ack)
             reader.expect(await conn.request(cmd.StorePreset(slot)), rsp.Ack)
             await reader.activate(conn)
@@ -587,11 +728,12 @@ class DeviceSession:
         if not requests:
             return
         async with self._sequence(f"{side} link change") as conn:
+            self._expect_slot(await reader.read_active_slot(conn))
             for request in requests:
                 reader.expect(await conn.request(request), rsp.Ack)
             state = await self._read_state(conn, previous=self.store.state)
         log.info("%s links set to %s by %s", side, normalise(groups, count), origin)
-        self.store.replace(state.model_copy(update={"modified": True}))
+        self._publish(state.model_copy(update={"modified": True}))
 
     async def import_preset(
         self, data: bytes, origin: str, *, slot: int | None = None, name: str | None = None
@@ -600,7 +742,8 @@ class DeviceSession:
 
         Nothing is sent before the whole file is checked. The DSP's config is read first, the
         writes that differ are sent (``preset_file.plan_import``), then the config is read again
-        and compared with the file.
+        and compared with the file. If the DSP is lost half-way, what the setup was before is
+        kept: ``undo_import`` puts it back.
         """
         layout = cm.layout_for(self.profile)
         model = self.model_key or "408"
@@ -619,19 +762,33 @@ class DeviceSession:
                 validate_name(stored_name, PRESET_NAME_LENGTH)
             except ValueError as exc:
                 raise ParamError(str(exc)) from exc
-        async with self._sequence("preset import") as conn:
-            current = cm.decode_config(await reader.read_config_blob(conn), layout)
-            try:
-                plan = pf.plan_import(current, target, self.profile)
-            except pf.PresetFileError as exc:
-                raise ParamError(str(exc)) from exc
-            for request in plan.requests:
-                reader.expect(await reader.ask(conn, request), rsp.Ack)
-            state = await self._read_state(conn, previous=self.store.state)
-            actual = self._raw.image if self._raw is not None else b""
+        started: InterruptedImport | None = None
+        before = self.store.state
+        try:
+            async with self._sequence("preset import") as conn:
+                self._expect_slot(await reader.read_active_slot(conn))
+                current = cm.decode_config(await reader.read_config_blob(conn), layout)
+                try:
+                    plan = pf.plan_import(current, target, self.profile)
+                except pf.PresetFileError as exc:
+                    raise ParamError(str(exc)) from exc
+                started = InterruptedImport(
+                    stored_name, before.active_slot, current, plan.expected, before.modified
+                )
+                state, actual = await self._load(conn, plan)
+        except DeviceUnavailableError as exc:
+            if started is None:
+                raise
+            if self._interrupted is not None:
+                # An import over a half-loaded one: the setup to go back to is the first one's.
+                first = self._interrupted
+                started = replace(started, before=first.before, modified=first.modified)
+            self._interrupted = started
+            raise ImportInterruptedError(str(exc)) from exc
         log.info("preset file %r loaded by %s (%d writes)", target.preset_name, origin,
                  len(plan.requests))  # fmt: skip
-        self.store.replace(state.model_copy(update={"modified": True}))
+        self._publish(state.model_copy(update={"modified": True}))
+        self._forget_interrupted()
         notes = list(plan.notes)
         differing = pf.mismatches(plan.expected, actual, layout)
         if differing:
@@ -641,9 +798,96 @@ class DeviceSession:
             await self.store_preset(slot, stored_name, origin)
         return PresetImport(stored_name, tuple(notes))
 
-    async def export_preset(self) -> PresetExport:
-        """The live setup as a preset file (.prs) for the official editor (re-read first)."""
-        await self.resync()
+    async def _load(self, conn: reader.Requester, plan: pf.ImportPlan) -> tuple[DeviceState, bytes]:
+        """Send an import's requests; return the state and the config read afterwards."""
+        for request in plan.requests:
+            reader.expect(await reader.ask(conn, request), rsp.Ack)
+        state = await self._read_state(conn, previous=self.store.state)
+        return state, self._raw.image if self._raw is not None else b""
+
+    # --- an import that stopped half-way ---------------------------------------------------------
+    @property
+    def interrupted_import(self) -> str | None:
+        """The preset that stopped loading half-way (the DSP may be left muted), if any."""
+        return None if self._interrupted is None else self._interrupted.name
+
+    def _review_interrupted(self, state: DeviceState) -> None:
+        """Back online: forget the interrupted import if it left nothing to undo (nothing had
+        reached the DSP, or everything had) or if the DSP is on another preset since."""
+        left, raw = self._interrupted, self._raw
+        if left is None or raw is None:
+            return
+        layout = cm.config_layout(raw)
+        if (
+            state.active_slot != left.slot
+            or cm.config_layout(left.before) != layout
+            or not pf.mismatches(left.before.image, raw.image, layout)
+            or not pf.mismatches(left.expected, raw.image, layout)
+        ):
+            self._interrupted = None
+
+    def _forget_interrupted(self) -> None:
+        if self._interrupted is not None:
+            self._interrupted = None
+            self._tell_status()
+
+    def keep_import(self) -> None:
+        """Leave the DSP as an interrupted import left it, and stop offering to undo it."""
+        self._forget_interrupted()
+
+    async def undo_import(self, origin: str) -> tuple[str, ...]:
+        """Put back the setup from before an interrupted import; return what could not be."""
+        left = self._interrupted
+        if left is None:
+            raise ParamError("no interrupted import to undo")
+        async with self._sequence("return to the setup from before the import") as conn:
+            self._expect_slot(await reader.read_active_slot(conn))
+            layout = cm.layout_for(self.profile)
+            current = cm.decode_config(await reader.read_config_blob(conn), layout)
+            try:
+                plan = pf.plan_import(current, left.before, self.profile)
+            except pf.PresetFileError as exc:
+                raise ParamError(str(exc)) from exc
+            state, actual = await self._load(conn, plan)
+        log.info("setup from before the interrupted import put back by %s", origin)
+        differing = pf.mismatches(left.before.image, actual, layout)
+        self._publish(state.model_copy(update={"modified": True if differing else left.modified}))
+        self._forget_interrupted()
+        notes = list(plan.notes)
+        if differing:
+            notes.append("the DSP still differs in: " + ", ".join(differing))
+        return tuple(notes)
+
+    # --- export and config read ------------------------------------------------------------------
+    async def _paced_read(self) -> None:
+        """A recent config read, shared by everyone waiting for one, at most one every
+        ``PACED_READ_INTERVAL_S``."""
+        if self._paced_task is None or self._paced_task.done():
+            age = time.monotonic() - self._raw_at
+            if self._raw_rev == self.store.rev and age < PACED_READ_INTERVAL_S:
+                self._require_pipeline()
+                return
+            self._paced_task = asyncio.create_task(self._read_in_turn(), name="dsp-paced-read")
+        await asyncio.shield(self._paced_task)
+
+    async def _read_in_turn(self) -> None:
+        wait = self._paced_at + PACED_READ_INTERVAL_S - time.monotonic()
+        if wait > 0:
+            await asyncio.sleep(wait)
+        try:
+            await self.resync()
+        finally:
+            self._paced_at = time.monotonic()
+
+    async def export_preset(self, *, paced: bool = False) -> PresetExport:
+        """The live setup as a preset file (.prs) for the official editor (re-read first).
+
+        ``paced`` (read-only sessions): the read is shared and rate limited, so the answer can
+        take up to ``PACED_READ_INTERVAL_S`` or miss a value changed on the front panel since."""
+        if paced:
+            await self._paced_read()
+        else:
+            await self.resync()
         raw = self._raw
         if raw is None:  # pragma: no cover - set by every config read
             raise DeviceUnavailableError("no configuration read yet")
@@ -665,23 +909,30 @@ class DeviceSession:
         async with self._sequence("configuration read", abort=abort) as conn:
             state = await self._read_state(conn, previous=self.store.state)
         previous = self.store.state
-        if previous.active_slot != state.active_slot:
+        recalled = previous.active_slot != state.active_slot
+        if recalled:
             modified = None  # recalled from the front panel or another client
             self.reference = None
         elif self.reference is not None and ch.same_config(self.reference, state):
             modified = False  # back to the stored preset
         elif self._same_config(previous, state):
             modified = previous.modified
+        elif self._settled_at is not None:
+            modified = previous.modified  # a front-panel recall was not over at the last read
         else:
             modified = True  # changed from the front panel or another client
-        self.store.replace(state.model_copy(update={"modified": modified}))
+        self._publish(state.model_copy(update={"modified": modified}))
+        if recalled:
+            self._forget_interrupted()
 
 
 __all__ = [
     "DeviceSession",
     "DeviceStatus",
     "DeviceUnavailableError",
+    "ImportInterruptedError",
     "NotLockedError",
     "PipelineClosedError",
+    "PresetChangedError",
     "clamp_meter_rate",
 ]

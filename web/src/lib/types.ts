@@ -171,6 +171,9 @@ export interface DeviceMessage {
   identity: string;
   /** False for a model this project has not verified on real hardware (DSP 206, 204). */
   model_tested: boolean;
+  /** The preset file that stopped loading half-way, the outputs being left muted (`import.undo`
+   * puts the settings from before it back, `import.keep` leaves them). */
+  interrupted_import: string | null;
 }
 
 /** One DSP of the server, at a glance (the `devices` message; the device picker). Control
@@ -224,7 +227,8 @@ export interface ResultMessage {
   ok: boolean;
   error?: string;
   message?: string;
-  // preset.import: the preset's name; preset.import / preset.export: what did not carry over
+  // preset.import: the preset's name; preset.import / preset.export / import.undo: what did not
+  // carry over
   name?: string;
   notes?: string[];
   // preset.export: the preset file (.prs), base64

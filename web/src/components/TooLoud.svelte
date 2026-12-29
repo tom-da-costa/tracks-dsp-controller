@@ -1,20 +1,26 @@
 <script lang="ts">
   import { t } from "../lib/i18n/index.svelte";
   // "DJ light" tab: one indicator that fills the screen, for whoever sets the volume. It lights
-  // in the compressor's colour when at least one output's compressor or limiter acts (a single
-  // colour, so that it does not flash between two) and says TOO LOUD; otherwise it stays grey
-  // and says VOLUME OK. The outputs concerned are listed with their names. How bright it lights
-  // is set at the bottom (from nearly grey to the full colour), remembered in this browser.
+  // in the compressor's colour when at least one output's compressor or limiter acts or a channel
+  // clips (a single colour, so that it does not flash between several) and says TOO LOUD;
+  // otherwise it stays grey and says VOLUME OK. The channels concerned are listed with their
+  // names (lib/loud.ts). How bright it lights is set at the bottom (from nearly grey to the full
+  // colour), remembered in this browser.
   import { app } from "../lib/app.svelte";
+  import { loudness } from "../lib/loud";
   import { slotLabel } from "../lib/nav.svelte";
   import { COMP_COLOR } from "../lib/scale";
 
-  function acting(flags: boolean[] | null | undefined): string[] {
-    return (flags ?? []).flatMap((on, i) => {
-      if (!on) return [];
-      const name = app.device?.outputs[i]?.name;
-      return [`${slotLabel(`outputs.${i}`)}${name ? ` (${name})` : ""}`];
-    });
+  /** "Out 3 (Sub), Out 4 (Kick)" for a list of channel paths. */
+  function names(paths: string[]): string {
+    return paths
+      .map((path) => {
+        const [side, n] = path.split(".");
+        const channels = side === "inputs" ? app.device?.inputs : app.device?.outputs;
+        const name = channels?.[Number(n)]?.name;
+        return `${slotLabel(path)}${name ? ` (${name})` : ""}`;
+      })
+      .join(", ");
   }
 
   const STORAGE_KEY = "dsp408.loud.brightness";
@@ -43,19 +49,20 @@
   /** The lit colour, mixed with the grey of the unlit panel below full brightness. */
   const litColor = $derived(`color-mix(in srgb, ${COMP_COLOR} ${brightness}%, var(--panel))`);
 
-  // Without live meters (server or DSP unreachable) it must not claim that all is fine.
-  const live = $derived(!!app.meters?.levels && !!app.meters.limit && !!app.meters.comp);
-  const limiting = $derived(acting(app.meters?.limit));
-  const compressing = $derived(acting(app.meters?.comp));
-  const lit = $derived(limiting.length > 0 || compressing.length > 0);
-  // One line for the compressors, one for the limiters.
+  const loud = $derived(loudness(app.meters, app.device?.inputs.length ?? 0));
+  const live = $derived(loud !== null);
+  const lit = $derived(loud?.lit ?? false);
+  // One line for the compressors, one for the limiters, one for the clipping channels.
   const compLine = $derived(
-    compressing.length
-      ? t("loud.compressor", { names: compressing.join(", ") })
+    loud?.compressing.length
+      ? t("loud.compressor", { names: names(loud.compressing) })
       : t("loud.no_compressor"),
   );
   const limitLine = $derived(
-    limiting.length ? t("loud.limiter", { names: limiting.join(", ") }) : t("loud.no_limiter"),
+    loud?.limiting.length ? t("loud.limiter", { names: names(loud.limiting) }) : t("loud.no_limiter"),
+  );
+  const clipLine = $derived(
+    loud?.clipping.length ? t("loud.clip", { names: names(loud.clipping) }) : t("loud.no_clip"),
   );
 </script>
 
@@ -71,7 +78,7 @@
     aria-label={!live
       ? t("loud.no_data")
       : lit
-        ? t("loud.aria_lit", { comp: compLine, limit: limitLine })
+        ? t("loud.aria_lit", { comp: compLine, limit: limitLine, clip: clipLine })
         : t("loud.ok")}
   >
     <!-- Both texts keep their place, so that nothing moves when it flashes. -->
@@ -83,6 +90,7 @@
     {#if live}
       <span class="detail">{compLine}</span>
       <span class="detail">{limitLine}</span>
+      <span class="detail">{clipLine}</span>
     {:else}
       <span class="detail">{t("loud.no_data_long")}</span>
     {/if}

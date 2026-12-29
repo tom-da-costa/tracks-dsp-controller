@@ -29,7 +29,12 @@ from fastapi import WebSocket, WebSocketDisconnect
 from tracks_dsp_controller import __version__
 from tracks_dsp_controller.aio import cancel_and_wait
 from tracks_dsp_controller.device.pipeline import CommandTimeoutError, PipelineClosedError
-from tracks_dsp_controller.device.session import DeviceUnavailableError, NotLockedError
+from tracks_dsp_controller.device.session import (
+    DeviceUnavailableError,
+    ImportInterruptedError,
+    NotLockedError,
+    PresetChangedError,
+)
 from tracks_dsp_controller.protocol import codecs as c
 from tracks_dsp_controller.protocol.meters import MeterReading
 from tracks_dsp_controller.protocol.profile import ProtocolProfile
@@ -68,6 +73,7 @@ ACTIVITY_TYPES = {
     "preset.store",
     "preset.import",
     "preset.export",
+    "import.undo",
     "lock.acquire",
     "activity",
     "resync",
@@ -79,6 +85,7 @@ BACKGROUND_TYPES = {
     "preset.store",
     "preset.import",
     "preset.export",
+    "import.undo",
     "link.set",
     "resync",
     "device.unlock",  # a whole connection and init sequence (seconds, more on a wrong code)
@@ -91,6 +98,8 @@ DEVICE_TYPES = {
     "preset.store",
     "preset.import",
     "preset.export",
+    "import.undo",
+    "import.keep",
     "changes",
     "link.set",
     "settings.set",
@@ -242,6 +251,8 @@ class Hub:
             "firmware": info.firmware,
             "identity": info.identity,
             "model_tested": session.model_tested,
+            # the preset file that stopped loading half-way (`import.undo`, `import.keep`)
+            "interrupted_import": session.interrupted_import,
         }
 
     def devices_message(self) -> dict[str, Any]:
@@ -486,6 +497,12 @@ class Hub:
         except ParamError as exc:
             self._send(client, _result(req, "invalid", str(exc)))
             return
+        except PresetChangedError as exc:
+            self._send(client, _result(req, "preset_changed", str(exc)))
+            return
+        except ImportInterruptedError as exc:
+            self._send(client, _result(req, "import_interrupted", str(exc)))
+            return
         except DeviceUnavailableError as exc:
             self._send(client, _result(req, "device_offline", str(exc)))
             return
@@ -494,6 +511,11 @@ class Hub:
             return
         except CommandTimeoutError as exc:
             self._send(client, _result(req, "device_timeout", str(exc)))
+            return
+        except Exception:
+            # Always answer: the client would wait for nothing, then blame the network.
+            log.exception("unexpected error while handling %r", kind)
+            self._send(client, _result(req, "internal", "unexpected error: see the server's log"))
             return
         self._send(client, {**_result(req), **(extra or {})})
 
@@ -560,12 +582,18 @@ class Hub:
                     "changes": [c.as_dict() for c in found or []],
                 }
             case "preset.export":
-                exported = await session.export_preset()
+                exported = await session.export_preset(paced=client.session.read_only)
                 return {
                     "filename": exported.filename,
                     "data": base64.b64encode(exported.data).decode("ascii"),
                     "notes": list(exported.notes),
                 }
+            case "import.undo":
+                self._require_lock(client)
+                return {"notes": list(await session.undo_import(client.id))}
+            case "import.keep":
+                self._require_lock(client)
+                session.keep_import()
             case "link.set":
                 self._require_lock(client)
                 if not is_verified("link") and not self.config.allow_unverified(device.spec):
