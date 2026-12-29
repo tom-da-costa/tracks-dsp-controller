@@ -1,4 +1,4 @@
-"""HTTPS: self-signed certificate, and TLS + the http → https redirect on one port."""
+"""HTTPS: self-signed certificate, and the app on an HTTP port and an HTTPS one."""
 
 import asyncio
 import ipaddress
@@ -7,9 +7,15 @@ import ssl
 from pathlib import Path
 
 import pytest
+import uvicorn
 
+from tracks_dsp_controller import cli
 from tracks_dsp_controller.server import tls
-from tracks_dsp_controller.server.listener import DualListener, redirect_response
+from tracks_dsp_controller.server.listener import (
+    DualListener,
+    HttpAndHttpsServer,
+    redirect_response,
+)
 
 NAMES: list[tls.HostName] = ["localhost", ipaddress.ip_address("127.0.0.1")]
 
@@ -30,6 +36,12 @@ def test_unusable_files_are_reported(tmp_path: Path) -> None:
     (tmp_path / "cert.pem").write_text("not a certificate")
     with pytest.raises(tls.TlsError, match="cannot use"):
         tls.server_context(tls.TlsFiles(tmp_path / "cert.pem", tmp_path / "missing.pem"))
+
+
+def test_an_unwritable_directory_is_reported(tmp_path: Path) -> None:
+    (tmp_path / "file").write_text("")
+    with pytest.raises(tls.TlsError, match="--https-dir"):
+        tls.self_signed(tmp_path / "file" / "tls", NAMES)
 
 
 def test_parse_names() -> None:
@@ -111,3 +123,115 @@ async def test_one_port_serves_tls_and_redirects_plain_http(tmp_path: Path) -> N
     finally:
         listener.close()
         await listener.wait_closed()
+
+
+async def _get(port: int, client: ssl.SSLContext | None) -> bytes:
+    reader, writer = await asyncio.open_connection("127.0.0.1", port, ssl=client)
+    writer.write(b"GET /x HTTP/1.1\r\nHost: 127.0.0.1:%d\r\nConnection: close\r\n\r\n" % port)
+    response = await asyncio.wait_for(reader.read(), 5)
+    writer.close()
+    return response
+
+
+def _free_port() -> int:
+    with socket.create_server(("127.0.0.1", 0)) as sock:
+        port: int = sock.getsockname()[1]
+        return port
+
+
+def _server(tmp_path: Path, http_port: int, https_port: int) -> HttpAndHttpsServer:
+    async def app(scope, receive, send) -> None:  # type: ignore[no-untyped-def]
+        body = scope["scheme"].encode()
+        headers = [(b"content-length", b"%d" % len(body))]
+        await send({"type": "http.response.start", "status": 200, "headers": headers})
+        await send({"type": "http.response.body", "body": body})
+
+    config = uvicorn.Config(app, host="127.0.0.1", port=http_port, lifespan="off", log_config=None)
+    context = tls.server_context(tls.self_signed(tmp_path, NAMES))
+    return HttpAndHttpsServer(config, context, https_port)
+
+
+async def test_both_ports_serve_the_app(tmp_path: Path) -> None:
+    http_port, https_port = _free_port(), _free_port()
+    server = _server(tmp_path, http_port, https_port)
+    task = asyncio.create_task(server.serve())
+    try:
+        async with asyncio.timeout(10):
+            while not server.started:
+                await asyncio.sleep(0.01)
+        client = ssl.create_default_context(cafile=tmp_path / tls.CERT_NAME)
+        response = await _get(https_port, client)
+        assert response.startswith(b"HTTP/1.1 200")
+        assert response.endswith(b"\r\n\r\nhttps")
+        response = await _get(http_port, None)  # not redirected
+        assert response.startswith(b"HTTP/1.1 200")
+        assert response.endswith(b"\r\n\r\nhttp")
+        # http:// typed with the HTTPS port
+        location = b"Location: https://127.0.0.1:%d/x\r\n" % https_port
+        assert location in await _get(https_port, None)
+    finally:
+        server.should_exit = True
+        await asyncio.wait_for(task, 10)
+
+
+@pytest.mark.parametrize("busy_is_https", [False, True])
+async def test_a_busy_port_stops_the_start(tmp_path: Path, busy_is_https: bool) -> None:
+    free = _free_port()
+    with socket.create_server(("127.0.0.1", 0)) as busy:
+        taken = busy.getsockname()[1]
+        server = _server(tmp_path, *((free, taken) if busy_is_https else (taken, free)))
+        server.config.load()
+        server.lifespan = server.config.lifespan_class(server.config)
+        with pytest.raises(SystemExit):
+            await server.startup()
+    socket.create_server(("127.0.0.1", free)).close()  # released
+
+
+@pytest.mark.parametrize(
+    ("options", "variables"),
+    [
+        (["--https-cert", "c.pem", "--https-key", "k.pem"], {}),
+        ([], {"TDSP_HTTPS_CERT": "c.pem", "TDSP_HTTPS_KEY": "k.pem"}),
+    ],
+)
+def test_https_settings_without_https_are_refused(
+    options: list[str],
+    variables: dict[str, str],
+    monkeypatch: pytest.MonkeyPatch,
+    capsys: pytest.CaptureFixture[str],
+) -> None:
+    """Not ignored: the server would silently be on HTTP only."""
+    for name, value in variables.items():
+        monkeypatch.setenv(name, value)
+    assert cli.main(["--dsp", "demo", *options]) == 1
+    assert "--https" in capsys.readouterr().err
+
+
+OLD_NAMES = ["cert", "key", "names", "dir"]
+
+
+@pytest.mark.parametrize(
+    ("option", "instead"),
+    [("--tls-self-signed", "--https"), *((f"--tls-{n}", f"--https-{n}") for n in OLD_NAMES)],
+)
+def test_an_old_option_names_its_replacement(
+    option: str, instead: str, capsys: pytest.CaptureFixture[str]
+) -> None:
+    with pytest.raises(SystemExit):
+        cli.main(["--dsp", "demo", "--https", option, "x"])
+    assert capsys.readouterr().err.rstrip().endswith(f"use {instead}")
+
+
+@pytest.mark.parametrize(
+    ("name", "instead"),
+    [
+        ("TDSP_TLS_SELF_SIGNED", "TDSP_HTTPS=true"),
+        *((f"TDSP_TLS_{n.upper()}", f"TDSP_HTTPS_{n.upper()}") for n in OLD_NAMES),
+    ],
+)
+def test_an_old_variable_names_its_replacement(
+    name: str, instead: str, monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]
+) -> None:
+    monkeypatch.setenv(name, "true")
+    assert cli.main(["--dsp", "demo", "--https"]) == 1
+    assert capsys.readouterr().err.rstrip().endswith(f"use {instead}")

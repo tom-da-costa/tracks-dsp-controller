@@ -1,6 +1,6 @@
 """HTTPS: a certificate given by the user, or a self-signed one generated here, offline.
 
-The self-signed certificate and its key are kept in a directory (``--tls-dir``), so that a
+The self-signed certificate and its key are kept in a directory (``--https-dir``), so that a
 browser's exception for it survives restarts. It is regenerated when it expires or when this
 machine's names and addresses are no longer all in it.
 """
@@ -92,7 +92,7 @@ def local_names(listen_host: str = "0.0.0.0") -> list[HostName]:
 
 
 def parse_names(text: str) -> list[HostName]:
-    """``--tls-names``: comma-separated host names and IP addresses."""
+    """``--https-names``: comma-separated host names and IP addresses."""
     names: list[HostName] = []
     for item in (part.strip() for part in text.split(",")):
         if not item:
@@ -114,7 +114,12 @@ def self_signed(directory: Path, names: list[HostName]) -> TlsFiles:
         log.info("using the self-signed certificate %s", files.cert)
         return files
     log.info("generating a self-signed certificate in %s (%s)", directory, reason)
-    _generate(files, names)
+    try:
+        _generate(files, names)
+    except OSError as exc:
+        raise TlsError(
+            f"cannot write the self-signed certificate: {exc} (--https-dir sets another directory)"
+        ) from exc
     return files
 
 

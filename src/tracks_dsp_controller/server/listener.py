@@ -1,9 +1,10 @@
-"""HTTPS and HTTP on one port: TLS for the app, a redirect to https:// for plain HTTP.
+"""The app over HTTP on one port (``--port``) and, with ``--https``, over HTTPS on another.
 
-uvicorn serves either HTTP or HTTPS on a socket. To answer someone who types the address
-without ``https://``, each connection's first byte is looked at (without reading it): ``0x16``
-opens a TLS handshake and the connection goes to uvicorn with TLS; anything else is plain HTTP
-and gets a ``308`` redirect to the same address in https.
+uvicorn serves one port, over HTTP here: the HTTPS one is added to it. To answer someone who
+types the address of the HTTPS port without ``https://``, the first byte of each connection to it
+is looked at (without reading it): ``0x16`` opens a TLS handshake and the connection goes to
+uvicorn with TLS; anything else is plain HTTP and gets a ``308`` redirect to the same address in
+https.
 
 Only public asyncio calls are used (``sock_accept``, ``connect_accepted_socket``), so it works
 with every event loop, Windows' included; the first byte is peeked in a worker thread.
@@ -159,18 +160,29 @@ class DualListener:
             task.cancel()
 
 
-class HttpsServer(uvicorn.Server):
-    """uvicorn with HTTPS and the http → https redirect on the same port."""
+class HttpAndHttpsServer(uvicorn.Server):
+    """uvicorn serving the app over HTTP on ``config.port`` and over HTTPS on ``https_port``."""
 
-    def __init__(self, config: uvicorn.Config, context: ssl.SSLContext) -> None:
+    def __init__(self, config: uvicorn.Config, context: ssl.SSLContext, https_port: int) -> None:
         super().__init__(config)
         self.context = context
+        self.https_port = https_port
 
     async def startup(self, sockets: list[socket.socket] | None = None) -> None:
-        await self.lifespan.startup()
-        if self.lifespan.should_exit:
-            sys.exit(3)
         config = self.config
+        # Before the app starts: a busy port is reported without connecting to the DSP.
+        try:
+            family = socket.AF_INET6 if ":" in config.host else socket.AF_INET
+            sock = socket.create_server((config.host, self.https_port), family=family)
+        except OSError as exc:
+            log.error("HTTPS port %d (--https-port): %s", self.https_port, exc)
+            sys.exit(3)
+        sock.setblocking(False)
+        try:
+            await super().startup(sockets)  # HTTP
+        except BaseException:
+            sock.close()
+            raise
         loop = asyncio.get_running_loop()
 
         def create_protocol() -> asyncio.Protocol:
@@ -182,17 +194,7 @@ class HttpsServer(uvicorn.Server):
             )
             return protocol
 
-        try:
-            family = socket.AF_INET6 if ":" in config.host else socket.AF_INET
-            sock = socket.create_server((config.host, config.port), family=family)
-        except OSError as exc:
-            log.error("%s", exc)
-            await self.lifespan.shutdown()
-            sys.exit(3)
-        sock.setblocking(False)
         listener = DualListener(sock, create_protocol, self.context)
         listener.start()
-        self.servers = [listener]  # type: ignore[list-item]
-        port = sock.getsockname()[1]
-        log.info("Uvicorn running on https://%s:%d (plain http is redirected)", config.host, port)
-        self.started = True
+        self.servers.append(listener)  # type: ignore[arg-type]
+        log.info("Uvicorn running on https://%s:%d", config.host, self.https_port)

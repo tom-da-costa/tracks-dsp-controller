@@ -490,14 +490,20 @@ The threat model is a trusted private LAN; the goal is to stop casual or acciden
   against the server, within the login rate limit. The default code is refused to it (above).
 - The server validates, clamps and quantises every value; it never trusts client ranges or name
   lengths (a preset name over 14 characters can crash the DSP firmware).
-- HTTP by default. HTTPS with `--tls-cert` / `--tls-key` (your certificate) or
-  `--tls-self-signed` (`server/tls.py`: an EC P-256 certificate for this machine's names and
-  addresses plus `--tls-names`, generated offline with `cryptography`, kept in `--tls-dir` with a
-  private key file, renewed when it expires or a name is missing, so a browser's exception
-  survives restarts). One port serves both (`server/listener.py`): each connection's first byte
-  is peeked; `0x16` (a TLS handshake) goes to uvicorn over TLS, anything else gets a `308`
-  redirect to the same URL in https (the `Host` header is only copied when it is a plain
-  host[:port]). The session cookie is then `Secure`. A reverse proxy in front works too.
+- The app is always served over HTTP (`--port`, 8080). `--https` adds HTTPS on a second port
+  (`--https-port`, 8083; `server/listener.py`), which must differ. HTTP does not redirect to HTTPS
+  (owner's choice): the access code travels in clear there. HTTPS uses `--https-cert` /
+  `--https-key`, else a self-signed certificate (`server/tls.py`: EC P-256, for this machine's
+  names and addresses plus `--https-names`, generated offline with `cryptography`, kept in
+  `--https-dir` with a private key file, renewed when it expires or a name is missing, so a
+  browser's exception survives restarts).
+  On the HTTPS port, each connection's first byte is peeked: `0x16` (a TLS handshake) goes to
+  uvicorn over TLS, anything else (the address typed without `https://`) gets a `308` redirect to
+  the same URL in https (the `Host` header is only copied when it is a plain host[:port]).
+- The ports of a host share their cookies, and a browser refuses to replace a `Secure` cookie over
+  http. Each scheme has its own session cookie: `tdsp_session`, and `__Host-tdsp_session`
+  (`Secure`) over HTTPS. Behind a reverse proxy on the same machine, `X-Forwarded-Proto` tells the
+  scheme.
 - A DSP's code (`#CODE` in `--dsp`, better in `TDSP_DSP`: not in `ps`) is kept in memory only,
   never sent to a client, logged or shown (`DspSpec` hides it from its repr). Read-only sessions
   cannot enter one; a refused code costs 2 s.
@@ -526,7 +532,9 @@ tracks-dsp-controller [serve] --dsp 192.168.1.50 [options]   # "serve" is the de
   --model auto              (default of every --dsp; auto: detected; or 408, 206, 204)
   --device-id N             (default of every --dsp: front-panel ID, 1–250; default: searched for)
   --demo-scenario demo      (of the demo DSPs: demo|silent|clipping|stress)
-  --tls-cert cert.pem --tls-key key.pem  |  --tls-self-signed [--tls-names IP,name] [--tls-dir DIR]
+  --https                   (HTTPS too)          --https-port 8083   (differs from --port)
+  --https-cert cert.pem --https-key key.pem
+                            (else self-signed: [--https-names IP,name] [--https-dir DIR])
   --log-level info
 tracks-dsp-controller usb                                     # the DSPs on USB (usb:N)
 tracks-dsp-controller probe --dsp IP|usb {info|meters|dump-config|export-preset|diff-config|raw HEX}

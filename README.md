@@ -91,9 +91,8 @@ On a phone, in landscape:
   device* in Settings, or `--resync-interval`.
 - **Access code and HTTPS**: a shared code (`--pin`, default `0000`), and a view code
   (`--view-pin`, generated at start if not set, shown in Settings) for read-only access:
-  everything is shown, nothing can be changed (a guest, a phone left at front of house); optional
-  HTTPS with your certificate or a self-signed one, on the
-  same port.
+  everything is shown, nothing can be changed (a guest, a phone left at front of house). With
+  `--https`, HTTPS too, on its own port (8083), with your certificate or a self-signed one.
 - **Another server**: the login screen's *Server* field (the server that served the page by
   default) connects to another one, for a frontend embedded in an app or served elsewhere. That
   server needs an access code of its own: the default `0000` only works on its own page and in
@@ -229,6 +228,18 @@ cp .env.example .env   # set TDSP_DSP, TDSP_PIN …
 docker compose up -d
 ```
 
+### HTTPS
+
+Off by default. With `--https` (`TDSP_HTTPS=true`), the web UI is served over HTTPS too, on its own
+port: `https://<server-ip>:8083`. `--https-port` changes it; it must differ from `--port`. HTTP
+stays on and does not redirect to HTTPS: over HTTP, the access code travels in clear on the
+network.
+
+Give your certificate with `--https-cert` and `--https-key`. Without them, a self-signed one is
+generated at the first start: the browser warns about it and asks to accept it. In Docker, publish
+the port (`-p 8083:8083`), give the host's address with `TDSP_HTTPS_NAMES`, and keep `/app/tls` in a
+volume; `compose.yaml` has the port and the volume already.
+
 ### USB
 
 A DSP plugged into the server's USB port needs no driver: give `--dsp usb` in place of its
@@ -273,16 +284,17 @@ commands too.
 | `--pin CODE` | `TDSP_PIN` | `0000` | Access code asked by the web UI. Change it: `0000` is refused to pages served elsewhere (another server, another site) |
 | `--view-pin CODE` | `TDSP_VIEW_PIN` | generated | A second code, for read-only access: the server refuses every change from those sessions (writes, presets, settings). Unset: a random 6-digit code, new at each start, printed and shown in Settings; `off`: no read-only access |
 | `--host IP` | `TDSP_LISTEN_HOST` | `0.0.0.0` | Address the web server listens on |
-| `--port N` | `TDSP_LISTEN_PORT` | `8080` | Port of the web UI |
+| `--port N` | `TDSP_LISTEN_PORT` | `8080` | Port of the web UI over HTTP |
+| `--https` | `TDSP_HTTPS` | off | Serve the web UI over HTTPS too ([HTTPS](#https)) |
+| `--https-port N` | `TDSP_HTTPS_PORT` | `8083` | With `--https`: its port, which must differ from `--port` |
 | `--meter-rate HZ` | `TDSP_METER_RATE` | `5` | Meter refresh rate, 1-10 Hz (also in the app's Settings, per DSP) |
 | `--resync-interval S` | `TDSP_RESYNC_INTERVAL` | `0` (off) | Re-read the whole DSP config every S seconds, to see the values changed on its front panel (a preset recalled there is noticed without it) |
 | `--command-timeout S` | `TDSP_COMMAND_TIMEOUT` | `0.5` | Floor of the adaptive command timeout; it grows on a slow link |
 | `--experimental` | `TDSP_EXPERIMENTAL` | off | Allow parameters not yet verified on a real DSP 408 (always allowed on a `demo` DSP) |
 | `--demo-scenario NAME` | `TDSP_DEMO_SCENARIO` | `demo` | Presets and signals of the `demo` DSPs: `demo`, `silent`, `clipping`, `stress` |
-| `--tls-cert FILE`, `--tls-key FILE` | `TDSP_TLS_CERT`, `TDSP_TLS_KEY` | | HTTPS with your certificate and key (PEM) |
-| `--tls-self-signed` | `TDSP_TLS_SELF_SIGNED` | off | HTTPS with a generated self-signed certificate |
-| `--tls-names NAMES` | `TDSP_TLS_NAMES` | | Extra names or addresses for that certificate, comma-separated |
-| `--tls-dir DIR` | `TDSP_TLS_DIR` | the user's data directory | Where the self-signed certificate is kept |
+| `--https-cert FILE`, `--https-key FILE` | `TDSP_HTTPS_CERT`, `TDSP_HTTPS_KEY` | self-signed | Your certificate and its key (PEM) for HTTPS |
+| `--https-names NAMES` | `TDSP_HTTPS_NAMES` | | Extra names or addresses for the self-signed certificate, comma-separated |
+| `--https-dir DIR` | `TDSP_HTTPS_DIR` | the user's data directory | Where the self-signed certificate is kept |
 | `--log-level LEVEL` | `TDSP_LOG_LEVEL` | `info` | `debug`, `info`, `warning` or `error` |
 | `--profile FILE` | `TDSP_PROFILE` | | Protocol profile (TOML) overriding the model's built-in one |
 | `--version` | | | Print the version |

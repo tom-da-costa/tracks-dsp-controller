@@ -18,6 +18,7 @@ import os
 import re
 import shlex
 import socket
+import ssl
 import subprocess
 import sys
 import time
@@ -66,9 +67,14 @@ class Stack:
     state_dir: Path
     sim_port: int = field(default_factory=free_port)
     app_port: int = field(default_factory=free_port)
+    https_port: int = field(default_factory=free_port)
     sim: subprocess.Popen[bytes] | None = None
     app: subprocess.Popen[bytes] | None = None
     starts: int = 0
+
+    @property
+    def tls_dir(self) -> Path:
+        return self.state_dir.with_name("tls")
 
     @property
     def base_url(self) -> str:
@@ -102,6 +108,7 @@ class Stack:
                 *command("TDSP_E2E_APP_CMD"),
                 "--dsp", f"127.0.0.1:{self.sim_port}",
                 "--host", "127.0.0.1", "--port", str(self.app_port), "--pin", PIN,
+                "--https", "--https-port", str(self.https_port), "--https-dir", str(self.tls_dir),
                 "--meter-rate", "10",
             ],
         )  # fmt: skip
@@ -137,7 +144,7 @@ class Stack:
     def login(self, name: str) -> str:
         reply = httpx.post(f"{self.base_url}/api/login", json={"pin": PIN, "name": name})
         reply.raise_for_status()
-        return reply.cookies["dsp408_session"]
+        return reply.cookies["tdsp_session"]
 
 
 def _stop(proc: subprocess.Popen[bytes] | None) -> None:
@@ -194,7 +201,7 @@ class Client:
 def ws_connect(stack: Stack, cookie: str) -> Any:
     return connect(
         f"ws://127.0.0.1:{stack.app_port}/ws",
-        additional_headers={"Cookie": f"dsp408_session={cookie}", "Origin": stack.base_url},
+        additional_headers={"Cookie": f"tdsp_session={cookie}", "Origin": stack.base_url},
     )
 
 
@@ -308,6 +315,15 @@ async def test_dsp_restart_reconnects_and_keeps_presets(stack: Stack) -> None:
         ]
 
 
+def test_https_with_the_generated_certificate(stack: Stack) -> None:
+    trusted = ssl.create_default_context(cafile=stack.tls_dir / "self-signed-cert.pem")
+    url = f"https://127.0.0.1:{stack.https_port}"
+    with httpx.Client(base_url=url, verify=trusted) as client:
+        assert client.post("/api/login", json={"pin": PIN}).status_code == 200
+        assert client.get("/api/session").json()["authenticated"]
+    assert httpx.get(f"{stack.base_url}/").status_code == 200  # http: served, not redirected
+
+
 async def test_two_dsps_from_one_server(tmp_path: Path) -> None:
     """A DSP 408 and a DSP 206 (two simulator processes) from one app with ``--dsp``."""
     log_dir = Path(os.environ.get("TDSP_E2E_LOG_DIR") or tmp_path) / "two-dsps"
@@ -349,8 +365,8 @@ async def test_two_dsps_from_one_server(tmp_path: Path) -> None:
                 break
             time.sleep(0.2)
         assert statuses == ["online", "online"]
-        cookie = httpx.post(f"{base_url}/api/login", json={"pin": PIN}).cookies["dsp408_session"]
-        headers = {"Cookie": f"dsp408_session={cookie}", "Origin": base_url}
+        cookie = httpx.post(f"{base_url}/api/login", json={"pin": PIN}).cookies["tdsp_session"]
+        headers = {"Cookie": f"tdsp_session={cookie}", "Origin": base_url}
         url = f"ws://127.0.0.1:{app_port}/ws?device=delay"
         async with connect(url, additional_headers=headers) as ws:
             client = Client(ws)
@@ -417,8 +433,8 @@ async def test_dsps_locked_with_a_code(tmp_path: Path) -> None:
             assert all(p.poll() is None for p in procs), [p.returncode for p in procs]
             time.sleep(0.2)
         assert statuses() == ["online", "locked"]
-        cookie = httpx.post(f"{base_url}/api/login", json={"pin": PIN}).cookies["dsp408_session"]
-        headers = {"Cookie": f"dsp408_session={cookie}", "Origin": base_url}
+        cookie = httpx.post(f"{base_url}/api/login", json={"pin": PIN}).cookies["tdsp_session"]
+        headers = {"Cookie": f"tdsp_session={cookie}", "Origin": base_url}
         url = f"ws://127.0.0.1:{app_port}/ws?device=delay"
         async with connect(url, additional_headers=headers) as ws:
             client = Client(ws)

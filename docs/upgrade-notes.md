@@ -15,6 +15,18 @@ GitHub shows the line breaks of release notes.
 
 **If you wrote your own client**, the WebSocket requests `master.acquire`, `master.release`, `client.kick`, `logins.block`, `lock.acquire`, `lock.release` and `activity`, the `master` and `lock` messages, the `lock_idle_timeout_s` setting and the errors `master_taken`, `not_master`, `logins_blocked` and `locked` no longer exist.
 
+**HTTPS is now turned on with `--https`** (`TDSP_HTTPS=true`), on its own port, 8083 (`--https-port N` or `TDSP_HTTPS_PORT=N`), next to HTTP on port 8080. Nothing changes if you do not use HTTPS.
+
+**If you use HTTPS**, add `--https` and rename the options: `--tls-cert`, `--tls-key`, `--tls-names` and `--tls-dir` are now `--https-cert`, `--https-key`, `--https-names` and `--https-dir`, and `--https` replaces `--tls-self-signed`. The variables follow: `TDSP_HTTPS_CERT`, `TDSP_HTTPS_KEY`, `TDSP_HTTPS_NAMES`, `TDSP_HTTPS_DIR`, and `TDSP_HTTPS=true` in place of `TDSP_TLS_SELF_SIGNED=true`. The server refuses to start with an old name and gives the new one. With Docker Compose, change them in `.env`: the new `compose.yaml` ignores the old names without a message.
+
+Then open `https://<server-ip>:8083`, also in the Android app and in the *Server* field of the login screen, and allow that port in the firewall (with `docker run`, add `-p 8083:8083`). To keep your present HTTPS port, give it to `--https-port` and another number to `--port`: they must differ.
+
+**The HTTP port now always serves the app** and does not redirect to HTTPS any more: the access code travels in clear there. Block port 8080 in the firewall if you do not want that.
+
+**With Docker Compose**, the new `compose.yaml` publishes port 8083 even without HTTPS. If another program on that machine uses it, set another `TDSP_HTTPS_PORT` in `.env`.
+
+**If you wrote your own client** and it reads the session cookie, its name changed: `tdsp_session` over HTTP, `__Host-tdsp_session` over HTTPS. The token in the login's answer works on both.
+
 ## 0.17.0
 
 **The default access code `0000` only works on the server's own page and in the Android app.** Pages served from anywhere else are refused, including the page of another tracks-dsp-controller server when you use the *Server* field of the login screen. Until now, any website open in a browser on your network could log in with `0000` and control the DSP.

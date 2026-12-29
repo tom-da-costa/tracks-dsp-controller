@@ -7,7 +7,7 @@ import android.os.Build
 import java.security.MessageDigest
 
 /**
- * Self-signed server certificates (`--tls-self-signed`) trusted by the user, pinned per server
+ * Self-signed server certificates trusted by the user, pinned per server
  * (host:port) by their SHA-256 fingerprint. A changed certificate is asked about again.
  */
 class CertificateTrust(context: Context) {
