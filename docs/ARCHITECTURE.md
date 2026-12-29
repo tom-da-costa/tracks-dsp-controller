@@ -284,7 +284,8 @@ finds the DSP again when it is plugged back in.
   `App.svelte`), so that it never covers the tabs.
 - **Level history** (`web/src/lib/history.ts`, `LevelHistory.svelte` on the channel page): each
   browser keeps the meter frames it receives for 5 minutes, in memory, for every channel; the
-  server stores nothing. It starts empty when the page is loaded or another DSP is picked, and the
+  server stores nothing. The Live strips show its last minute under the channel's name
+  (`MiniHistory.svelte`), unless it is turned off in the channel picker's panel (per browser). It starts empty when the page is loaded or another DSP is picked, and the
   curve is cut where the meters stopped.
 - **Dynamics that are off** (`activeThresholds` in `web/src/lib/summary.ts`): a compressor at 1:1 or
   with its threshold at +20 dBu, a limiter with its threshold at +20 dBu. The Live meters and the

@@ -3,6 +3,8 @@
   // "Live" tab: one strip per channel for running a show (meters, gain, mute, indicators).
   // The channels shown are picked in the panel of the mini button (ChannelPicker) and remembered in this browser, shared with
   // Params (same choice, same strip width).
+  import { app } from "../lib/app.svelte";
+  import { liveHistory } from "../lib/livehistory.svelte";
   import { ChannelSelection } from "../lib/selection.svelte";
   import { stripSpace } from "../lib/stripfit";
   import { stripPx, stripWidth } from "../lib/stripwidth.svelte";
@@ -22,8 +24,20 @@
   });
 </script>
 
-<div class="live">
-  <ChannelPicker {selection} width={stripWidth} />
+<div class="live" class:history={liveHistory.shown}>
+  <ChannelPicker {selection} width={stripWidth}>
+    {#snippet options()}
+      <label class="check">
+        <input
+          type="checkbox"
+          checked={liveHistory.shown}
+          disabled={app.screenLocked}
+          onchange={(e) => liveHistory.set(e.currentTarget.checked)}
+        />
+        {t("history.title")}
+      </label>
+    {/snippet}
+  </ChannelPicker>
 
   <div class="strips" style:--strip-w={px === undefined ? undefined : `${px}px`} bind:clientWidth={rowWidth}>
     {#each shown as path, i (path)}
@@ -46,6 +60,24 @@
     /* A strip with its fader at its minimum height: below that, the page scrolls. */
     min-height: 544px;
   }
+  .live.history {
+    min-height: 578px; /* and its level history (MiniHistory and a gap) */
+  }
+  .check {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    min-height: 38px;
+    padding-top: 8px;
+    border-top: 1px solid var(--line);
+    font-size: 0.85rem;
+  }
+  .check input {
+    width: 22px;
+    height: 22px;
+    margin: 0;
+    accent-color: var(--accent);
+  }
   .strips {
     flex: 1;
     display: flex;
@@ -57,7 +89,8 @@
   }
   /* Short screen (a phone in landscape): the strips are tighter (LiveStrip, Strip, Fader). */
   @media (max-height: 499px) {
-    .live {
+    .live,
+    .live.history {
       min-height: 274px;
     }
   }

@@ -82,10 +82,10 @@
   <dl>
     <dt>🎛 Live</dt>
     <dd>
-      Für den Betrieb während einer Show: ein Kanalzug pro Kanal. Oben ein kleiner
-      Frequenzgang (EQ und Filter), die Trennfrequenzen (<em>XO</em>, z. B. 80→200: von 80 bis
+      Für den Betrieb während einer Show: ein Kanalzug pro Kanal. Unter dem Namen klein der
+      Pegel der letzten Minute, dann ein kleiner Frequenzgang (EQ und Filter), die Trennfrequenzen (<em>XO</em>, z. B. 80→200: von 80 bis
       200 Hz), das Delay und die Schwellen von Kompressor / Limiter in dBu (<em>CMP/LIM</em>; „—“:
-      Kompressor inaktiv). Auf einem quer gehaltenen Telefon erscheint nur die Kurve. Darunter
+      Kompressor inaktiv). Auf einem quer gehaltenen Telefon erscheinen nur die beiden Kurven. Darunter
       große CLIP / CMP / LIM Anzeigen, eine Pegelanzeige (mit Markierungen an den Schwellen von Kompressor <em>C</em>
       und Limiter <em>L</em> und einer weißen Spitzenwertlinie; keine Markierung bei einem Kompressor auf 1:1 oder einer Schwelle von +20 dBu, die als aus gelten), der Gain-Fader und MUTE. Den
       Kanalnamen antippen öffnet die Seite des Kanals.
@@ -168,6 +168,10 @@
       gleichzeitig zu sehen; <strong>An Bildschirm anpassen</strong> teilt die Bildschirmbreite auf die
       angezeigten Kanäle auf (und folgt einer Drehung oder einer anderen Auswahl), ↺ stellt
       die Standardbreite wieder her. Wird auf diesem Gerät gespeichert.
+    </li>
+    <li>
+      In Live blendet <strong>Pegelverlauf</strong> die kleine Pegelkurve unter den Kanalnamen ein
+      oder aus. Wird auf diesem Gerät gespeichert.
     </li>
     <li>
       Live und Parameter teilen eine Auswahl (und eine Breite), die Gesamtansicht hat seine eigene; auf

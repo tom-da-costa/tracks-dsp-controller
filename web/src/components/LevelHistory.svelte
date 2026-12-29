@@ -5,14 +5,12 @@
   // and on top when CLIP, LIM or CMP lit.
   import { app } from "../lib/app.svelte";
   import { HISTORY_WINDOWS_S, type HistoryPoint, levelHistory } from "../lib/history";
-  import { links } from "../lib/links.svelte";
+  import { historyChannels, zoneStops } from "../lib/levelplot";
   import { meterRange, meterTicks } from "../lib/meterrange.svelte";
   import {
     COMP_COLOR,
     formatDb,
     LIMIT_COLOR,
-    METER_COLORS,
-    METER_ZONES,
     meterPos,
   } from "../lib/scale";
   import { activeThresholds } from "../lib/summary";
@@ -75,13 +73,7 @@
   const BASE = $derived(HEIGHT - PAD.bottom);
   const labelX = (i: number) => width - PAD.right + 2 + i * LABEL;
 
-  // Merged over the link group when "Merge linked channels" is on, as the meter.
-  const channels = $derived.by(() => {
-    const isOutput = path.startsWith("outputs.");
-    const indexes = links.members(path).map((p) => Number(p.split(".")[1]));
-    const offset = isOutput ? (app.hello?.profile.input_count ?? 4) : 0;
-    return { meters: indexes.map((i) => i + offset), outputs: isOutput ? indexes : [] };
-  });
+  const channels = $derived(historyChannels(path));
 
   const graph = $derived.by(() => {
     void app.meters; // the history is not reactive: it grows with each meter frame
@@ -116,21 +108,7 @@
       .join("");
   }
 
-  /** Hard colour stops at the meter's zones, from the top of the plot down. */
-  const stops = $derived.by(() => {
-    const at = (db: number) => 1 - meterPos(db, meterRange.min, meterRange.max);
-    const { yellow, orange, red } = METER_ZONES;
-    return [
-      [0, METER_COLORS.red],
-      [at(red), METER_COLORS.red],
-      [at(red), METER_COLORS.orange],
-      [at(orange), METER_COLORS.orange],
-      [at(orange), METER_COLORS.yellow],
-      [at(yellow), METER_COLORS.yellow],
-      [at(yellow), METER_COLORS.green],
-      [1, METER_COLORS.green],
-    ] as const;
-  });
+  const stops = $derived(zoneStops(meterRange.min, meterRange.max));
   const gradient = $derived(`history-${path}`);
 </script>
 

@@ -71,10 +71,10 @@
   <dl>
     <dt>🎛 Live</dt>
     <dd>
-      For running a show: one strip per channel. At its top, a tiny frequency curve (EQ and
-      filters), the crossover (<em>XO</em>, e.g. 80→200: from 80 to 200 Hz), the delay, and the
+      For running a show: one strip per channel. Under its name, the level over the last minute, in
+      small, then a tiny frequency curve (EQ and filters), the crossover (<em>XO</em>, e.g. 80→200: from 80 to 200 Hz), the delay, and the
       compressor / limiter thresholds in dBu (<em>CMP/LIM</em>; "—": the compressor is off). On a
-      phone held sideways, only the curve is shown. Below, big CLIP / CMP / LIM lights, a meter
+      phone held sideways, only the two curves are shown. Below, big CLIP / CMP / LIM lights, a meter
       (with markers at the compressor <em>C</em> and limiter <em>L</em> thresholds and a white
       peak line; no marker for a compressor at 1:1 or a threshold at +20 dBu, which count as off), the gain fader and MUTE. Tap a channel's name to open its page.
     </dd>
@@ -145,6 +145,10 @@
       <strong>Fit screen</strong> shares the screen's width between the channels shown (and
       follows a rotation or another pick), ↺ goes back to the default. Remembered on this
       device.
+    </li>
+    <li>
+      In Live, <strong>Level history</strong> shows or hides the small level curve under the
+      channels' names. Remembered on this device.
     </li>
     <li>
       Live and Params share one choice (and one width), All-in-one has its own; remembered on

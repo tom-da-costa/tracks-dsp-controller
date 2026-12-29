@@ -82,10 +82,10 @@
   <dl>
     <dt>🎛 Live</dt>
     <dd>
-      Pour faire tourner un concert : une tranche par voie. En haut, une mini-courbe de réponse
-      (EQ et filtres), le crossover (<em>XO</em>, par ex. 80→200 : de 80 à 200 Hz), le délai et
+      Pour faire tourner un concert : une tranche par voie. Sous son nom, le niveau de la
+      dernière minute en petit, puis une mini-courbe de réponse (EQ et filtres), le crossover (<em>XO</em>, par ex. 80→200 : de 80 à 200 Hz), le délai et
       les seuils du compresseur / du limiteur en dBu (<em>CMP/LIM</em> ; « — » : compresseur
-      inactif). Sur un téléphone à l'horizontale, seule la courbe est affichée. En dessous, de
+      inactif). Sur un téléphone à l'horizontale, seules les deux courbes sont affichées. En dessous, de
       grands voyants CLIP / CMP / LIM, un vumètre (avec des repères aux seuils du compresseur <em>C</em> et du limiteur
       <em>L</em>, et un trait blanc de crête ; pas de repère pour un compresseur à 1:1 ou un seuil à +20 dBu, considérés comme désactivés), le fader de gain et MUTE. Touchez le nom d'une
       voie pour ouvrir sa page.
@@ -166,6 +166,10 @@
       fois ; <strong>Ajuster à l'écran</strong> partage la largeur de l'écran entre les voies
       affichées (et suit une rotation ou un autre choix de voies), ↺ revient à la largeur par
       défaut. Mémorisé sur cet appareil.
+    </li>
+    <li>
+      Dans Live, <strong>Historique du niveau</strong> affiche ou masque la petite courbe de niveau
+      sous le nom des voies. Mémorisé sur cet appareil.
     </li>
     <li>
       Live et Paramètres partagent le même choix (et la même largeur), Tout-en-un a le sien ;

@@ -1,11 +1,12 @@
 <script lang="ts">
   import { t } from "../lib/i18n/index.svelte";
-  // One channel of the Live view: a summary of its settings
+  // One channel of the Live view: the history of its level (MiniHistory), a summary of its settings
   // (LiveSummary), CLIP / CMP / LIM indicators, a graduated meter with the dynamics thresholds and
   // SIG (signal present) under it, the gain fader with − / +, and MUTE.
   import { app } from "../lib/app.svelte";
   import { links } from "../lib/links.svelte";
   import { COMP_COLOR, LIMIT_COLOR } from "../lib/scale";
+  import { liveHistory } from "../lib/livehistory.svelte";
   import { nav } from "../lib/nav.svelte";
   import { SIGNAL_COLOR, signalLit } from "../lib/signal.svelte";
   import { activeThresholds } from "../lib/summary";
@@ -13,6 +14,7 @@
   import BigMeter from "./BigMeter.svelte";
   import Fader from "./Fader.svelte";
   import LiveSummary from "./LiveSummary.svelte";
+  import MiniHistory from "./MiniHistory.svelte";
 
   interface Props {
     path: string; // "inputs.0" / "outputs.3"
@@ -63,6 +65,7 @@
       <strong>{links.name(path)}</strong>
     </button>
 
+    {#if liveHistory.shown}<MiniHistory {path} />{/if}
     <LiveSummary {channel} />
 
     <div class="leds">
