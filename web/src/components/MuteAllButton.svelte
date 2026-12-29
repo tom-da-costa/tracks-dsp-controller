@@ -1,8 +1,8 @@
 <script lang="ts">
   // Mute all (issue #72), at the bottom of the tab rail, in sight even when the rail scrolls.
-  // Held for half a second (a bar fills it up), it mutes every input of every DSP, whoever has
-  // control. It never unmutes: two people pressing it at once must not cancel each other out;
-  // the banner (MuteAllBanner) turns the inputs back on.
+  // Held for half a second (a bar fills it up), it mutes every input of every DSP. It
+  // never unmutes: two people pressing it at once must not cancel each other out; the banner
+  // (MuteAllBanner) turns the inputs back on.
   import { app } from "../lib/app.svelte";
   import { t } from "../lib/i18n/index.svelte";
   import { MUTE_HOLD_MS } from "../lib/mute";

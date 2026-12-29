@@ -1,8 +1,8 @@
-"""WebSocket hub: fan-out of state, meters, device status and lock; request handling.
+"""WebSocket hub: fan-out of state, meters and device status; request handling.
 
 Each WebSocket controls one DSP (``/ws?device=NAME``): it gets that DSP's state, meters and
-status, and the status of every DSP (``devices``). Clients, control (the ``lock.*`` messages)
-and the screen lock belong to the server: control covers every DSP.
+status, and the status of every DSP (``devices``). Clients and the screen lock belong to the
+server.
 
 A server may have no DSP (started without ``--dsp``, or the last one was removed): its clients
 then have none (``hello.device_id`` is null) and get the first one added, on the same socket.
@@ -50,7 +50,6 @@ from tracks_dsp_controller.server.devices import (
     DeviceManager,
     NameTakenError,
 )
-from tracks_dsp_controller.server.lock import LockManager, LockState
 from tracks_dsp_controller.server.mute import MuteAll
 from tracks_dsp_controller.server.settings import ServerConfig, parse_client_dsp
 from tracks_dsp_controller.state.registry import HARDWARE_VERIFIED, ParamError, is_verified
@@ -65,21 +64,8 @@ REMOVED_CLOSE_CODE = 4404  # the DSP of this socket was removed: reconnect to ge
 # Accepted while the session's screen is locked.
 SCREEN_LOCK_TYPES = {"screen.lock", "screen.unlock"}
 # What a read-only session (opened with the view code) may send: nothing that changes anything,
-# on the DSP or on the server (control, settings).
-READ_ONLY_TYPES = {"activity", "changes", "preset.export", "screen.lock", "screen.unlock"}
-ACTIVITY_TYPES = {
-    "set",
-    "preset.recall",
-    "preset.store",
-    "preset.import",
-    "preset.export",
-    "import.undo",
-    "mute_all",
-    "mute_all.restore",
-    "lock.acquire",
-    "activity",
-    "resync",
-}
+# on the DSP or on the server.
+READ_ONLY_TYPES = {"changes", "preset.export", "screen.lock", "screen.unlock"}
 # Requests handled in their own task, so that the client's next messages are read meanwhile.
 BACKGROUND_TYPES = {
     "set",
@@ -162,13 +148,11 @@ class Hub:
         profile: ProtocolProfile,
         devices: DeviceManager,
         auth: AuthManager,
-        lock: LockManager,
     ) -> None:
         self.config = config
         self.profile = profile  # told to the clients while there is no DSP
         self.devices = devices
         self.auth = auth
-        self.lock = lock
         self.clients: set[Client] = set()
         # Stops the server process (set by the CLI: uvicorn's should_exit).
         self.request_exit: Callable[[], None] | None = None
@@ -178,7 +162,6 @@ class Hub:
         self.mute_all = MuteAll(devices, self.broadcast)
         for device in devices:
             self._watch(device)
-        lock.on_change(self._on_lock)
 
     def _watch(self, device: Device) -> None:
         self._watches[device.id] = [
@@ -289,25 +272,6 @@ class Hub:
             if client.device is device:
                 self._send(client, self.hello_message(client))
 
-    def lock_message(self, state: LockState | None = None) -> dict[str, Any]:
-        lock = self.lock
-        state = state or lock.state()
-        remaining = (
-            None
-            if state.idle_expires_at is None
-            else max(0.0, round(state.idle_expires_at - lock.clock(), 1))
-        )
-        return {
-            "type": "lock",
-            "owner_id": state.owner_id,
-            "owner_name": state.owner_name,
-            "idle_remaining_s": remaining,
-            "idle_timeout_s": lock.idle_timeout,
-        }
-
-    def _on_lock(self, state: LockState) -> None:
-        self.broadcast(self.lock_message(state))
-
     def clients_message(self) -> dict[str, Any]:
         names: dict[str, str] = {}
         read_only: dict[str, bool] = {}
@@ -334,11 +298,7 @@ class Hub:
 
     def settings_message(self, device: Device | None) -> dict[str, Any]:
         rate = self.config.meter_rate_hz if device is None else device.session.meter_rate_hz
-        return {
-            "type": "settings",
-            "meter_rate_hz": rate,
-            "lock_idle_timeout_s": self.lock.idle_timeout,
-        }
+        return {"type": "settings", "meter_rate_hz": rate}
 
     def hello_message(self, client: Client) -> dict[str, Any]:
         device = client.device
@@ -410,7 +370,6 @@ class Hub:
         self.clients.add(client)
         client.sender = asyncio.create_task(self._sender(client))
         self._greet(client)
-        self._send(client, self.lock_message())
         self._send(client, self.mute_all.message())
         self.broadcast(self.clients_message())
         try:
@@ -467,15 +426,10 @@ class Hub:
             self._send(client, {"type": "pong", "req": req})
             return
         if client.session.screen_locked and kind not in SCREEN_LOCK_TYPES:
-            if kind != "activity":  # interactions behind the lock screen are not activity
-                self._send(client, _result(req, "screen_locked", "the screen is locked"))
+            self._send(client, _result(req, "screen_locked", "the screen is locked"))
             return
         if client.session.read_only and kind not in READ_ONLY_TYPES:
             self._send(client, _result(req, "read_only", "this access is read-only"))
-            return
-        if kind in ACTIVITY_TYPES and not client.session.read_only:
-            self.lock.touch(client.id)
-        if kind == "activity":
             return
         try:
             extra = await self._handle(client, str(kind), message)
@@ -507,13 +461,6 @@ class Hub:
             return
         self._send(client, {**_result(req), **(extra or {})})
 
-    def _require_lock(self, client: Client) -> None:
-        """Control (the `lock.*` messages): only its holder may write, on any DSP, while someone
-        has it."""
-        if not self.lock.can_write(client.id):
-            owner = self.lock.state().owner_name or "another client"
-            raise RequestError("locked", f"{owner} has control")
-
     def set_screen_lock(self, session: ClientSession, locked: bool) -> None:
         """Lock or unlock the screen of a browser session; all its tabs follow."""
         session.screen_locked = locked
@@ -532,7 +479,6 @@ class Hub:
         session = device.session
         match kind:
             case "set":
-                self._require_lock(client)
                 path, value = message.get("path"), message.get("value")
                 if not isinstance(path, str):
                     raise RequestError("invalid", "path must be a string")
@@ -544,16 +490,13 @@ class Hub:
                     )
                 await session.write(path, value, client.id)
             case "preset.recall":
-                self._require_lock(client)
                 await session.recall(_int(message, "slot"), client.id)
             case "preset.store":
-                self._require_lock(client)
                 name = message.get("name")
                 if not isinstance(name, str):
                     raise RequestError("invalid", "name must be a string")
                 await session.store_preset(_int(message, "slot"), name, client.id)
             case "preset.import":
-                self._require_lock(client)
                 data = _preset_file(message.get("data"))
                 slot = message.get("slot")
                 if slot is not None:
@@ -577,13 +520,10 @@ class Hub:
                     "notes": list(exported.notes),
                 }
             case "import.undo":
-                self._require_lock(client)
                 return {"notes": list(await session.undo_import(client.id))}
             case "import.keep":
-                self._require_lock(client)
                 session.keep_import()
             case "link.set":
-                self._require_lock(client)
                 if not is_verified("link") and not self.config.allow_unverified(device.spec):
                     raise RequestError("experimental", "links are not verified on a DSP 408")
                 side, groups = message.get("side"), message.get("groups")
@@ -591,14 +531,13 @@ class Hub:
                     raise RequestError("invalid", "side must be a string, groups lists of ints")
                 await session.set_links(side, groups, client.id)
             case "settings.set":
-                self._require_lock(client)
                 rate = message.get("meter_rate_hz")
                 if isinstance(rate, bool) or not isinstance(rate, int | float):
                     raise RequestError("invalid", "meter_rate_hz must be a number")
                 session.meter_rate_hz = rate
                 self.broadcast(self.settings_message(device), device=device)
             case "device.unlock":
-                # Not a write to the DSP: any full session may give it its code, control or not.
+                # Not a write to the DSP: any full session may give it its code.
                 code = message.get("code")
                 if not isinstance(code, str):
                     raise RequestError("invalid", "code must be a string")
@@ -620,17 +559,9 @@ class Hub:
     ) -> dict[str, Any] | None:
         """The requests about the server: they need no DSP."""
         match kind:
-            case "lock.acquire":
-                if not self.lock.acquire(client.id, client.session.name):
-                    raise RequestError("locked", "another client has control")
-            case "lock.release":
-                if not self.lock.release(client.id):
-                    raise RequestError("invalid", "you do not have control")
             case "mute_all":
-                # Whoever has control: silence must not wait for them.
                 self.mute_all.trigger(client.id, client.session.name)
             case "mute_all.restore":
-                self._require_lock(client)
                 await self.mute_all.restore(client.id, client.session.name)
             case "server.shutdown":
                 await self.shutdown(client)
@@ -661,7 +592,6 @@ class Hub:
 
     async def add_device(self, client: Client, message: dict[str, Any]) -> str:
         """Control one more DSP, until it is removed or the server stops; return its id."""
-        self._require_lock(client)
         address = message.get("address")
         if not isinstance(address, str):
             raise RequestError("invalid", "address must be a string")
@@ -689,7 +619,6 @@ class Hub:
 
     async def remove_device(self, client: Client, device_id: object) -> None:
         """Disconnect from a DSP added by a client and forget it."""
-        self._require_lock(client)
         device = self.devices.get(device_id) if isinstance(device_id, str) else None
         if device is None:
             raise RequestError("invalid", "no such DSP")
@@ -721,7 +650,6 @@ class Hub:
         """Disconnect from the DSP cleanly, then stop the server (every client is told)."""
         if self.request_exit is None:
             raise RequestError("unsupported", "this server cannot be shut down from the app")
-        self._require_lock(client)
         log.warning("shutdown requested by %s", client.session.name)
         self.broadcast({"type": "shutdown", "by": client.session.name})
         # Closes the TCP connections: the DSPs are free for another client.

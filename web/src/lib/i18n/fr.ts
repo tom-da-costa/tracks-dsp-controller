@@ -61,8 +61,6 @@ export const fr: Messages = {
     "Connexion au serveur perdue : vérifiez que la modification a bien été appliquée",
   "error.disconnected": "Pas de connexion au serveur",
   "error.timeout": "Pas de réponse du serveur",
-  "error.locked": "{name} a la main",
-  "error.locked_other": "Un autre client a la main",
   "error.screen_locked": "L'écran est verrouillé",
   "error.read_only": "Cet accès est en lecture seule",
   "error.wrong_code": "Code incorrect",
@@ -161,14 +159,6 @@ export const fr: Messages = {
   "rail.you_are": "Vous êtes « {name} »",
   "rail.read_only": "Accès en lecture seule",
   "rail.read_only_title": "Accès en lecture seule : connecté avec le code de consultation",
-  "rail.other_title": "Lecture seule : {name} a la main",
-  "rail.someone": "quelqu'un",
-  "rail.has_control": "{name} a la main",
-  "rail.take": "Prendre la main",
-  "rail.take_title": "Prendre la main : les autres clients passent en lecture seule",
-  "rail.release": "Rendre la main",
-  "rail.release_title": "Rendre la main : les autres clients peuvent de nouveau modifier",
-  "rail.idle_release": "libérée dans {time} sans activité",
   "rail.lock": "Verrouiller l'écran",
   "rail.lock_title":
     "Verrouiller l'écran : rien ne peut être modifié ici tant que le code d'accès n'est pas saisi",
@@ -207,7 +197,6 @@ export const fr: Messages = {
     "La langue de l'application dans ce navigateur. Les unités et les termes du DSP (PEQ, HPF, dBu…) restent tels quels.",
   "settings.clients": "Clients connectés ({n})",
   "settings.you": "(vous)",
-  "settings.badge_control": "a la main",
   "settings.badge_read_only": "lecture seule",
   "settings.badge_read_only_title": "Connecté avec le code de consultation",
   "settings.view_code":
@@ -226,7 +215,6 @@ export const fr: Messages = {
     "Déconnecter le serveur du DSP et l'arrêter ?\n\nTous les clients connectés perdent l'application jusqu'au redémarrage du serveur. Le DSP garde ses réglages actuels.",
   "settings.shutdown_help":
     "Arrête proprement le serveur : il libère ses DSP (chacun n'accepte qu'un programme à la fois) et arrête l'application pour tous les clients.",
-  "settings.shutdown_control": "Seul {name}, qui a la main, peut le faire maintenant.",
   "settings.browser": "Ce navigateur",
   "settings.connected_as": "Connecté en tant que <strong>{name}</strong>.",
   "settings.read_only_note":

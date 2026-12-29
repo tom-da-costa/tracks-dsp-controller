@@ -34,7 +34,6 @@
   // Errors of a request refused before anything reached the DSP.
   const REFUSED = new Set([
     "invalid",
-    "locked",
     "screen_locked",
     "experimental",
     "preset_changed",

@@ -209,7 +209,6 @@ class ServerConfig:
     view_pin: str | None = None  # opens read-only sessions (--view-pin; view_pin_for)
     view_pin_generated: bool = False  # made up at start: printed, and shown in Settings
     meter_rate_hz: float = 5.0
-    lock_idle_timeout_s: float = 120.0
     resync_interval_s: float = 0.0  # 0 = off
     command_timeout_s: float | None = None
     experimental: bool = False
@@ -223,8 +222,6 @@ class ServerConfig:
             self.view_pin = None
         if self.view_pin is not None and self.view_pin == self.pin:
             raise ValueError("--view-pin must differ from --pin")
-        if self.lock_idle_timeout_s <= 0:
-            raise ValueError("--lock-idle-timeout must be > 0")
         if self.resync_interval_s < 0:
             raise ValueError("--resync-interval must be >= 0")
         names = [spec.name.lower() for spec in self.dsps]

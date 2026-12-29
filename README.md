@@ -69,11 +69,9 @@ On a phone, in landscape:
   the browser tab to another. DSPs can also be added (and removed) from the picker while the
   server runs; it forgets those when it restarts. The server can also start without any DSP: the
   app then asks for one.
-- **Several people at once**: every browser sees every change, the last writer wins. A client can
-  *take control*: the others are read-only while it is active (released after 120 s idle).
-- **Mute all**: a button held for half a second mutes every input of every DSP at once, whoever
-  has control. Everyone sees who did it, and the inputs that were on before can be turned back on
-  in one go.
+- **Several people at once**: every browser sees every change, the last writer wins.
+- **Mute all**: a button held for half a second mutes every input of every DSP at once.
+  Everyone sees who did it, and the inputs that were on before can be turned back on in one go.
 - **DSPs locked with a code**: a DSP protected with a code (set in the t.racks editor) is
   unlocked with it, given at start-up (`--dsp HOST#CODE`) or typed in the app; the code is only
   kept in the server's memory. Not tested on a real DSP yet (it follows the 204 and the 4x4 Mini).
@@ -273,11 +271,10 @@ commands too.
 | `--model auto\|408\|206\|204` | `TDSP_MODEL` | `auto` | Default model of every `--dsp`: `auto` detects it; a number enforces it (refused if the device differs) |
 | `--device-id N` | `TDSP_DEVICE_ID` | searched for | Default ID number (set on the DSP's front panel, 1-250) of every `--dsp`; setting it skips the search |
 | `--pin CODE` | `TDSP_PIN` | `0000` | Access code asked by the web UI. Change it: `0000` is refused to pages served elsewhere (another server, another site) |
-| `--view-pin CODE` | `TDSP_VIEW_PIN` | generated | A second code, for read-only access: the server refuses every change from those sessions (writes, presets, control, settings). Unset: a random 6-digit code, new at each start, printed and shown in Settings; `off`: no read-only access |
+| `--view-pin CODE` | `TDSP_VIEW_PIN` | generated | A second code, for read-only access: the server refuses every change from those sessions (writes, presets, settings). Unset: a random 6-digit code, new at each start, printed and shown in Settings; `off`: no read-only access |
 | `--host IP` | `TDSP_LISTEN_HOST` | `0.0.0.0` | Address the web server listens on |
 | `--port N` | `TDSP_LISTEN_PORT` | `8080` | Port of the web UI |
 | `--meter-rate HZ` | `TDSP_METER_RATE` | `5` | Meter refresh rate, 1-10 Hz (also in the app's Settings, per DSP) |
-| `--lock-idle-timeout S` | `TDSP_LOCK_IDLE_TIMEOUT` | `120` | Seconds of inactivity before the control lock is released |
 | `--resync-interval S` | `TDSP_RESYNC_INTERVAL` | `0` (off) | Re-read the whole DSP config every S seconds, to see the values changed on its front panel (a preset recalled there is noticed without it) |
 | `--command-timeout S` | `TDSP_COMMAND_TIMEOUT` | `0.5` | Floor of the adaptive command timeout; it grows on a slow link |
 | `--experimental` | `TDSP_EXPERIMENTAL` | off | Allow parameters not yet verified on a real DSP 408 (always allowed on a `demo` DSP) |
@@ -332,7 +329,7 @@ Other commands, for diagnostics (`tracks-dsp-controller <command> --help` for th
   one output's compressor or limiter acts or a channel clips (and names them); otherwise it stays grey and says *VOLUME OK*. Its
   brightness is adjustable (per browser). Flashing now and then is fine; if it stays lit, turn the
   volume down.
-- **Help** view (in the app's language): how to use the app (tabs, buttons, control, screen
+- **Help** view (in the app's language): how to use the app (tabs, buttons, screen
   lock, presets, settings, channel choice) and what each audio setting does (gain, delay, filters, EQ, dynamics, routing,
   links).
 - **Full screen:** the ⛶ button at the bottom of the tab bar (Android, desktop browsers, iPad).

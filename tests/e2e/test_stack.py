@@ -253,7 +253,7 @@ async def test_state_mirrors_the_simulated_dsp(stack: Stack) -> None:
         assert len(meters["levels"]) == 12
 
 
-async def test_write_lock_and_fan_out(stack: Stack) -> None:
+async def test_write_and_fan_out(stack: Stack) -> None:
     async with (
         ws_connect(stack, stack.login("Alice")) as ws_a,
         ws_connect(stack, stack.login("Bob")) as ws_b,
@@ -270,11 +270,6 @@ async def test_write_lock_and_fan_out(stack: Stack) -> None:
         assert changes["outputs.4.gain_db"] == -6.0  # Out1 and Out5 are linked on U08
         dsp = await read_dsp_config(stack)
         assert dsp.outputs[0].gain == dsp.outputs[4].gain == 220  # -6 dB on the DSP
-
-        assert (await alice.request({"type": "lock.acquire"}))["ok"]
-        refused = await bob.request({"type": "set", "path": "inputs.0.mute", "value": True})
-        assert refused == {**refused, "ok": False, "error": "locked"}
-        assert (await alice.request({"type": "lock.release"}))["ok"]
 
         invalid = await bob.request({"type": "set", "path": "outputs.9.gain_db", "value": 0})
         assert invalid["error"] == "invalid"

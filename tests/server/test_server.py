@@ -1,4 +1,4 @@
-"""Server: auth, lock, WebSocket fan-out, against the embedded simulator."""
+"""Server: auth, WebSocket fan-out, against the embedded simulator."""
 
 import base64
 import time
@@ -16,7 +16,6 @@ from starlette.websockets import WebSocketDisconnect
 from tracks_dsp_controller.protocol.profile import DEFAULT_PROFILE
 from tracks_dsp_controller.server.app import AppContext, create_app
 from tracks_dsp_controller.server.auth import AuthManager, LoginError, RateLimitedError, clean_name
-from tracks_dsp_controller.server.lock import LockManager
 from tracks_dsp_controller.server.settings import DspSpec, ServerConfig, view_pin_for
 from tracks_dsp_controller.simulator import Faults, SimulatedDevice, apply_scenario
 from tracks_dsp_controller.state import registry
@@ -77,39 +76,10 @@ def test_auth_view_code_opens_read_only_sessions() -> None:
         AuthManager("1234").login("5678", None, "10.0.0.4")
 
 
-# --- unit: lock -----------------------------------------------------------------------------------
-def test_lock_activity_and_idle_expiry() -> None:
-    now = [0.0]
-    lock = LockManager(120, clock=lambda: now[0])
-    changes: list[str | None] = []
-    lock.on_change(lambda state: changes.append(state.owner_id))
-    assert lock.acquire("a", "Alice")
-    assert not lock.acquire("b", "Bob")
-    assert lock.can_write("a")
-    assert not lock.can_write("b")
-    now[0] = 100.0
-    lock.touch("b")  # not the owner: no effect
-    lock.touch("a")
-    now[0] = 200.0
-    assert not lock.expire()  # 100 s since the last activity
-    assert lock.state().idle_expires_at == 220.0
-    now[0] = 221.0
-    assert lock.expire()
-    assert lock.can_write("b")
-    assert lock.acquire("b", "Bob")
-    assert not lock.release("a")
-    assert lock.state().owner_name == "Bob"
-    assert lock.release("b")
-    assert changes == ["a", None, "b", None]
-    with pytest.raises(ValueError, match="idle_timeout"):
-        LockManager(0)
-
-
+# --- unit: config ---------------------------------------------------------------------------------
 def test_server_config_validation() -> None:
     with pytest.raises(ValueError, match="code"):
         ServerConfig(DEMO, pin="")
-    with pytest.raises(ValueError, match="lock"):
-        ServerConfig(DEMO, lock_idle_timeout_s=0)
     with pytest.raises(ValueError, match="resync"):
         ServerConfig(DEMO, resync_interval_s=-1)
     with pytest.raises(ValueError, match="differ"):
@@ -352,7 +322,6 @@ def test_hello_snapshot_and_write(client: TestClient) -> None:
         snapshot = receive_until(ws, "snapshot")
         assert snapshot["state"]["preset_name"] == "Demo 4-way"
         assert receive_until(ws, "device")["status"] == "online"
-        assert receive_until(ws, "lock")["owner_id"] is None
         reply = request(ws, {"type": "set", "req": 1, "path": "outputs.0.gain_db", "value": -6.04})
         assert reply == {"type": "result", "req": 1, "ok": True}
         patch = receive_until(ws, "patch")
@@ -400,7 +369,7 @@ def test_fast_writes_from_one_client_coalesce(web_dir: Path) -> None:
 def test_channel_detail_writes(client: TestClient) -> None:
     login(client)
     with client.websocket_connect("/ws") as ws:
-        receive_until(ws, "lock")
+        receive_until(ws, "snapshot")
         band = {"gain_db": 3.04, "freq_hz": 1000, "q": 1.4, "type": 0, "bypass": False}
         assert request(ws, {"type": "set", "req": 1, "path": "outputs.2.peq.0", "value": band})[
             "ok"
@@ -440,7 +409,6 @@ def test_invalid_requests(client: TestClient) -> None:
             ({"type": "preset.store", "req": 6, "slot": 0, "name": "x"}, "invalid"),
             ({"type": "preset.store", "req": 7, "slot": 1}, "invalid"),
             ({"type": "settings.set", "req": 8, "meter_rate_hz": "fast"}, "invalid"),
-            ({"type": "lock.release", "req": 9}, "invalid"),
             ({"type": "bogus", "req": 10}, "invalid"),
             ({"type": "rename", "req": 11, "name": "x"}, "invalid"),  # names are set at login
         ]
@@ -456,7 +424,7 @@ def test_invalid_requests(client: TestClient) -> None:
         assert receive_until(ws, "pong")["req"] == 99
 
 
-def test_two_clients_and_the_lock(client: TestClient) -> None:
+def test_two_clients_see_each_other_and_every_change(client: TestClient) -> None:
     ctx: AppContext = client.app.state.ctx  # type: ignore[attr-defined]
     device = ctx.simulator.device if ctx.simulator else None
     assert device is not None
@@ -477,30 +445,10 @@ def test_two_clients_and_the_lock(client: TestClient) -> None:
             assert patch["changes"][0]["path"] == "outputs.1.mute"
             assert patch["origin"] == alice_id
 
-            # Alice locks: Bob becomes read-only
-            assert request(alice, {"type": "lock.acquire", "req": 2})["ok"]
-            lock = receive_until(bob, "lock")
-            assert lock["owner_name"] == "Alice"
-            assert lock["idle_remaining_s"] == pytest.approx(120, abs=1)
-            denied = request(
-                bob, {"type": "set", "req": 3, "path": "outputs.1.mute", "value": False}
-            )
-            assert denied["error"] == "locked"
-            assert "Alice" in denied["message"]
-            assert request(bob, {"type": "lock.acquire", "req": 4})["error"] == "locked"
-            assert request(bob, {"type": "preset.recall", "req": 5, "slot": 2})["error"] == "locked"
             assert request(
-                alice, {"type": "set", "req": 6, "path": "outputs.1.mute", "value": False}
+                bob, {"type": "set", "req": 2, "path": "outputs.1.mute", "value": False}
             )["ok"]
-
-            # the lock expires after the owner's idle timeout
-            ctx.lock.clock = lambda: time.monotonic() + 1000
-            ctx.lock.expire()
-            assert receive_until(bob, "lock")["owner_id"] is None
-            assert request(bob, {"type": "set", "req": 7, "path": "outputs.1.mute", "value": True})[
-                "ok"
-            ]
-            assert device.live.outputs[1].mute
+            assert not device.live.outputs[1].mute
 
 
 def test_screen_lock(client: TestClient) -> None:
@@ -512,7 +460,6 @@ def test_screen_lock(client: TestClient) -> None:
         assert receive_until(ws, "screen_lock")["locked"] is True
         denied = request(ws, {"type": "set", "req": 2, "path": "outputs.0.mute", "value": True})
         assert denied["error"] == "screen_locked"
-        assert request(ws, {"type": "lock.acquire", "req": 3})["error"] == "screen_locked"
         wrong = request(ws, {"type": "screen.unlock", "req": 4, "pin": "0000"})
         assert wrong["error"] == "wrong_code"
     # a reload (new WebSocket, same session) stays locked
@@ -680,10 +627,10 @@ def test_links_need_experimental_when_unverified(
             assert request(ws, link)["error"] == "experimental"
 
 
-def test_logout_closes_websockets_and_releases_lock(client: TestClient) -> None:
+def test_logout_closes_websockets(client: TestClient) -> None:
     login(client)
     with client.websocket_connect("/ws") as ws:
-        assert request(ws, {"type": "lock.acquire", "req": 1})["ok"]
+        receive_until(ws, "hello")
         client.post("/api/logout")
         with pytest.raises(WebSocketDisconnect):
             drain(ws)
@@ -701,12 +648,8 @@ def test_shutdown_disconnects_the_dsp_then_stops_the_server(client: TestClient) 
             # not available unless the CLI wired the exit
             assert request(bob, {"type": "server.shutdown", "req": 1})["error"] == "unsupported"
             ctx.hub.request_exit = lambda: exits.append(True)
-            # another client has control: refused
-            assert request(alice, {"type": "lock.acquire", "req": 2})["ok"]
-            assert request(bob, {"type": "server.shutdown", "req": 3})["error"] == "locked"
-            assert not exits
-            # who has it may: every client is told, the DSP is let go, then the server stops
-            assert request(alice, {"type": "server.shutdown", "req": 4})["ok"]
+            # every client is told, the DSP is let go, then the server stops
+            assert request(alice, {"type": "server.shutdown", "req": 2})["ok"]
             assert receive_until(bob, "shutdown")["by"] == "Alice"
             assert ctx.session.status.value == "stopped"
             assert exits == [True]
@@ -908,7 +851,6 @@ def test_read_only_access(web_dir: Path) -> None:
                     {"type": "preset.recall", "slot": 1},
                     {"type": "preset.store", "slot": 1, "name": "x"},
                     {"type": "link.set", "side": "inputs", "groups": []},
-                    {"type": "lock.acquire"},
                     {"type": "settings.set", "meter_rate_hz": 2},
                     {"type": "resync"},
                     {"type": "import.undo"},
@@ -919,8 +861,6 @@ def test_read_only_access(web_dir: Path) -> None:
                 assert request(ws, {**refused, "req": n})["error"] == "read_only", refused
             assert request(ws, {"type": "changes", "req": 20})["ok"]
             assert request(ws, {"type": "preset.export", "req": 21})["ok"]
-            # A read-only client is never activity for Control.
-            assert ctx.hub.lock.state().owner_id is None
             assert request(ws, {"type": "screen.lock", "req": 22})["ok"]
             assert request(ws, {"type": "screen.unlock", "req": 23, "pin": "8765"})["ok"]
 

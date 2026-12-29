@@ -1,7 +1,7 @@
 <script lang="ts">
-  // Bottom of the tab rail: who I am (tap: Settings), Control (take / release: the other
-  // clients become read-only) and the screen lock (lock / unlock: this browser becomes
-  // read-only, the screen stays readable; unlocking asks for the access code).
+  // Bottom of the tab rail: who I am (tap: Settings), the read-only access if this is one, and
+  // the screen lock (lock / unlock: this browser becomes read-only, the screen stays readable;
+  // unlocking asks for the access code).
   import { app } from "../lib/app.svelte";
   import { t } from "../lib/i18n/index.svelte";
   import { nav } from "../lib/nav.svelte";
@@ -14,30 +14,12 @@
 
   let { expanded, onpick }: Props = $props();
 
-  let now = $state(performance.now());
-  $effect(() => {
-    const timer = setInterval(() => (now = performance.now()), 1000);
-    return () => clearInterval(timer);
-  });
-
-  const remaining = $derived(
-    app.lockDeadline === null ? null : Math.max(0, Math.round((app.lockDeadline - now) / 1000)),
-  );
   const me = $derived(app.me?.name ?? "");
   let unlocking = $state(false);
 
   function toggleScreen() {
     if (app.screenLocked) unlocking = true;
     else void app.lockScreen();
-  }
-
-  function mmss(seconds: number): string {
-    return `${Math.floor(seconds / 60)}:${String(seconds % 60).padStart(2, "0")}`;
-  }
-
-  async function toggleControl() {
-    if (app.iOwnLock) await app.run({ type: "lock.release" });
-    else await app.run({ type: "lock.acquire" });
   }
 
   function openSettings() {
@@ -53,36 +35,10 @@
   </button>
 
   {#if app.viewOnly}
-    <div class="control other" title={t("rail.read_only_title")}>
+    <div class="other" title={t("rail.read_only_title")}>
       <span class="icon">👁</span>
       <span class="text">{t("rail.read_only")}</span>
     </div>
-  {:else if app.lockedByOther}
-    <div
-      class="control other"
-      title={t("rail.other_title", { name: app.lock?.owner_name ?? t("rail.someone") })}
-    >
-      <span class="icon">✋</span>
-      <span class="text">{t("rail.has_control", { name: app.lock?.owner_name ?? "" })}</span>
-    </div>
-  {:else}
-    <button
-      class="control"
-      class:mine={app.iOwnLock}
-      onclick={toggleControl}
-      disabled={!app.connected || app.screenLocked}
-      title={app.iOwnLock ? t("rail.release_title") : t("rail.take_title")}
-    >
-      <span class="icon">
-        ✋
-        {#if app.iOwnLock && remaining !== null && !expanded}<small>{mmss(remaining)}</small>{/if}
-      </span>
-      <span class="text two"
-        >{#if app.iOwnLock}{t("rail.release")}{#if remaining !== null}<small
-              >{t("rail.idle_release", { time: mmss(remaining) })}</small
-            >{/if}{:else}{t("rail.take")}{/if}</span
-      >
-    </button>
   {/if}
   <button
     class="screen"
@@ -136,10 +92,6 @@
   .me .icon {
     font-size: 0.95rem;
   }
-  .icon small {
-    font-size: 0.6rem;
-    font-variant-numeric: tabular-nums;
-  }
   .name,
   .text {
     min-width: 0;
@@ -165,22 +117,9 @@
   .expanded .text {
     opacity: 1;
   }
-  .two {
-    display: grid;
-    line-height: 1.15;
-  }
-  .two small {
-    font-size: 0.7rem;
-    overflow: hidden;
-    text-overflow: ellipsis;
-  }
   .screen.locked {
     background: var(--danger);
     color: #fff;
-  }
-  .control.mine {
-    background: var(--warn);
-    color: #000;
   }
   .other {
     color: var(--warn);

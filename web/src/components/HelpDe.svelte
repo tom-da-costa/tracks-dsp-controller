@@ -38,7 +38,7 @@
     <dd>Klappt die Leiste auf, um die Namen der Tabs zu zeigen; nochmals tippen zum Einklappen.</dd>
     <dt>DSP (Punkt, Name und Modell)</dt>
     <dd>
-      Der DSP, den dieser Tab steuert. Der Punkt ist grün, wenn er online ist, und rot, wenn der DSP oder der Server nicht erreichbar ist: Ein Banner oben zeigt dann, welcher (<em>SERVER</em> oder <em>DSP</em>). Die angezeigten Werte sind die zuletzt bekannten, und die Bedienelemente sind gesperrt, bis die Verbindung von selbst zurückkommt (<em>Jetzt erneut versuchen</em> versucht es sofort). <em>DEMO</em> bedeutet, dass der DSP vom Server simuliert wird (kein Gerät). Antippen öffnet die Liste der DSPs des Servers (etwa ein Hauptsystem und eine Delay-Line): Status, Preset und ungespeicherte Änderungen; einen antippen wechselt zu ihm. Jeder Browser-Tab kann einen anderen DSP zeigen. <em>Kontrolle übernehmen</em> gilt für alle DSPs des Servers. <em>DSP hinzufügen</em> unten in der Liste verbindet den Server mit einem weiteren, echt oder simuliert (<em>Demo</em>); ✕ entfernt ihn. So hinzugefügte DSPs vergisst der Server beim Neustart; die beim Start angegebenen (<code>--dsp</code>) bleiben und lassen sich hier nicht entfernen. Solange der Server keinen DSP hat (ohne <code>--dsp</code> gestartet oder der letzte wurde entfernt), zeigt die App das Formular zum Hinzufügen.
+      Der DSP, den dieser Tab steuert. Der Punkt ist grün, wenn er online ist, und rot, wenn der DSP oder der Server nicht erreichbar ist: Ein Banner oben zeigt dann, welcher (<em>SERVER</em> oder <em>DSP</em>). Die angezeigten Werte sind die zuletzt bekannten, und die Bedienelemente sind gesperrt, bis die Verbindung von selbst zurückkommt (<em>Jetzt erneut versuchen</em> versucht es sofort). <em>DEMO</em> bedeutet, dass der DSP vom Server simuliert wird (kein Gerät). Antippen öffnet die Liste der DSPs des Servers (etwa ein Hauptsystem und eine Delay-Line): Status, Preset und ungespeicherte Änderungen; einen antippen wechselt zu ihm. Jeder Browser-Tab kann einen anderen DSP zeigen. <em>DSP hinzufügen</em> unten in der Liste verbindet den Server mit einem weiteren, echt oder simuliert (<em>Demo</em>); ✕ entfernt ihn. So hinzugefügte DSPs vergisst der Server beim Neustart; die beim Start angegebenen (<code>--dsp</code>) bleiben und lassen sich hier nicht entfernen. Solange der Server keinen DSP hat (ohne <code>--dsp</code> gestartet oder der letzte wurde entfernt), zeigt die App das Formular zum Hinzufügen.
     </dd>
     <dt>Preset</dt>
     <dd>
@@ -54,21 +54,16 @@
       Der beim Anmelden angegebene Name, so wie die anderen ihn sehen. Antippen öffnet
       <em>Einstellungen</em>.
     </dd>
-    <dt>✋ Kontrolle übernehmen</dt>
-    <dd>
-      Schaltet die anderen Geräte auf „nur lesen“, solange Sie arbeiten (siehe <em>Zu
-      mehreren gleichzeitig</em>).
-    </dd>
     <dt>🔒 Bildschirm sperren</dt>
     <dd>Schaltet dieses Gerät auf „nur lesen“, bis der Zugangscode eingegeben wird.</dd>
     <dt>🔇 Alles stumm</dt>
     <dd>
       Eine halbe Sekunde gedrückt halten (ein Balken füllt die Taste), um alle Eingänge aller
       DSPs auf einmal stummzuschalten, vor allen noch wartenden Änderungen. Das kann jeder mit
-      vollem Zugang, auch wenn jemand anderes die Kontrolle hat, aber nicht von einem gesperrten
+      vollem Zugang, aber nicht von einem gesperrten
       Bildschirm. Ein DSP, der offline ist, wird bei der Rückkehr stummgeschaltet. Ein Banner
-      zeigt dann allen, wer es war; <em>Wieder einschalten</em> (nur mit Kontrolle, falls jemand
-      sie hat) betrifft nur die Eingänge, die vorher an waren. Die Eingangspegel zeigen weiter,
+      zeigt dann allen, wer es war; <em>Wieder einschalten</em>
+      betrifft nur die Eingänge, die vorher an waren. Die Eingangspegel zeigen weiter,
       was ankommt. Gesperrt wird dabei nichts: Wird ein Eingang von Hand wieder eingeschaltet
       oder ein Preset geladen, ist der Ton wieder da.
     </dd>
@@ -230,16 +225,9 @@
 <section id="help-together">
   <h2>Zu mehreren gleichzeitig</h2>
   <p>
-    Standardmäßig kann jeder alles ändern; die letzte Änderung gilt, und alle sehen sie sofort.
+    Jeder kann alles ändern; die letzte Änderung gilt, und alle sehen sie sofort.
   </p>
   <dl>
-    <dt>✋ Kontrolle übernehmen</dt>
-    <dd>
-      Solange Sie die Kontrolle haben, sind die anderen Geräte auf „nur lesen“ (sie zeigen, wer
-      sie hat). <em>Kontrolle abgeben</em> antippen, wenn Sie fertig sind. Die Kontrolle wird nach
-      einer Weile ohne Aktion von Ihnen automatisch freigegeben (die Leiste zeigt die
-      verbleibende Zeit).
-    </dd>
     <dt>🔒 Bildschirm sperren</dt>
     <dd>
       Schaltet <strong>dieses</strong> Gerät auf „nur lesen“, für ein unbeaufsichtigtes Handy
@@ -252,7 +240,7 @@
       Die Anmeldung mit dem Ansichtscode öffnet einen Nur-Lese-Zugang: alles wird angezeigt (Pegel, Einstellungen,
       Presets), nichts lässt sich ändern, und der Server lehnt es ab, was auch immer der
       Bildschirm zeigt. Für einen Gast oder ein am FOH liegendes Telefon. Die Seitenleiste
-      zeigt <em>Nur-Lese-Zugang</em> statt <em>Kontrolle übernehmen</em>, und die Client-Liste
+      zeigt <em>Nur-Lese-Zugang</em>, und die Client-Liste
       kennzeichnet diese Clients. Um etwas zu ändern, abmelden und mit dem Zugangscode
       anmelden. Der Ansichtscode steht unter Einstellungen › Verbundene Clients (für Sitzungen mit
       dem Zugangscode); legt ihn der Server nicht fest (<code>--view-pin</code>), ist er bei
@@ -341,7 +329,7 @@
       etwa −86 dBu. Nur dieses Gerät.
     </dd>
     <dt>Verbundene Clients</dt>
-    <dd>Alle, die die App gerade benutzen, und wer die Kontrolle hat.</dd>
+    <dd>Alle, die die App gerade benutzen.</dd>
     <dt>Gerät</dt>
     <dd>
       Status, Modell und Firmware des DSP und die Version der App. <em>Vom Gerät neu lesen</em>
@@ -349,7 +337,7 @@
       die App nicht sieht (ein dort geladenes Preset bemerkt sie von selbst). <em>Vom DSP trennen und beenden</em> beendet
       den Server sauber: Er gibt den DSP frei (der nur ein Programm gleichzeitig annimmt, z. B.
       für den t.racks-Editor) und beendet dann die App für alle. Der DSP behält seine
-      Einstellungen. Nicht möglich, solange jemand anderes die Kontrolle hat.
+      Einstellungen.
     </dd>
     <dt>Dieser Browser</dt>
     <dd><em>Abmelden</em> meldet nur dieses Gerät ab; der Server läuft weiter.</dd>
@@ -474,9 +462,6 @@
       Achten Sie auf den Tab DJ-Licht oder die LIM-Anzeigen: Ein Limiter, der dauerhaft
       leuchtet, heißt leiser machen.
     </li>
-    <li>
-      Sperren Sie den Bildschirm eines unbeaufsichtigten Geräts, oder übernehmen Sie die
-      Kontrolle, während Sie einstellen.
-    </li>
+    <li>Sperren Sie den Bildschirm eines unbeaufsichtigten Geräts.</li>
   </ul>
 </section>

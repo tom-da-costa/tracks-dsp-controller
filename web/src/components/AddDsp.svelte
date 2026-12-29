@@ -49,17 +49,10 @@
   <option value="204">DSP 204</option>
 {/snippet}
 
-{#snippet refused()}
-  {#if app.lockedByOther}
-    <p class="muted">{t("error.locked", { name: app.lock?.owner_name ?? "" })}</p>
-  {/if}
-{/snippet}
-
 {#if !open && !standalone}
   <button class="add" disabled={!app.canManageDsps} onclick={() => (open = true)}>
     + {t("dsp.add")}
   </button>
-  {@render refused()}
 {:else}
   <form onsubmit={submit}>
     <PositionSwitch
@@ -133,7 +126,6 @@
     {/if}
     <p class="muted">{t("dsp.forgotten")}</p>
     {#if error}<p class="error" role="alert">{error}</p>{/if}
-    {@render refused()}
     <div class="actions">
       {#if !standalone}
         <button type="button" onclick={() => (open = false)}>{t("common.cancel")}</button>
@@ -177,9 +169,6 @@
   p {
     margin: 0 0 4px;
     font-size: 0.8rem;
-  }
-  .add + p {
-    margin: 6px 8px;
   }
   .error {
     color: var(--danger);

@@ -13,7 +13,6 @@ import type {
   DeviceMessage,
   DeviceState,
   Hello,
-  LockMessage,
   Meters,
   MuteAllMessage,
   ResultMessage,
@@ -47,7 +46,6 @@ const SLOW_REQUESTS = new Set([
 ]);
 // Loading a preset file: up to a few hundred writes, then maybe a store (~7.5 s).
 const IMPORT_TIMEOUT_MS = 180_000;
-const ACTIVITY_INTERVAL_MS = 10_000;
 // Link to the server: a ping every few seconds; with nothing received for a while (not even the
 // pong), the link is presumed dead (half-open: Wi-Fi lost, phone asleep) and is dropped at once
 // rather than waiting for the browser's own timeout, which can take minutes.
@@ -89,10 +87,6 @@ class App {
   devices = $state<DeviceEntry[]>([]);
   device = $state<DeviceState | null>(null);
   status = $state<DeviceMessage | null>(null);
-  /** Control: the client that alone may write, if any (the `lock` messages). */
-  lock = $state<LockMessage | null>(null);
-  /** performance.now() deadline of the control's idle release (null when free). */
-  lockDeadline = $state<number | null>(null);
   /** The last Mute all, while there is something to restore (the `mute_all` messages). */
   muteAll = $state<MuteAllMessage | null>(null);
   private versionChecked: string | null = null;
@@ -117,19 +111,14 @@ class App {
   private lastSeen = 0;
   private lastPing = 0;
   private toastId = 0;
-  private lastActivity = 0;
   private stopped = false;
   private listening = false;
 
   // --- derived helpers ---------------------------------------------------------------------
-  get lockedByOther(): boolean {
-    return !!this.lock?.owner_id && this.lock.owner_id !== this.hello?.client_id;
-  }
-
-  /** Same rule as the server for adding and removing DSPs: refused to a read-only access, and
-   * while another client has Control. */
+  /** Same rule as the server for adding and removing DSPs: refused to a read-only access and
+   * on a locked screen. */
   get canManageDsps(): boolean {
-    return this.connected && !this.viewOnly && !this.screenLocked && !this.lockedByOther;
+    return this.connected && !this.viewOnly && !this.screenLocked;
   }
 
   /** The current DSP's entry in the overview. */
@@ -141,10 +130,6 @@ class App {
    * first one added, on the same connection. */
   get noDsp(): boolean {
     return this.hello?.device_id === null;
-  }
-
-  get iOwnLock(): boolean {
-    return !!this.lock?.owner_id && this.lock.owner_id === this.hello?.client_id;
   }
 
   /** Colour of a channel ("inputs.0" / "outputs.3"); linked channels share their group's. */
@@ -159,13 +144,12 @@ class App {
     return this.hello?.read_only ?? false;
   }
 
-  /** True when this client cannot change anything: no server, no DSP, Control, screen lock or
-   * a read-only access. */
+  /** True when this client cannot change anything: no server, no DSP, screen lock or a
+   * read-only access. */
   get readOnly(): boolean {
     return (
       !this.connected ||
       this.viewOnly ||
-      this.lockedByOther ||
       this.screenLocked ||
       this.status?.status !== "online"
     );
@@ -220,8 +204,6 @@ class App {
   /** Forget what belongs to the DSP being left (another one is picked, or logout). */
   private resetDevice(): void {
     this.hello = null;
-    this.lock = null;
-    this.lockDeadline = null;
     this.clearDevice();
   }
 
@@ -432,13 +414,6 @@ class App {
         if (this.status.status !== "online") this.meters = null; // no stale levels
         this.updateTitle();
         break;
-      case "lock":
-        this.lock = msg as unknown as LockMessage;
-        this.lockDeadline =
-          this.lock.idle_remaining_s === null
-            ? null
-            : performance.now() + this.lock.idle_remaining_s * 1000;
-        break;
       case "shutdown":
         // The server is going away for good: stop reconnecting.
         this.shutdownBy = String(msg.by ?? "");
@@ -529,7 +504,6 @@ class App {
 
   /** Like ``run``, but returns the whole result. */
   async call(message: { type: string; [key: string]: unknown }): Promise<ResultMessage> {
-    this.activity(true);
     const result = await this.request(message);
     if (!result.ok) {
       this.toast(
@@ -597,10 +571,6 @@ class App {
         return t("error.disconnected");
       case "timeout":
         return t("error.timeout");
-      case "locked": {
-        const name = this.lockedByOther ? this.lock?.owner_name : null;
-        return name ? t("error.locked", { name }) : t("error.locked_other");
-      }
       case "screen_locked":
         return t("error.screen_locked");
       case "read_only":
@@ -636,18 +606,6 @@ class App {
       default:
         return t("error.other", { message });
     }
-  }
-
-  /** Report a user interaction (throttled). Resets the local lock countdown when we own it. */
-  activity(force = false): void {
-    if (this.screenLocked) return; // taps on a locked screen are not activity
-    const now = Date.now();
-    if (this.iOwnLock && this.lock) {
-      this.lockDeadline = performance.now() + this.lock.idle_timeout_s * 1000;
-    }
-    if (!force && now - this.lastActivity < ACTIVITY_INTERVAL_MS) return;
-    this.lastActivity = now;
-    if (!force) this.send({ type: "activity" });
   }
 
   toast(text: string, kind: Toast["kind"] = "info", durationMs = 4000): void {

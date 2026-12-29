@@ -271,15 +271,17 @@ describe("several DSPs on one server", () => {
     expect(FakeSocket.last()).toBe(ws); // never reconnected
   });
 
-  it("lets nobody but the holder of Control manage the DSPs", async () => {
+  it("does not let a read-only access or a locked screen manage the DSPs", async () => {
     const app = await freshApp();
     const ws = FakeSocket.last();
     ws.open();
     ws.receive({ type: "hello", client_id: "me", device_id: "main", settings: {} });
     expect(app.canManageDsps).toBe(true);
-    ws.receive({ type: "lock", owner_id: "bob", idle_remaining_s: null });
+    ws.receive({ type: "screen_lock", locked: true });
     expect(app.canManageDsps).toBe(false);
-    ws.receive({ type: "lock", owner_id: "me", idle_remaining_s: null });
+    ws.receive({ type: "screen_lock", locked: false });
     expect(app.canManageDsps).toBe(true);
+    ws.receive({ type: "hello", device_id: "main", settings: {}, read_only: true });
+    expect(app.canManageDsps).toBe(false);
   });
 });

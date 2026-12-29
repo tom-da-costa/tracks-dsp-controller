@@ -40,8 +40,7 @@ class NameTakenError(ValueError):
 
 @dataclass(eq=False)
 class Device:
-    """One DSP: its connection and its state mirror. Control (the ``LockManager``) belongs to
-    the server: whoever has it is the only one who may write, on every DSP."""
+    """One DSP: its connection and its state mirror."""
 
     spec: DspSpec
     session: DeviceSession

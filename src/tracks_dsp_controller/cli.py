@@ -120,12 +120,6 @@ def build_parser() -> argparse.ArgumentParser:
         help="meter refresh rate in Hz, 1-10 (default 5)",
     )
     serve.add_argument(
-        "--lock-idle-timeout",
-        type=float,
-        default=_env_float("LOCK_IDLE_TIMEOUT", 120.0),
-        help="seconds of owner inactivity before the lock is released",
-    )
-    serve.add_argument(
         "--resync-interval",
         type=float,
         default=_env_float("RESYNC_INTERVAL", 0),
@@ -265,7 +259,6 @@ async def _serve(args: argparse.Namespace, profile: ProtocolProfile) -> int:
         view_pin=view_pin,
         view_pin_generated=generated,
         meter_rate_hz=args.meter_rate,
-        lock_idle_timeout_s=args.lock_idle_timeout,
         resync_interval_s=args.resync_interval,
         command_timeout_s=args.command_timeout,
         experimental=args.experimental,
