@@ -1,6 +1,6 @@
 <script lang="ts">
   // After a Mute all, for every client, until the inputs it turned off are back on (from here or
-  // one by one) or another preset is loaded. Turning them back on needs control, like any change.
+  // one by one) or another preset is loaded.
   import { app } from "../lib/app.svelte";
   import { i18n, t, th, type TextKey } from "../lib/i18n/index.svelte";
   import { muteReach, waitingDsps, type MuteReach } from "../lib/mute";
@@ -19,7 +19,7 @@
       minute: "2-digit",
     }),
   );
-  const mayRestore = $derived(app.connected && !app.lockedByOther && !app.screenLocked);
+  const mayRestore = $derived(app.connected && !app.screenLocked);
   let busy = $state(false);
 
   async function restore() {

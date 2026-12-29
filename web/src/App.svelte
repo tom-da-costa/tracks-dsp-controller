@@ -114,17 +114,11 @@
 
   onMount(() => {
     void app.start();
-    // Any interaction counts as activity for Control (throttled in app.activity).
-    const onActivity = () => app.activity();
     const onPop = () => nav.fromHash();
     const onFullscreen = () => (fullscreen = document.fullscreenElement !== null);
     document.addEventListener("fullscreenchange", onFullscreen);
     window.addEventListener("popstate", onPop);
-    window.addEventListener("pointerdown", onActivity, { passive: true });
-    window.addEventListener("keydown", onActivity);
     return () => {
-      window.removeEventListener("pointerdown", onActivity);
-      window.removeEventListener("keydown", onActivity);
       window.removeEventListener("popstate", onPop);
       document.removeEventListener("fullscreenchange", onFullscreen);
     };

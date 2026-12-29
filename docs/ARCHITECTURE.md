@@ -38,7 +38,7 @@ src/tracks_dsp_controller/
   state/      Pydantic models of the device state · StateStore (authoritative mirror, revision
               counter, change events) · parameter registry (path → validator, encoder, opcode)
   server/     FastAPI app · auth (code, sessions) · DeviceManager (one Device per DSP) ·
-              WebSocket hub (fan-out) · LockManager · MuteAll · static file serving of the built UI
+              WebSocket hub (fan-out) · MuteAll · static file serving of the built UI
   simulator/  protocol-accurate fake DSP 408, 206 or 204 (asyncio TCP server), see §5
   tools/      CLI sub-commands: probe, proxy (frame logger)
   web/        built UI, generated from /web (`make web`), git-ignored
@@ -82,9 +82,8 @@ the form to add a DSP in place of the views that need one (`NoDsp.svelte`).
 Each WebSocket controls one DSP, named in its URL (`/ws?device=NAME`; the first one when the name
 is missing or unknown, and `hello.device_id` says which). Everything about a DSP (`hello`'s
 profile, `snapshot`, `patch`, `meters`, `device`, `settings`) goes only to its sockets; the
-`devices` message, the overview of every DSP, goes to every socket. Clients, control (one
-`LockManager`: its holder is the only one who may write, on every DSP) and the screen lock
-belong to the server. Switching to another DSP in the UI opens a new socket,
+`devices` message, the overview of every DSP, goes to every socket. Clients and the
+screen lock belong to the server. Switching to another DSP in the UI opens a new socket,
 so meters only flow for the DSP a tab shows. Parameters are not linked across DSPs.
 
 ## 3. State model
@@ -242,7 +241,8 @@ finds the DSP again when it is plugged back in.
   control keeps the released value until the server reports it (or 2 s pass), then follows the
   server again. Following the patches of the values sent during the drag would replay the
   movement.
-- **Rejected writes** (lock, validation, device error) restore the server value and show a toast.
+- **Rejected writes** (validation, screen lock, device error) restore the server value and show
+  a toast.
 - **Link to the server** (`app.svelte.ts`). The client sends a `ping` every 4 s; with nothing
   received for 12 s (not even the `pong`), the link is presumed half-open (Wi-Fi lost, phone
   asleep) and dropped at once instead of waiting for the browser's own timeout. A connection
@@ -336,33 +336,27 @@ finds the DSP again when it is plugged back in.
 ### Multi-client rules
 
 - Each client has a display name, chosen at login; it cannot be changed during the session.
-- Any number of clients see the same state. By default the **last writer wins**: writes are
+- Any number of clients see the same state. The **last writer wins**: writes are
   applied in arrival order and the result goes to every client, the sender included.
-- A client can take **control** (the `lock.*` messages and `LockManager`, a name kept from
-  before); every other client is then read-only (meters keep working), on every DSP of the
-  server. The holder keeps it while active: any write, preset or control action, or UI
-  interaction (reported with a throttled `activity` message). It is released on request, on
-  logout, or after 120 s without activity (`--lock-idle-timeout`).
 - **Mute all** (`mute_all`, `server/mute.py`) mutes every input of every DSP with urgent writes
   (§4). The inputs, because their meters read before the mute: what comes in stays visible. Any
-  full session may, whoever has control, but not from a locked screen: a device left alone must
-  not cut the sound. It is an action, not a mode: nothing is refused afterwards.
+  full session may, but not from a locked screen: a device left alone must not cut the sound.
+  It is an action, not a mode: nothing is refused afterwards.
   - The server remembers which inputs it turned off, per DSP, and tells every client
-    (`mute_all`) until none is left: turned back on together (`mute_all.restore`, which needs
-    control) or one by one, or left to a preset loaded since (`Snapshot.preset_loaded`).
+    (`mute_all`) until none is left: turned back on together (`mute_all.restore`) or one
+    by one, or left to a preset loaded since (`Snapshot.preset_loaded`).
   - A DSP that is offline, or lost meanwhile, is muted when it is back. A recall under way ends
     first, then the inputs are muted; the mutes are sent again until every input is muted, since
     a recall can also slip in between two of them.
   - An unmute that was waiting for its turn is refused, so that it cannot undo the Mute all.
   - In memory only: after a restart of the server, the inputs are turned back on by hand.
-- The **screen lock** is another thing: it makes one browser session (all its tabs) read-only,
+- The **screen lock** makes one browser session (all its tabs) read-only,
   the screen staying readable, until *Unlock screen* and the access code, for a device left
   unattended. The UI also freezes the view: tabs, sub-tabs, the channels shown and the browser's
   back button do nothing (`nav`, `ChipBar`, `ChannelSelection`). The server keeps it on
   the session (`ClientSession.screen_locked`), so a reload stays locked, and refuses every
   request of that session except `screen.unlock` meanwhile (`screen_locked` error); the code is
-  checked with the login's rate limit. Interactions on a locked screen are not activity, so
-  a control held by that client still expires.
+  checked with the login's rate limit.
 
 ## 5. Simulator
 
@@ -412,7 +406,7 @@ HTTP (JSON):
 | Method | Path | Body / result |
 |---|---|---|
 | `POST` | `/api/login` | `{pin, name?}` → sets the `session` cookie (HttpOnly, SameSite=Strict) and returns `{client_id, name, read_only, token}` (the token, for a frontend on another origin); errors `{error, message}`: 401 `wrong_code`, 429 `rate_limited`, 403 `default_code` (§8) |
-| `POST` | `/api/logout` | Clears the session and releases the control it held (cookie or bearer token) |
+| `POST` | `/api/logout` | Clears the session (cookie or bearer token) |
 | `GET` | `/api/session` | `{authenticated, client_id, name}` (cookie or bearer token); 401 when not logged in |
 | `GET` | `/api/health` | `{status, device_status, devices, version, demo}`, no auth (Docker healthcheck); `device_status` is the first DSP's (`null` without a DSP), `devices` lists `{id, status, demo}` of each, `demo` is true when every DSP is simulated |
 | `GET` | `/` and assets | The single-page app; static files need no auth, all data goes through the authenticated WebSocket |
@@ -440,31 +434,28 @@ JSON messages `{type, ...}`:
 | S→C | `meters` | `seq`, `levels` (12 values in dB or `null`; the whole field is `null` when the poll failed), `clip` (12 bools), `limit` (8 bools or `null`), `comp` (8 bools or `null`), `input_clip` |
 | S→C | `device` | `status` (`connecting`, `initialising`, `online`, `offline`, `locked`: waits for its code, `stopped`), `error?`, `model`, `firmware`, `identity`, `model_tested`, `interrupted_import` (name of the preset file that stopped loading half-way, §4; else `null`) |
 | S→C | `devices` | every DSP: `{id, target, demo, removable, status, error, model, active_slot, preset_name, modified}` (`removable`: added with `device.add`; sent on connect and when one of these changes) |
-| S→C | `lock` | control: `owner_id?`, `owner_name?`, `idle_remaining_s?`, `idle_timeout_s` |
 | S→C | `mute_all` | Mute all: `active`; while there is something to restore, `by` (a name), `at` (Unix time) and `dsps`: `[{id, status}]`, `status` being `muting`, `waiting` (offline: muted when it is back), `muted` or `partly` (some inputs are back on). Sent on connect and on every change |
 | S→C | `shutdown` | `by`: the server was shut down from Settings; the UI stops reconnecting and shows it |
 | S→C | `screen_lock` | `locked` (to every tab of the session) |
-| S→C | `settings` | `meter_rate_hz` (of this DSP), `lock_idle_timeout_s` (sent on change) |
+| S→C | `settings` | `meter_rate_hz` (of this DSP; sent on change) |
 | S→C | `clients` | list of `{id, name, read_only, devices}` (the DSPs it has open) |
-| S→C | `result` | `req`, `ok`, extra fields of some requests (`preset.import`: `name`, `notes`; `preset.export`: `filename`, `data`, `notes`; `import.undo`: `notes`; `changes`: `known`, `changes`; `device.add`: `id`), `error?` (`locked`: another client has control, `screen_locked`, `read_only`: a read-only access (view code), `wrong_code` (also a DSP code the DSP refused), `not_locked`, `name_taken` and `device_exists` (`device.add`), `rate_limited`, `invalid`, `experimental`, `no_device` (the server has no DSP), `preset_changed` (another preset was recalled on the DSP itself: nothing was sent, §4), `import_interrupted` (§4), `device_offline`, `device_timeout`, `internal` (unexpected error, in the server's log)), `message?` |
+| S→C | `result` | `req`, `ok`, extra fields of some requests (`preset.import`: `name`, `notes`; `preset.export`: `filename`, `data`, `notes`; `import.undo`: `notes`; `changes`: `known`, `changes`; `device.add`: `id`), `error?` (`screen_locked`, `read_only`: a read-only access (view code), `wrong_code` (also a DSP code the DSP refused), `not_locked`, `name_taken` and `device_exists` (`device.add`), `rate_limited`, `invalid`, `experimental`, `no_device` (the server has no DSP), `preset_changed` (another preset was recalled on the DSP itself: nothing was sent, §4), `import_interrupted` (§4), `device_offline`, `device_timeout`, `internal` (unexpected error, in the server's log)), `message?` |
 | S→C | `pong` | `req` |
 | C→S | `set` | `req`, `path`, `value` |
 | C→S | `preset.recall` | `req`, `slot` |
 | C→S | `preset.store` | `req`, `slot` (1–20), `name` |
 | C→S | `preset.import` | `req`, `data` (a `.prs` file of the official editor, base64, 16 KB max), `slot?` and `name?` to store it too. The whole file is checked before anything is sent; then one exclusive sequence (PROTOCOL.md §7.1): outputs muted, links undone, the parameters that differ written, links set again, outputs unmuted, config re-read and compared. `notes` lists what did not load exactly |
-| C→S | `preset.export` | `req`; the config is re-read and returned as a `.prs` file (`filename`, `data` in base64). Allowed without control (read-only); a read-only session may wait up to 10 s (§4) |
+| C→S | `preset.export` | `req`; the config is re-read and returned as a `.prs` file (`filename`, `data` in base64). Allowed to a read-only session, which may wait up to 10 s (§4) |
 | C→S | `import.undo` / `import.keep` | `req`; after an import cut half-way (§4): put back the setup from before it, or leave the DSP as it is |
-| C→S | `changes` | `req`; the unsaved changes (§3): `known` (false when the stored preset has not been seen since the server started), `changes`: `[{path, before, after, revert}]`, `revert` being the `{path, value}` of the `set` that undoes it, or `null`. Allowed without control (read-only) |
-| C→S | `mute_all` | `req`; mute every input of every DSP. Allowed without control, refused to a read-only session and on a locked screen. Answered at once: the `mute_all` messages tell how far it went |
-| C→S | `mute_all.restore` | `req`; needs control. Turns back on the inputs that it turned off; fails (`device_offline`…) if a DSP cannot, whose inputs then stay to restore |
-| C→S | `lock.acquire` / `lock.release` | `req`; take or release control |
-| C→S | `server.shutdown` | `req`; refused (`locked`) while another client has control. Every client gets `shutdown`, the connection to every DSP is closed, then the process exits (code 0) |
+| C→S | `changes` | `req`; the unsaved changes (§3): `known` (false when the stored preset has not been seen since the server started), `changes`: `[{path, before, after, revert}]`, `revert` being the `{path, value}` of the `set` that undoes it, or `null`. Allowed to a read-only session |
+| C→S | `mute_all` | `req`; mute every input of every DSP. Refused to a read-only session and on a locked screen. Answered at once: the `mute_all` messages tell how far it went |
+| C→S | `mute_all.restore` | `req`; turns back on the inputs that it turned off; fails (`device_offline`…) if a DSP cannot, whose inputs then stay to restore |
+| C→S | `server.shutdown` | `req`; every client gets `shutdown`, the connection to every DSP is closed, then the process exits (code 0) |
 | C→S | `screen.lock` / `screen.unlock` | `req`; `pin` (the access code; the view code unlocks a read-only session only) to unlock |
-| C→S | `activity` | no payload; user interaction, throttled to one every 10 s |
 | C→S | `settings.set` | `req`, `meter_rate_hz` (clamped to 1–10; this DSP's) |
 | C→S | `resync` | `req` |
-| C→S | `device.unlock` | `req`, `code` (4 digits or letters A-Z); gives this DSP its code while it is `locked` (§4). Any full session, without control (nothing is written to the DSP); answered when the DSP accepted it, or `wrong_code` / `not_locked` |
-| C→S | `device.add` | `req`, `address` (as in `--dsp`: `HOST[:PORT][/ID]`, `demo`, `usb[:N]`), `name?` (else `dsp`, `dsp2`…), `model?`, `code?`; the server connects to one more DSP. Answers `id` at once, before the DSP is online. Refused (`locked`) while another client has control |
+| C→S | `device.unlock` | `req`, `code` (4 digits or letters A-Z); gives this DSP its code while it is `locked` (§4). Any full session (nothing is written to the DSP); answered when the DSP accepted it, or `wrong_code` / `not_locked` |
+| C→S | `device.add` | `req`, `address` (as in `--dsp`: `HOST[:PORT][/ID]`, `demo`, `usb[:N]`), `name?` (else `dsp`, `dsp2`…), `model?`, `code?`; the server connects to one more DSP. Answers `id` at once, before the DSP is online |
 | C→S | `device.remove` | `req`, `id`; disconnects from a DSP added with `device.add` and forgets it. Same rights |
 | C→S | `link.set` | `req`, `side` (`inputs` / `outputs`), `groups` (lists of channel indices; channels in no group are unlinked) |
 | C→S | `ping` | heartbeat every 4 s; answered by `pong` (any message proves the link alive) |
@@ -482,11 +473,10 @@ The threat model is a trusted private LAN; the goal is to stop casual or acciden
   cover DNS rebinding; only a code of one's own does.
 - A view code (`--view-pin`, `TDSP_VIEW_PIN`, different from `--pin`; unset: a random 6-digit
   code made at start, printed and sent in `hello` to full sessions; `off`: none) opens
-  **read-only sessions**: the WebSocket hub only accepts `activity`, `changes`, `preset.export`
+  **read-only sessions**: the WebSocket hub only accepts `changes`, `preset.export`
   and the screen lock from them (`READ_ONLY_TYPES`) and answers anything else with the error
-  `read_only`, whatever the UI shows. A read-only client is never activity for Control, and the
-  view code does not unlock the screen of a full session. Logins with either code share the rate
-  limit.
+  `read_only`, whatever the UI shows. The view code does not unlock the screen of a full
+  session. Logins with either code share the rate limit.
 - Sessions are random 256-bit tokens kept in memory; they end on logout or server restart. To
   exclude someone, restart the server with another access code.
 - Login rate limit: 5 failures per IP, then a 30 s cool-down; the screen unlock shares it. Only the
@@ -531,7 +521,7 @@ tracks-dsp-controller [serve] --dsp 192.168.1.50 [options]   # "serve" is the de
   --host 0.0.0.0           --port 8080
   --pin 0000               --view-pin CODE|off   (read-only access; default: generated)
   --meter-rate 5           (1–10 Hz)
-  --lock-idle-timeout 120  --resync-interval 0   (seconds, 0 = off)
+  --resync-interval 0      (seconds, 0 = off)
   --command-timeout 0.5    --experimental        --profile file.toml
   --model auto              (default of every --dsp; auto: detected; or 408, 206, 204)
   --device-id N             (default of every --dsp: front-panel ID, 1–250; default: searched for)

@@ -61,8 +61,6 @@ export const de: Messages = {
     "Verbindung zum Server verloren: prüfen, ob die Änderung übernommen wurde",
   "error.disconnected": "Keine Verbindung zum Server",
   "error.timeout": "Keine Antwort vom Server",
-  "error.locked": "{name} hat die Kontrolle",
-  "error.locked_other": "Ein anderer Client hat die Kontrolle",
   "error.screen_locked": "Der Bildschirm ist gesperrt",
   "error.read_only": "Dieser Zugang ist nur zum Lesen",
   "error.wrong_code": "Falscher Code",
@@ -161,14 +159,6 @@ export const de: Messages = {
   "rail.you_are": "Sie sind „{name}“",
   "rail.read_only": "Nur-Lese-Zugang",
   "rail.read_only_title": "Nur-Lese-Zugang: mit dem Ansichtscode angemeldet",
-  "rail.other_title": "Nur lesen: {name} hat die Kontrolle",
-  "rail.someone": "jemand",
-  "rail.has_control": "{name} hat die Kontrolle",
-  "rail.take": "Kontrolle übernehmen",
-  "rail.take_title": "Kontrolle übernehmen: die anderen Clients können nur noch lesen",
-  "rail.release": "Kontrolle abgeben",
-  "rail.release_title": "Kontrolle abgeben: die anderen Clients können wieder ändern",
-  "rail.idle_release": "Freigabe bei Inaktivität in {time}",
   "rail.lock": "Bildschirm sperren",
   "rail.lock_title":
     "Bildschirm sperren: hier lässt sich nichts ändern, bis der Zugangscode eingegeben wird",
@@ -207,7 +197,6 @@ export const de: Messages = {
     "Die Sprache der App in diesem Browser. Einheiten und DSP-Begriffe (PEQ, HPF, dBu…) bleiben unverändert.",
   "settings.clients": "Verbundene Clients ({n})",
   "settings.you": "(Sie)",
-  "settings.badge_control": "Kontrolle",
   "settings.badge_read_only": "nur lesen",
   "settings.badge_read_only_title": "Mit dem Ansichtscode angemeldet",
   "settings.view_code":
@@ -226,7 +215,6 @@ export const de: Messages = {
     "Den Server vom DSP trennen und beenden?\n\nAlle verbundenen Clients verlieren die App, bis der Server wieder gestartet wird. Der DSP behält seine aktuellen Einstellungen.",
   "settings.shutdown_help":
     "Beendet den Server sauber: er gibt seine DSPs frei (jeder nimmt nur ein Programm gleichzeitig an) und beendet die App für alle Clients.",
-  "settings.shutdown_control": "Nur {name}, der die Kontrolle hat, kann das jetzt.",
   "settings.browser": "Dieser Browser",
   "settings.connected_as": "Verbunden als <strong>{name}</strong>.",
   "settings.read_only_note":

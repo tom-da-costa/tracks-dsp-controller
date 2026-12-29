@@ -1,6 +1,6 @@
 """DSPs of a server (issue #32): ``--dsp`` configuration (one DSP is just the case n = 1, and
 ``demo`` in place of the address simulates one), one WebSocket per DSP, per-DSP state and
-meters, server-wide control, the overview of every DSP."""
+meters, the overview of every DSP."""
 
 import time
 from collections.abc import Iterator
@@ -164,7 +164,7 @@ def test_each_socket_controls_one_dsp(two: TestClient) -> None:
             assert receive_until(ws, "hello")["device_id"] == "main"
 
 
-def test_patches_stay_with_their_dsp_and_control_covers_them_all(two: TestClient) -> None:
+def test_patches_stay_with_their_dsp(two: TestClient) -> None:
     ctx = ctx_of(two)
     main, delay = list(ctx.devices)
     login(two, "Alice")
@@ -172,7 +172,6 @@ def test_patches_stay_with_their_dsp_and_control_covers_them_all(two: TestClient
     with two.websocket_connect("/ws?device=main") as alice:
         login(two, "Bob")
         with two.websocket_connect("/ws?device=delay") as bob:
-            alice_id = receive_until(alice, "hello")["client_id"]
             clients = receive_until(alice, "clients")
             while len(clients["clients"]) < 2:
                 clients = receive_until(alice, "clients")
@@ -199,23 +198,6 @@ def test_patches_stay_with_their_dsp_and_control_covers_them_all(two: TestClient
             assert delay.session.meter_rate_hz == 2
             assert main.session.meter_rate_hz == 10
 
-            # Control belongs to the server: Alice, on main, makes Bob read-only on the delay
-            # line too, and every socket hears of it
-            assert request(alice, {"type": "lock.acquire", "req": 4})["ok"]
-            assert ctx.lock.state().owner_id == alice_id
-            lock = receive_until(bob, "lock")
-            while lock["owner_id"] is None:
-                lock = receive_until(bob, "lock")
-            assert lock["owner_name"] == "Alice"
-            denied = request(
-                bob, {"type": "set", "req": 5, "path": "inputs.1.mute", "value": False}
-            )
-            assert denied["error"] == "locked"
-            assert request(bob, {"type": "lock.acquire", "req": 6})["error"] == "locked"
-            assert (
-                request(bob, {"type": "settings.set", "req": 7, "meter_rate_hz": 4})["error"]
-                == "locked"
-            )
             # Alice writes to the delay line from another tab
             two.cookies.set("dsp408_session", alice_cookie)
             with two.websocket_connect("/ws?device=delay") as alice_delay:
@@ -223,19 +205,6 @@ def test_patches_stay_with_their_dsp_and_control_covers_them_all(two: TestClient
                     alice_delay, {"type": "set", "req": 1, "path": "inputs.1.mute", "value": False}
                 )["ok"]
             assert not delay.store.state.inputs[1].mute
-            # nobody else may shut the server down while Alice has control
-            ctx.hub.request_exit = lambda: None
-            assert request(bob, {"type": "server.shutdown", "req": 8})["error"] == "locked"
-
-
-def test_logout_releases_control(two: TestClient) -> None:
-    ctx = ctx_of(two)
-    login(two, "Alice")
-    with two.websocket_connect("/ws?device=delay") as ws:
-        assert request(ws, {"type": "lock.acquire", "req": 1})["ok"]
-    assert ctx.lock.state().owner_name == "Alice"
-    assert two.post("/api/logout").json() == {"ok": True}
-    assert ctx.lock.state().owner_id is None
 
 
 # --- adding and removing DSPs while the server runs ----------------------------------------------
@@ -333,12 +302,6 @@ def test_add_and_remove_are_refused(two: TestClient) -> None:
             assert add("demo", name=f"d{n}") is None
         assert add("demo") == "invalid"  # 16 at most
 
-        login(two, "Bob")
-        with two.websocket_connect("/ws") as bob:
-            assert request(bob, {"type": "lock.acquire", "req": 1})["ok"]
-            assert add("demo") == "locked"
-            assert remove("d0") == "locked"
-            assert request(bob, {"type": "lock.release", "req": 2})["ok"]
         assert remove("d0") is None
 
         guest = two.post("/api/login", json={"pin": "2468", "name": "Guest"})
@@ -382,8 +345,8 @@ def test_a_server_starts_without_a_dsp(none: TestClient) -> None:
         ]:
             assert request(ws, {**message, "req": 1})["error"] == "no_device"
         assert request(ws, {"type": "nope", "req": 1})["error"] == "invalid"
-        for kind in ("lock.acquire", "lock.release"):
-            assert request(ws, {"type": kind, "req": 1})["ok"]
+        for kind in ("screen.lock", "screen.unlock"):
+            assert request(ws, {"type": kind, "req": 1, "pin": "4321"})["ok"]
 
 
 def follow(ws: Any, device_id: str | None) -> None:

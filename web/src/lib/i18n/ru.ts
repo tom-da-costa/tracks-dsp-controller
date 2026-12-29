@@ -60,8 +60,6 @@ export const ru: Messages = {
   "error.change_lost": "Связь с сервером потеряна: проверьте, применилось ли изменение",
   "error.disconnected": "Нет связи с сервером",
   "error.timeout": "Сервер не отвечает",
-  "error.locked": "Управление у {name}",
-  "error.locked_other": "Управление у другого клиента",
   "error.screen_locked": "Экран заблокирован",
   "error.read_only": "Этот доступ только для чтения",
   "error.wrong_code": "Неверный код",
@@ -160,14 +158,6 @@ export const ru: Messages = {
   "rail.you_are": "Вы — «{name}»",
   "rail.read_only": "Только чтение",
   "rail.read_only_title": "Доступ только для чтения: вход с кодом просмотра",
-  "rail.other_title": "Только чтение: управление у {name}",
-  "rail.someone": "кого-то",
-  "rail.has_control": "Управление у {name}",
-  "rail.take": "Взять управление",
-  "rail.take_title": "Взять управление: остальные клиенты переходят в режим только для чтения",
-  "rail.release": "Отдать управление",
-  "rail.release_title": "Отдать управление: остальные клиенты снова могут менять настройки",
-  "rail.idle_release": "освободится через {time} без действий",
   "rail.lock": "Заблокировать экран",
   "rail.lock_title":
     "Заблокировать экран: здесь ничего нельзя изменить, пока не введён код доступа",
@@ -206,7 +196,6 @@ export const ru: Messages = {
     "Язык приложения в этом браузере. Единицы и термины DSP (PEQ, HPF, dBu…) не переводятся.",
   "settings.clients": "Подключённые клиенты ({n})",
   "settings.you": "(вы)",
-  "settings.badge_control": "управление",
   "settings.badge_read_only": "только чтение",
   "settings.badge_read_only_title": "Вход с кодом просмотра",
   "settings.view_code":
@@ -225,7 +214,6 @@ export const ru: Messages = {
     "Отключить сервер от DSP и остановить его?\n\nВсе подключённые клиенты потеряют приложение до нового запуска сервера. DSP сохраняет текущие настройки.",
   "settings.shutdown_help":
     "Корректно останавливает сервер: он освобождает свои DSP (каждый принимает одну программу за раз) и останавливает приложение для всех клиентов.",
-  "settings.shutdown_control": "Сейчас это может сделать только {name}, у кого управление.",
   "settings.browser": "Этот браузер",
   "settings.connected_as": "Вы вошли как <strong>{name}</strong>.",
   "settings.read_only_note":

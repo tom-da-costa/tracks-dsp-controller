@@ -20,9 +20,7 @@
   });
 
   const RATE_RANGE = [1, 10] as const;
-  const rateLocked = $derived(
-    app.viewOnly || app.lockedByOther || app.screenLocked || app.noDsp,
-  );
+  const rateLocked = $derived(app.viewOnly || app.screenLocked || app.noDsp);
 
   async function saveRate(hz: number) {
     rate = hz;
@@ -32,10 +30,7 @@
   // Whole dB, with a sign above 0 (formatDb would show −∞ at the gain floor, −60).
   const dbu = (db: number) => `${db > 0 ? "+" : ""}${db} dBu`;
 
-  // Same rule as the server: refused while another client has Control.
-  const canShutdown = $derived(
-    app.connected && !app.viewOnly && !app.screenLocked && !app.lockedByOther,
-  );
+  const canShutdown = $derived(app.connected && !app.viewOnly && !app.screenLocked);
 
   async function shutdown() {
     if (!confirm(t("settings.shutdown_confirm"))) return;
@@ -154,7 +149,6 @@
           <span class="who">
             {client.name}
             {#if client.id === app.hello?.client_id}<span class="muted">{t("settings.you")}</span>{/if}
-            {#if client.id === app.lock?.owner_id}<span class="badge">{t("settings.badge_control")}</span>{/if}
             {#if client.read_only}<span class="badge" title={t("settings.badge_read_only_title")}
                 >{t("settings.badge_read_only")}</span
               >{/if}
@@ -205,10 +199,7 @@
         {t("settings.shutdown")}
       </button>
     </div>
-    <p class="muted">
-      {t("settings.shutdown_help")}
-      {#if app.lockedByOther}{t("settings.shutdown_control", { name: app.lock?.owner_name ?? "" })}{/if}
-    </p>
+    <p class="muted">{t("settings.shutdown_help")}</p>
   </section>
 
   <section class="card">

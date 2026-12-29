@@ -9,9 +9,11 @@ GitHub shows the line breaks of release notes.
 
 ## 0.18.0
 
-**The *master* role is gone**: no client can disconnect another one or block new logins any more. *Take control* (the others are read-only while it is active) and the screen lock work as before. To exclude someone, restart the server with another access code (`--pin CODE` or `TDSP_PIN=CODE`).
+**The *master* role and *Take control* are gone**: no client can disconnect another one, block new logins or make the others read-only any more. Everyone logged in with the access code can change everything, and the last change wins. For someone who must only watch, give the view code (*Settings › Connected clients*); the screen lock works as before. To exclude someone, restart the server with another access code (`--pin CODE` or `TDSP_PIN=CODE`).
 
-**If you wrote your own client**, the WebSocket requests `master.acquire`, `master.release`, `client.kick` and `logins.block`, the `master` message and the errors `master_taken`, `not_master` and `logins_blocked` no longer exist.
+**If you start the server with `--lock-idle-timeout`, remove it**: the option no longer exists and the server refuses to start with it. The `TDSP_LOCK_IDLE_TIMEOUT` variable is ignored.
+
+**If you wrote your own client**, the WebSocket requests `master.acquire`, `master.release`, `client.kick`, `logins.block`, `lock.acquire`, `lock.release` and `activity`, the `master` and `lock` messages, the `lock_idle_timeout_s` setting and the errors `master_taken`, `not_master`, `logins_blocked` and `locked` no longer exist.
 
 ## 0.17.0
 

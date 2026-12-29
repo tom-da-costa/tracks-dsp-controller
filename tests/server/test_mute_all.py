@@ -74,8 +74,6 @@ def test_mute_all_then_restore(two: TestClient) -> None:
             assert receive_until(bob, "mute_all") == {"type": "mute_all", "active": False}
             mute_c = {"type": "set", "req": 1, "path": "inputs.2.mute", "value": True}
             assert request(alice, mute_c)["ok"]
-            assert request(alice, {"type": "lock.acquire", "req": 2})["ok"]
-            # Alice has control: Bob can mute everything all the same, on every DSP.
             assert request(bob, {"type": "mute_all", "req": 3})["ok"]
             told = next_mute_all(
                 alice, lambda m: statuses(m) == {"main": "muted", "delay": "muted"}
@@ -89,8 +87,7 @@ def test_mute_all_then_restore(two: TestClient) -> None:
             # An action, not a mode: nothing is refused afterwards.
             gain = {"type": "set", "req": 4, "path": "outputs.0.gain_db", "value": -3}
             assert request(alice, gain)["ok"]
-            # It brings the sound back: only who has control may.
-            assert request(bob, {"type": "mute_all.restore", "req": 5})["error"] == "locked"
+            # Anyone may bring the sound back, not only who cut it.
             assert request(alice, {"type": "mute_all.restore", "req": 6})["ok"]
             assert mutes(main) == [False, False, True, False]  # muted before: it stays muted
             assert not any(mutes(delay))

@@ -28,7 +28,6 @@ from tracks_dsp_controller.server.auth import (
     RateLimitedError,
 )
 from tracks_dsp_controller.server.devices import Device, DeviceManager, build_devices
-from tracks_dsp_controller.server.lock import LockManager
 from tracks_dsp_controller.server.settings import DEFAULT_PIN, ServerConfig
 from tracks_dsp_controller.server.ws import Hub
 from tracks_dsp_controller.simulator import SimulatedDevice, SimulatorServer
@@ -36,7 +35,6 @@ from tracks_dsp_controller.state.store import StateStore
 
 log = logging.getLogger(__name__)
 
-LOCK_TICK_S = 1.0
 
 PLACEHOLDER_HTML = """<!doctype html>
 <html lang="en"><head><meta charset="utf-8">
@@ -67,7 +65,6 @@ class AppContext:
     profile: ProtocolProfile
     devices: DeviceManager
     auth: AuthManager
-    lock: LockManager  # control: one for the server, over every DSP
     hub: Hub
 
     # The first DSP (there must be one).
@@ -161,9 +158,8 @@ def create_app(
     profile = with_timeout(profile)
     devices = build_devices(config, profile, model_profile, simulated_device=simulated_device)
     auth = AuthManager(config.pin, config.view_pin)
-    lock = LockManager(config.lock_idle_timeout_s)
-    hub = Hub(config, profile, devices, auth, lock)
-    ctx = AppContext(config, profile, devices, auth, lock, hub)
+    hub = Hub(config, profile, devices, auth)
+    ctx = AppContext(config, profile, devices, auth, hub)
 
     @contextlib.asynccontextmanager
     async def lifespan(app: FastAPI) -> AsyncIterator[None]:
@@ -174,7 +170,7 @@ def create_app(
                 DEFAULT_PIN,
             )
         await devices.start()
-        tasks = [asyncio.create_task(_ticker(lock))]
+        tasks: list[asyncio.Task[None]] = []
         if config.resync_interval_s > 0:
             tasks.append(asyncio.create_task(devices.resync_loop(config.resync_interval_s)))
         try:
@@ -253,7 +249,6 @@ def create_app(
     async def logout(request: Request, response: Response) -> dict[str, bool]:
         client = auth.logout(request_token(request))
         if client is not None:
-            lock.release(client.client_id)
             await hub.close_client_sessions(client.client_id)
         response.delete_cookie(SESSION_COOKIE, path="/")
         return {"ok": True}
@@ -323,9 +318,3 @@ def create_app(
         return FileResponse(index, headers={"Cache-Control": "no-cache"})
 
     return app
-
-
-async def _ticker(lock: LockManager) -> None:
-    while True:
-        await asyncio.sleep(LOCK_TICK_S)
-        lock.expire()

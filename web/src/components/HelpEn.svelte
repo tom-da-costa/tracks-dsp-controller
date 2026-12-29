@@ -36,7 +36,7 @@
     <dd>Unfolds the bar to show the names of the tabs; tap again to fold it.</dd>
     <dt>DSP (dot, name and model)</dt>
     <dd>
-      The DSP this tab controls. The dot is green when it is online, red when the DSP or the server cannot be reached: a banner at the top then says which one (<em>SERVER</em> or <em>DSP</em>). The values shown are the last known and the controls are disabled until the link comes back, by itself (<em>Retry now</em> tries at once). <em>DEMO</em> means the DSP is simulated by the server (no device). Tap it for the list of the server's DSPs (a main system and a delay line, say): their status, preset and unsaved changes; tap one to switch to it. Each browser tab can show a different DSP. <em>Take control</em> covers every DSP of the server. <em>Add a DSP</em>, at the bottom of the list, connects the server to one more, real or simulated (<em>Demo</em>); ✕ removes it. The server forgets the DSPs added this way when it restarts; those given at start-up (<code>--dsp</code>) stay and cannot be removed here. While the server has no DSP (started without <code>--dsp</code>, or the last one was removed), the app shows the form to add one.
+      The DSP this tab controls. The dot is green when it is online, red when the DSP or the server cannot be reached: a banner at the top then says which one (<em>SERVER</em> or <em>DSP</em>). The values shown are the last known and the controls are disabled until the link comes back, by itself (<em>Retry now</em> tries at once). <em>DEMO</em> means the DSP is simulated by the server (no device). Tap it for the list of the server's DSPs (a main system and a delay line, say): their status, preset and unsaved changes; tap one to switch to it. Each browser tab can show a different DSP. <em>Add a DSP</em>, at the bottom of the list, connects the server to one more, real or simulated (<em>Demo</em>); ✕ removes it. The server forgets the DSPs added this way when it restarts; those given at start-up (<code>--dsp</code>) stay and cannot be removed here. While the server has no DSP (started without <code>--dsp</code>, or the last one was removed), the app shows the form to add one.
     </dd>
     <dt>Preset</dt>
     <dd>
@@ -47,17 +47,14 @@
     <dd>One icon per view (see <em>The tabs</em>).</dd>
     <dt>👤 Your name</dt>
     <dd>The name you gave at login, as the others see it. Tap it to open <em>Settings</em>.</dd>
-    <dt>✋ Take control</dt>
-    <dd>Makes the other devices read-only while you work (see <em>Several people at once</em>).</dd>
     <dt>🔒 Lock screen</dt>
     <dd>Makes this device read-only until the access code is typed.</dd>
     <dt>🔇 Mute all</dt>
     <dd>
       Hold it for half a second (a bar fills it up) to mute every input of every DSP at once,
-      ahead of any change waiting to be sent. Anyone with full access can, even while someone
-      else has control, but not from a locked screen. A DSP that is offline is muted as soon as
-      it is back. A banner then tells everyone who did it; <em>Turn them back on</em> (it needs
-      control if someone has it) only touches the inputs that were on before. The input meters
+      ahead of any change waiting to be sent. Anyone with full access can, but not from a locked
+      screen. A DSP that is offline is muted as soon as it is back. A banner then tells everyone
+      who did it; <em>Turn them back on</em> only touches the inputs that were on before. The input meters
       still show what comes in. Nothing is blocked meanwhile: turning an input back on by hand,
       or recalling a preset, brings its sound back.
     </dd>
@@ -205,16 +202,10 @@
 <section id="help-together">
   <h2>Several people at once</h2>
   <p>
-    By default everyone can change everything; the last change wins, and everyone sees it at
+    Everyone can change everything; the last change wins, and everyone sees it at
     once.
   </p>
   <dl>
-    <dt>✋ Take control</dt>
-    <dd>
-      While you have control, the other devices are read-only (they show who has it). Tap
-      <em>Release control</em> when you are done. Control is released by itself after a while
-      without any action from you (the bar shows the time left).
-    </dd>
     <dt>🔒 Lock screen</dt>
     <dd>
       Makes <strong>this</strong> device read-only, for a phone or a computer left unattended:
@@ -226,8 +217,8 @@
     <dd>
       Logging in with the view code opens a read-only access: everything is shown (levels, settings, presets), nothing can
       be changed, and the server refuses it whatever the screen shows. For a guest, or a phone
-      left at front of house. The side bar shows <em>Read-only access</em> instead of <em>Take
-      control</em>, and the client list marks these clients. To make changes, log out and log
+      left at front of house. The side bar shows <em>Read-only access</em>,
+      and the client list marks these clients. To make changes, log out and log
       in with the access code. The view code is shown in Settings › Connected clients (to
       sessions logged in with the access code); unless the server sets it
       (<code>--view-pin</code>), it is a new random code at each start, and
@@ -308,15 +299,14 @@
       −86 dBu. This device only.
     </dd>
     <dt>Connected clients</dt>
-    <dd>Everyone using the app right now, and who has control.</dd>
+    <dd>Everyone using the app right now.</dd>
     <dt>Device</dt>
     <dd>
       The DSP's status, model and firmware, and the app's version. <em>Refresh from device</em>
       re-reads every setting from the DSP: use it after changing one on its front panel, which the
       app does not see (it notices a preset recalled there by itself). <em>Disconnect from DSP and shutdown</em> stops the
       server cleanly: it lets go of the DSP (which accepts one program at a time, e.g. to use
-      the t.racks editor), then stops the app for everyone. The DSP keeps its settings. Not
-      possible while someone else has control.
+      the t.racks editor), then stops the app for everyone. The DSP keeps its settings.
     </dd>
     <dt>This browser</dt>
     <dd><em>Log out</em> leaves the app on this device only; the server keeps running.</dd>
@@ -428,6 +418,6 @@
     <li>Store your setup in a preset once it sounds right; keep a spare preset to experiment on.</li>
     <li>Turn the volume down before big changes to filters, EQ or routing.</li>
     <li>Watch the DJ light tab or the LIM lights: a limiter that stays lit means turn it down.</li>
-    <li>Lock the screen of a device you leave unattended, or take control while you tune.</li>
+    <li>Lock the screen of a device you leave unattended.</li>
   </ul>
 </section>

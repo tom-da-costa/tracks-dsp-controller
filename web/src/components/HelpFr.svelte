@@ -38,7 +38,7 @@
     <dd>Déplie la barre pour afficher le nom des onglets ; touchez à nouveau pour la replier.</dd>
     <dt>DSP (point, nom et modèle)</dt>
     <dd>
-      Le DSP que pilote cet onglet. Le point est vert quand il est en ligne, rouge quand le DSP ou le serveur est injoignable : un bandeau en haut indique lequel (<em>SERVEUR</em> ou <em>DSP</em>). Les valeurs affichées sont les dernières connues et les commandes sont désactivées jusqu'au retour de la liaison, qui se rétablit toute seule (<em>Réessayer</em> réessaie tout de suite). <em>DEMO</em> signifie que le DSP est simulé par le serveur (pas d'appareil). Touchez-le pour la liste des DSP du serveur (un système principal et une ligne de délai, par exemple) : leur état, leur preset et les modifications non enregistrées ; touchez-en un pour y passer. Chaque onglet du navigateur peut afficher un DSP différent. <em>Prendre la main</em> vaut pour tous les DSP du serveur. <em>Ajouter un DSP</em>, en bas de la liste, connecte le serveur à un DSP de plus, réel ou simulé (<em>Démo</em>) ; ✕ le retire. Le serveur oublie les DSP ajoutés ainsi à son redémarrage ; ceux donnés au lancement (<code>--dsp</code>) restent et ne se retirent pas ici. Tant que le serveur n'a aucun DSP (lancé sans <code>--dsp</code>, ou le dernier a été retiré), l'application affiche le formulaire pour en ajouter un.
+      Le DSP que pilote cet onglet. Le point est vert quand il est en ligne, rouge quand le DSP ou le serveur est injoignable : un bandeau en haut indique lequel (<em>SERVEUR</em> ou <em>DSP</em>). Les valeurs affichées sont les dernières connues et les commandes sont désactivées jusqu'au retour de la liaison, qui se rétablit toute seule (<em>Réessayer</em> réessaie tout de suite). <em>DEMO</em> signifie que le DSP est simulé par le serveur (pas d'appareil). Touchez-le pour la liste des DSP du serveur (un système principal et une ligne de délai, par exemple) : leur état, leur preset et les modifications non enregistrées ; touchez-en un pour y passer. Chaque onglet du navigateur peut afficher un DSP différent. <em>Ajouter un DSP</em>, en bas de la liste, connecte le serveur à un DSP de plus, réel ou simulé (<em>Démo</em>) ; ✕ le retire. Le serveur oublie les DSP ajoutés ainsi à son redémarrage ; ceux donnés au lancement (<code>--dsp</code>) restent et ne se retirent pas ici. Tant que le serveur n'a aucun DSP (lancé sans <code>--dsp</code>, ou le dernier a été retiré), l'application affiche le formulaire pour en ajouter un.
     </dd>
     <dt>Preset</dt>
     <dd>
@@ -54,20 +54,15 @@
       Le nom donné à la connexion, tel que les autres le voient. Touchez-le pour ouvrir
       <em>Réglages</em>.
     </dd>
-    <dt>✋ Prendre la main</dt>
-    <dd>
-      Passe les autres appareils en lecture seule pendant que vous travaillez (voir
-      <em>À plusieurs en même temps</em>).
-    </dd>
     <dt>🔒 Verrouiller l'écran</dt>
     <dd>Passe cet appareil en lecture seule jusqu'à ce que le code d'accès soit saisi.</dd>
     <dt>🔇 Mute général</dt>
     <dd>
       Maintenez-le une demi-seconde (une barre le remplit) pour muter d'un coup toutes les
       entrées de tous les DSP, avant toute modification en attente. Toute personne avec un accès
-      complet peut le faire, même quand quelqu'un d'autre a la main, mais pas depuis un écran
+      complet peut le faire, mais pas depuis un écran
       verrouillé. Un DSP hors ligne est muté dès son retour. Un bandeau indique ensuite à tous
-      qui l'a fait ; <em>Rétablir le son</em> (il faut avoir la main si quelqu'un l'a prise) ne
+      qui l'a fait ; <em>Rétablir le son</em> ne
       touche que les entrées qui étaient actives avant. Les vumètres d'entrée montrent toujours
       ce qui arrive. Rien n'est bloqué entre-temps : démuter une entrée à la main ou rappeler un
       preset fait revenir le son.
@@ -229,16 +224,10 @@
 <section id="help-together">
   <h2>À plusieurs en même temps</h2>
   <p>
-    Par défaut, tout le monde peut tout modifier ; le dernier changement l'emporte, et tout le
+    Tout le monde peut tout modifier ; le dernier changement l'emporte, et tout le
     monde le voit aussitôt.
   </p>
   <dl>
-    <dt>✋ Prendre la main</dt>
-    <dd>
-      Tant que vous avez le contrôle, les autres appareils sont en lecture seule (ils indiquent
-      qui l'a). Touchez <em>Rendre la main</em> quand vous avez fini. Le contrôle est rendu tout
-      seul après un moment sans aucune action de votre part (la barre affiche le temps restant).
-    </dd>
     <dt>🔒 Verrouiller l'écran</dt>
     <dd>
       Passe <strong>cet</strong> appareil en lecture seule, pour un téléphone ou un ordinateur
@@ -251,7 +240,7 @@
       Se connecter avec le code de consultation ouvre un accès en lecture seule : tout est affiché (niveaux,
       réglages, presets), rien ne peut être modifié, et le serveur le refuse quoi qu'affiche
       l'écran. Pour un invité, ou un téléphone laissé à la régie. La barre latérale affiche
-      <em>Accès en lecture seule</em> au lieu de <em>Prendre la main</em>, et la liste des clients les
+      <em>Accès en lecture seule</em>, et la liste des clients les
       signale. Pour modifier, déconnectez-vous et reconnectez-vous avec le code d'accès. Le code de consultation est affiché dans
       Réglages › Clients connectés (aux sessions ouvertes avec le code d'accès) ; sauf si le
       serveur le fixe (<code>--view-pin</code>), c'est un nouveau code aléatoire à chaque
@@ -339,7 +328,7 @@
       environ −86 dBu. Cet appareil uniquement.
     </dd>
     <dt>Clients connectés</dt>
-    <dd>Toutes les personnes qui utilisent l'application en ce moment, et qui a le contrôle.</dd>
+    <dd>Toutes les personnes qui utilisent l'application en ce moment.</dd>
     <dt>Appareil</dt>
     <dd>
       L'état, le modèle et le firmware du DSP, et la version de l'application.
@@ -348,8 +337,7 @@
       rappelé sur la façade). <em>Déconnecter du DSP et
       arrêter</em> arrête proprement le serveur : il libère le DSP (qui n'accepte qu'un
       programme à la fois, par exemple pour utiliser l'éditeur t.racks), puis arrête
-      l'application pour tout le monde. Le DSP garde ses réglages. Impossible tant que quelqu'un
-      d'autre a le contrôle.
+      l'application pour tout le monde. Le DSP garde ses réglages.
     </dd>
     <dt>Ce navigateur</dt>
     <dd>
@@ -475,9 +463,6 @@
       Surveillez l'onglet Témoin DJ ou les voyants LIM : un limiteur qui reste allumé veut dire
       qu'il faut baisser.
     </li>
-    <li>
-      Verrouillez l'écran d'un appareil laissé sans surveillance, ou prenez le contrôle pendant
-      vos réglages.
-    </li>
+    <li>Verrouillez l'écran d'un appareil laissé sans surveillance.</li>
   </ul>
 </section>

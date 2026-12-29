@@ -142,7 +142,6 @@ export interface Hello {
 
 export interface Settings {
   meter_rate_hz: number;
-  lock_idle_timeout_s: number;
 }
 
 export interface Meters {
@@ -176,8 +175,7 @@ export interface DeviceMessage {
   interrupted_import: string | null;
 }
 
-/** One DSP of the server, at a glance (the `devices` message; the device picker). Control
- * (the `lock` message) belongs to the server and covers every DSP. */
+/** One DSP of the server, at a glance (the `devices` message; the device picker). */
 export interface DeviceEntry {
   id: string;
   /** "host:port", or "demo" for a DSP simulated in the server. */
@@ -211,13 +209,6 @@ export interface MuteAllMessage {
   at?: number;
   /** muting: on its way; waiting: offline, muted when it is back; partly: some are back on. */
   dsps?: { id: string; status: "muting" | "waiting" | "muted" | "partly" }[];
-}
-
-export interface LockMessage {
-  owner_id: string | null;
-  owner_name: string | null;
-  idle_remaining_s: number | null;
-  idle_timeout_s: number;
 }
 
 export interface Change {
