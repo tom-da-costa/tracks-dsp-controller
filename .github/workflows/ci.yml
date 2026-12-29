@@ -146,3 +146,134 @@ jobs:
           name: android-lint
           path: android/app/build/reports/lint-results-debug.html
           if-no-files-found: ignore
+
+  # TEMPORARY: the release's jobs, to try them in this pull request
+  exe-linux:
+    strategy:
+      matrix:
+        include:
+          - arch: amd64
+            runner: ubuntu-24.04
+          - arch: arm64
+            runner: ubuntu-24.04-arm
+    runs-on: ${{ matrix.runner }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Build (Debian bookworm container, for an older glibc baseline)
+        run: |
+          ASSET_VERSION=main
+          docker buildx build \
+            --build-arg "NAME=tracks-dsp-controller-${ASSET_VERSION}-linux-${{ matrix.arch }}" \
+            -f packaging/exe.Dockerfile -o dist .
+
+      - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
+        with:
+          version: "0.13.0"
+
+      - name: The executable passes the end-to-end tests
+        env:
+          TDSP_E2E_LOG_DIR: e2e-logs
+        run: packaging/test_exe.sh dist/*-linux-${{ matrix.arch }}
+
+      - name: Keep the logs of a failed test
+        if: failure()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: e2e-logs-linux-${{ matrix.arch }}
+          path: e2e-logs
+          if-no-files-found: ignore
+
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: release-linux-${{ matrix.arch }}
+          path: dist/*-linux-${{ matrix.arch }}
+          if-no-files-found: error
+          retention-days: 2
+
+  exe-windows:
+    runs-on: windows-latest
+    defaults:
+      run:
+        shell: bash
+    env:
+      UV_PYTHON: "3.12"
+      UV_PYTHON_PREFERENCE: only-system
+    steps:
+      - name: Keep LF line endings (the build scripts are POSIX shell)
+        run: git config --global core.autocrlf false
+
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.12"
+
+      - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
+        with:
+          version: "0.13.0"
+
+      - uses: ./.github/actions/build-web
+
+      - name: Build
+        run: |
+          ASSET_VERSION=main
+          packaging/build_exe.sh "tracks-dsp-controller-${ASSET_VERSION}-windows-amd64"
+
+      - name: The executable passes the end-to-end tests
+        env:
+          TDSP_E2E_LOG_DIR: e2e-logs
+        run: packaging/test_exe.sh dist/*-windows-amd64.exe
+
+      - name: Keep the logs of a failed test
+        if: failure()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: e2e-logs-windows-amd64
+          path: e2e-logs
+          if-no-files-found: ignore
+
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: release-windows-amd64
+          path: dist/*-windows-amd64.exe
+          if-no-files-found: error
+          retention-days: 2
+
+  sums:
+    needs: [exe-linux, exe-windows]
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          pattern: release-*
+          merge-multiple: true
+          path: dist
+
+      - name: Checksums
+        working-directory: dist
+        run: sha256sum tracks-dsp-controller-* | tee SHA256SUMS
+
+  image:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - uses: docker/setup-qemu-action@99012661954931238ded8c8b007157a8430204e1 # v4.4.0
+      - uses: docker/setup-buildx-action@f87e5991a6d7451dcb8d9637bfbc97413f497069 # v4.4.1
+
+      - uses: docker/build-push-action@c3c9e263c25d99ce0380d002d59b67737d91b0dc # v7.4.0
+        with:
+          context: .
+          platforms: linux/amd64,linux/arm64
+          push: false
+          tags: trial:main
+          labels: |
+            org.opencontainers.image.source=${{ github.server_url }}/${{ github.repository }}
+            org.opencontainers.image.revision=${{ github.sha }}
+          cache-from: type=gha
+          cache-to: type=gha,mode=max
