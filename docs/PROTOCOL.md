@@ -403,6 +403,15 @@ original file back (82 writes) and storing it restored U04 byte for byte.
   profile, 0 = never), and re-reads the config when it changed. UNKNOWN on a real DSP: that `14`
   follows a recall made on the panel, and what the DSP answers during those ~3 s (Q15).
 - No unsolicited frame was seen during the hardware session (HW).
+- **Order of the processing blocks (CONFLICT):** not measured. Two orders come from the
+  [manual of the DSP 204 / 206 / 408](https://images.static-thomann.de/pics/atg/atgdata/document/manual/c_435191_435192_435193_435194_v3_en_online.pdf).
+  The UI shows the first one, the only one with the phase and the input mute; nothing else depends
+  on it.
+
+  | Source | Input | Output |
+  |---|---|---|
+  | ▶ Block diagram (p. 28) | gain, gate, mute, HP/LP, GEQ, PEQ, phase, delay, matrix | crossover, PEQ, gain, mute, compressor, limiter, phase, delay |
+  | *Matrix* tab of the editor (p. 23) | gain, gate, GEQ, PEQ, HP/LP, delay, matrix | crossover, PEQ, gain, compressor, limiter, delay, mute |
 
 ---
 

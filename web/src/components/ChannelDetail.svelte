@@ -1,22 +1,24 @@
 <script lang="ts">
   import { t, tn } from "../lib/i18n/index.svelte";
   // Every setting of one channel (the "Channels" tab).
+  import { tick } from "svelte";
   import { app } from "../lib/app.svelte";
+  import type { BlockKey } from "../lib/chain";
   import { links } from "../lib/links.svelte";
-  import { slotLabel } from "../lib/nav.svelte";
+  import { nav, slotLabel } from "../lib/nav.svelte";
   import type { InputChannel, OutputChannel } from "../lib/types";
   import ChannelMain from "./ChannelMain.svelte";
   import CrossoverSection from "./CrossoverSection.svelte";
   import DelaySection from "./DelaySection.svelte";
   import DynamicsSection from "./DynamicsSection.svelte";
+  import EqChannel from "./EqChannel.svelte";
   import GeqSection from "./GeqSection.svelte";
   import LevelBar from "./LevelBar.svelte";
   import LevelHistory from "./LevelHistory.svelte";
   import NameEditor from "./NameEditor.svelte";
-  import PeqSection from "./PeqSection.svelte";
-  import ResponseGraph from "./ResponseGraph.svelte";
   import RoutingSection from "./RoutingSection.svelte";
   import Section from "./Section.svelte";
+  import SignalChain from "./SignalChain.svelte";
 
   interface Props {
     path: string; // "inputs.0" / "outputs.3"
@@ -47,6 +49,35 @@
       .map((i) => slotLabel(`${isOutput ? "outputs" : "inputs"}.${i}`))
       .join(", "),
   );
+
+  /** The section of each block of the signal path. */
+  const SECTIONS: Record<BlockKey, string> = {
+    matrix: "routing",
+    gain: "channel",
+    mute: "channel",
+    phase: "channel",
+    filters: "crossover",
+    eq: "peq",
+    geq: "geq",
+    gate: "gate",
+    delay: "delay",
+    comp: "compressor",
+    limit: "limiter",
+  };
+
+  /** Unfolds the settings of a block of the signal path and scrolls to them. */
+  async function show(block: BlockKey) {
+    if (block === "matrix" && !isOutput) {
+      nav.selectParam("matrix"); // an input's routing is set on the outputs' side
+      return;
+    }
+    const id = block === "matrix" && merged ? `routing@${members[0]}` : SECTIONS[block];
+    nav.sections[id] = true;
+    await tick();
+    const section = document.getElementById(`section-${id}`);
+    // The EQ from its graph, above its bands.
+    (block === "eq" ? section?.parentElement : section)?.scrollIntoView({ block: "start" });
+  }
 </script>
 
 {#if !channel}
@@ -54,9 +85,12 @@
 {:else}
   <div class="detail">
     <div class="top">
-      <h2 style:--ch={app.color(path)}>
-        {links.slot(path)} <span class="name">{links.name(path)}</span>
-      </h2>
+      <div class="head">
+        <h2 style:--ch={app.color(path)}>
+          {links.slot(path)} <span class="name">{links.name(path)}</span>
+        </h2>
+        <SignalChain {channel} {path} onpick={show} />
+      </div>
       <LevelBar {path} indicators />
     </div>
 
@@ -90,11 +124,10 @@
         {/snippet}
       </ChannelMain>
     </Section>
-    <ResponseGraph {path} />
-    <PeqSection {channel} {path} horizontal />
+    <div class="eq"><EqChannel {path} id="peq" /></div>
 
     <div class="sections">
-      <DelaySection {channel} {path} />
+      <DelaySection {channel} {path} rangeInTitle />
       {#if output}
         {#each members as member (member)}
           {@const memberOutput = outputAt(member)}
@@ -117,8 +150,8 @@
     {#if output}
       <div class="dynamics">
         <div class="pair">
-          <DynamicsSection kind="compressor" {path} values={{ ...output.compressor }} {output} reduction={comp} />
-          <DynamicsSection kind="limiter" {path} values={{ ...output.limiter }} {output} reduction={limit} />
+          <DynamicsSection kind="compressor" {path} values={{ ...output.compressor }} {output} reduction={comp} upright />
+          <DynamicsSection kind="limiter" {path} values={{ ...output.limiter }} {output} reduction={limit} upright />
         </div>
       </div>
     {/if}
@@ -135,9 +168,18 @@
     gap: 8px;
     margin-bottom: 10px;
   }
+  /* The name, and the signal path at the right end, under it when there is no room. */
+  .head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px 16px;
+  }
+  .head > :global(ol) {
+    margin-left: auto;
+  }
   h2 {
     margin: 0;
-    justify-self: start;
     max-width: 100%;
     padding: 2px 12px;
     border: 2px solid var(--ch);
@@ -156,6 +198,9 @@
     border-radius: 6px;
     background: var(--panel-2);
     font-size: 0.85rem;
+  }
+  .eq {
+    margin-bottom: 10px;
   }
   .sections {
     columns: 2 420px;

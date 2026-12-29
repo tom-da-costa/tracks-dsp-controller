@@ -1,8 +1,8 @@
 <script lang="ts">
   import { t, tn } from "../lib/i18n/index.svelte";
-  // Params › EQ, one channel, in one card: its response graph, its bands side by side (one tile
-  // each, on two lines) and, always shown, the settings of the band selected. A band is selected
-  // by its tile or by its marker on the graph.
+  // The EQ of one channel, in one card (Params › EQ and the channel page): its response graph, its
+  // bands side by side (one tile each, on two lines) and, always shown, the settings of the band
+  // selected. A band is selected by its tile or by its marker on the graph.
   import { app } from "../lib/app.svelte";
   import { usesGain } from "../lib/response";
   import { formatDb, formatHz, formatQ } from "../lib/scale";
@@ -13,10 +13,16 @@
 
   interface Props {
     path: string;
-    title: string;
+    /** Section id of the bands, for their open/closed state. */
+    id?: string;
+    /** Title of the graph; "Frequency response" by default. */
+    title?: string;
+    /** Params › EQ: without the graph's "Compare with" row and its note, and the bands can be
+     * folded. */
+    compact?: boolean;
   }
 
-  let { path, title }: Props = $props();
+  let { path, id = `eq@${path}`, title, compact = false }: Props = $props();
 
   const channel = $derived.by<Channel | undefined>(() => {
     const [side, n] = path.split(".");
@@ -32,8 +38,8 @@
 
 {#if channel}
   <div class="card channel">
-    <ResponseGraph {path} compact {title} {selected} onselect={(n) => (picked = n)} />
-    <Section id={`eq@${path}`} title={tn("peq.title", channel.peq.length)} kind="peq">
+    <ResponseGraph {path} {compact} {title} {selected} onselect={(n) => (picked = n)} />
+    <Section {id} title={tn("peq.title", channel.peq.length)} kind="peq" fixed={!compact}>
       {#snippet actions()}
         <button
           class="switch danger"

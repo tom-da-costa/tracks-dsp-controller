@@ -351,6 +351,7 @@ export const zh: Messages = {
   "channel.merged":
     "🔗 联动通道，显示为一个：每项更改都会应用到所有通道（由 DSP 完成），名称和路由除外，它们在下方按通道设置。",
   "channel.phase": "Ø 相位",
+  "chain.title": "信号路径",
   "section.unverified": "未验证",
   "section.unverified_title": "尚未在真实的 DSP 408 上验证",
   "section.blocked": "已锁定：实验性",
@@ -520,6 +521,7 @@ export const zh: Messages = {
     other: "🔗 与 {names} 联动：除名称和路由外，DSP 也会将每项更改应用到联动的通道。",
   },
   "rail.dsp_title": { other: "DSP {name}（此服务器上共 {n} 台 DSP）：选择其他" },
+  "chain.bands": { other: "{n} 段" },
   "peq.title": { other: "参量均衡 · {n} 段" },
   "link.confirm": {
     other:

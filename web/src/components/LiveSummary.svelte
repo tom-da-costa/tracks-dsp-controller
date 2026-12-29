@@ -1,6 +1,6 @@
 <script lang="ts">
   import { t } from "../lib/i18n/index.svelte";
-  // Top of a Live strip: a tiny frequency response (EQ + filters), then the crossover, the delay
+  // Top of a Live strip: a tiny frequency response (EQ + filters; optional), then the crossover, the delay
   // and the compressor / limiter thresholds. Read-only; computed from the channel's settings.
   import { COMP_COLOR, formatHz, LIMIT_COLOR } from "../lib/scale";
   import { compThreshold, crossoverText, delayText, thresholdText } from "../lib/summary";
@@ -9,9 +9,11 @@
 
   interface Props {
     channel: InputChannel | OutputChannel;
+    /** With the frequency response. */
+    graph: boolean;
   }
 
-  let { channel }: Props = $props();
+  let { channel, graph }: Props = $props();
 
   const output = $derived("limiter" in channel ? channel : undefined);
   const xo = $derived(crossoverText(channel.crossover));
@@ -23,8 +25,8 @@
   const comp = $derived(output ? compThreshold(output.compressor) : null);
 </script>
 
-<div class="summary">
-  <div class="mini"><MiniResponse {channel} /></div>
+<div class="summary" class:graph>
+  {#if graph}<div class="mini"><MiniResponse {channel} /></div>{/if}
   <div class="row" title={xoTitle}>
     <span class="key">XO</span>
     <span class="val" class:none={xo === null}>{xo ?? "—"}</span>
@@ -105,7 +107,8 @@
   /* Short screen (a phone in landscape): the graph alone, to leave the fader its travel, and
      nothing at all on the shortest ones. */
   @media (max-height: 499px) {
-    .row {
+    .row,
+    .summary:not(.graph) {
       display: none;
     }
     .mini {

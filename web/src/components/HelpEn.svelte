@@ -71,10 +71,10 @@
   <dl>
     <dt>🎛 Live</dt>
     <dd>
-      For running a show: one strip per channel. At its top, a tiny frequency curve (EQ and
-      filters), the crossover (<em>XO</em>, e.g. 80→200: from 80 to 200 Hz), the delay, and the
+      For running a show: one strip per channel. Under its name, the level over the last minute, in
+      small, then a tiny frequency curve (EQ and filters), the crossover (<em>XO</em>, e.g. 80→200: from 80 to 200 Hz), the delay, and the
       compressor / limiter thresholds in dBu (<em>CMP/LIM</em>; "—": the compressor is off). On a
-      phone held sideways, only the curve is shown. Below, big CLIP / CMP / LIM lights, a meter
+      phone held sideways, only the two curves are shown. Below, big CLIP / CMP / LIM lights, a meter
       (with markers at the compressor <em>C</em> and limiter <em>L</em> thresholds and a white
       peak line; no marker for a compressor at 1:1 or a threshold at +20 dBu, which count as off), the gain fader and MUTE. Tap a channel's name to open its page.
     </dd>
@@ -91,7 +91,9 @@
     </dd>
     <dt>🔈 Channels</dt>
     <dd>
-      Everything about one channel on one page: its meter with CLIP / CMP / LIM, the history of
+      Everything about one channel on one page: its meter with CLIP / CMP / LIM, the path of its
+      signal (from its inputs for an output, up to its outputs for an input; a lit block changes
+      the signal, a tap goes to its settings), the history of
       its level (10 s, 1 min or 5 min, since this page was opened; the coloured marks on top
       show when CLIP, LIM or CMP lit, the lines <em>C</em> and <em>L</em> are the compressor and limiter thresholds), its frequency
       response graph (with other channels' curves on top if you pick them under
@@ -145,6 +147,10 @@
       <strong>Fit screen</strong> shares the screen's width between the channels shown (and
       follows a rotation or another pick), ↺ goes back to the default. Remembered on this
       device.
+    </li>
+    <li>
+      In Live, <strong>Level history</strong> and <strong>Frequency response</strong> show or
+      hide the two small graphs under the channels' names. Remembered on this device.
     </li>
     <li>
       Live and Params share one choice (and one width), All-in-one has its own; remembered on
@@ -349,7 +355,7 @@
       that time). Used to align speakers placed at different distances from the listeners, so
       that their sound arrives together. The − / + next to
       <em>Auto</em> zoom the slider: they set where it ends, from 2 ms (fine adjustment) to the
-      DSP's maximum; <em>Auto</em> follows the delays set. A delay beyond the slider's end (») is
+      DSP's maximum; <em>Auto</em> follows the delays set (10 ms at least). A delay beyond the slider's end (») is
       changed with its own − / + or by typing it.
     </dd>
     <dt>Filters (high-pass / low-pass)</dt>

@@ -268,8 +268,8 @@ finds the DSP again when it is plugged back in.
   device's log steps) and, for peak and shelf bands, its gain (y, 0.1 dB steps); the dB scale is
   frozen during the drag. The mouse wheel over a marker steps its Q (not passive there, so the
   page does not scroll; elsewhere the wheel scrolls). Same optimistic scheme as the faders: a
-  local preview, writes throttled to 10 Hz, back to the server's values once it has them. In
-  Params › EQ (`EqChannel.svelte`) a channel's graph and bands share one card; one band is always
+  local preview, writes throttled to 10 Hz, back to the server's values once it has them. A
+  channel's graph and bands share one card (`EqChannel.svelte`, on both pages); one band is always
   selected, by its tile or by its marker, and its settings (`BandEditor.svelte`) stay shown under
   the tiles.
 - **Size on a computer** (`web/src/app.css`, `web/src/lib/zoom.ts`): with a mouse or trackpad the
@@ -284,14 +284,20 @@ finds the DSP again when it is plugged back in.
   `App.svelte`), so that it never covers the tabs.
 - **Level history** (`web/src/lib/history.ts`, `LevelHistory.svelte` on the channel page): each
   browser keeps the meter frames it receives for 5 minutes, in memory, for every channel; the
-  server stores nothing. It starts empty when the page is loaded or another DSP is picked, and the
+  server stores nothing. The Live strips show its last minute under the channel's name
+  (`MiniHistory.svelte`). The channel picker's panel turns it off, and the frequency response under
+  it (`web/src/lib/liveoptions.svelte.ts`, per browser). It starts empty when the page is loaded or another DSP is picked, and the
   curve is cut where the meters stopped.
+- **Signal path** (`web/src/lib/chain.ts`, `SignalChain.svelte` at the top of the channel page): the
+  blocks a channel's signal goes through, in the order of [PROTOCOL.md §8](PROTOCOL.md), up to the
+  outputs for an input, from the inputs for an output. A block that changes the signal is lit, with
+  its main setting; a tap only scrolls to its settings.
 - **Dynamics that are off** (`activeThresholds` in `web/src/lib/summary.ts`): a compressor at 1:1 or
   with its threshold at +20 dBu, a limiter with its threshold at +20 dBu. The Live meters and the
   level history then do not mark their threshold; the CMP/LIM line of the Live strips stays.
 - **Delay range** (`web/src/lib/delayrange.svelte.ts`): the delay sliders end at a range set in
   the browser with a zoom (`DelayZoom.svelte`: − / + from 2 ms to the DSP's maximum on a 1-2-5
-  scale, or auto), not always at the DSP's 680 ms. In auto the
+  scale, or auto: the delays set, 10 ms at least), not always at the DSP's 680 ms. In auto the
   axis does not move during a drag; a delay beyond the range disables its slider, so that touching
   it cannot shorten the delay by accident. − / + and typed values keep the whole range.
 - **Routing** (Params › Routing, `Matrix.svelte`, geometry in `web/src/lib/patchbay.ts`): a patch bay, drawn from

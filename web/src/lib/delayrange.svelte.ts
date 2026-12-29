@@ -9,6 +9,9 @@ const UNIT_KEY = "dsp408.delayUnit";
 /** Ranges to zoom through, in ms; the DSP's own maximum is the last one. */
 const DELAY_RANGES = [2, 5, 10, 20, 50, 100, 200, 500] as const;
 
+/** Auto does not go below this one: shorter ones are for a fine adjustment, picked by hand. */
+const AUTO_MIN_MS = 10;
+
 /** "max" = the DSP's whole range. */
 export type DelayRangeChoice = "auto" | "max" | (typeof DELAY_RANGES)[number];
 export type DelayUnit = "ms" | "m";
@@ -32,10 +35,10 @@ export function nextRange(end: number, direction: -1 | 0 | 1, maxMs: number): De
   return DELAY_RANGES.find((r) => r === ms && r < maxMs) ?? "max";
 }
 
-/** The shortest range that shows every delay with some room to increase it. */
+/** The shortest range, from 10 ms, that shows every delay with some room to increase it. */
 export function autoRange(delaysMs: readonly number[], maxMs: number): number {
   const longest = Math.max(0, ...delaysMs);
-  return delayRanges(maxMs).find((ms) => longest <= ms * 0.8) ?? maxMs;
+  return delayRanges(maxMs).find((ms) => ms >= AUTO_MIN_MS && longest <= ms * 0.8) ?? maxMs;
 }
 
 /** Graduations from 0 to `max`, at most 6 of them, on a 1-2-5 step. */

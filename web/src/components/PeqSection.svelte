@@ -1,5 +1,6 @@
 <script lang="ts">
   import { t, tn } from "../lib/i18n/index.svelte";
+  // The EQ bands of one channel as a list, each edited in place (All-in-one).
   import { app } from "../lib/app.svelte";
   import { usesGain as typeUsesGain } from "../lib/response";
   import { formatDb, formatHz, formatQ } from "../lib/scale";
@@ -12,12 +13,9 @@
     path: string;
     id?: string;
     title?: string;
-    /** Channel page: the bands side by side over the whole width, the open one edited below
-     * them. Otherwise a list, each band edited in place. */
-    horizontal?: boolean;
   }
 
-  let { channel, path, id = "peq", title, horizontal = false }: Props = $props();
+  let { channel, path, id = "peq", title }: Props = $props();
 
   let expanded = $state<number | null>(null);
 
@@ -58,7 +56,7 @@
       title={t("peq.bypass_title")}>{t("peq.bypass")}</button
     >
   {/snippet}
-  <div class="peq" class:horizontal class:bypassed={channel.peq_bypass}>
+  <div class:bypassed={channel.peq_bypass}>
     <ol class="bands">
       {#each channel.peq as band, n (n)}
         <!-- "neutral": on, but a peak / shelf at 0 dB does nothing: greyed like an off band -->
@@ -83,16 +81,12 @@
             </button>
             {@render toggle(band, n)}
           </div>
-          {#if expanded === n && !horizontal}
+          {#if expanded === n}
             <div class="editor hfields"><BandEditor {band} {n} {path} /></div>
           {/if}
         </li>
       {/each}
     </ol>
-    {#each horizontal && expanded !== null && channel.peq[expanded] ? [expanded] : [] as n (n)}
-      <!-- keyed: an editor per band (BandEditor) -->
-      <div class="editor hfields-grid"><BandEditor band={channel.peq[n]!} {n} {path} /></div>
-    {/each}
   </div>
 </Section>
 
@@ -160,57 +154,5 @@
   .editor {
     padding: 4px 10px 10px;
     border-top: 1px solid var(--line);
-  }
-  /* Horizontal: one tile per band, all on one row when there is room, else rows of 5 or 3. */
-  .horizontal {
-    container-type: inline-size;
-  }
-  .horizontal .bands {
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-  }
-  .horizontal .row {
-    flex-direction: column;
-    align-items: stretch;
-    padding: 0 4px 4px;
-  }
-  .horizontal .summary {
-    grid-template-columns: auto minmax(0, 1fr);
-    gap: 2px 6px;
-    padding: 6px 2px 0;
-  }
-  .horizontal .type {
-    grid-column: 1 / -1;
-    font-size: 0.72rem;
-    line-height: 1.6;
-    text-align: right;
-  }
-  .horizontal .num {
-    grid-column: 1 / -1;
-  }
-  .horizontal .editor {
-    grid-template-columns: repeat(auto-fit, minmax(min(100%, 240px), 1fr));
-    margin-top: 6px;
-    border: 1px solid var(--muted);
-    border-radius: var(--radius);
-    background: var(--panel-2);
-  }
-  @container (min-width: 400px) {
-    .horizontal .bands {
-      grid-template-columns: repeat(5, minmax(0, 1fr));
-    }
-  }
-  @container (min-width: 700px) {
-    .horizontal .bands {
-      grid-template-columns: none;
-      grid-auto-flow: column;
-      grid-auto-columns: minmax(0, 1fr);
-    }
-  }
-  @container (min-width: 1000px) {
-    .horizontal .type {
-      grid-column: auto; /* beside the number */
-      font-size: inherit;
-      line-height: inherit;
-    }
   }
 </style>

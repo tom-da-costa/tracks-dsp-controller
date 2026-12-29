@@ -2,10 +2,10 @@ import { describe, expect, it } from "vitest";
 import { autoRange, delayRange, delayRanges, delayTicks, nextRange, parseRange } from "./delayrange.svelte";
 
 describe("delay range", () => {
-  it("auto: the shortest range with room to increase the longest delay", () => {
-    expect(autoRange([], 680)).toBe(2);
-    expect(autoRange([0, 1.6], 680)).toBe(2);
-    expect(autoRange([0, 1.7], 680)).toBe(5);
+  it("auto: the shortest range from 10 ms with room to increase the longest delay", () => {
+    expect(autoRange([], 680)).toBe(10);
+    expect(autoRange([0, 8], 680)).toBe(10);
+    expect(autoRange([0, 8.1], 680)).toBe(20);
     expect(autoRange([450], 680)).toBe(680);
     expect(autoRange([680], 680)).toBe(680);
     expect(autoRange([3], 4)).toBe(4); // never beyond the DSP's maximum
@@ -19,7 +19,7 @@ describe("delay range", () => {
     delayRange.set("max");
     expect(delayRange.resolve([0], 680)).toBe(680);
     delayRange.set("auto");
-    expect(delayRange.resolve([3], 680)).toBe(5);
+    expect(delayRange.resolve([3], 680)).toBe(10);
   });
 
   it("zooms one range at a time, up to the DSP's maximum", () => {

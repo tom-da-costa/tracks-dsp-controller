@@ -1,8 +1,10 @@
 <script lang="ts">
   import { t, type TextKey } from "../lib/i18n/index.svelte";
-  // Compressor, limiter or noise gate: a ratio choice plus numeric fields, under its curve.
+  // Compressor, limiter or noise gate: a ratio choice plus numeric fields, under its curve (or
+  // beside it, with vertical sliders: `upright`).
+  import { untrack } from "svelte";
   import { app } from "../lib/app.svelte";
-  import { inStrip } from "../lib/layout";
+  import { inStrip, setUprightFields } from "../lib/layout";
   import type { Limits, OutputChannel } from "../lib/types";
   import DynamicsGraph from "./DynamicsGraph.svelte";
   import Field from "./Field.svelte";
@@ -21,9 +23,11 @@
     reduction?: boolean | null; // LIM / COMP activity from the meters, when known
     id?: string;
     title?: string;
+    /** Vertical sliders in a card (channel page); in a strip, they always are. */
+    upright?: boolean;
   }
 
-  let { kind, path, values, output, reduction = null, id, title }: Props = $props();
+  let { kind, path, values, output, reduction = null, id, title, upright = false }: Props = $props();
 
   const TITLES = {
     compressor: "dyn.compressor",
@@ -43,7 +47,8 @@
     release_ms: "dyn.release",
   } as const satisfies Record<FieldKey, TextKey>;
 
-  const vertical = inStrip();
+  const strip = inStrip();
+  if (untrack(() => upright)) setUprightFields();
   const limits = $derived(app.hello?.limits);
   const ratios = $derived(app.hello?.profile.ratios ?? []);
   const editable = $derived(app.editable(kind));
@@ -69,13 +74,15 @@
       >
     {/if}
   {/snippet}
+  <div class="box" class:upright>
+  <div class="parts">
+  <div class="curve">
   {#if kind === "gate"}
     <DynamicsGraph {kind} gate={{ threshold_db: values.threshold_db ?? 0 }} />
   {:else if output}
-    <DynamicsGraph {kind} compressor={output.compressor} limiter={output.limiter} />
+    <DynamicsGraph {kind} compressor={output.compressor} limiter={output.limiter} fill={upright} />
   {/if}
-  {#if limits}
-    {#if kind === "compressor"}
+  {#if limits && kind === "compressor"}
       <div class="bare-ratio">
       <label class="choice">
         <span>{t("dyn.ratio")}</span>
@@ -89,8 +96,15 @@
         </select>
       </label>
       </div>
-    {/if}
-    <div class:vfields-grid={vertical} class:hfields={!vertical} class:two-rows={kind === "compressor"}>
+  {/if}
+  </div>
+  {#if limits}
+    <div
+      class="fields"
+      class:vfields-grid={strip || upright}
+      class:hfields={!strip && !upright}
+      class:two-rows={kind === "compressor" && !upright}
+    >
     {#each FIELDS[kind] as key (key)}
       {@const [min, max] = range(key, limits)}
       {#if key === "threshold_db"}
@@ -136,9 +150,39 @@
     {/each}
     </div>
   {/if}
+  </div>
+  </div>
 </Section>
 
 <style>
+  /* Only the upright layout needs these boxes. */
+  .box:not(.upright),
+  .box:not(.upright) .parts,
+  .box:not(.upright) .curve {
+    display: contents;
+  }
+  .upright {
+    container-type: inline-size;
+  }
+  .upright .fields {
+    grid-auto-columns: minmax(0, 84px);
+    height: 300px;
+  }
+  /* Room for the curve (and the ratio under it) at the left of the sliders. */
+  @container (min-width: 500px) {
+    .upright > .parts {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) auto;
+      gap: 16px;
+    }
+    .upright .curve {
+      display: flex;
+      flex-direction: column;
+    }
+    .upright .fields {
+      grid-auto-columns: 76px;
+    }
+  }
   .choice {
     display: grid;
     grid-template-columns: minmax(80px, 120px) 1fr;

@@ -82,10 +82,10 @@
   <dl>
     <dt>🎛 Live</dt>
     <dd>
-      Für den Betrieb während einer Show: ein Kanalzug pro Kanal. Oben ein kleiner
-      Frequenzgang (EQ und Filter), die Trennfrequenzen (<em>XO</em>, z. B. 80→200: von 80 bis
+      Für den Betrieb während einer Show: ein Kanalzug pro Kanal. Unter dem Namen klein der
+      Pegel der letzten Minute, dann ein kleiner Frequenzgang (EQ und Filter), die Trennfrequenzen (<em>XO</em>, z. B. 80→200: von 80 bis
       200 Hz), das Delay und die Schwellen von Kompressor / Limiter in dBu (<em>CMP/LIM</em>; „—“:
-      Kompressor inaktiv). Auf einem quer gehaltenen Telefon erscheint nur die Kurve. Darunter
+      Kompressor inaktiv). Auf einem quer gehaltenen Telefon erscheinen nur die beiden Kurven. Darunter
       große CLIP / CMP / LIM Anzeigen, eine Pegelanzeige (mit Markierungen an den Schwellen von Kompressor <em>C</em>
       und Limiter <em>L</em> und einer weißen Spitzenwertlinie; keine Markierung bei einem Kompressor auf 1:1 oder einer Schwelle von +20 dBu, die als aus gelten), der Gain-Fader und MUTE. Den
       Kanalnamen antippen öffnet die Seite des Kanals.
@@ -104,7 +104,9 @@
     </dd>
     <dt>🔈 Kanäle</dt>
     <dd>
-      Alles zu einem Kanal auf einer Seite: Pegelanzeige mit CLIP / CMP / LIM, Pegelverlauf
+      Alles zu einem Kanal auf einer Seite: Pegelanzeige mit CLIP / CMP / LIM, der Signalweg (bei
+      einem Ausgang ab seinen Eingängen, bei einem Eingang bis zu seinen Ausgängen; ein leuchtender
+      Block verändert das Signal, Antippen führt zu seinen Einstellungen), Pegelverlauf
       (10 s, 1 min oder 5 min, seit dem Öffnen dieser Seite; die farbigen Marken oben zeigen,
       wann CLIP, LIM oder CMP geleuchtet haben, die Linien <em>C</em> und <em>L</em> sind die Schwellen von Kompressor und Limiter),
       Frequenzgang (mit
@@ -168,6 +170,10 @@
       gleichzeitig zu sehen; <strong>An Bildschirm anpassen</strong> teilt die Bildschirmbreite auf die
       angezeigten Kanäle auf (und folgt einer Drehung oder einer anderen Auswahl), ↺ stellt
       die Standardbreite wieder her. Wird auf diesem Gerät gespeichert.
+    </li>
+    <li>
+      In Live blenden <strong>Pegelverlauf</strong> und <strong>Frequenzgang</strong> die beiden
+      kleinen Kurven unter den Kanalnamen ein oder aus. Wird auf diesem Gerät gespeichert.
     </li>
     <li>
       Live und Parameter teilen eine Auswahl (und eine Breite), die Gesamtansicht hat seine eigene; auf
@@ -383,7 +389,7 @@
       Schall in dieser Zeit zurücklegt). Dient dazu, unterschiedlich weit vom Publikum entfernte
       Lautsprecher so abzustimmen, dass ihr Schall gleichzeitig ankommt. Die − / +
       neben <em>Auto</em> zoomen den Regler: Sie legen fest, wo er endet, von 2 ms (feine
-      Einstellung) bis zum Maximum des DSP; <em>Auto</em> folgt den eingestellten Delays. Ein
+      Einstellung) bis zum Maximum des DSP; <em>Auto</em> folgt den eingestellten Delays (mindestens 10 ms). Ein
       Delay jenseits des Reglerendes (») wird mit seinen eigenen − / + oder durch Eintippen
       geändert.
     </dd>

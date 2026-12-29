@@ -82,10 +82,10 @@
   <dl>
     <dt>🎛 Live</dt>
     <dd>
-      Pour faire tourner un concert : une tranche par voie. En haut, une mini-courbe de réponse
-      (EQ et filtres), le crossover (<em>XO</em>, par ex. 80→200 : de 80 à 200 Hz), le délai et
+      Pour faire tourner un concert : une tranche par voie. Sous son nom, le niveau de la
+      dernière minute en petit, puis une mini-courbe de réponse (EQ et filtres), le crossover (<em>XO</em>, par ex. 80→200 : de 80 à 200 Hz), le délai et
       les seuils du compresseur / du limiteur en dBu (<em>CMP/LIM</em> ; « — » : compresseur
-      inactif). Sur un téléphone à l'horizontale, seule la courbe est affichée. En dessous, de
+      inactif). Sur un téléphone à l'horizontale, seules les deux courbes sont affichées. En dessous, de
       grands voyants CLIP / CMP / LIM, un vumètre (avec des repères aux seuils du compresseur <em>C</em> et du limiteur
       <em>L</em>, et un trait blanc de crête ; pas de repère pour un compresseur à 1:1 ou un seuil à +20 dBu, considérés comme désactivés), le fader de gain et MUTE. Touchez le nom d'une
       voie pour ouvrir sa page.
@@ -106,6 +106,8 @@
     <dt>🔈 Voies</dt>
     <dd>
       Tout ce qui concerne une voie sur une seule page : son vumètre avec CLIP / CMP / LIM,
+      le trajet de son signal (depuis ses entrées pour une sortie, jusqu'à ses sorties pour une
+      entrée ; un bloc allumé modifie le signal, le toucher mène à ses réglages),
       l'historique de son niveau (10 s, 1 min ou 5 min, depuis l'ouverture de la page ; les
       marques de couleur en haut indiquent quand CLIP, LIM ou CMP se sont allumés, les
       lignes <em>C</em> et <em>L</em> sont les seuils du compresseur et du limiteur), sa
@@ -166,6 +168,10 @@
       fois ; <strong>Ajuster à l'écran</strong> partage la largeur de l'écran entre les voies
       affichées (et suit une rotation ou un autre choix de voies), ↺ revient à la largeur par
       défaut. Mémorisé sur cet appareil.
+    </li>
+    <li>
+      Dans Live, <strong>Historique du niveau</strong> et <strong>Réponse en fréquence</strong>
+      affichent ou masquent les deux petits graphes sous le nom des voies. Mémorisé sur cet appareil.
     </li>
     <li>
       Live et Paramètres partagent le même choix (et la même largeur), Tout-en-un a le sien ;
@@ -386,7 +392,7 @@
       pendant ce temps). Sert à aligner des enceintes placées à des distances différentes du
       public, pour que leurs sons arrivent ensemble. Les − / + à côté
       d'<em>Auto</em> zooment le curseur : ils choisissent où il s'arrête, de 2 ms (réglage fin) au
-      maximum du DSP ; <em>Auto</em> suit les délais réglés. Un délai au-delà de la fin du curseur
+      maximum du DSP ; <em>Auto</em> suit les délais réglés (10 ms au moins). Un délai au-delà de la fin du curseur
       (») se modifie avec ses propres − / + ou en le tapant.
     </dd>
     <dt>Filtres (passe-haut / passe-bas)</dt>

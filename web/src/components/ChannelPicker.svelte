@@ -3,7 +3,8 @@
   // the count of those shown, which opens a panel with shortcuts all / inputs / outputs, then one
   // toggle per channel. With `side`, only that side's channels are listed (a setting that exists
   // on inputs or outputs only). With `width`, the panel also sets the width of the strips (Live
-  // and the Params strips share it); `children` go on top of it (All-in-one's settings).
+  // and the Params strips share it); `children` go on top of it (All-in-one's settings), `options`
+  // at its bottom (Live's).
   // The button floats over the top right corner of the view, so that the channels keep the whole
   // page; with `inline` it takes its place in a row instead (Params › Delay, EQ, GEQ).
   // Either way the parent is the positioning box (position: relative) and sets the panel's width.
@@ -23,9 +24,11 @@
     width?: StripWidth;
     /** Another choice, above the channels. */
     children?: Snippet;
+    /** Other display options, at the bottom. */
+    options?: Snippet;
   }
 
-  let { selection, side, inline = false, width, children }: Props = $props();
+  let { selection, side, inline = false, width, children, options }: Props = $props();
   let open = $state(false);
 
   const prefix = $derived(side ? (`${side}.` as const) : "");
@@ -122,6 +125,7 @@
       >
     </div>
   {/if}
+  {@render options?.()}
 </div>
   {/if}
 </div>

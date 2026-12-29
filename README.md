@@ -300,7 +300,7 @@ Other commands, for diagnostics (`tracks-dsp-controller <command> --help` for th
 
 ## Using the app
 
-- **Live** view (first tab): per channel, a summary of its settings (a tiny EQ + filter curve,
+- **Live** view (first tab): per channel, its level over the last minute, a summary of its settings (a tiny EQ + filter curve,
   the crossover as `80→200`, the delay, the compressor / limiter thresholds), CLIP / CMP / LIM indicators, a meter graduated every
   10 dB with the compressor (C) and limiter (L) thresholds (unless off: ratio 1:1 or threshold at +20 dBu), SIG under it
   (signal above a threshold set in Settings, −60 dBu by default), the gain fader with − / + and MUTE. The meters' range
@@ -317,14 +317,15 @@ Other commands, for diagnostics (`tracks-dsp-controller <command> --help` for th
   response graph per channel, on which the bands are edited, with the settings of the band
   selected under it. The compressor, the limiter and
   the gate show their curve (level in → level out, with the compressor's knee), here and in the next two views.
-- **Channels** view: every setting of one channel, with its frequency response and the history
+- **Channels** view: every setting of one channel, with the path of its signal block by block (those
+  that change it are lit; a tap goes to their settings), its frequency response and the history
   of its level (last 10 s, 1 min or 5 min) with lines at the compressor and limiter thresholds.
 - **All-in-one** view: one column per channel with the settings you pick, in the order a system
   is set up (name, link, routing, filters, compressor, limiter, gain, EQ, delay, then the
   inputs' gate and GEQ), with a tiny EQ + filter curve on top and MUTE under each meter.
 - In Live, Params and All-in-one, a small button at the top right (`12/12`) opens a panel that
   picks the channels shown (all, inputs, outputs or any set), the width of the strips (Live,
-  Params) and the settings shown (All-in-one). The choices are remembered in the browser; Live
+  Params), the small graphs of the strips (level history, frequency response; Live) and the settings shown (All-in-one). The choices are remembered in the browser; Live
   and Params share theirs.
 - **…** tab (*More*): **DJ light** and **Limiter calc**, as sub-tabs that unfold like those of Params. DJ light is one indicator, *TOO LOUD*, that
   fills the screen, for whoever sets the volume. It lights in the compressor's colour when at least
