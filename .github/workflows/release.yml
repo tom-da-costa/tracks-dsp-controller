@@ -5,6 +5,11 @@
 # built natively: linux-amd64, linux-arm64 (arm64 runner) and windows-amd64 (Windows runner),
 # and the Android app (APK, signed with the key of the ANDROID_* secrets when they are set).
 # The multi-arch Docker image goes to the GitHub container registry (ghcr.io).
+#
+# Who may do what: the jobs that build the executables and the APK run code from npm, PyPI and
+# Gradle, so they can only read the repository and see no secret. `sign-apk` alone gets the Android
+# key, `docker` alone writes to the registry, `publish` alone writes to the repository.
+# Actions are pinned to a commit, because a tag can be moved to other code.
 name: Release
 
 on:
@@ -18,17 +23,18 @@ concurrency:
   cancel-in-progress: true
 
 permissions:
-  contents: write
-
-env:
-  GH_TOKEN: ${{ github.token }}
-  GH_REPO: ${{ github.repository }}
+  contents: read
 
 jobs:
-  prepare:
+  version:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v5
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5.1.0
+        with:
+          persist-credentials: false
+
+      - name: This ref can be released
+        run: packaging/release.sh env
 
       - name: Tag matches the pyproject version
         if: startsWith(github.ref, 'refs/tags/v')
@@ -38,22 +44,13 @@ jobs:
             echo "::error::tag $GITHUB_REF_NAME does not match pyproject version $VERSION"; exit 1
           fi
 
-      - uses: astral-sh/setup-uv@v6
-        with:
-          version: "0.13.0"
-          enable-cache: true
-
-      - name: Tests (nothing is published from a failing commit)
-        run: |
-          uv sync --locked
-          uv run pytest -q
-          uv run pytest -q -m e2e
-
-      - name: Create the release
-        run: packaging/release.sh prepare
+  # Nothing is built, signed or published from a commit that fails any check of the CI.
+  ci:
+    needs: version
+    uses: ./.github/workflows/ci.yml
 
   exe-linux:
-    needs: prepare
+    needs: ci
     strategy:
       matrix:
         include:
@@ -63,7 +60,9 @@ jobs:
             runner: ubuntu-24.04-arm
     runs-on: ${{ matrix.runner }}
     steps:
-      - uses: actions/checkout@v5
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5.1.0
+        with:
+          persist-credentials: false
 
       - name: Build (Debian bookworm container, for an older glibc baseline)
         run: |
@@ -72,11 +71,15 @@ jobs:
             --build-arg "NAME=tracks-dsp-controller-${ASSET_VERSION}-linux-${{ matrix.arch }}" \
             -f packaging/exe.Dockerfile -o dist .
 
-      - name: Upload to the release
-        run: packaging/release.sh upload dist/*-linux-${{ matrix.arch }}
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with:
+          name: release-linux-${{ matrix.arch }}
+          path: dist/*-linux-${{ matrix.arch }}
+          if-no-files-found: error
+          retention-days: 2
 
   exe-windows:
-    needs: prepare
+    needs: ci
     runs-on: windows-latest
     defaults:
       run:
@@ -88,13 +91,15 @@ jobs:
       - name: Keep LF line endings (the build scripts are POSIX shell)
         run: git config --global core.autocrlf false
 
-      - uses: actions/checkout@v5
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5.1.0
+        with:
+          persist-credentials: false
 
-      - uses: actions/setup-python@v6
+      - uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1 # v6.3.0
         with:
           python-version: "3.12"
 
-      - uses: astral-sh/setup-uv@v6
+      - uses: astral-sh/setup-uv@d0cc045d04ccac9d8b7881df0226f9e82c39688e # v6.8.0
         with:
           version: "0.13.0"
 
@@ -106,21 +111,22 @@ jobs:
           packaging/build_exe.sh "tracks-dsp-controller-${ASSET_VERSION}-windows-amd64"
           for exe in dist/*.exe; do "$exe" --version && "$exe" sim --version; done
 
-      - name: Upload to the release
-        run: packaging/release.sh upload dist/*-windows-amd64.exe
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with:
+          name: release-windows-amd64
+          path: dist/*-windows-amd64.exe
+          if-no-files-found: error
+          retention-days: 2
 
   apk:
-    needs: prepare
+    needs: ci
     runs-on: ubuntu-latest
-    env:
-      ANDROID_KEYSTORE_BASE64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
-      ANDROID_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
-      ANDROID_KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
-      ANDROID_KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
     steps:
-      - uses: actions/checkout@v5
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5.1.0
+        with:
+          persist-credentials: false
 
-      - uses: actions/setup-java@v5
+      - uses: actions/setup-java@b6effb05e454b25005698d916606bdc6ffcbf961 # v5.7.0
         with:
           distribution: temurin
           java-version: "17"
@@ -128,38 +134,64 @@ jobs:
 
       - uses: ./.github/actions/build-web
 
-      - name: Signing key
-        run: |
-          if [ -n "$ANDROID_KEYSTORE_BASE64" ]; then
-            echo "$ANDROID_KEYSTORE_BASE64" | base64 -d > "$RUNNER_TEMP/release.jks"
-            echo "ANDROID_KEYSTORE_PATH=$RUNNER_TEMP/release.jks" >> "$GITHUB_ENV"
-          else
-            echo "::warning::no ANDROID_KEYSTORE_BASE64 secret: the APK is signed with a debug key (docs/release.md)"
-          fi
-
-      - name: Build
+      - name: Build (signed with a throwaway debug key, replaced by sign-apk)
         working-directory: android
         run: ./gradlew --no-daemon assembleRelease
 
-      - name: Check the signature and name the APK
+      - name: Name the APK
         run: |
           eval "$(packaging/release.sh env)"
-          APK="dist/tracks-dsp-controller-${ASSET_VERSION}-android.apk"
           mkdir -p dist
-          cp android/app/build/outputs/apk/release/app-release.apk "$APK"
-          "$(ls -d "$ANDROID_HOME"/build-tools/* | sort -V | tail -1)/apksigner" verify --print-certs "$APK"
+          cp android/app/build/outputs/apk/release/app-release.apk \
+            "dist/tracks-dsp-controller-${ASSET_VERSION}-android.apk"
 
-      - name: Upload to the release
-        run: packaging/release.sh upload dist/*-android.apk
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with:
+          name: apk-to-sign
+          path: dist/*-android.apk
+          if-no-files-found: error
+          retention-days: 2
 
+  sign-apk:
+    needs: apk
+    runs-on: ubuntu-latest
+    environment: release # holds the ANDROID_* secrets (docs/release.md)
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5.1.0
+        with:
+          persist-credentials: false
+
+      - uses: actions/download-artifact@634f93cb2916e3fdff6788551b99b062d0335ce0 # v5.0.0
+        with:
+          name: apk-to-sign
+          path: dist
+
+      - name: Sign, then check the signature
+        env:
+          ANDROID_KEYSTORE_BASE64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+          ANDROID_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+          ANDROID_KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
+          ANDROID_KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
+        run: packaging/sign_apk.sh dist/*-android.apk
+
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with:
+          name: release-android
+          path: dist/*-android.apk
+          if-no-files-found: error
+          retention-days: 2
+
+  # After the builds: :latest must not move to a version whose executables or APK failed.
   docker:
-    needs: prepare
+    needs: [exe-linux, exe-windows, sign-apk]
     runs-on: ubuntu-latest
     permissions:
       contents: read
       packages: write
     steps:
-      - uses: actions/checkout@v5
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5.1.0
+        with:
+          persist-credentials: false
 
       - name: Image name and tags
         id: meta
@@ -172,16 +204,16 @@ jobs:
             echo "EOF"
           } >> "$GITHUB_OUTPUT"
 
-      - uses: docker/setup-qemu-action@v3
-      - uses: docker/setup-buildx-action@v3
+      - uses: docker/setup-qemu-action@c7c53464625b32c7a7e944ae62b3e17d2b600130 # v3.7.0
+      - uses: docker/setup-buildx-action@8d2750c68a42422c14e847fe6c8ac0403b4cbd6f # v3.12.0
 
-      - uses: docker/login-action@v3
+      - uses: docker/login-action@c94ce9fb468520275223c153574b00df6fe4bcc9 # v3.7.0
         with:
           registry: ghcr.io
           username: ${{ github.actor }}
           password: ${{ github.token }}
 
-      - uses: docker/build-push-action@v6
+      - uses: docker/build-push-action@10e90e3645eae34f1e60eeb005ba3a3d33f178e8 # v6.19.2
         with:
           context: .
           platforms: linux/amd64,linux/arm64
@@ -192,3 +224,25 @@ jobs:
             org.opencontainers.image.revision=${{ github.sha }}
           cache-from: type=gha
           cache-to: type=gha,mode=max
+
+  publish:
+    needs: docker
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5.1.0
+        with:
+          persist-credentials: false
+
+      - uses: actions/download-artifact@634f93cb2916e3fdff6788551b99b062d0335ce0 # v5.0.0
+        with:
+          pattern: release-*
+          merge-multiple: true
+          path: dist
+
+      - name: Publish the release with its files
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        run: packaging/release.sh publish dist/*

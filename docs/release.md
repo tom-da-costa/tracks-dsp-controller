@@ -12,16 +12,16 @@ The launch modes of the [README](../README.md#usage) and how each is produced.
 ## The rolling "main" release
 
 Every push to `main` publishes the pre-release **main** (git tag `main-latest`: a tag cannot share
-the branch's name). It is rebuilt from scratch on each push. The release and its tag are recreated
-on the new commit, so it only ever holds the latest build. Its files keep fixed names, so links stay valid:
+the branch's name). It is rebuilt from scratch on each push. Once everything is built, the release
+and its tag are recreated on the new commit, so it only ever holds the latest build. Its files keep
+fixed names, so links stay valid (they fail for the few seconds of the replacement):
 
 ```
 https://github.com/tom-da-costa/tracks-dsp-controller/releases/download/main-latest/tracks-dsp-controller-main-linux-amd64
 https://github.com/tom-da-costa/tracks-dsp-controller/releases/download/main-latest/tracks-dsp-controller-main-windows-amd64.exe
 ```
 
-Nothing is published unless the unit and end-to-end tests pass on that commit. The Docker image is
-tagged `:main`. Being a pre-release, it never shows as the "latest release".
+Nothing is published unless the whole CI passes on that commit. The Docker image is tagged `:main`. Being a pre-release, it never shows as the "latest release".
 
 ## The web UI in the builds
 
@@ -38,25 +38,45 @@ The `docker` CI job builds the image on every pull request and checks that it se
    `chore: release X.Y.Z` directly on `main` (no pull request) and push.
 2. Tag and push: `git tag vX.Y.Z && git push origin vX.Y.Z`.
 3. `.github/workflows/release.yml` (the same workflow builds the rolling "main" release):
-   1. checks that the tag matches the version and runs the tests;
-   2. creates the release (`packaging/release.sh prepare`, with the `gh` CLI);
-   3. builds the executable of each platform, runs `--version` and `sim --version` on it and
-      attaches it;
-   4. builds the Android APK, checks its signature and attaches it;
-   5. builds and pushes the multi-arch Docker image to `ghcr.io`.
+   1. checks that the tag matches the version;
+   2. runs the whole CI (`.github/workflows/ci.yml`, the checks of a pull request);
+   3. builds the executable of each platform and runs `--version` and `sim --version` on it;
+      builds the Android APK, then signs it in a job of its own;
+   4. builds and pushes the multi-arch Docker image to `ghcr.io`;
+   5. creates the release with all its files (`packaging/release.sh publish`, with the `gh` CLI).
+
+A job starts only if the previous steps succeeded: when one fails, there is no release. If only the
+last step fails, the images are already pushed. Fix the cause, then use *Re-run failed jobs* on the
+run's page: the files built are kept for 2 days.
 
 ## How the release jobs build
 
 Everything runs on GitHub-hosted runners with the automatic Actions token. The only secrets
-are the optional Android signing key (below).
+are those of the Android signing key (below).
+
+The jobs that build the executables and the APK run code from npm, PyPI and Gradle. They can only
+read the repository, see no secret, and hand their files over as artifacts of the run. Three jobs
+have more rights, one each:
+
+| Job | Its right |
+|---|---|
+| `sign-apk` | the Android signing key (environment `release`) |
+| `docker` | write to the container registry |
+| `publish` | write to the repository: the release and the `main-latest` tag |
+
+Every action is pinned to a commit, with its version in a comment, because a tag can be moved to
+other code. To update one, change both.
 
 | Job | Runner | How |
 |---|---|---|
+| `ci` | see `ci.yml` | the whole CI, called as a reusable workflow |
 | `exe-linux` amd64 | `ubuntu-24.04` | `packaging/exe.Dockerfile` (Debian bookworm, so the executable runs on glibc ≥ 2.36: Debian 12, Raspberry Pi OS bookworm, Ubuntu 24.04) |
 | `exe-linux` arm64 | `ubuntu-24.04-arm` | same Dockerfile, built natively on the arm64 runner (no emulation) |
 | `exe-windows` | `windows-latest` | `build-web`, then `packaging/build_exe.sh` under Git Bash, Python 3.12 from `actions/setup-python` |
-| `apk` | `ubuntu-latest` | `build-web`, `actions/setup-java` (JDK 17), the runner's Android SDK, `./gradlew assembleRelease` in `android/` |
+| `apk` | `ubuntu-latest` | `build-web`, `actions/setup-java` (JDK 17), the runner's Android SDK, `./gradlew assembleRelease` in `android/`, signed with a throwaway debug key |
+| `sign-apk` | `ubuntu-latest` | `packaging/sign_apk.sh`: replaces that signature with the release key's (`apksigner`) and checks it |
 | `docker` | `ubuntu-latest` | `docker/build-push-action`, amd64 + arm64 (arm64 through QEMU), layer cache in the Actions cache |
+| `publish` | `ubuntu-latest` | `packaging/release.sh publish` |
 
 The first push creates the `tracks-dsp-controller` package on `ghcr.io`. GitHub makes a new package
 private: set it to **public** once, in the package settings (Package settings › Change
@@ -84,8 +104,9 @@ current platform; it needs Python ≥ 3.12, uv and the built UI (`make web`).
 
 Android installs an update only when it is signed with the same key as the installed app. The
 release APK is therefore signed with a key that never changes and stays with the owner. Without
-the secrets below, the `apk` job signs with a throwaway debug key and logs a warning: such an
-APK cannot be updated by a properly signed one (uninstall it first).
+the secrets below, the rolling release gets an APK signed with a throwaway debug key and the
+`sign-apk` job logs a warning: such an APK cannot be updated by a properly signed one (uninstall it
+first). A versioned release fails instead.
 
 Create the key once, keep the `.jks` file and its passwords safe, outside the repository:
 
@@ -95,7 +116,14 @@ keytool -genkeypair -v -keystore tracks-dsp.jks -alias tracks-dsp \
 base64 -w0 tracks-dsp.jks   # the value of ANDROID_KEYSTORE_BASE64
 ```
 
-Then add these repository secrets (Settings › Secrets and variables › Actions):
+Then, in the repository's Settings › Environments, open the environment `release` (create it if it
+is not there):
+
+1. *Deployment branches and tags*: *Selected branches and tags*, with the branch `main` and the tag
+   pattern `v*`. A workflow started from any other branch then cannot read the key.
+2. *Required reviewers*: leave it off, or every push to `main` waits for an approval.
+3. *Environment secrets*: add the four secrets below, and delete those of the same name in
+   Settings › Secrets and variables › Actions, which every workflow of the repository can read.
 
 | Secret | Value |
 |---|---|

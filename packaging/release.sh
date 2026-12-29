@@ -1,11 +1,11 @@
 #!/usr/bin/env sh
 # GitHub release helper for .github/workflows/release.yml (needs the gh CLI).
 #
-#   packaging/release.sh env          print the release settings for this push, as shell exports
-#                                     (eval "$(packaging/release.sh env)")
-#   packaging/release.sh prepare      create the release (rolling "main" release: recreate it on
-#                                     the pushed commit, dropping the previous build's files)
-#   packaging/release.sh upload FILE… attach files to the release (replacing same-name files)
+#   packaging/release.sh env           print the release settings for this push, as shell exports
+#                                      (eval "$(packaging/release.sh env)")
+#   packaging/release.sh publish FILE… create the release with its files (rolling "main" release:
+#                                      recreate it on the pushed commit; versioned release that
+#                                      already exists: replace its files)
 #
 # Env: GH_TOKEN and GH_REPO (owner/name) for gh, plus GITHUB_REF / GITHUB_REF_NAME / GITHUB_SHA
 # from the runner.
@@ -40,14 +40,18 @@ settings() {
   esac
 }
 
-SETTINGS="$(settings | sed 's/^/export /; s/=\(.*\)$/="\1"/')"
+SETTINGS="$(settings)" # on its own line: a pipe would hide its failure on an unsupported ref
+SETTINGS="$(echo "$SETTINGS" | sed 's/^/export /; s/=\(.*\)$/="\1"/')"
 eval "$SETTINGS"
 
 case "${1:-}" in
   env)
     echo "$SETTINGS"
     ;;
-  prepare)
+  publish)
+    shift
+    [ "$#" -gt 0 ] || { echo "nothing to publish" >&2; exit 1; }
+    # Given its files, gh keeps the release a draft until they are all uploaded.
     if [ "$ROLLING" = "true" ]; then
       # Recreate the rolling release on the new commit: drop the release and its tag first.
       gh release delete "$RELEASE_TAG" --cleanup-tag --yes >/dev/null 2>&1 || true
@@ -56,20 +60,16 @@ case "${1:-}" in
 push: commit $GITHUB_SHA, $(date -u '+%Y-%m-%d %H:%M UTC').
 
 Not a versioned release: use it to try the current state. The files keep the same names from one \
-build to the next, so download links stay valid."
-    elif ! gh release view "$RELEASE_TAG" >/dev/null 2>&1; then
-      gh release create "$RELEASE_TAG" --verify-tag --title "$RELEASE_TITLE" --generate-notes \
-        || gh release view "$RELEASE_TAG" >/dev/null  # another job may have created it meanwhile
+build to the next, so download links stay valid." "$@"
+    elif gh release view "$RELEASE_TAG" >/dev/null 2>&1; then
+      gh release upload "$RELEASE_TAG" "$@" --clobber # the workflow was run again
+    else
+      gh release create "$RELEASE_TAG" --verify-tag --title "$RELEASE_TITLE" --generate-notes "$@"
     fi
-    echo "release $RELEASE_TAG ready for $GITHUB_SHA"
-    ;;
-  upload)
-    shift
-    [ "$#" -gt 0 ] || { echo "nothing to upload" >&2; exit 1; }
-    gh release upload "$RELEASE_TAG" "$@" --clobber
+    echo "release $RELEASE_TAG published for $GITHUB_SHA"
     ;;
   *)
-    echo "usage: $0 env | prepare | upload FILE..." >&2
+    echo "usage: $0 env | publish FILE..." >&2
     exit 2
     ;;
 esac

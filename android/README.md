@@ -49,8 +49,9 @@ The release build is signed with the key named by these environment variables:
 - `ANDROID_KEY_PASSWORD`
 
 When they are absent, it is signed with the debug key. Android installs an update only if it is
-signed with the same key as the installed app: always use the same release key. The CI setup is
-in [docs/release.md](../docs/release.md#android-signing-key).
+signed with the same key as the installed app: always use the same release key. The release
+workflow does not use these variables: it builds with the debug key and signs in a separate job
+([docs/release.md](../docs/release.md#android-signing-key)).
 
 ## Test
 
