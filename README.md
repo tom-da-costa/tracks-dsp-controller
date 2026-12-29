@@ -92,8 +92,7 @@ On a phone, in landscape:
 - **Access code and HTTPS**: a shared code (`--pin`, default `0000`), and a view code
   (`--view-pin`, generated at start if not set, shown in Settings) for read-only access:
   everything is shown, nothing can be changed (a guest, a phone left at front of house); optional
-  HTTPS with your certificate or a self-signed one, on the
-  same port.
+  HTTPS with your certificate or a self-signed one, on its own port (8083).
 - **Another server**: the login screen's *Server* field (the server that served the page by
   default) connects to another one, for a frontend embedded in an app or served elsewhere. That
   server needs an access code of its own: the default `0000` only works on its own page and in
@@ -229,6 +228,16 @@ cp .env.example .env   # set TDSP_DSP, TDSP_PIN …
 docker compose up -d
 ```
 
+### HTTPS
+
+Off by default. Start the server with `--tls-self-signed`, or with your own certificate
+(`--tls-cert`, `--tls-key`), then open `https://<server-ip>:8083`. Port 8080 then only redirects
+to it. `--https-port` changes the port; with the same number as `--port`, one port does both.
+
+With `docker run`, publish both ports, and keep the same number inside and outside the container
+for the HTTPS one, because the redirect names it: `-p 8080:8080 -p 8083:8083`. Docker Compose
+does it already (`TDSP_HTTPS_PORT`).
+
 ### USB
 
 A DSP plugged into the server's USB port needs no driver: give `--dsp usb` in place of its
@@ -273,7 +282,8 @@ commands too.
 | `--pin CODE` | `TDSP_PIN` | `0000` | Access code asked by the web UI. Change it: `0000` is refused to pages served elsewhere (another server, another site) |
 | `--view-pin CODE` | `TDSP_VIEW_PIN` | generated | A second code, for read-only access: the server refuses every change from those sessions (writes, presets, settings). Unset: a random 6-digit code, new at each start, printed and shown in Settings; `off`: no read-only access |
 | `--host IP` | `TDSP_LISTEN_HOST` | `0.0.0.0` | Address the web server listens on |
-| `--port N` | `TDSP_LISTEN_PORT` | `8080` | Port of the web UI |
+| `--port N` | `TDSP_LISTEN_PORT` | `8080` | Port of the web UI; with HTTPS, it redirects to `--https-port` |
+| `--https-port N` | `TDSP_HTTPS_PORT` | `8083` | Port of the web UI over HTTPS, used with one of the `--tls-…` certificates below |
 | `--meter-rate HZ` | `TDSP_METER_RATE` | `5` | Meter refresh rate, 1-10 Hz (also in the app's Settings, per DSP) |
 | `--resync-interval S` | `TDSP_RESYNC_INTERVAL` | `0` (off) | Re-read the whole DSP config every S seconds, to see the values changed on its front panel (a preset recalled there is noticed without it) |
 | `--command-timeout S` | `TDSP_COMMAND_TIMEOUT` | `0.5` | Floor of the adaptive command timeout; it grows on a slow link |

@@ -15,6 +15,10 @@ GitHub shows the line breaks of release notes.
 
 **If you wrote your own client**, the WebSocket requests `master.acquire`, `master.release`, `client.kick`, `logins.block`, `lock.acquire`, `lock.release` and `activity`, the `master` and `lock` messages, the `lock_idle_timeout_s` setting and the errors `master_taken`, `not_master`, `logins_blocked` and `locked` no longer exist.
 
+**HTTPS has its own port, 8083** (`--https-port N` or `TDSP_HTTPS_PORT=N`). Nothing changes if you do not use HTTPS. If you do (`--tls-self-signed` or `--tls-cert`), open `https://<server-ip>:8083`: port 8080 only redirects browsers to it. Allow port 8083 in the server's firewall, and with `docker run` add `-p 8083:8083`. In the Android app and in the *Server* field of the login screen, type the new address. A self-signed certificate has to be accepted once more. To keep one port for both, give the same number to `--https-port` and `--port`.
+
+**With Docker Compose**, the new `compose.yaml` also publishes port 8083, even without HTTPS. If another program on that machine uses it, set another `TDSP_HTTPS_PORT` in `.env`.
+
 ## 0.17.0
 
 **The default access code `0000` only works on the server's own page and in the Android app.** Pages served from anywhere else are refused, including the page of another tracks-dsp-controller server when you use the *Server* field of the login screen. Until now, any website open in a browser on your network could log in with `0000` and control the DSP.

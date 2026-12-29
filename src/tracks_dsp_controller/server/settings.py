@@ -204,7 +204,8 @@ class ServerConfig:
     # client to add one (device.add).
     dsps: list[DspSpec] = field(default_factory=list)
     host: str = "0.0.0.0"
-    port: int = 8080
+    port: int = 8080  # with HTTPS, only redirects to https_port
+    https_port: int = 8083  # used with HTTPS only (tls)
     pin: str = DEFAULT_PIN
     view_pin: str | None = None  # opens read-only sessions (--view-pin; view_pin_for)
     view_pin_generated: bool = False  # made up at start: printed, and shown in Settings

@@ -104,7 +104,12 @@ def build_parser() -> argparse.ArgumentParser:
         "read by other users: prefer the TDSP_DSP variable for it",
     )
     serve.add_argument("--host", default=_env("LISTEN_HOST", "0.0.0.0"), help="listen address")
-    serve.add_argument("--port", type=int, default=int(_env("LISTEN_PORT") or 8080))
+    serve.add_argument(
+        "--port",
+        type=int,
+        default=int(_env("LISTEN_PORT") or 8080),
+        help="port of the web UI (default 8080); with HTTPS, it redirects to --https-port",
+    )
     serve.add_argument("--pin", default=_env("PIN", "0000"), help="access code (default 0000)")
     serve.add_argument(
         "--view-pin",
@@ -137,7 +142,13 @@ def build_parser() -> argparse.ArgumentParser:
         default=_env_flag("EXPERIMENTAL"),
         help="allow parameters not yet verified on a DSP 408 (the 206 and 204 use the same list)",
     )
-    tls = serve.add_argument_group("HTTPS (one port: plain http on it is redirected to https)")
+    tls = serve.add_argument_group("HTTPS (off without a certificate)")
+    tls.add_argument(
+        "--https-port",
+        type=int,
+        default=int(_env("HTTPS_PORT") or 8083),
+        help="port of the web UI over HTTPS (default 8083); the same as --port: one port for both",
+    )
     tls.add_argument("--tls-cert", default=_env("TLS_CERT"), help="certificate file (PEM)")
     tls.add_argument("--tls-key", default=_env("TLS_KEY"), help="private key file (PEM)")
     tls.add_argument(
@@ -255,6 +266,7 @@ async def _serve(args: argparse.Namespace, profile: ProtocolProfile) -> int:
         ),
         host=args.host,
         port=args.port,
+        https_port=args.https_port,
         pin=args.pin,
         view_pin=view_pin,
         view_pin_generated=generated,
@@ -270,12 +282,12 @@ async def _serve(args: argparse.Namespace, profile: ProtocolProfile) -> int:
         ", ".join(f"{spec.name}={spec.target}" for spec in config.dsps)
         or "no DSP yet (add it in the app, or start with --dsp)"
     )
-    scheme = "https" if context else "http"
+    scheme, port = ("https", config.https_port) if context else ("http", config.port)
     print(
-        f"tracks-dsp-controller {__version__}: {scheme}://{config.host}:{config.port} -> {target}",
+        f"tracks-dsp-controller {__version__}: {scheme}://{config.host}:{port} -> {target}",
         flush=True,
     )
-    print(addresses.open_line(scheme, config.host, config.port), flush=True)
+    print(addresses.open_line(scheme, config.host, port), flush=True)
     if config.view_pin is None:
         print("read-only access: off", flush=True)
     else:
@@ -284,12 +296,12 @@ async def _serve(args: argparse.Namespace, profile: ProtocolProfile) -> int:
     uv_config = uvicorn.Config(
         app,
         host=config.host,
-        port=config.port,
+        port=port,
         log_level=args.log_level,
         access_log=False,
         ws_ping_interval=20,
     )
-    server = HttpsServer(uv_config, context) if context else uvicorn.Server(uv_config)
+    server = HttpsServer(uv_config, context, config.port) if context else uvicorn.Server(uv_config)
 
     def request_exit() -> None:  # "Disconnect from DSP and shutdown" in the UI
         server.should_exit = True

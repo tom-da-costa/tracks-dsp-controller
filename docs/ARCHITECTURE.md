@@ -494,10 +494,14 @@ The threat model is a trusted private LAN; the goal is to stop casual or acciden
   `--tls-self-signed` (`server/tls.py`: an EC P-256 certificate for this machine's names and
   addresses plus `--tls-names`, generated offline with `cryptography`, kept in `--tls-dir` with a
   private key file, renewed when it expires or a name is missing, so a browser's exception
-  survives restarts). One port serves both (`server/listener.py`): each connection's first byte
-  is peeked; `0x16` (a TLS handshake) goes to uvicorn over TLS, anything else gets a `308`
-  redirect to the same URL in https (the `Host` header is only copied when it is a plain
-  host[:port]). The session cookie is then `Secure`. A reverse proxy in front works too.
+  survives restarts). HTTPS has its own port (`--https-port`, 8083; `server/listener.py`): each
+  connection's first byte is peeked; `0x16` (a TLS handshake) goes to uvicorn over TLS, anything
+  else gets a `308` redirect to the same URL in https (the `Host` header is only copied when it
+  is a plain host[:port]). `--port` then serves nothing but the same redirect to the HTTPS port,
+  over http and over TLS (`https://` addresses from when one port did both): the access code
+  never travels in clear, and the session cookie, shared by all the ports of a host, is always
+  `Secure`. With `--https-port` equal to `--port`, one port does both. A reverse proxy in front
+  works too.
 - A DSP's code (`#CODE` in `--dsp`, better in `TDSP_DSP`: not in `ps`) is kept in memory only,
   never sent to a client, logged or shown (`DspSpec` hides it from its repr). Read-only sessions
   cannot enter one; a refused code costs 2 s.
@@ -526,6 +530,7 @@ tracks-dsp-controller [serve] --dsp 192.168.1.50 [options]   # "serve" is the de
   --model auto              (default of every --dsp; auto: detected; or 408, 206, 204)
   --device-id N             (default of every --dsp: front-panel ID, 1–250; default: searched for)
   --demo-scenario demo      (of the demo DSPs: demo|silent|clipping|stress)
+  --https-port 8083         (with a certificate; --port then redirects to it)
   --tls-cert cert.pem --tls-key key.pem  |  --tls-self-signed [--tls-names IP,name] [--tls-dir DIR]
   --log-level info
 tracks-dsp-controller usb                                     # the DSPs on USB (usb:N)
