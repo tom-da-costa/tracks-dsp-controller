@@ -5,13 +5,14 @@ import pytest
 from tracks_dsp_controller.protocol import commands as c
 from tracks_dsp_controller.protocol import config_map as cm
 from tracks_dsp_controller.protocol import responses as r
-from tracks_dsp_controller.protocol.codecs import freq_raw_to_hz
+from tracks_dsp_controller.protocol.codecs import COMPRESSOR_RATIOS, freq_raw_to_hz
 from tracks_dsp_controller.protocol.meters import decode_meters
 from tracks_dsp_controller.protocol.profile import DEFAULT_PROFILE as P
 from tracks_dsp_controller.simulator import Faults, SimulatedDevice, apply_scenario
 from tracks_dsp_controller.simulator.device import Link
 from tracks_dsp_controller.simulator.meters import Shape, Source
 from tracks_dsp_controller.simulator.music import STEP_S
+from tracks_dsp_controller.state import convert
 
 
 @pytest.fixture
@@ -335,6 +336,32 @@ def test_demo_system() -> None:
         assert mid == (f"Mid {'LR'[side]}", 1 << side, 180, "LR-24", 1200, "LR-24")
         assert high[:4] == (f"High {'LR'[side]}", 1 << side, 1200, "LR-24")
         assert high[5] == "Off"
+
+
+def test_demo_system_is_protected_as_limiter_calc_would() -> None:
+    device = SimulatedDevice(P)
+    apply_scenario("demo", device, Faults())
+    outputs = read_config(device).outputs
+    dynamics = {
+        out.name: (convert.compressor(out.compressor), convert.limiter(out.limiter))
+        for out in outputs[:6]
+    }
+    # The thresholds of these speakers are checked against the calculator in limiter.test.ts.
+    assert {
+        name: (comp.threshold_db, lim.threshold_db) for name, (comp, lim) in dynamics.items()
+    } == {
+        "Sub": (0.5, 6.5),
+        "Kick": (-7.5, -1.5),
+        "Mid L": (-7.5, -1.5),
+        "High L": (-12.0, -6.0),
+        "Mid R": (-7.5, -1.5),
+        "High R": (-12.0, -6.0),
+    }
+    for comp, limiter in dynamics.values():
+        assert COMPRESSOR_RATIOS[comp.ratio] == "Limit"
+        assert (comp.attack_ms, comp.release_ms, comp.knee_db) == (1, 1000, 0)
+        assert (limiter.attack_ms, limiter.release_ms) == (1, 1000)
+    assert [out.compressor.ratio for out in outputs[6:]] == [0, 0]  # the monitors: untouched
 
 
 def test_unknown_scenario() -> None:

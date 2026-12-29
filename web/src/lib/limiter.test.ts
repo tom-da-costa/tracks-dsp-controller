@@ -51,6 +51,19 @@ describe("limiter calculator", () => {
     expect(withAmp.thresholdDbu).toBe(1.1);
   });
 
+  it("gives the thresholds of the demo preset (simulator/scenarios.py)", () => {
+    const amp = { ampGainDb: 41, ampPowerW: 4200, mode: "hard", rounding: "down" } as const;
+    const ways: LimiterInput[] = [
+      { ...amp, speakerAesW: 1700, impedanceOhm: 8, load: "open" }, // sub
+      { ...amp, speakerAesW: 800, impedanceOhm: 4, load: "closed" }, // kick, mid
+      { ...amp, speakerAesW: 100, impedanceOhm: 8, load: "open" }, // high
+    ];
+    const results = ways.map(computeLimiter);
+    expect(results.map((r) => r.compThresholdDbu)).toEqual([0.5, -7.5, -12]);
+    expect(results.map((r) => r.limitThresholdDbu)).toEqual([6.5, -1.5, -6]);
+    expect(results.map((r) => r.limitedBy)).toEqual(["speaker", "speaker", "speaker"]);
+  });
+
   it("the amplifier stays a ceiling in soft mode", () => {
     // 3000 W at 8 ohm: amp limit +2.5 dBu, between hard (+1.1) and soft (+3.1)
     const hard = computeLimiter({ ...OWNER, ampPowerW: 3000 });

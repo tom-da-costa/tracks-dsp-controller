@@ -7,8 +7,10 @@ from dataclasses import replace
 
 from tracks_dsp_controller.protocol import config_map as cm
 from tracks_dsp_controller.protocol.codecs import (
+    COMPRESSOR_RATIOS,
     freq_hz_to_raw,
     threshold_db_to_raw,
+    time_ms_to_raw,
 )
 from tracks_dsp_controller.simulator.device import SimulatedDevice
 from tracks_dsp_controller.simulator.faults import Faults
@@ -34,6 +36,38 @@ TWO_WAY: list[Way] = [
     ("TopR", IN_B, (90, LR24), (20000, OFF)),
 ]
 
+# Compressor threshold (dBu) of each way of the 4-way system, as the app's Limiter calc gives it
+# for these speakers: amplifier 4200 W, 41 dB of gain; hard limiter, rounded down.
+FOUR_WAY_THRESHOLDS = {
+    "Sub": 0.5,  # 1700 W AES, 8 ohm, open load
+    "Kick": -7.5,  # 800 W AES, 4 ohm, closed load
+    "Mid": -7.5,  # 800 W AES, 4 ohm, closed load
+    "High": -12.0,  # 100 W AES, 8 ohm, open load
+}
+LIMITER_ABOVE_COMP_DB = 6.0
+
+
+def _protect(output: cm.RawOutput, threshold_db: float) -> cm.RawOutput:
+    """The settings that Limiter calc applies (web/src/lib/limiter.ts): the compressor holds the
+    level at the threshold, the limiter is a safety net above it."""
+    attack, release = time_ms_to_raw(1), time_ms_to_raw(1000)
+    return replace(
+        output,
+        compressor=cm.RawCompressor(
+            ratio=COMPRESSOR_RATIOS.index("Limit"),
+            attack=attack,
+            release=release,
+            knee=0,
+            threshold=threshold_db_to_raw(threshold_db),
+        ),
+        limiter=replace(
+            output.limiter,
+            attack=attack,
+            release=release,
+            threshold=threshold_db_to_raw(threshold_db + LIMITER_ABOVE_COMP_DB),
+        ),
+    )
+
 
 def _system_name(device: SimulatedDevice) -> str:
     return "Demo 4-way" if device.layout.outputs >= 6 else "Demo 2-way"
@@ -57,6 +91,8 @@ def _system(name: str, device: SimulatedDevice) -> cm.RawConfig:
             ),
             limiter=replace(outputs[i].limiter, threshold=threshold_db_to_raw(0.0)),
         )
+        if ways is FOUR_WAY:
+            outputs[i] = _protect(outputs[i], FOUR_WAY_THRESHOLDS[label.split()[0]])
     if device.layout.outputs >= 8 and device.layout.inputs >= 4:
         outputs[6] = replace(outputs[6], name="Mon L", matrix=IN_C)
         outputs[7] = replace(outputs[7], name="Mon R", matrix=IN_D)
@@ -84,7 +120,7 @@ def silent(device: SimulatedDevice, faults: Faults) -> None:
 
 
 def clipping(device: SimulatedDevice, faults: Faults) -> None:
-    """Hot signal on In A: input clip, limiter active on the outputs it feeds."""
+    """Hot signal on In A: input clip, compressor active on the outputs it feeds."""
     demo(device, faults)
     device.meters.sources[0] = Source(Shape.STEADY, 24.0)  # above full scale (+20 dB)
 
