@@ -173,7 +173,6 @@ def test_patches_stay_with_their_dsp_and_control_covers_them_all(two: TestClient
         login(two, "Bob")
         with two.websocket_connect("/ws?device=delay") as bob:
             alice_id = receive_until(alice, "hello")["client_id"]
-            bob_id = receive_until(bob, "hello")["client_id"]
             clients = receive_until(alice, "clients")
             while len(clients["clients"]) < 2:
                 clients = receive_until(alice, "clients")
@@ -227,12 +226,6 @@ def test_patches_stay_with_their_dsp_and_control_covers_them_all(two: TestClient
             # nobody else may shut the server down while Alice has control
             ctx.hub.request_exit = lambda: None
             assert request(bob, {"type": "server.shutdown", "req": 8})["error"] == "locked"
-            # the master's kick releases the control its target held
-            assert request(alice, {"type": "lock.release", "req": 9})["ok"]
-            assert request(bob, {"type": "lock.acquire", "req": 10})["ok"]
-            assert request(alice, {"type": "master.acquire", "req": 11})["ok"]
-            assert request(alice, {"type": "client.kick", "req": 12, "client_id": bob_id})["ok"]
-            assert ctx.lock.state().owner_id is None
 
 
 def test_logout_releases_control(two: TestClient) -> None:
@@ -342,14 +335,10 @@ def test_add_and_remove_are_refused(two: TestClient) -> None:
 
         login(two, "Bob")
         with two.websocket_connect("/ws") as bob:
-            for take, release, error in [
-                ("lock.acquire", "lock.release", "locked"),
-                ("master.acquire", "master.release", "not_master"),
-            ]:
-                assert request(bob, {"type": take, "req": 1})["ok"]
-                assert add("demo") == error
-                assert remove("d0") == error
-                assert request(bob, {"type": release, "req": 2})["ok"]
+            assert request(bob, {"type": "lock.acquire", "req": 1})["ok"]
+            assert add("demo") == "locked"
+            assert remove("d0") == "locked"
+            assert request(bob, {"type": "lock.release", "req": 2})["ok"]
         assert remove("d0") is None
 
         guest = two.post("/api/login", json={"pin": "2468", "name": "Guest"})
@@ -393,7 +382,7 @@ def test_a_server_starts_without_a_dsp(none: TestClient) -> None:
         ]:
             assert request(ws, {**message, "req": 1})["error"] == "no_device"
         assert request(ws, {"type": "nope", "req": 1})["error"] == "invalid"
-        for kind in ("lock.acquire", "lock.release", "master.acquire", "master.release"):
+        for kind in ("lock.acquire", "lock.release"):
             assert request(ws, {"type": kind, "req": 1})["ok"]
 
 

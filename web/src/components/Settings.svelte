@@ -32,25 +32,9 @@
   // Whole dB, with a sign above 0 (formatDb would show −∞ at the gain floor, −60).
   const dbu = (db: number) => `${db > 0 ? "+" : ""}${db} dBu`;
 
-  const otherMaster = $derived(!!app.master?.owner_id && !app.iAmMaster);
-
-  async function toggleMaster() {
-    await app.run({ type: app.iAmMaster ? "master.release" : "master.acquire" });
-  }
-
-  async function blockLogins(blocked: boolean) {
-    await app.run({ type: "logins.block", blocked });
-  }
-
-  async function kick(id: string, name: string) {
-    if (!confirm(t("settings.kick_confirm", { name }))) return;
-    if (await app.run({ type: "client.kick", client_id: id }))
-      app.toast(t("settings.kicked", { name }));
-  }
-
-  // Same rule as the server: refused while another client has Control or is the master.
+  // Same rule as the server: refused while another client has Control.
   const canShutdown = $derived(
-    app.connected && !app.viewOnly && !app.screenLocked && !app.lockedByOther && !otherMaster,
+    app.connected && !app.viewOnly && !app.screenLocked && !app.lockedByOther,
   );
 
   async function shutdown() {
@@ -170,7 +154,6 @@
           <span class="who">
             {client.name}
             {#if client.id === app.hello?.client_id}<span class="muted">{t("settings.you")}</span>{/if}
-            {#if client.id === app.master?.owner_id}<span class="badge master">{t("settings.badge_master")}</span>{/if}
             {#if client.id === app.lock?.owner_id}<span class="badge">{t("settings.badge_control")}</span>{/if}
             {#if client.read_only}<span class="badge" title={t("settings.badge_read_only_title")}
                 >{t("settings.badge_read_only")}</span
@@ -179,13 +162,6 @@
               <span class="muted">· {client.devices.join(", ")}</span>
             {/if}
           </span>
-          {#if app.iAmMaster && client.id !== app.hello?.client_id}
-            <button
-              class="danger small"
-              onclick={() => kick(client.id, client.name)}
-              disabled={app.screenLocked}>{t("settings.disconnect")}</button
-            >
-          {/if}
         </li>
       {/each}
     </ul>
@@ -194,38 +170,6 @@
         {@html th("settings.view_code", { code: app.hello.view_pin })}
       </p>
     {/if}
-    <h3>{t("settings.master")}</h3>
-    <p class="muted">
-      {#if app.iAmMaster}
-        {t("settings.master_me")}
-      {:else if otherMaster}
-        {t(app.master?.logins_blocked ? "settings.master_other_blocked" : "settings.master_other", {
-          name: app.master?.owner_name ?? "",
-        })}
-      {:else}
-        {t("settings.master_none")}
-      {/if}
-    </p>
-    {#if app.iAmMaster}
-      <label class="check">
-        <input
-          type="checkbox"
-          checked={app.master?.logins_blocked ?? false}
-          disabled={app.screenLocked}
-          onchange={(e) => blockLogins(e.currentTarget.checked)}
-        />
-        {t("settings.block")}
-      </label>
-      <p class="muted">{t("settings.block_help")}</p>
-    {/if}
-    <div class="actions">
-      <button
-        onclick={toggleMaster}
-        disabled={app.viewOnly || otherMaster || app.screenLocked || !app.connected}
-      >
-        {app.iAmMaster ? t("settings.master_stop") : t("settings.master_become")}
-      </button>
-    </div>
   </section>
 
   <section class="card">
@@ -263,8 +207,7 @@
     </div>
     <p class="muted">
       {t("settings.shutdown_help")}
-      {#if app.lockedByOther}{t("settings.shutdown_control", { name: app.lock?.owner_name ?? "" })}
-      {:else if otherMaster}{t("settings.shutdown_master", { name: app.master?.owner_name ?? "" })}{/if}
+      {#if app.lockedByOther}{t("settings.shutdown_control", { name: app.lock?.owner_name ?? "" })}{/if}
     </p>
   </section>
 
@@ -348,18 +291,6 @@
     flex-wrap: wrap;
     align-items: center;
     gap: 6px;
-  }
-  button.small {
-    min-height: 32px;
-    padding: 0 10px;
-    font-size: 0.85rem;
-  }
-  h3 {
-    margin: 12px 0 4px;
-    font-size: 1rem;
-  }
-  .badge.master {
-    background: var(--info);
   }
   .badge {
     font-size: 0.7rem;

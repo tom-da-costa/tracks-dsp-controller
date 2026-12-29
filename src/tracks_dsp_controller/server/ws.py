@@ -1,8 +1,8 @@
 """WebSocket hub: fan-out of state, meters, device status and lock; request handling.
 
 Each WebSocket controls one DSP (``/ws?device=NAME``): it gets that DSP's state, meters and
-status, and the status of every DSP (``devices``). Clients, control (the ``lock.*`` messages),
-the master role and the screen lock belong to the server: control covers every DSP.
+status, and the status of every DSP (``devices``). Clients, control (the ``lock.*`` messages)
+and the screen lock belong to the server: control covers every DSP.
 
 A server may have no DSP (started without ``--dsp``, or the last one was removed): its clients
 then have none (``hello.device_id`` is null) and get the first one added, on the same socket.
@@ -51,7 +51,6 @@ from tracks_dsp_controller.server.devices import (
     NameTakenError,
 )
 from tracks_dsp_controller.server.lock import LockManager, LockState
-from tracks_dsp_controller.server.master import MasterManager, MasterState
 from tracks_dsp_controller.server.mute import MuteAll
 from tracks_dsp_controller.server.settings import ServerConfig, parse_client_dsp
 from tracks_dsp_controller.state.registry import HARDWARE_VERIFIED, ParamError, is_verified
@@ -66,7 +65,7 @@ REMOVED_CLOSE_CODE = 4404  # the DSP of this socket was removed: reconnect to ge
 # Accepted while the session's screen is locked.
 SCREEN_LOCK_TYPES = {"screen.lock", "screen.unlock"}
 # What a read-only session (opened with the view code) may send: nothing that changes anything,
-# on the DSP or on the server (control, master, settings).
+# on the DSP or on the server (control, settings).
 READ_ONLY_TYPES = {"activity", "changes", "preset.export", "screen.lock", "screen.unlock"}
 ACTIVITY_TYPES = {
     "set",
@@ -164,14 +163,12 @@ class Hub:
         devices: DeviceManager,
         auth: AuthManager,
         lock: LockManager,
-        master: MasterManager,
     ) -> None:
         self.config = config
         self.profile = profile  # told to the clients while there is no DSP
         self.devices = devices
         self.auth = auth
         self.lock = lock
-        self.master = master
         self.clients: set[Client] = set()
         # Stops the server process (set by the CLI: uvicorn's should_exit).
         self.request_exit: Callable[[], None] | None = None
@@ -182,7 +179,6 @@ class Hub:
         for device in devices:
             self._watch(device)
         lock.on_change(self._on_lock)
-        master.on_change(self._on_master)
 
     def _watch(self, device: Device) -> None:
         self._watches[device.id] = [
@@ -312,18 +308,6 @@ class Hub:
     def _on_lock(self, state: LockState) -> None:
         self.broadcast(self.lock_message(state))
 
-    def master_message(self, state: MasterState | None = None) -> dict[str, Any]:
-        state = state or self.master.state()
-        return {
-            "type": "master",
-            "owner_id": state.owner_id,
-            "owner_name": state.owner_name,
-            "logins_blocked": state.logins_blocked,
-        }
-
-    def _on_master(self, state: MasterState) -> None:
-        self.broadcast(self.master_message(state))
-
     def clients_message(self) -> dict[str, Any]:
         names: dict[str, str] = {}
         read_only: dict[str, bool] = {}
@@ -427,9 +411,7 @@ class Hub:
         client.sender = asyncio.create_task(self._sender(client))
         self._greet(client)
         self._send(client, self.lock_message())
-        self._send(client, self.master_message())
         self._send(client, self.mute_all.message())
-        self.master.presence(client.id, True)
         self.broadcast(self.clients_message())
         try:
             while True:
@@ -462,8 +444,6 @@ class Hub:
             self.clients.discard(client)
             if client.sender is not None:
                 await cancel_and_wait(client.sender)
-            if not any(cl.id == client.id for cl in self.clients):
-                self.master.presence(client.id, False)
             self.broadcast(self.clients_message())
 
     async def _sender(self, client: Client) -> None:
@@ -652,21 +632,6 @@ class Hub:
             case "mute_all.restore":
                 self._require_lock(client)
                 await self.mute_all.restore(client.id, client.session.name)
-            case "master.acquire":
-                if not self.master.acquire(client.id, client.session.name):
-                    owner = self.master.state().owner_name or "another client"
-                    raise RequestError("master_taken", f"{owner} is the master")
-            case "master.release":
-                if not self.master.release(client.id):
-                    raise RequestError("not_master", "you are not the master")
-            case "logins.block":
-                blocked = message.get("blocked")
-                if not isinstance(blocked, bool):
-                    raise RequestError("invalid", "blocked must be true or false")
-                if not self.master.block_logins(client.id, blocked):
-                    raise RequestError("not_master", "only the master can block new connections")
-            case "client.kick":
-                await self.kick(client, message.get("client_id"))
             case "server.shutdown":
                 await self.shutdown(client)
             case "screen.lock":
@@ -694,17 +659,9 @@ class Hub:
                 raise RequestError("invalid", f"unknown message type {kind!r}")
         return None
 
-    def _require_server_rights(self, client: Client) -> None:
-        """What concerns the whole server is refused while another client has control or is the
-        master."""
-        self._require_lock(client)
-        master = self.master.state()
-        if master.owner_id is not None and master.owner_id != client.id:
-            raise RequestError("not_master", f"{master.owner_name} is the master")
-
     async def add_device(self, client: Client, message: dict[str, Any]) -> str:
         """Control one more DSP, until it is removed or the server stops; return its id."""
-        self._require_server_rights(client)
+        self._require_lock(client)
         address = message.get("address")
         if not isinstance(address, str):
             raise RequestError("invalid", "address must be a string")
@@ -732,7 +689,7 @@ class Hub:
 
     async def remove_device(self, client: Client, device_id: object) -> None:
         """Disconnect from a DSP added by a client and forget it."""
-        self._require_server_rights(client)
+        self._require_lock(client)
         device = self.devices.get(device_id) if isinstance(device_id, str) else None
         if device is None:
             raise RequestError("invalid", "no such DSP")
@@ -764,7 +721,7 @@ class Hub:
         """Disconnect from the DSP cleanly, then stop the server (every client is told)."""
         if self.request_exit is None:
             raise RequestError("unsupported", "this server cannot be shut down from the app")
-        self._require_server_rights(client)
+        self._require_lock(client)
         log.warning("shutdown requested by %s", client.session.name)
         self.broadcast({"type": "shutdown", "by": client.session.name})
         # Closes the TCP connections: the DSPs are free for another client.
@@ -772,27 +729,10 @@ class Hub:
         await asyncio.sleep(SHUTDOWN_FLUSH_S)
         self.request_exit()
 
-    async def kick(self, master: Client, target: object) -> None:
-        """The master disconnects a client: its session ends, it gets the login screen."""
-        if not self.master.is_master(master.id):
-            raise RequestError("not_master", "only the master can disconnect clients")
-        if not isinstance(target, str):
-            raise RequestError("invalid", "client_id must be a string")
-        if target == master.id:
-            raise RequestError("invalid", "you cannot disconnect yourself")
-        if self.auth.logout_client(target) is None:
-            raise RequestError("invalid", "no such client")
-        self.lock.release(target)
-        log.info("client %s disconnected by the master %s", target, master.session.name)
-        await self.close_client_sessions(target, reason=f"Disconnected by {master.session.name}")
-
-    async def close_client_sessions(self, client_id: str, reason: str = "") -> None:
+    async def close_client_sessions(self, client_id: str) -> None:
         for client in [cl for cl in self.clients if cl.id == client_id]:
             with contextlib.suppress(Exception):
-                # A close reason is at most 123 bytes.
-                await client.websocket.close(
-                    code=4401, reason=reason.encode()[:123].decode(errors="ignore")
-                )
+                await client.websocket.close(code=4401)
 
 
 def _int(message: dict[str, Any], key: str) -> int:

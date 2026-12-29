@@ -216,15 +216,6 @@
       can be changed or navigated. <em>Unlock screen</em> asks for the access code. A reload
       stays locked.
     </dd>
-    <dt>Master (Settings)</dt>
-    <dd>
-      One person can <em>Become master</em> in <em>Settings › Connected clients</em>. The master
-      can <em>Disconnect</em> another client (it goes back to the login screen and must type the
-      access code again) and <em>Block new connections</em>: nobody can log in any more, while
-      the browsers already connected stay connected. The block ends when the master taps
-      <em>Stop being master</em>, logs out, or has had the app closed for 5 minutes. To exclude
-      someone: disconnect them, then block.
-    </dd>
     <dt>👁 Read-only access</dt>
     <dd>
       Logging in with the view code opens a read-only access: everything is shown (levels, settings, presets), nothing can
@@ -319,7 +310,7 @@
       app does not see (it notices a preset recalled there by itself). <em>Disconnect from DSP and shutdown</em> stops the
       server cleanly: it lets go of the DSP (which accepts one program at a time, e.g. to use
       the t.racks editor), then stops the app for everyone. The DSP keeps its settings. Not
-      possible while someone else has control or is the master.
+      possible while someone else has control.
     </dd>
     <dt>This browser</dt>
     <dd><em>Log out</em> leaves the app on this device only; the server keeps running.</dd>

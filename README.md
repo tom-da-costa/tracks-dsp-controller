@@ -71,8 +71,6 @@ On a phone, in landscape:
   app then asks for one.
 - **Several people at once**: every browser sees every change, the last writer wins. A client can
   *take control*: the others are read-only while it is active (released after 120 s idle).
-- **Master**: one client can disconnect another one and block new connections; the block ends
-  with the role (released, logged out, or the app closed for 5 minutes).
 - **Mute all**: a button held for half a second mutes every input of every DSP at once, whoever
   has control. Everyone sees who did it, and the inputs that were on before can be turned back on
   in one go.

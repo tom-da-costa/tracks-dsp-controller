@@ -75,14 +75,11 @@ export const en = {
   "error.locked_other": "Another client has control",
   "error.screen_locked": "The screen is locked",
   "error.read_only": "This access is read-only",
-  "error.master_taken": "{name} is the master",
-  "error.not_master": "Only the master can do this",
   "error.wrong_code": "Wrong code",
   "error.not_locked": "The DSP is not locked",
   "error.name_taken": "Another DSP has this name",
   "error.device_exists": "This DSP is already in the list",
   "error.rate_limited": "Too many attempts: wait a little and try again",
-  "error.logins_blocked": "New connections are blocked by {name}",
   "error.default_code": "This server still has the default access code, which only works on its own page: open the server's address in the browser, or give it another code (--pin)",
   "error.device_offline": "The DSP is unreachable",
   "error.device_timeout": "The DSP did not answer",
@@ -103,7 +100,6 @@ export const en = {
   "login.name": "Your name",
   "login.name_placeholder": "e.g. FOH phone",
   "login.connect": "Connect",
-  "login.kicked": "Disconnected by {name}",
   "shutdown.title": "Server shut down",
   "shutdown.text":
     "{name} disconnected the server from the DSP and shut it down. The DSP keeps its current settings and is free for another program (such as the t.racks editor).",
@@ -219,27 +215,11 @@ export const en = {
     "The app's language in this browser. Units and DSP terms (PEQ, HPF, dBu…) stay as they are.",
   "settings.clients": "Connected clients ({n})",
   "settings.you": "(you)",
-  "settings.badge_master": "master",
   "settings.badge_control": "control",
   "settings.badge_read_only": "read-only",
   "settings.badge_read_only_title": "Logged in with the view code",
-  "settings.disconnect": "Disconnect",
-  "settings.kick_confirm": "Disconnect {name}? They go back to the login screen.",
-  "settings.kicked": "{name} disconnected",
   "settings.view_code":
     "View code, for read-only access: <strong>{code}</strong>. Who logs in with it sees everything and can change nothing.",
-  "settings.master": "Master",
-  "settings.master_me":
-    "You are the master: you can disconnect the other clients and block new connections.",
-  "settings.master_other": "{name} is the master.",
-  "settings.master_other_blocked": "{name} is the master and has blocked new connections.",
-  "settings.master_none":
-    "Nobody is the master. The master can disconnect the other clients and block new connections.",
-  "settings.block": "Block new connections",
-  "settings.block_help":
-    "Browsers already connected stay connected (a reload or a Wi-Fi drop is fine). The block ends with your master role, also when you have had the app closed for 5 minutes.",
-  "settings.master_become": "Become master",
-  "settings.master_stop": "Stop being master",
   "settings.device": "Device",
   "settings.demo": "demo: simulated in the server",
   "settings.status": "Status",
@@ -255,7 +235,6 @@ export const en = {
   "settings.shutdown_help":
     "Shut the server down cleanly: it frees its DSPs (each one accepts one program at a time) and stops the app for every client.",
   "settings.shutdown_control": "Only {name}, who has control, can do it now.",
-  "settings.shutdown_master": "Only {name}, the master, can do it now.",
   "settings.browser": "This browser",
   "settings.connected_as": "Connected as <strong>{name}</strong>.",
   "settings.read_only_note":

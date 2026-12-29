@@ -65,14 +65,11 @@ export const de: Messages = {
   "error.locked_other": "Ein anderer Client hat die Kontrolle",
   "error.screen_locked": "Der Bildschirm ist gesperrt",
   "error.read_only": "Dieser Zugang ist nur zum Lesen",
-  "error.master_taken": "{name} ist der Master",
-  "error.not_master": "Das kann nur der Master",
   "error.wrong_code": "Falscher Code",
   "error.not_locked": "Der DSP ist nicht gesperrt",
   "error.name_taken": "Ein anderer DSP hat diesen Namen",
   "error.device_exists": "Dieser DSP ist schon in der Liste",
   "error.rate_limited": "Zu viele Versuche: kurz warten und erneut versuchen",
-  "error.logins_blocked": "Neue Verbindungen sind von {name} gesperrt",
   "error.default_code": "Dieser Server hat noch den Standard-Zugangscode, der nur auf seiner eigenen Seite gilt: die Adresse des Servers im Browser öffnen oder ihm einen anderen Code geben (--pin)",
   "error.device_offline": "Der DSP ist nicht erreichbar",
   "error.device_timeout": "Der DSP hat nicht geantwortet",
@@ -94,7 +91,6 @@ export const de: Messages = {
   "login.name": "Ihr Name",
   "login.name_placeholder": "z. B. FOH-Telefon",
   "login.connect": "Verbinden",
-  "login.kicked": "Getrennt von {name}",
   "shutdown.title": "Server beendet",
   "shutdown.text":
     "{name} hat den Server vom DSP getrennt und beendet. Der DSP behält seine aktuellen Einstellungen und ist frei für ein anderes Programm (etwa den t.racks-Editor).",
@@ -211,27 +207,11 @@ export const de: Messages = {
     "Die Sprache der App in diesem Browser. Einheiten und DSP-Begriffe (PEQ, HPF, dBu…) bleiben unverändert.",
   "settings.clients": "Verbundene Clients ({n})",
   "settings.you": "(Sie)",
-  "settings.badge_master": "Master",
   "settings.badge_control": "Kontrolle",
   "settings.badge_read_only": "nur lesen",
   "settings.badge_read_only_title": "Mit dem Ansichtscode angemeldet",
-  "settings.disconnect": "Trennen",
-  "settings.kick_confirm": "{name} trennen? Er oder sie landet wieder bei der Anmeldung.",
-  "settings.kicked": "{name} getrennt",
   "settings.view_code":
     "Ansichtscode für den Nur-Lese-Zugang: <strong>{code}</strong>. Wer sich damit anmeldet, sieht alles und kann nichts ändern.",
-  "settings.master": "Master",
-  "settings.master_me":
-    "Sie sind der Master: Sie können die anderen Clients trennen und neue Verbindungen sperren.",
-  "settings.master_other": "{name} ist der Master.",
-  "settings.master_other_blocked": "{name} ist der Master und hat neue Verbindungen gesperrt.",
-  "settings.master_none":
-    "Niemand ist Master. Der Master kann die anderen Clients trennen und neue Verbindungen sperren.",
-  "settings.block": "Neue Verbindungen sperren",
-  "settings.block_help":
-    "Bereits verbundene Browser bleiben verbunden (Neuladen oder ein WLAN-Aussetzer sind kein Problem). Die Sperre endet mit Ihrer Master-Rolle, auch wenn die App 5 Minuten geschlossen war.",
-  "settings.master_become": "Master werden",
-  "settings.master_stop": "Nicht mehr Master sein",
   "settings.device": "Gerät",
   "settings.demo": "Demo: im Server simuliert",
   "settings.status": "Status",
@@ -247,7 +227,6 @@ export const de: Messages = {
   "settings.shutdown_help":
     "Beendet den Server sauber: er gibt seine DSPs frei (jeder nimmt nur ein Programm gleichzeitig an) und beendet die App für alle Clients.",
   "settings.shutdown_control": "Nur {name}, der die Kontrolle hat, kann das jetzt.",
-  "settings.shutdown_master": "Nur {name}, der Master, kann das jetzt.",
   "settings.browser": "Dieser Browser",
   "settings.connected_as": "Verbunden als <strong>{name}</strong>.",
   "settings.read_only_note":

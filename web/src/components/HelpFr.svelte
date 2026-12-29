@@ -240,16 +240,6 @@
       mais on ne peut rien modifier ni changer de vue. <em>Déverrouiller l'écran</em> demande le code
       d'accès. Le verrouillage résiste au rechargement de la page.
     </dd>
-    <dt>Maître (Réglages)</dt>
-    <dd>
-      Une personne peut devenir maître avec <em>Devenir maître</em> dans <em>Réglages › Clients
-      connectés</em>. Le maître peut déconnecter un autre client avec <em>Déconnecter</em> (il
-      revient à l'écran de connexion et doit retaper le code d'accès) et bloquer les nouvelles
-      connexions avec <em>Bloquer les nouvelles connexions</em> : plus personne ne peut se connecter, mais
-      les navigateurs déjà connectés le restent. Le blocage prend fin quand le maître touche
-      <em>Ne plus être maître</em>, se déconnecte, ou a fermé l'appli depuis 5 minutes. Pour
-      exclure quelqu'un : le déconnecter, puis bloquer.
-    </dd>
     <dt>👁 Accès en lecture seule</dt>
     <dd>
       Se connecter avec le code de consultation ouvre un accès en lecture seule : tout est affiché (niveaux,
@@ -353,7 +343,7 @@
       arrêter</em> arrête proprement le serveur : il libère le DSP (qui n'accepte qu'un
       programme à la fois, par exemple pour utiliser l'éditeur t.racks), puis arrête
       l'application pour tout le monde. Le DSP garde ses réglages. Impossible tant que quelqu'un
-      d'autre a le contrôle ou est maître.
+      d'autre a le contrôle.
     </dd>
     <dt>Ce navigateur</dt>
     <dd>

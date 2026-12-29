@@ -52,8 +52,6 @@
 {#snippet refused()}
   {#if app.lockedByOther}
     <p class="muted">{t("error.locked", { name: app.lock?.owner_name ?? "" })}</p>
-  {:else if app.otherMaster}
-    <p class="muted">{t("error.master_taken", { name: app.master?.owner_name ?? "" })}</p>
   {/if}
 {/snippet}
 
