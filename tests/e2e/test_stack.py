@@ -7,8 +7,7 @@ simulated DSP over TCP, as a second client of it.
 Run with ``uv run pytest -m e2e`` (or ``make e2e``); excluded from the default run.
 The programs default to ``python -m tracks_dsp_controller [sim]``; ``TDSP_E2E_SIM_CMD`` /
 ``TDSP_E2E_APP_CMD`` select other commands, e.g. the built executable (with ``sim`` for the
-simulator). ``TDSP_E2E_LOG_DIR`` keeps the programs'
-output.
+simulator): ``packaging/test_exe.sh`` does it. ``TDSP_E2E_LOG_DIR`` keeps the programs' output.
 """
 
 from __future__ import annotations
@@ -16,6 +15,7 @@ from __future__ import annotations
 import asyncio
 import json
 import os
+import re
 import shlex
 import socket
 import subprocess
@@ -143,7 +143,10 @@ class Stack:
 def _stop(proc: subprocess.Popen[bytes] | None) -> None:
     if proc is None or proc.poll() is not None:
         return
-    proc.terminate()
+    if sys.platform == "win32":  # the standalone executable is two processes: stop both
+        subprocess.run(["taskkill", "/F", "/T", "/PID", str(proc.pid)], capture_output=True)
+    else:
+        proc.terminate()
     try:
         proc.wait(timeout=10)
     except subprocess.TimeoutExpired:
@@ -218,7 +221,21 @@ def test_health_and_login(stack: Stack) -> None:
     assert health["demo"] is False
     wrong = httpx.post(f"{stack.base_url}/api/login", json={"pin": "0000"})
     assert wrong.status_code == 401
-    assert httpx.get(f"{stack.base_url}/").status_code == 200  # the UI is served
+    page = httpx.get(f"{stack.base_url}/")
+    assert page.status_code == 200
+    if "TDSP_E2E_APP_CMD" in os.environ:  # a built program has the UI inside, not the placeholder
+        script = re.search(r'src="(/assets/[^"]+\.js)"', page.text)
+        assert script, page.text
+        reply = httpx.get(f"{stack.base_url}{script[1]}")
+        assert "javascript" in reply.headers["content-type"]  # browsers refuse it otherwise
+
+
+def test_usb_listing() -> None:
+    """``usb`` only lists the devices: it shows that the USB library is there and loads."""
+    out = subprocess.run(
+        [*command("TDSP_E2E_APP_CMD"), "usb"], capture_output=True, text=True, timeout=STARTUP_S
+    ).stdout
+    assert "No DSP found on USB" in out or "--dsp usb:1" in out, out
 
 
 async def test_state_mirrors_the_simulated_dsp(stack: Stack) -> None:

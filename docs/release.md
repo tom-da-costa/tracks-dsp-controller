@@ -34,16 +34,20 @@ The `docker` CI job builds the image on every pull request and checks that it se
 
 ## Making a release
 
-1. Set `version = "X.Y.Z"` in `pyproject.toml`, run `uv lock`, commit
+1. Check that `docs/upgrade-notes.md` has a section `## X.Y.Z` if users must know or do something
+   before updating: it goes to the top of the release notes.
+2. Set `version = "X.Y.Z"` in `pyproject.toml`, run `uv lock`, commit
    `chore: release X.Y.Z` directly on `main` (no pull request) and push.
-2. Tag and push: `git tag vX.Y.Z && git push origin vX.Y.Z`.
-3. `.github/workflows/release.yml` (the same workflow builds the rolling "main" release):
+3. Tag and push: `git tag vX.Y.Z && git push origin vX.Y.Z`.
+4. `.github/workflows/release.yml` (the same workflow builds the rolling "main" release):
    1. checks that the tag matches the version;
    2. runs the whole CI (`.github/workflows/ci.yml`, the checks of a pull request);
-   3. builds the executable of each platform and runs `--version` and `sim --version` on it;
-      builds the Android APK, then signs it in a job of its own;
+   3. builds the executable of each platform and runs the end-to-end tests on it, on a runner of
+      that platform (`packaging/test_exe.sh`: simulator and app over TCP, UI, USB library);
+      builds the Android APK, then signs it in a job of its own (the APK is not started);
    4. builds and pushes the multi-arch Docker image to `ghcr.io`;
-   5. creates the release with all its files (`packaging/release.sh publish`, with the `gh` CLI).
+   5. writes `SHA256SUMS`, then creates the release with all its files
+      (`packaging/release.sh publish`, with the `gh` CLI).
 
 A job starts only if the previous steps succeeded: when one fails, there is no release. If only the
 last step fails, the images are already pushed. Fix the cause, then use *Re-run failed jobs* on the
@@ -65,7 +69,10 @@ have more rights, one each:
 | `publish` | write to the repository: the release and the `main-latest` tag |
 
 Every action is pinned to a commit, with its version in a comment, because a tag can be moved to
-other code. To update one, change both.
+other code. Dependabot proposes the updates once a month, in one pull request
+(`.github/dependabot.yml`). Its CI does not run the actions that only the release uses
+(`setup-python`, `download-artifact`, `docker/*`): watch the "main" release after merging it. If that
+fails before its last step, the previous one stays in place.
 
 | Job | Runner | How |
 |---|---|---|
@@ -139,5 +146,5 @@ is not there):
 | Android APK | yes, about 3 MB | yes, on an Android 15 emulator: login to a server on the host over `http://` and to a `--tls-self-signed` one (certificate asked once, then pinned across restarts); session kept across restarts; preset export (Save as) and import (file picker). On a real phone and on a Wi-Fi network without internet: still to be checked |
 | Docker image (amd64) | yes, 236 MB | yes: demo mode, `/api/health`, Docker `HEALTHCHECK` reports healthy; `compose.sim.yaml` (app + `sim`) online |
 | Linux amd64 executable | yes, 34 MB | yes: `--version`, demo mode, UI served |
-| Windows amd64 executable | in CI, on a Windows runner | `--version` in CI. The earlier Wine cross-build failed to load `python312.dll` under Wine; still to be checked by hand on a real Windows machine |
-| Linux arm64 executable, arm64 image | in CI (native arm64 runner; image through QEMU) | `--version` in CI for the executable |
+| Windows amd64 executable | in CI, on a Windows runner | end-to-end tests on the Windows runner. The earlier Wine cross-build failed to load `python312.dll` under Wine; still to be checked by hand on a real Windows machine |
+| Linux arm64 executable, arm64 image | in CI (native arm64 runner; image through QEMU) | end-to-end tests on the arm64 runner for the executable |

@@ -1,0 +1,19 @@
+# Keeps the pinned GitHub Actions up to date (commit and version comment): one pull request a month.
+version: 2
+updates:
+  - package-ecosystem: github-actions
+    directories: ["/", "/.github/actions/*"]
+    schedule:
+      interval: monthly
+    # A hijacked release is usually noticed within days: do not be the first to run it.
+    cooldown:
+      default-days: 7
+    groups:
+      actions:
+        patterns: ["*"]
+    commit-message:
+      prefix: ci
+    ignore:
+      # From v6 on, using it means accepting the terms of a proprietary component.
+      - dependency-name: "gradle/actions*"
+        versions: [">=6"]

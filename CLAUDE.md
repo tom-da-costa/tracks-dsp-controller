@@ -18,7 +18,8 @@ Read these before doing anything substantial:
 - `docs/PROTOCOL.md`: protocol synthesis. Every item is tagged HW / 408 / SIB / CONFLICT / UNKNOWN.
 
 The repository is public: do not commit private details (the owner's LAN addresses, host names,
-credentials). Release notes come from the merged PRs (`gh release create --generate-notes`).
+credentials). Release notes come from the merged PRs (`gh release create --generate-notes`), below the
+version's section of `docs/upgrade-notes.md`: write it in the PR that breaks something for users.
 
 ## Language
 
