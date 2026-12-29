@@ -137,11 +137,13 @@
     </dd>
     <dt>⋯ Plus › Crêtes</dt>
     <dd>
-      Ce qui s'est passé pendant le concert, pour chaque voie : son niveau le plus haut, combien de fois et combien
-      de temps elle a saturé, et combien de temps son compresseur et son limiteur ont agi, au total et d'affilée (<em>max</em>). C'est le serveur qui
-      compte : rien n'est manqué pendant qu'un téléphone est en veille, et tout le monde voit les mêmes chiffres.
-      ↺ recommence pour une voie, <em>Tout remettre à zéro</em> pour toutes, pour tout le monde ; la page dit qui
-      l'a fait. Un clip compte une fois, quelle que soit sa durée. Les chiffres sont perdus à l'arrêt du serveur.
+      Ce qui s'est passé pendant le concert, pour chaque voie : son niveau le plus haut, puis pour CLIP, CMP
+      (compresseur) et LIM (limiteur) le nombre d'allumages, la durée totale d'allumage et la plus longue d'affilée.
+      Deux périodes sont comptées : une période glissante (les 10 dernières minutes par défaut), dont la longueur se
+      règle en haut de la page ou dans Réglages, et depuis la dernière remise à zéro. C'est le serveur qui compte :
+      rien n'est manqué pendant qu'un téléphone est en veille, et tout le monde voit les mêmes chiffres. ↺ remet une
+      voie à zéro, <em>Tout remettre à zéro</em> toutes les voies, pour tout le monde ; la page dit qui l'a fait. La
+      remise à zéro ne touche pas la période glissante. Les chiffres sont perdus à l'arrêt du serveur.
     </dd>
     <dt>⋯ Plus › Calcul limiteur</dt>
     <dd>
@@ -320,6 +322,10 @@
     <dd>
       La fréquence de mise à jour des vumètres (1 à 10 fois par seconde). Elle s'applique à tous
       les appareils connectés.
+    </dd>
+    <dt>Vumètres · Période glissante</dt>
+    <dd>
+      Jusqu'où remontent les compteurs glissants de l'onglet <em>Crêtes</em>, de 1 minute à 1 heure (10 minutes par défaut). La dernière heure est toujours gardée : une période plus longue montre aussitôt le passé. Elle s'applique à tous les appareils connectés.
     </dd>
     <dt>Vumètres · Bas / haut de l'échelle</dt>
     <dd>

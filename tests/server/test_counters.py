@@ -44,7 +44,7 @@ def next_counters(
 
 
 def in_a_clipped(message: dict[str, Any]) -> bool:
-    return bool(message["inputs"][0]["clips"] and message["inputs"][0]["clip_s"] > 0)
+    return bool(message["inputs"][0]["clip"]["total_s"] > 0)
 
 
 def test_every_client_gets_the_same_counters_and_a_new_one_gets_them_at_once(
@@ -54,13 +54,13 @@ def test_every_client_gets_the_same_counters_and_a_new_one_gets_them_at_once(
     with hot.websocket_connect("/ws?device=main") as alice:
         told = next_counters(alice, in_a_clipped)
         assert (len(told["inputs"]), len(told["outputs"])) == (4, 8)
-        assert told["inputs"][0]["clips"] == 1  # it never stops: one clip
+        assert told["inputs"][0]["clip"]["count"] == 1  # it never stops: one clip
         assert told["inputs"][0]["peak_db"] >= 12
         assert told["inputs"][0]["by"] is None
         login(hot, "Bob")
         with hot.websocket_connect("/ws?device=main") as bob:
             first = receive_until(bob, "counters")
-            assert first["inputs"][0]["clips"] == 1
+            assert first["inputs"][0]["clip"]["count"] == 1
             assert first["inputs"][0]["since"] == told["inputs"][0]["since"]
 
 
@@ -98,3 +98,21 @@ def test_reset_is_refused(hot: TestClient) -> None:
     with hot.websocket_connect("/ws") as ws:
         assert request(ws, {"type": "counters.reset", "req": 4})["error"] == "read_only"
         assert receive_until(ws, "counters")["inputs"][0]["by"] is None
+
+
+def test_the_sliding_period_is_a_setting_of_the_dsp(hot: TestClient) -> None:
+    login(hot, "Alice")
+    with hot.websocket_connect("/ws?device=main") as alice:
+        assert receive_until(alice, "hello")["settings"]["counters_window_s"] == 600
+        login(hot, "Bob")
+        with hot.websocket_connect("/ws?device=main") as bob:
+            for asked, got in ((300, 300), (5, 60), (86400, 3600)):
+                message = {"type": "settings.set", "req": 1, "counters_window_s": asked}
+                assert request(alice, message)["ok"]
+                told = receive_until(bob, "settings")
+                assert told["counters_window_s"] == got
+                assert told["meter_rate_hz"] == 10  # the other setting stays
+        with hot.websocket_connect("/ws?device=delay") as delay:
+            assert receive_until(delay, "hello")["settings"]["counters_window_s"] == 600
+        told = next_counters(alice, in_a_clipped)
+        assert told["inputs"][0]["recent"]["clip"]["count"] == 1

@@ -107,7 +107,7 @@ class App {
    * is typed (kept by the server on the session, so a reload stays locked). */
   screenLocked = $state(false);
   meters = $state.raw<Meters | null>(null);
-  /** Peaks and clips since the last reset (kept while the link is down: they are still true). */
+  /** Peaks and clips since the last reset and lately (kept while the link is down). */
   counters = $state.raw<Counters | null>(null);
   clients = $state<ClientEntry[]>([]);
   settings = $state<Settings | null>(null);
@@ -138,8 +138,9 @@ class App {
     return this.connected && !this.viewOnly && !this.screenLocked;
   }
 
-  /** Same rule as the server for resetting the counters: every client shares them. */
-  get canResetCounters(): boolean {
+  /** Same rule as the server for resetting the counters and setting their period: every client
+   * shares them. */
+  get canSetCounters(): boolean {
     return this.connected && !this.viewOnly && !this.screenLocked;
   }
 
@@ -558,6 +559,11 @@ class App {
 
   set(path: string, value: unknown): Promise<boolean> {
     return this.run({ type: "set", path, value });
+  }
+
+  /** Length of the sliding period of the counters, for every client. */
+  setCountersWindow(seconds: number): Promise<boolean> {
+    return this.run({ type: "settings.set", counters_window_s: seconds });
   }
 
   /** Start the counters of these channels again, or of all of them, for every client. */

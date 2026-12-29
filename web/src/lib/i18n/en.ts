@@ -490,11 +490,19 @@ export const en = {
   "peaks.reset_all": "Reset all",
   "peaks.reset_title": "Start counting again on this channel, for everyone",
   "peaks.reset_confirm": "Reset the peaks and clips of every channel? They are lost for everyone.",
-  "peaks.last_clip": "Last clip",
-  "peaks.longest": "max {time}",
-  "peaks.longest_title": "Longest at a stretch",
+  "peaks.window": "Sliding period",
+  "peaks.window_of": "Sliding period: {time}",
+  "peaks.window_help": "Peaks tab: how far back the sliding counters look. Applies to every client.",
+  "peaks.count": "Times",
+  "peaks.count_title": "How many times it came on",
+  "peaks.total": "Total",
+  "peaks.total_title": "How long it was on, in all",
+  "peaks.longest": "Longest",
+  "peaks.longest_title": "Longest time on at a stretch",
+  "peaks.last": "Last",
+  "peaks.last_title": "When it last came on",
   "peaks.note":
-    "Counted by the server for every client, until it stops. CLIP: how many times it came on, how long it was lit, and when it last came on. CMP and LIM: how long the compressor and the limiter acted. “max” is the longest time at a stretch. What happens between two readings of the meters (5 per second by default) is not seen.",
+    "Counted by the server for every client, until it stops. CLIP, CMP and LIM: how many times each came on, how long it was on in all, and the longest at a stretch. A reset does not touch the sliding period. What happens between two readings of the meters (5 per second by default) is not seen.",
 
   // --- Limiter calculator ----------------------------------------------------------------------------
   "lim.title": "Limiter calculator",
@@ -558,7 +566,6 @@ export const en = {
   },
   "presets.restore_n": { one: "Restore {n} preset", other: "Restore {n} presets" },
   "presets.restored": { one: "{n} preset restored", other: "{n} presets restored" },
-  "peaks.clips_n": { one: "{n} clip", other: "{n} clips" },
   "meter.clips_since": { one: "Clip: {n} time since {time}", other: "Clip: {n} times since {time}" },
   "channel.linked": {
     one: "🔗 Linked with {names}: the DSP applies every change except the name and the routing to it too.",

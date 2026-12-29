@@ -1,31 +1,54 @@
-// What the server counted from the meters since the last reset (issue #68): highest level, clips,
-// time spent limiting and compressing (state/counters.py). How the UI words it.
-import type { ChannelCounters } from "./types";
+// What the server counted from the meters (issue #68, state/counters.py): highest level, and how
+// many times and how long CLIP, LIM and CMP were on, since the last reset and over a sliding
+// period. How the UI words it.
+import type { Activity, ActivitySinceReset, ChannelCounters } from "./types";
+
+/** The lengths offered for the sliding period, in seconds (the server takes 1 min to 1 h). */
+export const WINDOWS_S = [60, 120, 300, 600, 900, 1200, 1800, 2700, 3600] as const;
 
 /** Several channels shown as one (a merged link group): the highest value of each, not the sum,
  * since linked channels clip together. The times go with the values they date. */
 export function mergeCounters(channels: ChannelCounters[]): ChannelCounters | null {
   const [first, ...rest] = channels;
-  if (!first) return null;
-  const merged = { ...first };
-  for (const c of rest) {
-    if (c.since < merged.since) [merged.since, merged.by] = [c.since, c.by];
-    if (c.peak_db !== null && (merged.peak_db === null || c.peak_db > merged.peak_db))
-      [merged.peak_db, merged.peak_at] = [c.peak_db, c.peak_at];
-    merged.clips = Math.max(merged.clips, c.clips);
-    merged.clip_s = Math.max(merged.clip_s, c.clip_s);
-    merged.clip_max_s = Math.max(merged.clip_max_s, c.clip_max_s);
-    merged.clip_at = highest(merged.clip_at, c.clip_at);
-    merged.limit_s = highest(merged.limit_s, c.limit_s);
-    merged.limit_max_s = highest(merged.limit_max_s, c.limit_max_s);
-    merged.comp_s = highest(merged.comp_s, c.comp_s);
-    merged.comp_max_s = highest(merged.comp_max_s, c.comp_max_s);
-  }
-  return merged;
+  return first ? rest.reduce(mergeTwo, first) : null;
 }
 
-function highest(a: number | null, b: number | null): number | null {
-  return a === null ? b : b === null ? a : Math.max(a, b);
+function mergeTwo(a: ChannelCounters, b: ChannelCounters): ChannelCounters {
+  const oldest = b.since < a.since ? b : a;
+  const loudest = (b.peak_db ?? -Infinity) > (a.peak_db ?? -Infinity) ? b : a;
+  return {
+    since: oldest.since,
+    by: oldest.by,
+    peak_db: loudest.peak_db,
+    peak_at: loudest.peak_at,
+    clip: mergeSinceReset(a.clip, b.clip),
+    limit: a.limit && b.limit && mergeSinceReset(a.limit, b.limit),
+    comp: a.comp && b.comp && mergeSinceReset(a.comp, b.comp),
+    recent: {
+      clip: mergeActivity(a.recent.clip, b.recent.clip),
+      limit: a.recent.limit && b.recent.limit && mergeActivity(a.recent.limit, b.recent.limit),
+      comp: a.recent.comp && b.recent.comp && mergeActivity(a.recent.comp, b.recent.comp),
+    },
+  };
+}
+
+function mergeActivity(a: Activity, b: Activity): Activity {
+  return {
+    count: Math.max(a.count, b.count),
+    total_s: Math.max(a.total_s, b.total_s),
+    longest_s: Math.max(a.longest_s, b.longest_s),
+  };
+}
+
+function mergeSinceReset(a: ActivitySinceReset, b: ActivitySinceReset): ActivitySinceReset {
+  const last = Math.max(a.last_at ?? 0, b.last_at ?? 0);
+  return { ...mergeActivity(a, b), last_at: last || null };
+}
+
+/** The length of the sliding period: "10 min", "1 h". */
+export function windowLabel(seconds: number): string {
+  if (seconds % 3600 === 0) return `${seconds / 3600}\u00a0h`;
+  return seconds % 60 === 0 ? `${seconds / 60}\u00a0min` : formatDuration(seconds);
 }
 
 /** "0.4 s", "42 s", "3 min 05 s", "1 h 12 min": a line can only break between the two units. */

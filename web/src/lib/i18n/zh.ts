@@ -474,11 +474,19 @@ export const zh: Messages = {
   "peaks.reset_all": "全部重置",
   "peaks.reset_title": "重新统计该通道（对所有人生效）",
   "peaks.reset_confirm": "重置所有通道的峰值和削波记录？所有人的记录都会丢失。",
-  "peaks.last_clip": "最近一次削波",
-  "peaks.longest": "最长 {time}",
-  "peaks.longest_title": "最长连续时间",
+  "peaks.window": "滑动时段",
+  "peaks.window_of": "滑动时段：{time}",
+  "peaks.window_help": "“峰值”标签页：滑动计数回溯的时长。适用于所有客户端。",
+  "peaks.count": "次数",
+  "peaks.count_title": "亮起次数",
+  "peaks.total": "总计",
+  "peaks.total_title": "亮起总时长",
+  "peaks.longest": "最长",
+  "peaks.longest_title": "最长连续亮起时长",
+  "peaks.last": "最近",
+  "peaks.last_title": "最近一次亮起的时间",
   "peaks.note":
-    "由服务器为所有客户端统计，服务器停止后清空。CLIP：亮起的次数、持续时间以及最近一次亮起的时间。CMP 和 LIM：压缩器和限幅器工作的时长。“最长”为最长连续时间。两次读取电平表之间（默认每秒 5 次）发生的情况无法检测到。",
+    "由服务器为所有客户端统计，服务器停止后清空。CLIP、CMP 和 LIM：各自亮起的次数、总时长以及最长连续时长。重置不影响滑动时段。两次读取电平表之间（默认每秒 5 次）发生的情况无法检测到。",
 
   // --- Limiter calculator ----------------------------------------------------------------------------
   "lim.title": "限幅器计算",
@@ -536,7 +544,6 @@ export const zh: Messages = {
   "presets.keeps": { other: "本页列出的 {n} 项未保存的更改会被保留。" },
   "presets.restore_n": { other: "恢复 {n} 个预设" },
   "presets.restored": { other: "已恢复 {n} 个预设" },
-  "peaks.clips_n": { other: "{n} 次削波" },
   "meter.clips_since": { other: "削波：自 {time} 起 {n} 次" },
   "channel.linked": {
     other: "🔗 与 {names} 联动：除名称和路由外，DSP 也会将每项更改应用到联动的通道。",

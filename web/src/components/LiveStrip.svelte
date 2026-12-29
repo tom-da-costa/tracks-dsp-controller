@@ -43,7 +43,7 @@
   const limit = $derived(meter.limit ?? false);
 
   const counters = $derived(links.counters(path));
-  const clips = $derived(counters?.clips ?? 0);
+  const clips = $derived(counters?.clip.count ?? 0);
 
   // CLIP stays lit for 2 s so that a short overload is seen.
   let clipUntil = $state(0);

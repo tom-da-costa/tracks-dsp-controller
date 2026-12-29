@@ -11,6 +11,7 @@
     meterRange,
   } from "../lib/meterrange.svelte";
   import { SIGNAL_DEFAULT_DB, SIGNAL_RANGE_DB, signal } from "../lib/signal.svelte";
+  import PeriodSelect from "./PeriodSelect.svelte";
   import Stepper from "./Stepper.svelte";
 
   let rate = $state(app.settings?.meter_rate_hz ?? 5);
@@ -56,6 +57,8 @@
       onchange={saveRate}
     />
     <p class="muted">{t("settings.rate_all")}</p>
+    <PeriodSelect />
+    <p class="muted">{t("peaks.window_help")}</p>
     <Stepper
       id="meter-min"
       label={t("settings.scale_bottom")}

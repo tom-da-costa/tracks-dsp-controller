@@ -56,6 +56,7 @@ from tracks_dsp_controller.server.devices import (
 )
 from tracks_dsp_controller.server.mute import MuteAll
 from tracks_dsp_controller.server.settings import ServerConfig, parse_client_dsp
+from tracks_dsp_controller.state.counters import WINDOW_DEFAULT_S
 from tracks_dsp_controller.state.registry import HARDWARE_VERIFIED, ParamError, is_verified
 from tracks_dsp_controller.state.store import Patch, Snapshot, StoreEvent
 
@@ -170,7 +171,8 @@ class Hub:
         # Stops the server process (set by the CLI: uvicorn's should_exit).
         self.request_exit: Callable[[], None] | None = None
         self._meter_seq: dict[str, int] = {}
-        self._counters_told: dict[str, float] = {}  # when, per DSP (monotonic)
+        # The last counters sent, per DSP, and when (monotonic).
+        self._counters_told: dict[str, tuple[float, dict[str, Any]]] = {}
         self._watches: dict[str, list[Callable[[], None]]] = {}  # to stop watching, per DSP
         self._closing: set[asyncio.Task[None]] = set()  # sockets of removed DSPs (strong refs)
         self.mute_all = MuteAll(devices, self.broadcast)
@@ -242,19 +244,19 @@ class Hub:
         if reading is not None:
             device.counters.add(reading)
         told = self._counters_told.get(device.id)
-        if told is None or time.monotonic() - told >= COUNTERS_INTERVAL_S:
+        if told is None or time.monotonic() - told[0] >= COUNTERS_INTERVAL_S:
             self._tell_counters(device)
 
     def counters_message(self, device: Device) -> dict[str, Any]:
         return {"type": "counters", **device.counters.as_dict()}
 
     def _tell_counters(self, device: Device) -> None:
-        if not device.counters.changed:
-            return
-        device.counters.changed = False
-        self._counters_told[device.id] = time.monotonic()
-        # Whole each time, so a slow client can miss one.
-        self.broadcast(self.counters_message(device), droppable=True, device=device)
+        message = self.counters_message(device)
+        told = self._counters_told.get(device.id)
+        self._counters_told[device.id] = (time.monotonic(), message)
+        if told is None or told[1] != message:
+            # Whole each time, so a slow client can miss one.
+            self.broadcast(message, droppable=True, device=device)
 
     def device_message(self, device: Device) -> dict[str, Any]:
         session = device.session
@@ -333,7 +335,8 @@ class Hub:
 
     def settings_message(self, device: Device | None) -> dict[str, Any]:
         rate = self.config.meter_rate_hz if device is None else device.session.meter_rate_hz
-        return {"type": "settings", "meter_rate_hz": rate}
+        window = WINDOW_DEFAULT_S if device is None else device.counters.window_s
+        return {"type": "settings", "meter_rate_hz": rate, "counters_window_s": window}
 
     def hello_message(self, client: Client) -> dict[str, Any]:
         device = client.device
@@ -610,11 +613,19 @@ class Hub:
                     raise RequestError("invalid", "side must be a string, groups lists of ints")
                 await session.set_links(side, groups, client.id)
             case "settings.set":
-                rate = message.get("meter_rate_hz")
+                if "meter_rate_hz" not in message and "counters_window_s" not in message:
+                    raise RequestError("invalid", "no setting given")
+                # All checked before any is applied.
+                rate = message.get("meter_rate_hz", session.meter_rate_hz)
                 if isinstance(rate, bool) or not isinstance(rate, int | float):
                     raise RequestError("invalid", "meter_rate_hz must be a number")
+                window = message.get("counters_window_s", device.counters.window_s)
+                if isinstance(window, bool) or not isinstance(window, int):
+                    raise RequestError("invalid", "counters_window_s must be an integer")
                 session.meter_rate_hz = rate
+                device.counters.window_s = window
                 self.broadcast(self.settings_message(device), device=device)
+                self._tell_counters(device)
             case "device.unlock":
                 # Not a write to the DSP: any full session may give it its code.
                 code = message.get("code")

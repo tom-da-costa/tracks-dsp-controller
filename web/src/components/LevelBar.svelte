@@ -61,6 +61,7 @@
   const sig = signalLit(() => level);
 
   const counters = $derived(links.counters(path));
+  const clips = $derived(counters?.clip.count ?? 0);
   const peak = peakHold(() => level);
 
   // The range set in Settings, as the Live meters (below the device's floor: shown as empty).
@@ -119,11 +120,11 @@
     <span
       class="big"
       class:lit={clipHeld}
-      class:clipped={!!counters?.clips}
+      class:clipped={clips > 0}
       style:--c="var(--danger)"
-      title={counters?.clips
-        ? tn("meter.clips_since", counters.clips, { time: formatTime(counters.since, i18n.html) })
-        : t("meter.clip")}>CLIP {clipCount(counters?.clips ?? 0)}</span
+      title={counters && clips
+        ? tn("meter.clips_since", clips, { time: formatTime(counters.since, i18n.html) })
+        : t("meter.clip")}>CLIP {clipCount(clips)}</span
     >
     {#if comp !== null}<span class="big" class:lit={comp} style:--c={COMP_COLOR}>CMP</span>{/if}
     {#if limit !== null}<span class="big" class:lit={limit} style:--c={LIMIT_COLOR}>LIM</span>{/if}

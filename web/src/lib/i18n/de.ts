@@ -486,11 +486,19 @@ export const de: Messages = {
   "peaks.reset_all": "Alle zurücksetzen",
   "peaks.reset_title": "Auf diesem Kanal neu zählen, für alle",
   "peaks.reset_confirm": "Spitzenpegel und Clips aller Kanäle zurücksetzen? Sie gehen für alle verloren.",
-  "peaks.last_clip": "Letzter Clip",
-  "peaks.longest": "max. {time}",
+  "peaks.window": "Gleitender Zeitraum",
+  "peaks.window_of": "Gleitender Zeitraum: {time}",
+  "peaks.window_help": "Tab Spitzen: wie weit die gleitenden Zähler zurückreichen. Gilt für alle Clients.",
+  "peaks.count": "Anzahl",
+  "peaks.count_title": "Wie oft die Anzeige anging",
+  "peaks.total": "Gesamt",
+  "peaks.total_title": "Wie lange sie insgesamt an war",
+  "peaks.longest": "Max.",
   "peaks.longest_title": "Längste Dauer am Stück",
+  "peaks.last": "Zuletzt",
+  "peaks.last_title": "Wann sie zuletzt anging",
   "peaks.note":
-    "Vom Server für alle Clients gezählt, bis er beendet wird. CLIP: wie oft die Anzeige anging, wie lange sie leuchtete und wann sie zuletzt anging. CMP und LIM: wie lange Kompressor und Limiter gearbeitet haben. „max.“ ist die längste Dauer am Stück. Was zwischen zwei Messungen der Anzeigen (standardmäßig 5 pro Sekunde) geschieht, wird nicht erfasst.",
+    "Vom Server für alle Clients gezählt, bis er beendet wird. CLIP, CMP und LIM: wie oft die Anzeige anging, wie lange sie insgesamt an war und wie lange höchstens am Stück (Max.). Das Zurücksetzen ändert den gleitenden Zeitraum nicht. Was zwischen zwei Messungen der Anzeigen (standardmäßig 5 pro Sekunde) geschieht, wird nicht erfasst.",
 
   // --- Limiter calculator ----------------------------------------------------------------------------
   "lim.title": "Limiter-Rechner",
@@ -558,7 +566,6 @@ export const de: Messages = {
   },
   "presets.restore_n": { one: "{n} Preset wiederherstellen", other: "{n} Presets wiederherstellen" },
   "presets.restored": { one: "{n} Preset wiederhergestellt", other: "{n} Presets wiederhergestellt" },
-  "peaks.clips_n": { one: "{n} Clip", other: "{n} Clips" },
   "meter.clips_since": { one: "Übersteuerung: {n} Mal seit {time}", other: "Übersteuerung: {n} Mal seit {time}" },
   "channel.linked": {
     one: "🔗 Verlinkt mit {names}: der DSP wendet jede Änderung außer Name und Routing auch dort an.",

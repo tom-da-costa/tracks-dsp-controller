@@ -32,8 +32,8 @@ export function loudness(meters: Meters | null, inputCount: number): Loudness | 
 /** The channels that clipped since their last reset, and how many times. */
 export function clippedChannels(counters: Counters | null): { path: string; clips: number }[] {
   return (["inputs", "outputs"] as const).flatMap((side) =>
-    (counters?.[side] ?? []).flatMap(({ clips }, i) =>
-      clips > 0 ? [{ path: `${side}.${i}`, clips }] : [],
+    (counters?.[side] ?? []).flatMap(({ clip }, i) =>
+      clip.count > 0 ? [{ path: `${side}.${i}`, clips: clip.count }] : [],
     ),
   );
 }

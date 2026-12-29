@@ -110,7 +110,7 @@ class Links {
     return { level, clip, comp, limit };
   }
 
-  /** Peaks and clips of `path` since the last reset, merged over its group when merging. */
+  /** Peaks and activity (CLIP, LIM, CMP) of `path`, merged over its group when merging. */
   counters(path: string): ChannelCounters | null {
     const found = this.members(path).flatMap((p) => {
       const [side, n] = p.split(".");

@@ -144,6 +144,8 @@ export interface Hello {
 
 export interface Settings {
   meter_rate_hz: number;
+  /** Length of the sliding period of the counters. */
+  counters_window_s: number;
 }
 
 export interface Meters {
@@ -155,24 +157,34 @@ export interface Meters {
   input_clip?: boolean | null;
 }
 
-/** One channel since its last reset, counted by the server from its meter polls. Times in Unix
- * seconds. */
+/** What an indicator (CLIP, LIM, CMP) did over a period. */
+export interface Activity {
+  /** How many times it came on. */
+  count: number;
+  total_s: number;
+  /** The longest time it stayed on. */
+  longest_s: number;
+}
+
+export interface ActivitySinceReset extends Activity {
+  /** When it last came on. */
+  last_at: number | null;
+}
+
+/** One channel, counted by the server from its meter polls. Times in Unix seconds. */
 export interface ChannelCounters {
+  /** Since then (the last reset): */
   since: number;
   /** Who reset it (null: nobody since the server started). */
   by: string | null;
   peak_db: number | null;
   peak_at: number | null;
-  /** How many times CLIP came on, for how long in all and at a stretch, and when it last did. */
-  clips: number;
-  clip_s: number;
-  clip_max_s: number;
-  clip_at: number | null;
-  /** Time spent limiting and compressing, in all and at a stretch (outputs only). */
-  limit_s: number | null;
-  limit_max_s: number | null;
-  comp_s: number | null;
-  comp_max_s: number | null;
+  clip: ActivitySinceReset;
+  /** Outputs only. */
+  limit: ActivitySinceReset | null;
+  comp: ActivitySinceReset | null;
+  /** Over the sliding period (`Settings.counters_window_s`), which a reset does not touch. */
+  recent: { clip: Activity; limit: Activity | null; comp: Activity | null };
 }
 
 export interface Counters {

@@ -63,7 +63,7 @@ describe("DJ light", () => {
 
 describe("clip counts", () => {
   it("lists the channels that clipped since their reset", () => {
-    const counted = (...clips: number[]) => clips.map((n) => ({ clips: n }) as ChannelCounters);
+    const counted = (...clips: number[]) => clips.map((count) => ({ clip: { count } }) as ChannelCounters);
     const counters = { inputs: counted(0, 3), outputs: counted(1, 0, 12) };
     expect(clippedChannels(counters)).toEqual([
       { path: "inputs.1", clips: 3 },

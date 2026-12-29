@@ -119,11 +119,12 @@
     </dd>
     <dt>⋯ More › Peaks</dt>
     <dd>
-      What happened during the show, for every channel: its highest level, how many times it clipped and for how
-      long, and how long its compressor and limiter acted, in all and at a stretch (<em>max</em>). The server counts, so nothing is missed while a phone
-      sleeps, and everyone sees the same numbers. ↺ starts one channel again, <em>Reset all</em> every channel, for
-      everyone; the page says who did it. A clip counts once, however long it lasts. The numbers are lost when the
-      server stops.
+      What happened during the show, for every channel: its highest level, then for CLIP, CMP (compressor) and LIM
+      (limiter) how many times each came on, how long it was on in all, and the longest at a stretch. Two periods are
+      counted: a sliding one (the last 10 minutes by default), whose length is set at the top of the page or in
+      Settings, and since the last reset. The server counts, so nothing is missed while a phone sleeps, and everyone
+      sees the same numbers. ↺ resets one channel, <em>Reset all</em> every channel, for everyone; the page says who
+      did it. A reset does not touch the sliding period. The numbers are lost when the server stops.
     </dd>
     <dt>⋯ More › Limiter calc</dt>
     <dd>
@@ -290,6 +291,10 @@
   <dl>
     <dt>Meters · Refresh rate</dt>
     <dd>How often the meters update (1–10 times a second). It applies to every connected device.</dd>
+    <dt>Meters · Sliding period</dt>
+    <dd>
+      How far back the sliding counters of the <em>Peaks</em> tab look, from 1 minute to 1 hour (10 minutes by default). The last hour is always kept, so a longer period shows the past at once. It applies to every connected device.
+    </dd>
     <dt>Meters · Scale bottom / top</dt>
     <dd>
       The range every meter shows, −40 to +20 dBu by default (+20 dBu is the DSP's full scale).

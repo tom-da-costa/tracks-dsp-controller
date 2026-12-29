@@ -486,11 +486,19 @@ export const fr: Messages = {
   "peaks.reset_all": "Tout remettre à zéro",
   "peaks.reset_title": "Recommencer à compter sur cette voie, pour tout le monde",
   "peaks.reset_confirm": "Remettre à zéro les crêtes et les clips de toutes les voies ? Ils sont perdus pour tout le monde.",
-  "peaks.last_clip": "Dernier clip",
-  "peaks.longest": "max {time}",
-  "peaks.longest_title": "Plus longue durée d'affilée",
+  "peaks.window": "Période glissante",
+  "peaks.window_of": "Période glissante : {time}",
+  "peaks.window_help": "Onglet Crêtes : jusqu'où remontent les compteurs glissants. S'applique à tous les clients.",
+  "peaks.count": "Fois",
+  "peaks.count_title": "Nombre d'allumages",
+  "peaks.total": "Total",
+  "peaks.total_title": "Durée totale d'allumage",
+  "peaks.longest": "Max",
+  "peaks.longest_title": "Plus longue durée d'allumage d'affilée",
+  "peaks.last": "Dernier",
+  "peaks.last_title": "Dernier allumage",
   "peaks.note":
-    "Compté par le serveur pour tous les clients, jusqu'à son arrêt. CLIP : combien de fois il s'est allumé, combien de temps, et quand pour la dernière fois. CMP et LIM : combien de temps le compresseur et le limiteur ont agi. « max » est la plus longue durée d'affilée. Ce qui se passe entre deux lectures des vumètres (5 par seconde par défaut) n'est pas vu.",
+    "Compté par le serveur pour tous les clients, jusqu'à son arrêt. CLIP, CMP et LIM : combien de fois chacun s'est allumé, combien de temps en tout, et le plus longtemps d'affilée (Max). La remise à zéro ne touche pas la période glissante. Ce qui se passe entre deux lectures des vumètres (5 par seconde par défaut) n'est pas vu.",
 
   // --- Limiter calculator ----------------------------------------------------------------------------
   "lim.title": "Calcul de limiteur",
@@ -569,7 +577,6 @@ export const fr: Messages = {
   },
   "presets.restore_n": { one: "Restaurer {n} preset", other: "Restaurer {n} presets" },
   "presets.restored": { one: "{n} preset restauré", other: "{n} presets restaurés" },
-  "peaks.clips_n": { one: "{n} clip", other: "{n} clips" },
   "meter.clips_since": { one: "Saturation : {n} fois depuis {time}", other: "Saturation : {n} fois depuis {time}" },
   "channel.linked": {
     one: "🔗 Liée avec {names} : le DSP lui applique aussi chaque modification, sauf le nom et le routage.",

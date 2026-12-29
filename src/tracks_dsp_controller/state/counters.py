@@ -1,23 +1,27 @@
-"""What the meters showed since the last reset, per channel: highest level, clips, time spent
-limiting and compressing.
+"""What the meters showed, per channel: highest level, and for CLIP, the limiter and the
+compressor, how many times each came on, for how long in all and the longest at a stretch.
+
+Two periods are counted: since the last reset, and a sliding one (the last ``window_s`` seconds),
+which a reset does not touch.
 
 Counted on the server from its own meter polls, so that every client sees the same numbers and
 nothing is missed while a tab is hidden or a phone asleep. In memory only.
 
-* A **clip** is counted when CLIP comes on (rising edge), not at each poll: a channel that stays
-  above the clip level for ten polls clipped once. How long it lasted is counted apart.
-* A **duration** adds up the time between two polls when the second one has the indicator on. The
+* A **stretch** is a run of polls in a row with the indicator on; one poll with it off ends it. The
+  count is the number of stretches, not of polls.
+* Its **duration** adds up the time between two polls when the second one has the indicator on. The
   meters are a sample (5 Hz by default): what happens between two polls is not seen.
-* The **longest** time is the longest run of polls in a row with the indicator on: one poll with it
-  off ends the run.
-* After ``MAX_GAP_S`` without meters (the DSP was away), nothing is known of the time between:
-  it is not counted, a CLIP that is on is a new one, and no run goes on across it.
+* A stretch that began before the period, but was still going on in it, counts: for its part inside
+  the period.
+* After ``MAX_GAP_S`` without meters (the DSP was away), nothing is known of the time between: it is
+  not counted, and no stretch goes on across it.
 """
 
 from __future__ import annotations
 
 import re
 import time
+from bisect import bisect_right
 from collections.abc import Callable, Sequence
 from dataclasses import dataclass, field
 from typing import Any
@@ -25,32 +29,95 @@ from typing import Any
 from tracks_dsp_controller.protocol.meters import MeterReading
 
 MAX_GAP_S = 2.5  # the slowest meter rate is 1 Hz
+WINDOW_DEFAULT_S = 600
+WINDOW_RANGE_S = (60, 3600)
 
 _PATH = re.compile(r"(inputs|outputs)\.(\d{1,3})", re.ASCII)
 
 
+def _activity(count: int, total_s: float, longest_s: float) -> dict[str, Any]:
+    return {"count": count, "total_s": round(total_s, 1), "longest_s": round(longest_s, 1)}
+
+
+class Stretches:
+    """The stretches of the last hour, whatever the sliding period is: a longer one then shows at
+    once what happened before it was set."""
+
+    def __init__(self) -> None:
+        # One entry per stretch, oldest first.
+        self._starts: list[float] = []
+        self._ends: list[float] = []
+        self._lengths: list[float] = []
+        self._before: list[float] = []  # sum of the lengths of the previous ones
+
+    def begin(self, start: float, end: float) -> None:
+        if self._ends and self._ends[0] < end - 1.1 * WINDOW_RANGE_S[1]:  # in blocks
+            old = bisect_right(self._ends, end - WINDOW_RANGE_S[1])
+            for values in (self._starts, self._ends, self._lengths, self._before):
+                del values[:old]
+        self._before.append(self._before[-1] + self._lengths[-1] if self._before else 0.0)
+        self._starts.append(start)
+        self._ends.append(end)
+        self._lengths.append(end - start)
+
+    def extend(self, end: float) -> None:
+        self._ends[-1] = end
+        self._lengths[-1] = end - self._starts[-1]
+
+    def after(self, since: float) -> dict[str, Any]:
+        """Count, total and longest from ``since`` on."""
+        first = bisect_right(self._ends, since)
+        count = len(self._ends) - first
+        if count == 0:
+            return _activity(0, 0.0, 0.0)
+        cut = max(0.0, since - self._starts[first])  # the part of the first one before the period
+        total = self._before[-1] + self._lengths[-1] - self._before[first] - cut
+        longest = max(self._lengths[first + 1 :], default=0.0)
+        return _activity(count, total, max(longest, self._lengths[first] - cut))
+
+
 @dataclass(slots=True)
-class ActiveTime:
-    """How long an indicator was on."""
+class Indicator:
+    """CLIP, the limiter or the compressor of one channel."""
 
+    lit: bool = False  # at the last poll
+    stretches: Stretches = field(default_factory=Stretches)
+    # Since the last reset:
+    count: int = 0
     total_s: float = 0.0
-    longest_s: float = 0.0  # at a stretch
-    run_s: float = 0.0  # the stretch under way
+    longest_s: float = 0.0
+    last_at: float | None = None  # when it last came on (Unix time)
+    counted: bool = False  # the stretch under way is in `count`
+    run_s: float = 0.0  # its length
 
-    def add(self, on: bool, elapsed: float) -> None:
+    def add(self, on: bool, previous: float, clock: float, now: float) -> None:
+        """A poll at ``clock``, the one before it being at ``previous``."""
         if not on:
-            self.run_s = 0.0
+            self.stop()
             return
-        self.total_s += elapsed
-        self.run_s += elapsed
+        if self.lit:
+            self.stretches.extend(clock)
+        else:
+            self.stretches.begin(previous, clock)
+            self.lit = True
+        if not self.counted:
+            self.counted = True
+            self.count += 1
+            self.last_at = now
+        self.total_s += clock - previous
+        self.run_s += clock - previous
         self.longest_s = max(self.longest_s, self.run_s)
 
+    def stop(self) -> None:
+        self.lit = self.counted = False
+        self.run_s = 0.0
 
-def _seconds(name: str, active: ActiveTime | None) -> dict[str, float | None]:
-    return {
-        f"{name}_s": None if active is None else round(active.total_s, 1),
-        f"{name}_max_s": None if active is None else round(active.longest_s, 1),
-    }
+    def reset(self) -> None:
+        self.count, self.total_s, self.longest_s, self.last_at = 0, 0.0, 0.0, None
+        self.counted, self.run_s = False, 0.0  # still on: it came on since the reset
+
+    def as_dict(self) -> dict[str, Any]:
+        return {**_activity(self.count, self.total_s, self.longest_s), "last_at": self.last_at}
 
 
 @dataclass(slots=True)
@@ -59,24 +126,22 @@ class ChannelCounters:
     by: str | None = None  # who reset it
     peak_db: float | None = None  # highest level; None = no level read yet
     peak_at: float | None = None  # when
-    clips: int = 0
-    clip: ActiveTime = field(default_factory=ActiveTime)
-    clip_at: float | None = None  # when the last clip began
-    limit: ActiveTime | None = None  # None: not reported (an input)
-    comp: ActiveTime | None = None
-    clipping: bool = False  # at the last poll
+    clip: Indicator = field(default_factory=Indicator)
+    limit: Indicator | None = None  # None: not reported (an input)
+    comp: Indicator | None = None
 
-    def as_dict(self) -> dict[str, Any]:
+    def indicators(self) -> list[Indicator]:
+        return [i for i in (self.clip, self.limit, self.comp) if i is not None]
+
+    def as_dict(self, window_start: float) -> dict[str, Any]:
+        named = {"clip": self.clip, "limit": self.limit, "comp": self.comp}
         return {
             "since": self.since,
             "by": self.by,
             "peak_db": None if self.peak_db is None else round(self.peak_db, 1),
             "peak_at": self.peak_at,
-            "clips": self.clips,
-            "clip_at": self.clip_at,
-            **_seconds("clip", self.clip),
-            **_seconds("limit", self.limit),
-            **_seconds("comp", self.comp),
+            **{name: i and i.as_dict() for name, i in named.items()},
+            "recent": {name: i and i.stretches.after(window_start) for name, i in named.items()},
         }
 
 
@@ -94,10 +159,19 @@ class MeterCounters:
         self._clock = clock  # durations
         self._now = now  # what the clients show
         self._last: float | None = None  # clock of the last reading
-        self.changed = False  # since the clients were told (cleared by whoever tells them)
+        self._window_s = WINDOW_DEFAULT_S
         self.inputs: list[ChannelCounters] = []
         self.outputs: list[ChannelCounters] = []
         self.resize(inputs, outputs)
+
+    @property
+    def window_s(self) -> int:
+        """Length of the sliding period."""
+        return self._window_s
+
+    @window_s.setter
+    def window_s(self, seconds: int) -> None:
+        self._window_s = min(WINDOW_RANGE_S[1], max(WINDOW_RANGE_S[0], seconds))
 
     def resize(self, inputs: int, outputs: int) -> None:
         """Another model was detected: start again, unless it has the same channels."""
@@ -107,58 +181,42 @@ class MeterCounters:
         self.inputs = [ChannelCounters(since) for _ in range(inputs)]
         self.outputs = [ChannelCounters(since) for _ in range(outputs)]
         self._last = None
-        self.changed = True
 
     def as_dict(self) -> dict[str, Any]:
+        """Both periods, the sliding one ending now."""
+        start = self._clock() - self._window_s
         return {
-            "inputs": [channel.as_dict() for channel in self.inputs],
-            "outputs": [channel.as_dict() for channel in self.outputs],
+            "inputs": [channel.as_dict(start) for channel in self.inputs],
+            "outputs": [channel.as_dict(start) for channel in self.outputs],
         }
 
     def add(self, reading: MeterReading) -> None:
         clock, now = self._clock(), self._now()
-        elapsed = 0.0 if self._last is None else clock - self._last
-        if elapsed > MAX_GAP_S:
-            elapsed = 0.0
-            for channel in (*self.inputs, *self.outputs):
-                channel.clipping = False
-                for active in (channel.clip, channel.limit, channel.comp):
-                    if active is not None:
-                        active.run_s = 0.0
+        previous = clock if self._last is None else self._last
+        channels = [*self.inputs, *self.outputs]
+        if clock - previous > MAX_GAP_S:
+            previous = clock
+            for channel in channels:
+                for indicator in channel.indicators():
+                    indicator.stop()
         self._last = clock
-        channels = (*self.inputs, *self.outputs)
         for channel, level, clip in zip(channels, reading.levels_db, reading.clip, strict=False):
-            if level is None:
-                continue  # no data: neither louder nor the end of a clip
-            if channel.peak_db is None or level > channel.peak_db:
+            if level is not None and (channel.peak_db is None or level > channel.peak_db):
                 channel.peak_db, channel.peak_at = level, now
-                self.changed = True
-            if clip:
-                if not channel.clipping:
-                    channel.clips += 1
-                    channel.clip_at = now
-                self.changed = True
-            channel.clip.add(clip, elapsed)
-            channel.clipping = clip
+            # No data: not the end of a clip.
+            on = channel.clip.lit if level is None else clip
+            channel.clip.add(on, previous, clock, now)
         for index, output in enumerate(self.outputs):
-            output.limit = self._acting(output.limit, reading.limit, index, elapsed)
-            output.comp = self._acting(output.comp, reading.comp, index, elapsed)
-
-    def _acting(
-        self, active: ActiveTime | None, flags: Sequence[bool] | None, index: int, elapsed: float
-    ) -> ActiveTime | None:
-        if flags is None or index >= len(flags):
-            return active
-        if active is None:
-            self.changed = True
-            active = ActiveTime()
-        if flags[index] and elapsed > 0:
-            self.changed = True
-        active.add(flags[index], elapsed)
-        return active
+            if reading.limit is not None and index < len(reading.limit):
+                output.limit = output.limit or Indicator()
+                output.limit.add(reading.limit[index], previous, clock, now)
+            if reading.comp is not None and index < len(reading.comp):
+                output.comp = output.comp or Indicator()
+                output.comp.add(reading.comp[index], previous, clock, now)
 
     def reset(self, paths: Sequence[str] | None, by: str) -> None:
-        """Start again on these channels ("inputs.0", "outputs.3"), or on all of them (None).
+        """Start again on these channels ("inputs.0", "outputs.3"), or on all of them (None). The
+        sliding period goes on.
 
         Raises ``ValueError`` on an unknown channel; nothing is then reset.
         """
@@ -169,12 +227,9 @@ class MeterCounters:
         since = self._now()
         for channel in channels:
             channel.since, channel.by = since, by
-            channel.peak_db = channel.peak_at = channel.clip_at = None
-            channel.clips, channel.clip = 0, ActiveTime()
-            channel.limit = None if channel.limit is None else ActiveTime()
-            channel.comp = None if channel.comp is None else ActiveTime()
-            channel.clipping = False  # still clipping: it clipped since the reset
-        self.changed = True
+            channel.peak_db = channel.peak_at = None
+            for indicator in channel.indicators():
+                indicator.reset()
 
     def _channel(self, path: str) -> ChannelCounters:
         if match := _PATH.fullmatch(path):

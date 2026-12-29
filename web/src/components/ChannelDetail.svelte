@@ -8,7 +8,7 @@
   import { nav, slotLabel } from "../lib/nav.svelte";
   import type { InputChannel, OutputChannel } from "../lib/types";
   import ChannelMain from "./ChannelMain.svelte";
-  import CountersLine from "./CountersLine.svelte";
+  import ChannelCounters from "./ChannelCounters.svelte";
   import CrossoverSection from "./CrossoverSection.svelte";
   import DelaySection from "./DelaySection.svelte";
   import DynamicsSection from "./DynamicsSection.svelte";
@@ -94,7 +94,6 @@
       </div>
       <!-- Another channel: not the peak and the CLIP held for the previous one. -->
       {#key path}<LevelBar {path} indicators />{/key}
-      <CountersLine {path} />
     </div>
 
     {#if merged}
@@ -104,6 +103,7 @@
     {/if}
 
     <LevelHistory {path} />
+    <Section id="peaks" title={t("peaks.title")}><ChannelCounters {path} /></Section>
     <Section id="channel" title={t("channel.channel")}>
       <ChannelMain {channel} {path}>
         {#snippet names()}

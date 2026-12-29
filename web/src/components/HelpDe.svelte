@@ -135,11 +135,13 @@
     </dd>
     <dt>⋯ Mehr › Spitzen</dt>
     <dd>
-      Was während der Show passiert ist, für jeden Kanal: der höchste Pegel, wie oft und wie lange er übersteuert
-      hat und wie lange Kompressor und Limiter gearbeitet haben, insgesamt und am Stück (<em>max.</em>). Der Server zählt: Nichts geht verloren, während
-      ein Telefon schläft, und alle sehen dieselben Zahlen. ↺ beginnt für einen Kanal von vorn, <em>Alle
-      zurücksetzen</em> für jeden Kanal, für alle; die Seite zeigt, wer es war. Ein Clip zählt einmal, egal wie
-      lange er dauert. Die Zahlen gehen verloren, wenn der Server beendet wird.
+      Was während der Show passiert ist, für jeden Kanal: der höchste Pegel, dann für CLIP, CMP (Kompressor) und LIM
+      (Limiter), wie oft die Anzeige anging, wie lange sie insgesamt an war und wie lange höchstens am Stück. Gezählt
+      wird über zwei Zeiträume: einen gleitenden (standardmäßig die letzten 10 Minuten), dessen Länge oben auf der
+      Seite oder in den Einstellungen gewählt wird, und seit dem letzten Zurücksetzen. Der Server zählt: Nichts geht
+      verloren, während ein Telefon schläft, und alle sehen dieselben Zahlen. ↺ setzt einen Kanal zurück, <em>Alle
+      zurücksetzen</em> jeden Kanal, für alle; die Seite zeigt, wer es war. Der gleitende Zeitraum bleibt davon
+      unberührt. Die Zahlen gehen verloren, wenn der Server beendet wird.
     </dd>
     <dt>⋯ Mehr › Limiter-Rechner</dt>
     <dd>
@@ -320,6 +322,10 @@
     <dd>
       Wie oft die Pegelanzeigen aktualisiert werden (1 bis 10 Mal pro Sekunde). Gilt für alle
       verbundenen Geräte.
+    </dd>
+    <dt>Pegelanzeigen · Gleitender Zeitraum</dt>
+    <dd>
+      Wie weit die gleitenden Zähler des Tabs <em>Spitzen</em> zurückreichen, von 1 Minute bis 1 Stunde (standardmäßig 10 Minuten). Die letzte Stunde bleibt immer gespeichert: Ein längerer Zeitraum zeigt sofort, was vorher war. Gilt für alle verbundenen Geräte.
     </dd>
     <dt>Pegelanzeigen · Skala unten / oben</dt>
     <dd>

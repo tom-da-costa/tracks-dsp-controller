@@ -77,16 +77,20 @@ describe("links, merging on", () => {
   });
 
   it("counts a group once: the highest of its members", () => {
-    const counted = (clips: number, peak_db: number) => ({ since: 1, by: null, clips, peak_db });
+    const counted = (count: number, peak_db: number) => {
+      const activity = { count, total_s: count, longest_s: count };
+      const clip = { ...activity, last_at: null };
+      return { since: 1, by: null, peak_db, clip, recent: { clip: activity } };
+    };
     expect(links.counters("outputs.0")).toBeNull(); // none received yet
     fake.app.counters = {
       inputs: [counted(1, -3), counted(4, -8)],
       outputs: [counted(2, 13), counted(0, 0), counted(0, 0), counted(0, 0), counted(3, 12)],
     };
-    expect(links.counters("inputs.0")).toMatchObject({ clips: 4, peak_db: -3 });
-    expect(links.counters("outputs.0")).toMatchObject({ clips: 3, peak_db: 13 });
+    expect(links.counters("inputs.0")).toMatchObject({ clip: { count: 4 }, peak_db: -3 });
+    expect(links.counters("outputs.0")).toMatchObject({ clip: { count: 3 }, peak_db: 13 });
     links.setMerge(false);
-    expect(links.counters("outputs.0")).toMatchObject({ clips: 2, peak_db: 13 });
+    expect(links.counters("outputs.0")).toMatchObject({ clip: { count: 2 }, peak_db: 13 });
   });
 
   it("lists, shows and hides a group as one entry of the channel picker", () => {
