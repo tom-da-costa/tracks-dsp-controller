@@ -204,8 +204,8 @@ class ServerConfig:
     # client to add one (device.add).
     dsps: list[DspSpec] = field(default_factory=list)
     host: str = "0.0.0.0"
-    port: int = 8080  # with HTTPS, only redirects to https_port
-    https_port: int = 8083  # used with HTTPS only (tls)
+    port: int = 8080  # HTTP
+    https_port: int = 8083
     pin: str = DEFAULT_PIN
     view_pin: str | None = None  # opens read-only sessions (--view-pin; view_pin_for)
     view_pin_generated: bool = False  # made up at start: printed, and shown in Settings
@@ -214,9 +214,10 @@ class ServerConfig:
     command_timeout_s: float | None = None
     experimental: bool = False
     demo_scenario: str = "demo"  # presets and signals of the simulated (demo) DSPs
-    tls: bool = False  # served over HTTPS: the session cookie is Secure
 
     def __post_init__(self) -> None:
+        if self.port == self.https_port:
+            raise ValueError(f"--port and --https-port must differ (both are {self.port})")
         if not self.pin:
             raise ValueError("the access code must not be empty")
         if self.view_pin == "":

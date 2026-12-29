@@ -17,12 +17,14 @@ from fastapi.responses import FileResponse, HTMLResponse, JSONResponse
 from pydantic import BaseModel
 from starlette.datastructures import Headers
 from starlette.middleware.cors import CORSMiddleware
+from starlette.requests import HTTPConnection
 
 from tracks_dsp_controller import __version__
 from tracks_dsp_controller.device.session import DeviceSession, ProfileFactory
 from tracks_dsp_controller.protocol.profile import ProtocolProfile, load_profile
 from tracks_dsp_controller.server.auth import (
     SESSION_COOKIE,
+    SESSION_COOKIE_HTTPS,
     AuthManager,
     LoginError,
     RateLimitedError,
@@ -96,13 +98,21 @@ WS_PROTOCOL = "tdsp"
 WS_TOKEN_PREFIX = "tdsp.token."
 
 
+def _is_https(connection: HTTPConnection) -> bool:
+    return connection.url.scheme in ("https", "wss")
+
+
+def _cookie_name(connection: HTTPConnection) -> str:
+    return SESSION_COOKIE_HTTPS if _is_https(connection) else SESSION_COOKIE
+
+
 def request_token(request: Request) -> str | None:
     """The session token: "Authorization: Bearer" (a frontend on another origin), else the
     cookie (this server's own pages)."""
     scheme, _, value = request.headers.get("authorization", "").partition(" ")
     if scheme.lower() == "bearer" and value.strip():
         return value.strip()
-    return request.cookies.get(SESSION_COOKIE)
+    return request.cookies.get(_cookie_name(request))
 
 
 def websocket_token(websocket: WebSocket) -> str | None:
@@ -231,12 +241,12 @@ def create_app(
             )
         client = auth.open_session(body.name, read_only=read_only)
         response.set_cookie(
-            SESSION_COOKIE,
+            _cookie_name(request),
             client.token,
             httponly=True,
             samesite="strict",
             path="/",
-            secure=config.tls,
+            secure=_is_https(request),
         )
         return {
             "client_id": client.client_id,
@@ -250,7 +260,7 @@ def create_app(
         client = auth.logout(request_token(request))
         if client is not None:
             await hub.close_client_sessions(client.client_id)
-        response.delete_cookie(SESSION_COOKIE, path="/")
+        response.delete_cookie(_cookie_name(request), path="/", secure=_is_https(request))
         return {"ok": True}
 
     @app.get("/api/session")
@@ -289,7 +299,7 @@ def create_app(
             if not _same_origin(websocket.headers):
                 await websocket.close(code=4403)
                 return
-            client = auth.get(websocket.cookies.get(SESSION_COOKIE))
+            client = auth.get(websocket.cookies.get(_cookie_name(websocket)))
         else:  # the login's token, sent explicitly: from any origin
             client = auth.get(token)
         # The browser fails the handshake unless one of the offered subprotocols is selected.

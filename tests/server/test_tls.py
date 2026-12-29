@@ -1,4 +1,4 @@
-"""HTTPS: self-signed certificate, TLS on its own port and the redirects to it."""
+"""HTTPS: self-signed certificate, and the app on an HTTP port and an HTTPS one."""
 
 import asyncio
 import ipaddress
@@ -10,7 +10,11 @@ import pytest
 import uvicorn
 
 from tracks_dsp_controller.server import tls
-from tracks_dsp_controller.server.listener import DualListener, HttpsServer, redirect_response
+from tracks_dsp_controller.server.listener import (
+    DualListener,
+    HttpAndHttpsServer,
+    redirect_response,
+)
 
 NAMES: list[tls.HostName] = ["localhost", ipaddress.ip_address("127.0.0.1")]
 
@@ -31,6 +35,12 @@ def test_unusable_files_are_reported(tmp_path: Path) -> None:
     (tmp_path / "cert.pem").write_text("not a certificate")
     with pytest.raises(tls.TlsError, match="cannot use"):
         tls.server_context(tls.TlsFiles(tmp_path / "cert.pem", tmp_path / "missing.pem"))
+
+
+def test_an_unwritable_directory_is_reported(tmp_path: Path) -> None:
+    (tmp_path / "file").write_text("")
+    with pytest.raises(tls.TlsError, match="--tls-dir"):
+        tls.self_signed(tmp_path / "file" / "tls", NAMES)
 
 
 def test_parse_names() -> None:
@@ -67,22 +77,6 @@ def test_redirect_response() -> None:
     assert b"https://[::1]:8080/" in redirect_response(
         b"GET / HTTP/1.1\r\nHost: [::1]:8080\r\n\r\n", "h:1"
     )
-
-
-@pytest.mark.parametrize(
-    ("host", "location"),
-    [
-        (b"dsp.local:8080", b"https://dsp.local:8083/a?b=1"),
-        (b"dsp.local", b"https://dsp.local:8083/a?b=1"),  # port 80 published
-        (b"[::1]:8080", b"https://[::1]:8083/a?b=1"),
-        (b"[fd00::12]", b"https://[fd00::12]:8083/a?b=1"),
-        (b"a b", b"https://10.0.0.5:8083/a?b=1"),
-    ],
-)
-def test_redirect_to_the_https_port(host: bytes, location: bytes) -> None:
-    head = b"GET /a?b=1 HTTP/1.1\r\nHost: " + host + b"\r\n\r\n"
-    response = redirect_response(head, "10.0.0.5:8080", 8083)
-    assert b"Location: " + location + b"\r\n" in response
 
 
 class Echo(asyncio.Protocol):
@@ -144,51 +138,49 @@ def _free_port() -> int:
         return port
 
 
-@pytest.mark.parametrize("one_port", [False, True])
-async def test_https_port_serves_the_app_and_http_port_redirects(
-    tmp_path: Path, one_port: bool
-) -> None:
+def _server(tmp_path: Path, http_port: int, https_port: int) -> HttpAndHttpsServer:
     async def app(scope, receive, send) -> None:  # type: ignore[no-untyped-def]
-        assert scope["type"] == "http"
-        await send({"type": "http.response.start", "status": 200, "headers": []})
-        await send({"type": "http.response.body", "body": scope["scheme"].encode()})
+        body = scope["scheme"].encode()
+        headers = [(b"content-length", b"%d" % len(body))]
+        await send({"type": "http.response.start", "status": 200, "headers": headers})
+        await send({"type": "http.response.body", "body": body})
 
-    https_port = _free_port()
-    http_port = https_port if one_port else _free_port()
-    config = uvicorn.Config(app, host="127.0.0.1", port=https_port, lifespan="off", log_config=None)
+    config = uvicorn.Config(app, host="127.0.0.1", port=http_port, lifespan="off", log_config=None)
     context = tls.server_context(tls.self_signed(tmp_path, NAMES))
-    server = HttpsServer(config, context, http_port)
+    return HttpAndHttpsServer(config, context, https_port)
+
+
+async def test_both_ports_serve_the_app(tmp_path: Path) -> None:
+    http_port, https_port = _free_port(), _free_port()
+    server = _server(tmp_path, http_port, https_port)
     task = asyncio.create_task(server.serve())
     try:
         async with asyncio.timeout(10):
             while not server.started:
                 await asyncio.sleep(0.01)
-        client = ssl.create_default_context()
-        client.check_hostname = False
-        client.verify_mode = ssl.CERT_NONE
+        client = ssl.create_default_context(cafile=tmp_path / tls.CERT_NAME)
         response = await _get(https_port, client)
         assert response.startswith(b"HTTP/1.1 200")
-        assert b"\r\nhttps\r\n" in response
+        assert response.endswith(b"\r\n\r\nhttps")
+        response = await _get(http_port, None)  # not redirected
+        assert response.startswith(b"HTTP/1.1 200")
+        assert response.endswith(b"\r\n\r\nhttp")
+        # http:// typed with the HTTPS port
         location = b"Location: https://127.0.0.1:%d/x\r\n" % https_port
         assert location in await _get(https_port, None)
-        assert location in await _get(http_port, None)
-        if not one_port:  # an https:// address with the http port
-            assert location in await _get(http_port, client)
     finally:
         server.should_exit = True
         await asyncio.wait_for(task, 10)
 
 
-async def test_a_busy_http_port_stops_the_start(tmp_path: Path) -> None:
-    context = tls.server_context(tls.self_signed(tmp_path, NAMES))
-    https_port = _free_port()
+@pytest.mark.parametrize("busy_is_https", [False, True])
+async def test_a_busy_port_stops_the_start(tmp_path: Path, busy_is_https: bool) -> None:
+    free = _free_port()
     with socket.create_server(("127.0.0.1", 0)) as busy:
-        config = uvicorn.Config(
-            lambda scope: None, host="127.0.0.1", port=https_port, lifespan="off", log_config=None
-        )
-        server = HttpsServer(config, context, busy.getsockname()[1])
-        config.load()
-        server.lifespan = config.lifespan_class(config)
+        taken = busy.getsockname()[1]
+        server = _server(tmp_path, *((free, taken) if busy_is_https else (taken, free)))
+        server.config.load()
+        server.lifespan = server.config.lifespan_class(server.config)
         with pytest.raises(SystemExit):
             await server.startup()
-    socket.create_server(("127.0.0.1", https_port)).close()  # released
+    socket.create_server(("127.0.0.1", free)).close()  # released

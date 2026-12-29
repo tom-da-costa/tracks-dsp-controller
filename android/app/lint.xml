@@ -4,7 +4,7 @@
     <!-- Servers on the LAN are plain http:// (no certificate for a LAN address). -->
     <issue id="InsecureBaseConfiguration" severity="ignore" />
     <!-- Only after the user trusted that server's certificate, pinned by its fingerprint
-         (CertificateTrust): the self-signed certificate of --tls-self-signed. -->
+         (CertificateTrust): the server's self-signed certificate. -->
     <issue id="WebViewClientOnReceivedSslError" severity="ignore" />
     <!-- Dependencies are upgraded on purpose, not whenever a new version appears. -->
     <issue id="GradleDependency" severity="ignore" />

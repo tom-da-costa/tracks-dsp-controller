@@ -168,7 +168,7 @@ def test_patches_stay_with_their_dsp(two: TestClient) -> None:
     ctx = ctx_of(two)
     main, delay = list(ctx.devices)
     login(two, "Alice")
-    alice_cookie = two.cookies["dsp408_session"]
+    alice_cookie = two.cookies["tdsp_session"]
     with two.websocket_connect("/ws?device=main") as alice:
         login(two, "Bob")
         with two.websocket_connect("/ws?device=delay") as bob:
@@ -199,7 +199,7 @@ def test_patches_stay_with_their_dsp(two: TestClient) -> None:
             assert main.session.meter_rate_hz == 10
 
             # Alice writes to the delay line from another tab
-            two.cookies.set("dsp408_session", alice_cookie)
+            two.cookies.set("tdsp_session", alice_cookie)
             with two.websocket_connect("/ws?device=delay") as alice_delay:
                 assert request(
                     alice_delay, {"type": "set", "req": 1, "path": "inputs.1.mute", "value": False}

@@ -84,6 +84,8 @@ def test_server_config_validation() -> None:
         ServerConfig(DEMO, resync_interval_s=-1)
     with pytest.raises(ValueError, match="differ"):
         ServerConfig(DEMO, pin="1234", view_pin="1234")
+    with pytest.raises(ValueError, match="must differ"):
+        ServerConfig(DEMO, port=8083)
     assert ServerConfig(DEMO, view_pin="").view_pin is None
     real = DspSpec("dsp", "10.0.0.9")
     assert ServerConfig(DEMO).allow_unverified(DEMO[0])
@@ -875,3 +877,23 @@ def test_view_code_does_not_unlock_a_full_session(web_dir: Path) -> None:
             wrong = request(ws, {"type": "screen.unlock", "req": 2, "pin": "8765"})
             assert wrong["error"] == "wrong_code"
             assert request(ws, {"type": "screen.unlock", "req": 3, "pin": "4321"})["ok"]
+
+
+def test_http_and_https_sessions_do_not_disturb_each_other(client: TestClient) -> None:
+    """One browser, both ports: the cookies of a host are shared by its ports."""
+    http, https = "http://testserver", "https://testserver"
+    body = {"pin": "4321", "name": "t"}
+    secure = client.post(f"{https}/api/login", json=body).headers["set-cookie"]
+    assert secure.startswith("__Host-tdsp_session=")
+    assert "; Secure" in secure
+    assert client.get(f"{http}/api/session").status_code == 401
+    plain = client.post(f"{http}/api/login", json=body).headers["set-cookie"]
+    assert plain.startswith("tdsp_session=")
+    assert "Secure" not in plain
+    for url in ("ws://testserver/ws", "wss://testserver/ws"):
+        with client.websocket_connect(url) as ws:
+            assert receive_until(ws, "hello")
+    out = client.post(f"{https}/api/logout").headers["set-cookie"]
+    assert "; Secure" in out  # else browsers ignore it for a __Host- cookie
+    assert client.get(f"{https}/api/session").status_code == 401
+    assert client.get(f"{http}/api/session").status_code == 200

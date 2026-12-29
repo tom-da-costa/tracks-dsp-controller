@@ -114,7 +114,12 @@ def self_signed(directory: Path, names: list[HostName]) -> TlsFiles:
         log.info("using the self-signed certificate %s", files.cert)
         return files
     log.info("generating a self-signed certificate in %s (%s)", directory, reason)
-    _generate(files, names)
+    try:
+        _generate(files, names)
+    except OSError as exc:
+        raise TlsError(
+            f"cannot write the self-signed certificate: {exc} (--tls-dir sets another directory)"
+        ) from exc
     return files
 
 

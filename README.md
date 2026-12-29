@@ -91,8 +91,8 @@ On a phone, in landscape:
   device* in Settings, or `--resync-interval`.
 - **Access code and HTTPS**: a shared code (`--pin`, default `0000`), and a view code
   (`--view-pin`, generated at start if not set, shown in Settings) for read-only access:
-  everything is shown, nothing can be changed (a guest, a phone left at front of house); optional
-  HTTPS with your certificate or a self-signed one, on its own port (8083).
+  everything is shown, nothing can be changed (a guest, a phone left at front of house). HTTPS on
+  its own port (8083), with your certificate or a self-signed one.
 - **Another server**: the login screen's *Server* field (the server that served the page by
   default) connects to another one, for a frontend embedded in an app or served elsewhere. That
   server needs an access code of its own: the default `0000` only works on its own page and in
@@ -138,7 +138,7 @@ Browsers: current Safari (iOS), Chrome (Android), Firefox and Chrome (desktop), 
 
 ## Usage
 
-Pick one way to run the server, then open `http://<server-ip>:8080` from any device on the LAN
+Pick one way to run the server, then open `http://<server-ip>:8080` (or `https://<server-ip>:8083`, [HTTPS](#https)) from any device on the LAN
 (the server prints its addresses when it starts) and enter the access code (`--pin`, default
 `0000`: change it).
 
@@ -221,7 +221,7 @@ uv run tracks-dsp-controller --dsp main=demo --dsp delay=206@demo   # demo: a 40
 ### Docker
 
 ```bash
-docker run -d -p 8080:8080 -e TDSP_PIN=1234 ghcr.io/tom-da-costa/tracks-dsp-controller --dsp 192.168.1.50
+docker run -d -p 8080:8080 -p 8083:8083 -e TDSP_PIN=1234 ghcr.io/tom-da-costa/tracks-dsp-controller --dsp 192.168.1.50
 
 # Or Docker Compose
 cp .env.example .env   # set TDSP_DSP, TDSP_PIN …
@@ -230,13 +230,13 @@ docker compose up -d
 
 ### HTTPS
 
-Off by default. Start the server with `--tls-self-signed`, or with your own certificate
-(`--tls-cert`, `--tls-key`), then open `https://<server-ip>:8083`. Port 8080 then only redirects
-to it. `--https-port` changes the port; with the same number as `--port`, one port does both.
+The web UI is served on two ports, always both: `http://<server-ip>:8080` and
+`https://<server-ip>:8083` (`--port` and `--https-port`, two different numbers). HTTP does not
+redirect to HTTPS, and over HTTP the access code travels in clear on the network.
 
-With `docker run`, publish both ports, and keep the same number inside and outside the container
-for the HTTPS one, because the redirect names it: `-p 8080:8080 -p 8083:8083`. Docker Compose
-does it already (`TDSP_HTTPS_PORT`).
+Without `--tls-cert` and `--tls-key`, HTTPS uses a self-signed certificate, generated at the first
+start: the browser warns about it and asks to accept it. In Docker, give the host's address with
+`TDSP_TLS_NAMES`, and keep `/app/tls` in a volume as `compose.yaml` does.
 
 ### USB
 
@@ -282,16 +282,15 @@ commands too.
 | `--pin CODE` | `TDSP_PIN` | `0000` | Access code asked by the web UI. Change it: `0000` is refused to pages served elsewhere (another server, another site) |
 | `--view-pin CODE` | `TDSP_VIEW_PIN` | generated | A second code, for read-only access: the server refuses every change from those sessions (writes, presets, settings). Unset: a random 6-digit code, new at each start, printed and shown in Settings; `off`: no read-only access |
 | `--host IP` | `TDSP_LISTEN_HOST` | `0.0.0.0` | Address the web server listens on |
-| `--port N` | `TDSP_LISTEN_PORT` | `8080` | Port of the web UI; with HTTPS, it redirects to `--https-port` |
-| `--https-port N` | `TDSP_HTTPS_PORT` | `8083` | Port of the web UI over HTTPS, used with one of the `--tls-…` certificates below |
+| `--port N` | `TDSP_LISTEN_PORT` | `8080` | Port of the web UI over HTTP |
+| `--https-port N` | `TDSP_HTTPS_PORT` | `8083` | Port of the web UI over HTTPS; it must differ from `--port` |
 | `--meter-rate HZ` | `TDSP_METER_RATE` | `5` | Meter refresh rate, 1-10 Hz (also in the app's Settings, per DSP) |
 | `--resync-interval S` | `TDSP_RESYNC_INTERVAL` | `0` (off) | Re-read the whole DSP config every S seconds, to see the values changed on its front panel (a preset recalled there is noticed without it) |
 | `--command-timeout S` | `TDSP_COMMAND_TIMEOUT` | `0.5` | Floor of the adaptive command timeout; it grows on a slow link |
 | `--experimental` | `TDSP_EXPERIMENTAL` | off | Allow parameters not yet verified on a real DSP 408 (always allowed on a `demo` DSP) |
 | `--demo-scenario NAME` | `TDSP_DEMO_SCENARIO` | `demo` | Presets and signals of the `demo` DSPs: `demo`, `silent`, `clipping`, `stress` |
-| `--tls-cert FILE`, `--tls-key FILE` | `TDSP_TLS_CERT`, `TDSP_TLS_KEY` | | HTTPS with your certificate and key (PEM) |
-| `--tls-self-signed` | `TDSP_TLS_SELF_SIGNED` | off | HTTPS with a generated self-signed certificate |
-| `--tls-names NAMES` | `TDSP_TLS_NAMES` | | Extra names or addresses for that certificate, comma-separated |
+| `--tls-cert FILE`, `--tls-key FILE` | `TDSP_TLS_CERT`, `TDSP_TLS_KEY` | self-signed | Your certificate and its key (PEM) for HTTPS |
+| `--tls-names NAMES` | `TDSP_TLS_NAMES` | | Extra names or addresses for the self-signed certificate, comma-separated |
 | `--tls-dir DIR` | `TDSP_TLS_DIR` | the user's data directory | Where the self-signed certificate is kept |
 | `--log-level LEVEL` | `TDSP_LOG_LEVEL` | `info` | `debug`, `info`, `warning` or `error` |
 | `--profile FILE` | `TDSP_PROFILE` | | Protocol profile (TOML) overriding the model's built-in one |

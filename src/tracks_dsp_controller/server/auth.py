@@ -12,7 +12,10 @@ import time
 from collections.abc import Callable
 from dataclasses import dataclass, field
 
-SESSION_COOKIE = "dsp408_session"
+# Cookies are shared by all the ports of a host, and a browser refuses to replace a Secure cookie
+# over http: a session over HTTPS has its own cookie, or it would block the login over http.
+SESSION_COOKIE = "tdsp_session"
+SESSION_COOKIE_HTTPS = "__Host-tdsp_session"  # __Host-: browsers only take it over HTTPS
 MAX_FAILURES = 5
 COOLDOWN_S = 30.0
 NAME_MAX = 32

@@ -34,8 +34,7 @@ ENV PATH="/app/.venv/bin:$PATH" \
 USER dsp408
 WORKDIR /app
 EXPOSE 8080 8083 9761
-# With HTTPS, this port redirects to the HTTPS one (a self-signed certificate is fine here).
 HEALTHCHECK --interval=30s --timeout=5s --start-period=10s \
-  CMD ["python", "-c", "import os, ssl, urllib.request as u; p = os.environ.get('TDSP_LISTEN_PORT') or '8080'; c = ssl._create_unverified_context(); u.urlopen(f'http://127.0.0.1:{p}/api/health', timeout=2, context=c)"]
+  CMD ["python", "-c", "import os, urllib.request as u; p = os.environ.get('TDSP_LISTEN_PORT') or '8080'; u.urlopen(f'http://127.0.0.1:{p}/api/health', timeout=2)"]
 ENTRYPOINT ["tracks-dsp-controller"]
 CMD ["serve"]

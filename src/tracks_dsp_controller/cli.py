@@ -108,7 +108,7 @@ def build_parser() -> argparse.ArgumentParser:
         "--port",
         type=int,
         default=int(_env("LISTEN_PORT") or 8080),
-        help="port of the web UI (default 8080); with HTTPS, it redirects to --https-port",
+        help="port of the web UI over HTTP (default 8080)",
     )
     serve.add_argument("--pin", default=_env("PIN", "0000"), help="access code (default 0000)")
     serve.add_argument(
@@ -142,21 +142,23 @@ def build_parser() -> argparse.ArgumentParser:
         default=_env_flag("EXPERIMENTAL"),
         help="allow parameters not yet verified on a DSP 408 (the 206 and 204 use the same list)",
     )
-    tls = serve.add_argument_group("HTTPS (off without a certificate)")
+    tls = serve.add_argument_group(
+        "HTTPS",
+        "The web UI is also served over HTTPS, with your certificate or a self-signed one "
+        "(generated, kept in --tls-dir, renewed when needed: browsers ask to accept it).",
+    )
     tls.add_argument(
         "--https-port",
         type=int,
         default=int(_env("HTTPS_PORT") or 8083),
-        help="port of the web UI over HTTPS (default 8083); the same as --port: one port for both",
+        help="port of the web UI over HTTPS (default 8083)",
     )
-    tls.add_argument("--tls-cert", default=_env("TLS_CERT"), help="certificate file (PEM)")
-    tls.add_argument("--tls-key", default=_env("TLS_KEY"), help="private key file (PEM)")
+    tls.add_argument("--tls-cert", default=_env("TLS_CERT"), help="your certificate (PEM)")
+    tls.add_argument("--tls-key", default=_env("TLS_KEY"), help="its private key (PEM)")
     tls.add_argument(
-        "--tls-self-signed",
+        "--tls-self-signed",  # the default since 0.18: still accepted, does nothing
         action="store_true",
-        default=_env_flag("TLS_SELF_SIGNED"),
-        help="generate a self-signed certificate (kept in --tls-dir, renewed when needed); "
-        "browsers ask once to accept it",
+        help=argparse.SUPPRESS,
     )
     tls.add_argument(
         "--tls-names",
@@ -240,21 +242,8 @@ async def _serve(args: argparse.Namespace, profile: ProtocolProfile) -> int:
 
     from tracks_dsp_controller.server import addresses, tls
     from tracks_dsp_controller.server.app import create_app
-    from tracks_dsp_controller.server.listener import HttpsServer
+    from tracks_dsp_controller.server.listener import HttpAndHttpsServer
     from tracks_dsp_controller.server.settings import ServerConfig, parse_dsps, view_pin_for
-
-    context = None
-    if args.tls_cert or args.tls_key or args.tls_self_signed:
-        if args.tls_self_signed and (args.tls_cert or args.tls_key):
-            raise ValueError("use either --tls-cert/--tls-key or --tls-self-signed")
-        if args.tls_self_signed:
-            names = tls.local_names(args.host) + tls.parse_names(args.tls_names)
-            files = tls.self_signed(args.tls_dir or tls.default_dir(), names)
-        elif args.tls_cert and args.tls_key:
-            files = tls.TlsFiles(Path(args.tls_cert), Path(args.tls_key))
-        else:
-            raise ValueError("--tls-cert and --tls-key go together")
-        context = tls.server_context(files)
 
     _check_removed_variables(args)
     view_pin, generated = view_pin_for(args.view_pin, args.pin)
@@ -275,19 +264,27 @@ async def _serve(args: argparse.Namespace, profile: ProtocolProfile) -> int:
         command_timeout_s=args.command_timeout,
         experimental=args.experimental,
         demo_scenario=args.demo_scenario,
-        tls=context is not None,
     )
+    if bool(args.tls_cert) != bool(args.tls_key):
+        raise ValueError("--tls-cert and --tls-key go together")
+    if args.tls_cert:
+        files = tls.TlsFiles(Path(args.tls_cert), Path(args.tls_key))
+    else:
+        names = tls.local_names(args.host) + tls.parse_names(args.tls_names)
+        files = tls.self_signed(Path(args.tls_dir or tls.default_dir()), names)
+    context = tls.server_context(files)
     app = create_app(config, profile, profile_for=lambda key: load_profile(args.profile, key))
     target = (
         ", ".join(f"{spec.name}={spec.target}" for spec in config.dsps)
         or "no DSP yet (add it in the app, or start with --dsp)"
     )
-    scheme, port = ("https", config.https_port) if context else ("http", config.port)
     print(
-        f"tracks-dsp-controller {__version__}: {scheme}://{config.host}:{port} -> {target}",
+        f"tracks-dsp-controller {__version__}: http://{config.host}:{config.port}, "
+        f"https://{config.host}:{config.https_port} -> {target}",
         flush=True,
     )
-    print(addresses.open_line(scheme, config.host, port), flush=True)
+    print(addresses.open_line("http", config.host, config.port), flush=True)
+    print(addresses.open_line("https", config.host, config.https_port), flush=True)
     if config.view_pin is None:
         print("read-only access: off", flush=True)
     else:
@@ -296,12 +293,12 @@ async def _serve(args: argparse.Namespace, profile: ProtocolProfile) -> int:
     uv_config = uvicorn.Config(
         app,
         host=config.host,
-        port=port,
+        port=config.port,
         log_level=args.log_level,
         access_log=False,
         ws_ping_interval=20,
     )
-    server = HttpsServer(uv_config, context, config.port) if context else uvicorn.Server(uv_config)
+    server = HttpAndHttpsServer(uv_config, context, config.https_port)
 
     def request_exit() -> None:  # "Disconnect from DSP and shutdown" in the UI
         server.should_exit = True

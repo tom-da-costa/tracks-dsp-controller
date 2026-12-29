@@ -15,9 +15,11 @@ GitHub shows the line breaks of release notes.
 
 **If you wrote your own client**, the WebSocket requests `master.acquire`, `master.release`, `client.kick`, `logins.block`, `lock.acquire`, `lock.release` and `activity`, the `master` and `lock` messages, the `lock_idle_timeout_s` setting and the errors `master_taken`, `not_master`, `logins_blocked` and `locked` no longer exist.
 
-**HTTPS has its own port, 8083** (`--https-port N` or `TDSP_HTTPS_PORT=N`). Nothing changes if you do not use HTTPS. If you do (`--tls-self-signed` or `--tls-cert`), open `https://<server-ip>:8083`: port 8080 only redirects browsers to it. Allow port 8083 in the server's firewall, and with `docker run` add `-p 8083:8083`. In the Android app and in the *Server* field of the login screen, type the new address. A self-signed certificate has to be accepted once more. To keep one port for both, give the same number to `--https-port` and `--port`.
+**HTTPS is always on, on its own port, 8083** (`--https-port N` or `TDSP_HTTPS_PORT=N`), next to HTTP on port 8080. Without `--tls-cert` and `--tls-key`, it uses a self-signed certificate, so `--tls-self-signed` is no longer needed (it is accepted and does nothing). If another program uses port 8083, or if you run several servers on one machine, give each one its own `--https-port`: the server does not start on a busy port. It does not start either if it cannot write the self-signed certificate: set `--tls-dir` to a directory it can write to.
 
-**With Docker Compose**, the new `compose.yaml` also publishes port 8083, even without HTTPS. If another program on that machine uses it, set another `TDSP_HTTPS_PORT` in `.env`.
+**If you already used HTTPS**, `--port` is now HTTP only, and it does not redirect to HTTPS any more: open `https://<server-ip>:8083`, or give your HTTPS port to `--https-port` and another number to `--port` (they must differ). Allow the HTTPS port in the firewall, and with `docker run` add `-p 8083:8083`. Type the new address in the Android app and in the *Server* field of the login screen. The app is now reachable over plain HTTP too, where the access code travels in clear: block port 8080 in the firewall if you do not want that.
+
+**If you wrote your own client** and it reads the session cookie, its name changed: `tdsp_session` over HTTP, `__Host-tdsp_session` over HTTPS. The token in the login's answer works on both.
 
 ## 0.17.0
 
