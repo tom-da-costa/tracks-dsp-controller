@@ -16,8 +16,7 @@
 
   interface Props {
     path: string;
-    /** Params › EQ: one small graph per channel, titled with the channel, without the
-     * "Compare with" row and the note. */
+    /** Params › EQ: one graph per channel, without the "Compare with" row and the note. */
     compact?: boolean;
     title?: string;
     /** Index of the band whose settings are shown beside the graph: its marker stands out. */
@@ -263,7 +262,7 @@
   );
 </script>
 
-<section class="graph" class:card={!compact} class:compact>
+<section class="graph">
   <header>
     <h2>{title ?? t("graph.title")}</h2>
     <span class="legend">
@@ -361,14 +360,6 @@
 </section>
 
 <style>
-  .graph {
-    margin-bottom: 10px;
-    padding: 10px 12px;
-  }
-  .graph.compact {
-    margin: 0; /* inside its parent's card */
-    padding: 0;
-  }
   header {
     display: flex;
     flex-wrap: wrap;

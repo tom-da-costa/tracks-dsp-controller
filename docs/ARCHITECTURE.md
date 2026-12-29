@@ -268,8 +268,8 @@ finds the DSP again when it is plugged back in.
   device's log steps) and, for peak and shelf bands, its gain (y, 0.1 dB steps); the dB scale is
   frozen during the drag. The mouse wheel over a marker steps its Q (not passive there, so the
   page does not scroll; elsewhere the wheel scrolls). Same optimistic scheme as the faders: a
-  local preview, writes throttled to 10 Hz, back to the server's values once it has them. In
-  Params › EQ (`EqChannel.svelte`) a channel's graph and bands share one card; one band is always
+  local preview, writes throttled to 10 Hz, back to the server's values once it has them. A
+  channel's graph and bands share one card (`EqChannel.svelte`, on both pages); one band is always
   selected, by its tile or by its marker, and its settings (`BandEditor.svelte`) stay shown under
   the tiles.
 - **Size on a computer** (`web/src/app.css`, `web/src/lib/zoom.ts`): with a mouse or trackpad the

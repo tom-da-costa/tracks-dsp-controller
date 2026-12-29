@@ -9,12 +9,11 @@
   import CrossoverSection from "./CrossoverSection.svelte";
   import DelaySection from "./DelaySection.svelte";
   import DynamicsSection from "./DynamicsSection.svelte";
+  import EqChannel from "./EqChannel.svelte";
   import GeqSection from "./GeqSection.svelte";
   import LevelBar from "./LevelBar.svelte";
   import LevelHistory from "./LevelHistory.svelte";
   import NameEditor from "./NameEditor.svelte";
-  import PeqSection from "./PeqSection.svelte";
-  import ResponseGraph from "./ResponseGraph.svelte";
   import RoutingSection from "./RoutingSection.svelte";
   import Section from "./Section.svelte";
 
@@ -90,8 +89,7 @@
         {/snippet}
       </ChannelMain>
     </Section>
-    <ResponseGraph {path} />
-    <PeqSection {channel} {path} horizontal />
+    <div class="eq"><EqChannel {path} id="peq" /></div>
 
     <div class="sections">
       <DelaySection {channel} {path} />
@@ -156,6 +154,9 @@
     border-radius: 6px;
     background: var(--panel-2);
     font-size: 0.85rem;
+  }
+  .eq {
+    margin-bottom: 10px;
   }
   .sections {
     columns: 2 420px;

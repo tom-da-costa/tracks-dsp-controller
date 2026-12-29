@@ -60,7 +60,7 @@
   <div class="graphs">
     {#each paths as path (path)}
       <div class="graph-block" style:--ch={app.color(path)}>
-        <EqChannel {path} title={title(path)} />
+        <EqChannel {path} title={title(path)} compact />
       </div>
     {:else}
       <p class="muted">{t("common.no_channel")}</p>
