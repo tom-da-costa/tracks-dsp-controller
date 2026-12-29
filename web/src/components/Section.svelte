@@ -65,6 +65,7 @@
   }
   header {
     display: flex;
+    flex-wrap: wrap; /* only when the title's longest word and the actions do not fit */
     align-items: center;
     gap: 8px;
     min-height: 48px;
@@ -105,6 +106,7 @@
     color: var(--danger);
   }
   .actions {
+    margin-left: auto;
     display: flex;
     gap: 6px;
   }

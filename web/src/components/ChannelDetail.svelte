@@ -92,7 +92,7 @@
     <div class="eq"><EqChannel {path} id="peq" /></div>
 
     <div class="sections">
-      <DelaySection {channel} {path} />
+      <DelaySection {channel} {path} rangeInTitle />
       {#if output}
         {#each members as member (member)}
           {@const memberOutput = outputAt(member)}
