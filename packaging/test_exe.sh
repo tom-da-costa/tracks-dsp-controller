@@ -8,4 +8,5 @@ EXE="$(cd "$(dirname "$1")" && pwd)/$(basename "$1")"
 case "$(uname -s)" in
   MINGW*|MSYS*|CYGWIN*) EXE="$(cygpath -m "$EXE")" ;; # /d/a/… means nothing to Python
 esac
-TDSP_E2E_APP_CMD="'$EXE'" TDSP_E2E_SIM_CMD="'$EXE' sim" uv run --locked pytest -m e2e -v
+# Only this folder: pytest would load the other tests too, and some do not load on Windows.
+TDSP_E2E_APP_CMD="'$EXE'" TDSP_E2E_SIM_CMD="'$EXE' sim" uv run --locked pytest tests/e2e -m e2e -v
