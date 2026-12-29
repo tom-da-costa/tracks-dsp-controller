@@ -16,6 +16,7 @@ import type {
   MasterMessage,
   LockMessage,
   Meters,
+  MuteAllMessage,
   ResultMessage,
   Settings,
 } from "./types";
@@ -43,6 +44,7 @@ const SLOW_REQUESTS = new Set([
   "resync",
   "link.set",
   "device.unlock",
+  "mute_all.restore",
 ]);
 // Loading a preset file: up to a few hundred writes, then maybe a store (~7.5 s).
 const IMPORT_TIMEOUT_MS = 180_000;
@@ -94,6 +96,8 @@ class App {
   lockDeadline = $state<number | null>(null);
   /** Master role (the `master` messages). */
   master = $state<MasterMessage | null>(null);
+  /** The last Mute all, while there is something to restore (the `mute_all` messages). */
+  muteAll = $state<MuteAllMessage | null>(null);
   /** Why the login screen is shown, e.g. "Disconnected by Alice" (cleared on login). */
   loginNotice = $state("");
   private versionChecked: string | null = null;
@@ -227,6 +231,7 @@ class App {
   private reset(): void {
     this.resetDevice();
     this.devices = [];
+    this.muteAll = null;
     this.master = null;
     this.screenLocked = false;
     this.connected = false;
@@ -465,6 +470,9 @@ class App {
         break;
       case "master":
         this.master = msg as unknown as MasterMessage;
+        break;
+      case "mute_all":
+        this.muteAll = msg as unknown as MuteAllMessage;
         break;
       case "screen_lock":
         this.screenLocked = msg.locked as boolean;

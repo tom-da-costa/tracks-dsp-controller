@@ -4,7 +4,7 @@ from __future__ import annotations
 
 import logging
 from collections.abc import Callable, Iterable
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from typing import Any
 
 from pydantic import BaseModel
@@ -18,6 +18,7 @@ log = logging.getLogger(__name__)
 class Snapshot:
     rev: int
     state: dict[str, Any]
+    preset_loaded: bool = False  # a preset was recalled or imported since the last event
 
 
 @dataclass(frozen=True, slots=True)
@@ -86,11 +87,13 @@ class StateStore:
             except Exception:  # a broken listener must not break the device session
                 log.exception("store listener failed")
 
-    def replace(self, state: DeviceState) -> Snapshot:
-        """Install a full new state (after a config read)."""
+    def replace(self, state: DeviceState, *, preset_loaded: bool = False) -> Snapshot:
+        """Install a full new state (after a config read). Another active preset than before is
+        one that was recalled on the DSP itself."""
+        loaded = preset_loaded or state.active_slot != self._state.active_slot
         self._state = state
         self._rev += 1
-        snap = self.snapshot()
+        snap = replace(self.snapshot(), preset_loaded=loaded)
         self._emit(snap)
         return snap
 

@@ -38,7 +38,7 @@ src/tracks_dsp_controller/
   state/      Pydantic models of the device state · StateStore (authoritative mirror, revision
               counter, change events) · parameter registry (path → validator, encoder, opcode)
   server/     FastAPI app · auth (code, sessions) · DeviceManager (one Device per DSP) ·
-              WebSocket hub (fan-out) · LockManager · static file serving of the built UI
+              WebSocket hub (fan-out) · LockManager · MuteAll · static file serving of the built UI
   simulator/  protocol-accurate fake DSP 408, 206 or 204 (asyncio TCP server), see §5
   tools/      CLI sub-commands: probe, proxy (frame logger)
   web/        built UI, generated from /web (`make web`), git-ignored
@@ -136,7 +136,9 @@ through a single queue (`device/pipeline.py`):
 2. **Priorities.** Writes come before meter polls, but when the meter period has elapsed the next
    free slot goes to a poll, which guarantees the configured rate (and at least 1 Hz). After a
    poll, a waiting write goes first: on a slow link a poll can outlast the meter period, and
-   back-to-back polls would starve the writes.
+   back-to-back polls would starve the writes. An **urgent** request (the Mute all) goes ahead
+   of every queued write and of a due poll; a queued write of the same key (an unmute of that
+   input) becomes it and moves forward with it.
 3. **Barriers.** Preset recall/store, link changes and resync are exclusive sequences with long
    timeouts. Writes received in the meantime wait in the queue. A sequence that fails half-way
    (no answer, a wrong answer) leaves the DSP in an unknown state: the session drops the
@@ -335,6 +337,18 @@ finds the DSP again when it is plugged back in.
   server. The holder keeps it while active: any write, preset or control action, or UI
   interaction (reported with a throttled `activity` message). It is released on request, on
   logout, on a kick, or after 120 s without activity (`--lock-idle-timeout`).
+- **Mute all** (`mute_all`, `server/mute.py`) mutes every input of every DSP with urgent writes
+  (§4). The inputs, because their meters read before the mute: what comes in stays visible. Any
+  full session may, whoever has control, but not from a locked screen: a device left alone must
+  not cut the sound. It is an action, not a mode: nothing is refused afterwards.
+  - The server remembers which inputs it turned off, per DSP, and tells every client
+    (`mute_all`) until none is left: turned back on together (`mute_all.restore`, which needs
+    control) or one by one, or left to a preset loaded since (`Snapshot.preset_loaded`).
+  - A DSP that is offline, or lost meanwhile, is muted when it is back. A recall under way ends
+    first, then the inputs are muted; the mutes are sent again until every input is muted, since
+    a recall can also slip in between two of them.
+  - An unmute that was waiting for its turn is refused, so that it cannot undo the Mute all.
+  - In memory only: after a restart of the server, the inputs are turned back on by hand.
 - The **screen lock** is another thing: it makes one browser session (all its tabs) read-only,
   the screen staying readable, until *Unlock screen* and the access code, for a device left
   unattended. The UI also freezes the view: tabs, sub-tabs, the channels shown and the browser's
@@ -429,6 +443,7 @@ JSON messages `{type, ...}`:
 | S→C | `device` | `status` (`connecting`, `initialising`, `online`, `offline`, `locked`: waits for its code, `stopped`), `error?`, `model`, `firmware`, `identity`, `model_tested`, `interrupted_import` (name of the preset file that stopped loading half-way, §4; else `null`) |
 | S→C | `devices` | every DSP: `{id, target, demo, removable, status, error, model, active_slot, preset_name, modified}` (`removable`: added with `device.add`; sent on connect and when one of these changes) |
 | S→C | `lock` | control: `owner_id?`, `owner_name?`, `idle_remaining_s?`, `idle_timeout_s` |
+| S→C | `mute_all` | Mute all: `active`; while there is something to restore, `by` (a name), `at` (Unix time) and `dsps`: `[{id, status}]`, `status` being `muting`, `waiting` (offline: muted when it is back), `muted` or `partly` (some inputs are back on). Sent on connect and on every change |
 | S→C | `shutdown` | `by`: the server was shut down from Settings; the UI stops reconnecting and shows it |
 | S→C | `master` | master role: `owner_id?`, `owner_name?`, `logins_blocked` |
 | S→C | `screen_lock` | `locked` (to every tab of the session) |
@@ -443,6 +458,8 @@ JSON messages `{type, ...}`:
 | C→S | `preset.export` | `req`; the config is re-read and returned as a `.prs` file (`filename`, `data` in base64). Allowed without control (read-only); a read-only session may wait up to 10 s (§4) |
 | C→S | `import.undo` / `import.keep` | `req`; after an import cut half-way (§4): put back the setup from before it, or leave the DSP as it is |
 | C→S | `changes` | `req`; the unsaved changes (§3): `known` (false when the stored preset has not been seen since the server started), `changes`: `[{path, before, after, revert}]`, `revert` being the `{path, value}` of the `set` that undoes it, or `null`. Allowed without control (read-only) |
+| C→S | `mute_all` | `req`; mute every input of every DSP. Allowed without control, refused to a read-only session and on a locked screen. Answered at once: the `mute_all` messages tell how far it went |
+| C→S | `mute_all.restore` | `req`; needs control. Turns back on the inputs that it turned off; fails (`device_offline`…) if a DSP cannot, whose inputs then stay to restore |
 | C→S | `lock.acquire` / `lock.release` | `req`; take or release control |
 | C→S | `master.acquire` / `master.release` | `req`; take or give up the master role (giving it up allows new logins again) |
 | C→S | `client.kick` | `req`, `client_id`; master only: end that client's session |

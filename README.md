@@ -73,6 +73,9 @@ On a phone, in landscape:
   *take control*: the others are read-only while it is active (released after 120 s idle).
 - **Master**: one client can disconnect another one and block new connections; the block ends
   with the role (released, logged out, or the app closed for 5 minutes).
+- **Mute all**: a button held for half a second mutes every input of every DSP at once, whoever
+  has control. Everyone sees who did it, and the inputs that were on before can be turned back on
+  in one go.
 - **DSPs locked with a code**: a DSP protected with a code (set in the t.racks editor) is
   unlocked with it, given at start-up (`--dsp HOST#CODE`) or typed in the app; the code is only
   kept in the server's memory. Not tested on a real DSP yet (it follows the 204 and the 4x4 Mini).

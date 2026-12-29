@@ -178,6 +178,17 @@ export const ru: Messages = {
   "rail.unlock": "Разблокировать экран",
   "rail.unlock_title": "Разблокировать экран (запросит код доступа)",
 
+  "mute.button": "Mute всё",
+  "mute.title": "Заглушить все входы всех DSP: удерживайте полсекунды",
+  "mute.hold": "Удерживайте кнопку полсекунды, чтобы заглушить все входы",
+  "mute.all": "<strong>Все входы заглушены</strong>: {name}, {time}.",
+  "mute.partly": "<strong>Часть входов всё ещё заглушена</strong> после общего Mute: {name}, {time}.",
+  "mute.asked": "<strong>Все входы заглушаются</strong>: {name}, {time}…",
+  "mute.waiting": "Не в сети, будет заглушён при возвращении: {dsps}.",
+  "mute.restore": "Вернуть звук",
+  "mute.restore_title": "Включить входы, отключённые общим Mute; заглушённые до него останутся заглушёнными",
+  "mute.restore_confirm": "Включить входы? Звук вернётся сразу.",
+
   // --- Settings -----------------------------------------------------------------------------------
   "settings.meters": "Индикаторы уровня",
   "settings.refresh_rate": "Частота обновления",
@@ -272,6 +283,7 @@ export const ru: Messages = {
   "presets.stored": "Сохранено в {slot}",
   "presets.store_title": "Сохранить в {slot}",
   "presets.overwrite": "Это перезапишет пресет, сохранённый в DSP.",
+  "presets.all_muted": "Все входы заглушены: пресет сохранится таким, без звука.",
   "presets.overwrite_slot": "Это перезапишет пресет, сохранённый в {slot}.",
   "presets.import_title": "Импорт «{name}»",
   "presets.import_help":

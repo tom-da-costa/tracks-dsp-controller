@@ -179,6 +179,17 @@ export const de: Messages = {
   "rail.unlock": "Bildschirm entsperren",
   "rail.unlock_title": "Bildschirm entsperren (fragt nach dem Zugangscode)",
 
+  "mute.button": "Alles stumm",
+  "mute.title": "Alle Eingänge aller DSPs stummschalten: eine halbe Sekunde gedrückt halten",
+  "mute.hold": "Taste eine halbe Sekunde gedrückt halten, um alle Eingänge stummzuschalten",
+  "mute.all": "<strong>Alle Eingänge sind stumm</strong>, durch {name} um {time}.",
+  "mute.partly": "<strong>Einige Eingänge sind noch stumm</strong>, seit {name} um {time} alles stummgeschaltet hat.",
+  "mute.asked": "<strong>Alle Eingänge werden stummgeschaltet</strong>, durch {name} um {time}…",
+  "mute.waiting": "Offline, wird bei der Rückkehr stummgeschaltet: {dsps}.",
+  "mute.restore": "Wieder einschalten",
+  "mute.restore_title": "Die von „Alles stumm“ abgeschalteten Eingänge wieder einschalten; vorher stumme bleiben stumm",
+  "mute.restore_confirm": "Eingänge wieder einschalten? Der Ton ist sofort wieder da.",
+
   // --- Settings -----------------------------------------------------------------------------------
   "settings.meters": "Pegelanzeigen",
   "settings.refresh_rate": "Aktualisierungsrate",
@@ -274,6 +285,7 @@ export const de: Messages = {
   "presets.stored": "In {slot} gespeichert",
   "presets.store_title": "In {slot} speichern",
   "presets.overwrite": "Das überschreibt das im DSP gespeicherte Preset.",
+  "presets.all_muted": "Alle Eingänge sind stumm: Das Preset wird so gespeichert, ohne Ton.",
   "presets.overwrite_slot": "Das überschreibt das in {slot} gespeicherte Preset.",
   "presets.import_title": "„{name}“ importieren",
   "presets.import_help":

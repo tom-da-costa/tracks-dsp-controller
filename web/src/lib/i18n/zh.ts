@@ -176,6 +176,17 @@ export const zh: Messages = {
   "rail.unlock": "解锁屏幕",
   "rail.unlock_title": "解锁屏幕（需要访问码）",
 
+  "mute.button": "全部静音",
+  "mute.title": "将所有 DSP 的所有输入静音：按住半秒",
+  "mute.hold": "按住按钮半秒，即可将所有输入静音",
+  "mute.all": "<strong>所有输入已静音</strong>：{name}，{time}。",
+  "mute.partly": "<strong>部分输入仍处于静音</strong>：{name} 于 {time} 执行了全部静音。",
+  "mute.asked": "<strong>正在将所有输入静音</strong>：{name}，{time}…",
+  "mute.waiting": "离线，恢复连接后立即静音：{dsps}。",
+  "mute.restore": "恢复声音",
+  "mute.restore_title": "重新打开被“全部静音”关闭的输入；之前已静音的保持静音",
+  "mute.restore_confirm": "重新打开这些输入？声音会立即恢复。",
+
   // --- Settings -----------------------------------------------------------------------------------
   "settings.meters": "电平表",
   "settings.refresh_rate": "刷新率",
@@ -265,6 +276,7 @@ export const zh: Messages = {
   "presets.stored": "已保存到 {slot}",
   "presets.store_title": "保存到 {slot}",
   "presets.overwrite": "这将覆盖 DSP 中保存的预设。",
+  "presets.all_muted": "所有输入都已静音：预设将以无声状态保存。",
   "presets.overwrite_slot": "这将覆盖 {slot} 中保存的预设。",
   "presets.import_title": "导入“{name}”",
   "presets.import_help": "来自 {file}。所有当前设置都将被替换；加载期间输出静音（几秒钟）。",

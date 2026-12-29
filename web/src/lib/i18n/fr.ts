@@ -179,6 +179,17 @@ export const fr: Messages = {
   "rail.unlock": "Déverrouiller l'écran",
   "rail.unlock_title": "Déverrouiller l'écran (demande le code d'accès)",
 
+  "mute.button": "Mute général",
+  "mute.title": "Muter toutes les entrées de tous les DSP : maintenir une demi-seconde",
+  "mute.hold": "Maintenez le bouton une demi-seconde pour muter toutes les entrées",
+  "mute.all": "<strong>Toutes les entrées sont mutées</strong>, par {name} à {time}.",
+  "mute.partly": "<strong>Des entrées sont encore mutées</strong> depuis le mute général de {name} à {time}.",
+  "mute.asked": "<strong>Mute de toutes les entrées en cours</strong>, demandé par {name} à {time}…",
+  "mute.waiting": "Hors ligne, muté dès son retour : {dsps}.",
+  "mute.restore": "Rétablir le son",
+  "mute.restore_title": "Démuter les entrées coupées par le mute général ; celles qui étaient mutées avant le restent",
+  "mute.restore_confirm": "Démuter les entrées ? Le son revient aussitôt.",
+
   // --- Settings -----------------------------------------------------------------------------------
   "settings.meters": "Vumètres",
   "settings.refresh_rate": "Fréquence de rafraîchissement",
@@ -275,6 +286,7 @@ export const fr: Messages = {
   "presets.stored": "Enregistré dans {slot}",
   "presets.store_title": "Enregistrer dans {slot}",
   "presets.overwrite": "Cela remplace le preset enregistré dans le DSP.",
+  "presets.all_muted": "Toutes les entrées sont mutées : le preset sera enregistré ainsi, sans aucun son.",
   "presets.overwrite_slot": "Cela remplace le preset enregistré dans {slot}.",
   "presets.import_title": "Importer « {name} »",
   "presets.import_help":

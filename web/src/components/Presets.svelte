@@ -220,6 +220,9 @@
       {#if storing === device.active_slot && changes && changes.length > 0}
         <p class="muted">{tn("presets.keeps", changes.length)}</p>
       {/if}
+      {#if device.inputs.every((channel) => channel.mute)}
+        <p class="error">{t("presets.all_muted")}</p>
+      {/if}
       <label>
         {t("presets.name")}
         <input type="text" maxlength="14" bind:value={name} />

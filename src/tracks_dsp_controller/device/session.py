@@ -18,6 +18,7 @@ import time
 from collections.abc import AsyncIterator, Callable
 from dataclasses import dataclass, replace
 from enum import StrEnum
+from functools import partial
 from typing import Any
 
 from tracks_dsp_controller.aio import cancel_and_wait
@@ -224,6 +225,7 @@ class DeviceSession:
         # not acked yet: a partial write merges onto it rather than onto the acked state, so two
         # quick edits of different fields of one band both survive.
         self._inflight: dict[str, dict[str, Any]] = {}
+        self._mutes = 0  # how many times every input was muted at once (mute_inputs)
         self._resync_task: asyncio.Task[None] | None = None
         # The DSP's code: given at start or accepted once; kept in memory only.
         self._device_code = None if device_code is None else normalise_device_code(device_code)
@@ -510,9 +512,9 @@ class DeviceSession:
             previous=previous,
         )
 
-    def _publish(self, state: DeviceState) -> None:
+    def _publish(self, state: DeviceState, *, preset_loaded: bool = False) -> None:
         """The state just read from the DSP, for every client."""
-        self.store.replace(state)
+        self.store.replace(state, preset_loaded=preset_loaded)
         self._raw_rev = self.store.rev
         self._slot_seen_at = self._raw_at
 
@@ -646,6 +648,7 @@ class DeviceSession:
     async def write(self, path: str, value: Any, origin: str) -> Write:
         """Send a parameter change; the store is updated after the device's ACK."""
         pipeline = self._require_pipeline()
+        mutes = self._mutes
         # In turn: a write that finds the preset just checked must not overtake the ones that
         # wait for that check (without a check, this queues the write without yielding).
         async with self._write_order:
@@ -654,6 +657,10 @@ class DeviceSession:
             if pending is not None and isinstance(value, dict):
                 value = {**pending, **value}
             write = self.resolve(path, value)
+            unmutes_input = path.startswith("inputs.") and write.kind == "mute" and value is False
+            if unmutes_input and self._mutes != mutes:
+                # It was waiting when every input was muted: it must not bring the sound back.
+                raise ParamError("the inputs were all muted meanwhile")
             acked = pipeline.enqueue(
                 write.request,
                 on_ack=lambda: self._apply_write(write.changes, origin),
@@ -672,6 +679,41 @@ class DeviceSession:
                     del self._inflight[p]
         return write
 
+    async def mute_inputs(self, origin: str, on_muted: Callable[[int], object]) -> None:
+        """Mute every input, ahead of the queued writes, whatever the preset is.
+
+        ``on_muted`` gets each input that is on, even if the DSP's answer is then lost: it may
+        have muted it. If some of the inputs are not muted (no answer, connection lost), raises
+        like ``write``."""
+        pipeline = self._require_pipeline()
+        self._mutes += 1
+
+        def turning_off(index: int) -> None:
+            if not self.store.state.inputs[index].mute:
+                on_muted(index)
+
+        def acked(index: int) -> None:
+            turning_off(index)  # again: a recall may have turned it on meanwhile
+            self._apply_write(((f"inputs.{index}.mute", True),), origin)
+
+        for i in range(len(self.store.state.inputs)):
+            turning_off(i)
+
+        # All of them, even those shown muted: a value changed on the front panel is not seen.
+        # Linked inputs too: each one is then muted whatever the links are.
+        results = await asyncio.gather(
+            *(
+                pipeline.enqueue(
+                    cmd.SetMute(channel.index, True), on_ack=partial(acked, i), urgent=True
+                )
+                for i, channel in enumerate(self.store.state.inputs)
+            ),
+            return_exceptions=True,
+        )
+        for result in results:
+            if isinstance(result, BaseException):
+                raise result
+
     async def recall(self, slot: int, origin: str) -> None:
         if not 0 <= slot <= self.profile.preset_count:
             raise ParamError(f"preset slot out of range: {slot}")
@@ -679,7 +721,7 @@ class DeviceSession:
             reader.expect(await conn.request(cmd.RecallPreset(slot)), rsp.Ack)
             state = await self._read_state(conn, previous=self.store.state)
         log.info("preset %d recalled by %s", slot, origin)
-        self._publish(state.model_copy(update={"modified": False}))
+        self._publish(state.model_copy(update={"modified": False}), preset_loaded=True)
         self.reference = self.store.state.model_copy(deep=True)
         self._forget_interrupted()
 
@@ -787,7 +829,7 @@ class DeviceSession:
             raise ImportInterruptedError(str(exc)) from exc
         log.info("preset file %r loaded by %s (%d writes)", target.preset_name, origin,
                  len(plan.requests))  # fmt: skip
-        self._publish(state.model_copy(update={"modified": True}))
+        self._publish(state.model_copy(update={"modified": True}), preset_loaded=True)
         self._forget_interrupted()
         notes = list(plan.notes)
         differing = pf.mismatches(plan.expected, actual, layout)

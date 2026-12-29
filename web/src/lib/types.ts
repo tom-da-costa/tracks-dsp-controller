@@ -209,6 +209,17 @@ export interface MasterMessage {
   logins_blocked: boolean;
 }
 
+/** Mute all: who muted every input, and how far it went on each DSP that has inputs to turn
+ * back on (or is not muted yet). */
+export interface MuteAllMessage {
+  active: boolean;
+  by?: string;
+  /** Unix time, in seconds. */
+  at?: number;
+  /** muting: on its way; waiting: offline, muted when it is back; partly: some are back on. */
+  dsps?: { id: string; status: "muting" | "waiting" | "muted" | "partly" }[];
+}
+
 export interface LockMessage {
   owner_id: string | null;
   owner_name: string | null;

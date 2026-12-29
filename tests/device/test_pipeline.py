@@ -65,6 +65,35 @@ async def test_coalescing_keeps_only_the_latest_value() -> None:
     await pipe.stop()
 
 
+async def test_urgent_requests_jump_the_queue() -> None:
+    conn = FakeConn(delay=0.01)
+    pipe = CommandPipeline(conn, meter_interval=100, on_meters=lambda d: None)
+    pipe.start()
+    await asyncio.sleep(0.005)  # first poll in flight
+    futures = [pipe.enqueue(c.SetGain(i, 10)) for i in range(3)]
+    futures.append(pipe.enqueue(c.SetMute(5, False)))
+    futures += [pipe.enqueue(c.SetMute(i, True), urgent=True) for i in (4, 5, 6)]
+    await asyncio.gather(*futures)
+    # The unmute that was waiting became the mute, and moved forward with it.
+    assert writes(conn) == [
+        *(c.SetMute(i, True) for i in (4, 5, 6)),
+        *(c.SetGain(i, 10) for i in range(3)),
+    ]
+    await pipe.stop()
+
+
+async def test_urgent_requests_go_before_a_due_meter_poll() -> None:
+    conn = FakeConn(delay=0.01)
+    pipe = CommandPipeline(conn, meter_interval=0.001, on_meters=lambda d: None)
+    pipe.start()
+    await asyncio.sleep(0.015)
+    await asyncio.gather(*(pipe.enqueue(c.SetMute(i, True), urgent=True) for i in range(4)))
+    kinds = [type(q) for q in conn.sent]
+    first = kinds.index(c.SetMute)
+    assert kinds[first : first + 4] == [c.SetMute] * 4  # no poll between them
+    await pipe.stop()
+
+
 async def test_meter_rate_holds_under_write_load() -> None:
     conn = FakeConn(delay=0.005)
     frames: list[bytes | None] = []
