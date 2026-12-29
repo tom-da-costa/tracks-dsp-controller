@@ -15,6 +15,8 @@
   import SubTabIcon from "./components/SubTabIcon.svelte";
   import Toasts from "./components/Toasts.svelte";
   import TooLoud from "./components/TooLoud.svelte";
+  import MuteAllBanner from "./components/MuteAllBanner.svelte";
+  import MuteAllButton from "./components/MuteAllButton.svelte";
   import RailLock from "./components/RailLock.svelte";
   import RailStatus from "./components/RailStatus.svelte";
   import { app } from "./lib/app.svelte";
@@ -190,12 +192,16 @@
           <span class="text">{fullscreen ? t("app.fullscreen_exit") : t("app.fullscreen")}</span>
         </button>
       {/if}
+      {#if !app.viewOnly && !app.noDsp}<MuteAllButton {expanded} />{/if}
     </nav>
     {#if expanded}
       <button class="scrim" aria-label={t("app.rail_collapse")} onclick={toggleRail}></button>
     {/if}
     <div class="page">
-      {#if app.device || app.noDsp}<ConnectionBanner />{/if}
+      <div class="banners">
+        {#if app.device || app.noDsp}<ConnectionBanner />{/if}
+        <MuteAllBanner />
+      </div>
       <main>
         {#if app.noDsp && !worksWithoutDsp}
           <NoDsp />

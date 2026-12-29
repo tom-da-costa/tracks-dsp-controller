@@ -466,6 +466,7 @@ async def test_a_front_panel_recall_is_noticed() -> None:
 async def test_a_write_never_brings_the_old_preset_back(monkeypatch: pytest.MonkeyPatch) -> None:
     # The active preset is asked for so rarely here that only the check before a write can help.
     monkeypatch.setattr(session_module, "SLOT_FRESH_S", 0.0)
+    monkeypatch.setattr(session_module, "SLOT_FRESH_ROUND_TRIPS", 0)
     async with connected(make_device(), active_slot_poll_s=60) as (session, sim):
         await session.write("outputs.0.limiter", {"threshold_db": -12.0}, "c")
         await session.store_preset(2, "Other", "c")

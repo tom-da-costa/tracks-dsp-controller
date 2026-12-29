@@ -187,6 +187,17 @@ export const en = {
   "rail.unlock": "Unlock screen",
   "rail.unlock_title": "Unlock the screen (asks for the access code)",
 
+  "mute.button": "Mute all",
+  "mute.title": "Mute every input of every DSP: hold for half a second",
+  "mute.hold": "Hold the button for half a second to mute every input",
+  "mute.all": "<strong>All inputs muted</strong> by {name} at {time}.",
+  "mute.partly": "<strong>Some inputs are still muted</strong> since the Mute all by {name} at {time}.",
+  "mute.asked": "<strong>Muting every input</strong>, asked by {name} at {time}…",
+  "mute.waiting": "Offline, muted as soon as it is back: {dsps}.",
+  "mute.restore": "Turn them back on",
+  "mute.restore_title": "Turn back on the inputs that the Mute all turned off; those muted before stay muted",
+  "mute.restore_confirm": "Turn the inputs back on? The sound comes back at once.",
+
   // --- Settings -----------------------------------------------------------------------------------
   "settings.meters": "Meters",
   "settings.refresh_rate": "Refresh rate",
@@ -280,6 +291,7 @@ export const en = {
   "presets.stored": "Stored to {slot}",
   "presets.store_title": "Store to {slot}",
   "presets.overwrite": "This overwrites the preset stored in the DSP.",
+  "presets.all_muted": "Every input is muted: the preset will be stored that way, silent.",
   "presets.overwrite_slot": "This overwrites the preset stored in {slot}.",
   "presets.import_title": 'Import "{name}"',
   "presets.import_help":

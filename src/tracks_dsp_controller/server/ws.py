@@ -52,6 +52,7 @@ from tracks_dsp_controller.server.devices import (
 )
 from tracks_dsp_controller.server.lock import LockManager, LockState
 from tracks_dsp_controller.server.master import MasterManager, MasterState
+from tracks_dsp_controller.server.mute import MuteAll
 from tracks_dsp_controller.server.settings import ServerConfig, parse_client_dsp
 from tracks_dsp_controller.state.registry import HARDWARE_VERIFIED, ParamError, is_verified
 from tracks_dsp_controller.state.store import Patch, Snapshot, StoreEvent
@@ -74,6 +75,8 @@ ACTIVITY_TYPES = {
     "preset.import",
     "preset.export",
     "import.undo",
+    "mute_all",
+    "mute_all.restore",
     "lock.acquire",
     "activity",
     "resync",
@@ -86,6 +89,7 @@ BACKGROUND_TYPES = {
     "preset.import",
     "preset.export",
     "import.undo",
+    "mute_all.restore",
     "link.set",
     "resync",
     "device.unlock",  # a whole connection and init sequence (seconds, more on a wrong code)
@@ -174,6 +178,7 @@ class Hub:
         self._meter_seq: dict[str, int] = {}
         self._watches: dict[str, list[Callable[[], None]]] = {}  # to stop watching, per DSP
         self._closing: set[asyncio.Task[None]] = set()  # sockets of removed DSPs (strong refs)
+        self.mute_all = MuteAll(devices, self.broadcast)
         for device in devices:
             self._watch(device)
         lock.on_change(self._on_lock)
@@ -224,6 +229,7 @@ class Hub:
             )
             if any(path in OVERVIEW_PATHS for path, _ in event.changes):
                 self.broadcast(self.devices_message())
+        self.mute_all.on_store(device, event)
 
     def _on_meters(self, device: Device, reading: MeterReading | None) -> None:
         seq = self._meter_seq[device.id] = self._meter_seq.get(device.id, 0) + 1
@@ -279,6 +285,7 @@ class Hub:
     def _on_status(self, device: Device) -> None:
         self.broadcast(self.device_message(device), device=device)
         self.broadcast(self.devices_message())
+        self.mute_all.on_status(device)
 
     def _on_profile(self, device: Device) -> None:
         """Another model was detected: its clients get the new channel counts and ranges."""
@@ -421,6 +428,7 @@ class Hub:
         self._greet(client)
         self._send(client, self.lock_message())
         self._send(client, self.master_message())
+        self._send(client, self.mute_all.message())
         self.master.presence(client.id, True)
         self.broadcast(self.clients_message())
         try:
@@ -638,6 +646,12 @@ class Hub:
             case "lock.release":
                 if not self.lock.release(client.id):
                     raise RequestError("invalid", "you do not have control")
+            case "mute_all":
+                # Whoever has control: silence must not wait for them.
+                self.mute_all.trigger(client.id, client.session.name)
+            case "mute_all.restore":
+                self._require_lock(client)
+                await self.mute_all.restore(client.id, client.session.name)
             case "master.acquire":
                 if not self.master.acquire(client.id, client.session.name):
                     owner = self.master.state().owner_name or "another client"
@@ -728,6 +742,7 @@ class Hub:
             raise RequestError("invalid", str(exc)) from exc
         self._unwatch(device)
         log.info("DSP %s removed by %s", device.id, client.session.name)
+        await self.mute_all.forget(device)
         await device.stop()
         # After this request's result: its client may be on that DSP, and leaves it at once.
         task = asyncio.create_task(self._leave_device(device))

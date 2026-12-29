@@ -51,6 +51,16 @@
     <dd>Makes the other devices read-only while you work (see <em>Several people at once</em>).</dd>
     <dt>🔒 Lock screen</dt>
     <dd>Makes this device read-only until the access code is typed.</dd>
+    <dt>🔇 Mute all</dt>
+    <dd>
+      Hold it for half a second (a bar fills it up) to mute every input of every DSP at once,
+      ahead of any change waiting to be sent. Anyone with full access can, even while someone
+      else has control, but not from a locked screen. A DSP that is offline is muted as soon as
+      it is back. A banner then tells everyone who did it; <em>Turn them back on</em> (it needs
+      control if someone has it) only touches the inputs that were on before. The input meters
+      still show what comes in. Nothing is blocked meanwhile: turning an input back on by hand,
+      or recalling a preset, brings its sound back.
+    </dd>
     <dt>⛶ Full screen</dt>
     <dd>Hides the browser's bars (phones and computers that allow it). An iPhone does not: add the app to the home screen (Safari › Share › Add to Home Screen) and open it from its icon.</dd>
   </dl>

@@ -6,6 +6,8 @@
 * Writes go before meter polls, but a poll runs as soon as its period has elapsed, so the meter
   rate holds even while writes keep coming. After a poll, a waiting write goes first: on a slow
   link a poll can last longer than the meter period, and polls alone would then starve writes.
+* An ``urgent`` request (the Mute all) goes ahead of the queued writes and of a due meter poll;
+  urgent requests keep their order among themselves.
 * ``exclusive()`` pauses the worker so a caller can run a multi-request sequence (preset recall,
   config read) directly on the connection.
 * A timeout is retried; after ``max_failures`` consecutive failures, after a timeout with no
@@ -41,11 +43,12 @@ class CommandTimeoutError(TimeoutError):
     """The device did not answer a command, even after retrying."""
 
 
-@dataclass
+@dataclass(eq=False)
 class _Item:
     request: cmd.Request
     on_ack: Callable[[], object] | None
     futures: list[asyncio.Future[rsp.Response]] = field(default_factory=list)
+    urgent: bool = False
 
 
 @dataclass
@@ -121,12 +124,17 @@ class CommandPipeline:
         return await self.enqueue(request, on_ack=on_ack)
 
     def enqueue(
-        self, request: cmd.Request, *, on_ack: Callable[[], object] | None = None
+        self,
+        request: cmd.Request,
+        *,
+        on_ack: Callable[[], object] | None = None,
+        urgent: bool = False,
     ) -> asyncio.Future[rsp.Response]:
         """Queue a request at once; the future returned gets its response.
 
         ``on_ack`` runs once, when the device acknowledged the request actually sent; for
-        coalesced writes that is the newest one.
+        coalesced writes that is the newest one. ``urgent`` puts it ahead of every queued
+        request that is not (a queued write that it replaces moves forward with it).
         """
         if self.closed:
             raise PipelineClosedError("pipeline is closed")
@@ -138,13 +146,24 @@ class CommandPipeline:
             existing.on_ack = on_ack
             existing.futures.append(future)
             self.stats.coalesced += 1
+            if urgent and not existing.urgent:
+                self._queue.remove(existing)
+                self._insert_urgent(existing)
         else:
             item = _Item(request, on_ack, [future])
-            self._queue.append(item)
+            if urgent:
+                self._insert_urgent(item)
+            else:
+                self._queue.append(item)
             if key is not None:
                 self._by_key[key] = item
         self._wake.set()
         return future
+
+    def _insert_urgent(self, item: _Item) -> None:
+        """After the urgent requests already queued, before all the others."""
+        item.urgent = True
+        self._queue.insert(sum(queued.urgent for queued in self._queue), item)
 
     @contextlib.asynccontextmanager
     async def exclusive(self) -> AsyncIterator[Requester]:
@@ -160,7 +179,8 @@ class CommandPipeline:
             while True:
                 async with self._gate:
                     due = self.clock() - self._last_poll >= self.meter_interval
-                    if due and not (self._queue and self._polled_last):
+                    urgent = bool(self._queue) and self._queue[0].urgent
+                    if due and not urgent and not (self._queue and self._polled_last):
                         self._polled_last = True
                         await self._poll()
                         continue

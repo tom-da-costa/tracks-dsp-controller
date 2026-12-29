@@ -61,6 +61,17 @@
     </dd>
     <dt>🔒 Verrouiller l'écran</dt>
     <dd>Passe cet appareil en lecture seule jusqu'à ce que le code d'accès soit saisi.</dd>
+    <dt>🔇 Mute général</dt>
+    <dd>
+      Maintenez-le une demi-seconde (une barre le remplit) pour muter d'un coup toutes les
+      entrées de tous les DSP, avant toute modification en attente. Toute personne avec un accès
+      complet peut le faire, même quand quelqu'un d'autre a la main, mais pas depuis un écran
+      verrouillé. Un DSP hors ligne est muté dès son retour. Un bandeau indique ensuite à tous
+      qui l'a fait ; <em>Rétablir le son</em> (il faut avoir la main si quelqu'un l'a prise) ne
+      touche que les entrées qui étaient actives avant. Les vumètres d'entrée montrent toujours
+      ce qui arrive. Rien n'est bloqué entre-temps : démuter une entrée à la main ou rappeler un
+      preset fait revenir le son.
+    </dd>
     <dt>⛶ Plein écran</dt>
     <dd>Masque les barres du navigateur (téléphones et ordinateurs qui le permettent). Un iPhone ne le permet pas : ajoutez l'appli à l'écran d'accueil (Safari › Partager › Sur l'écran d'accueil) et ouvrez-la depuis son icône.</dd>
   </dl>

@@ -61,6 +61,17 @@
     </dd>
     <dt>🔒 Bildschirm sperren</dt>
     <dd>Schaltet dieses Gerät auf „nur lesen“, bis der Zugangscode eingegeben wird.</dd>
+    <dt>🔇 Alles stumm</dt>
+    <dd>
+      Eine halbe Sekunde gedrückt halten (ein Balken füllt die Taste), um alle Eingänge aller
+      DSPs auf einmal stummzuschalten, vor allen noch wartenden Änderungen. Das kann jeder mit
+      vollem Zugang, auch wenn jemand anderes die Kontrolle hat, aber nicht von einem gesperrten
+      Bildschirm. Ein DSP, der offline ist, wird bei der Rückkehr stummgeschaltet. Ein Banner
+      zeigt dann allen, wer es war; <em>Wieder einschalten</em> (nur mit Kontrolle, falls jemand
+      sie hat) betrifft nur die Eingänge, die vorher an waren. Die Eingangspegel zeigen weiter,
+      was ankommt. Gesperrt wird dabei nichts: Wird ein Eingang von Hand wieder eingeschaltet
+      oder ein Preset geladen, ist der Ton wieder da.
+    </dd>
     <dt>⛶ Vollbild</dt>
     <dd>Blendet die Leisten des Browsers aus (Handys und Computer, die es erlauben). Das iPhone erlaubt es nicht: die App zum Home-Bildschirm hinzufügen (Safari › Teilen › Zum Home-Bildschirm) und über ihr Symbol öffnen.</dd>
   </dl>
