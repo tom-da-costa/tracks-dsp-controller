@@ -357,6 +357,7 @@ export const ru: Messages = {
   "channel.merged":
     "🔗 Связанные каналы, показанные как один: каждое изменение применяется ко всем (это делает DSP), кроме имени и маршрутизации, которые задаются для каждого канала ниже.",
   "channel.phase": "Ø Фаза",
+  "chain.title": "Путь сигнала",
   "section.unverified": "не проверено",
   "section.unverified_title": "Ещё не проверено на настоящем DSP 408",
   "section.blocked": "заблокировано: экспериментально",
@@ -562,6 +563,7 @@ export const ru: Messages = {
     many: "DSP {name} ({n} DSP на этом сервере): выбрать другой",
     other: "DSP {name}: выбрать другой",
   },
+  "chain.bands": { one: "{n} полоса", few: "{n} полосы", many: "{n} полос", other: "{n} полосы" },
   "peq.title": {
     one: "Параметрический EQ · {n} полоса",
     few: "Параметрический EQ · {n} полосы",

@@ -287,6 +287,10 @@ finds the DSP again when it is plugged back in.
   server stores nothing. The Live strips show its last minute under the channel's name
   (`MiniHistory.svelte`), unless it is turned off in the channel picker's panel (per browser). It starts empty when the page is loaded or another DSP is picked, and the
   curve is cut where the meters stopped.
+- **Signal path** (`web/src/lib/chain.ts`, `SignalChain.svelte` at the top of the channel page): the
+  blocks a channel's signal goes through, in the order of [PROTOCOL.md §8](PROTOCOL.md), up to the
+  outputs for an input, from the inputs for an output. A block that changes the signal is lit, with
+  its main setting; a tap only scrolls to its settings.
 - **Dynamics that are off** (`activeThresholds` in `web/src/lib/summary.ts`): a compressor at 1:1 or
   with its threshold at +20 dBu, a limiter with its threshold at +20 dBu. The Live meters and the
   level history then do not mark their threshold; the CMP/LIM line of the Live strips stays.

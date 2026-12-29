@@ -365,6 +365,7 @@ export const en = {
   "channel.merged":
     "🔗 Linked channels, shown as one: every change applies to all of them (the DSP does it), except the name and the routing, set per channel below.",
   "channel.phase": "Ø Phase",
+  "chain.title": "Signal path",
   "section.unverified": "unverified",
   "section.unverified_title": "Not verified on a real DSP 408 yet",
   "section.blocked": "locked: experimental",
@@ -547,6 +548,7 @@ export const en = {
     one: "DSP {name} (the only DSP on this server)",
     other: "DSP {name} ({n} DSPs on this server): pick another",
   },
+  "chain.bands": { one: "{n} band", other: "{n} bands" },
   "peq.title": { one: "Parametric EQ · {n} band", other: "Parametric EQ · {n} bands" },
   "link.confirm": {
     one: "{others} takes every setting of <strong>{master}</strong> (gain, delay, EQ, filters, dynamics…), except the name and the routing. Then any change applies to the whole group.",

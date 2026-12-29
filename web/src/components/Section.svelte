@@ -45,7 +45,7 @@
     {@render children()}
   </div>
 {:else}
-<section class="card">
+<section class="card" id={`section-${id}`}>
   <header>
     <button class="title" onclick={() => nav.toggle(id, startOpen)} aria-expanded={open}>
       <span class="chevron" class:open aria-hidden="true">›</span>{title}

@@ -317,7 +317,8 @@ Other commands, for diagnostics (`tracks-dsp-controller <command> --help` for th
   response graph per channel, on which the bands are edited, with the settings of the band
   selected under it. The compressor, the limiter and
   the gate show their curve (level in → level out, with the compressor's knee), here and in the next two views.
-- **Channels** view: every setting of one channel, with its frequency response and the history
+- **Channels** view: every setting of one channel, with the path of its signal block by block (those
+  that change it are lit; a tap goes to their settings), its frequency response and the history
   of its level (last 10 s, 1 min or 5 min) with lines at the compressor and limiter thresholds.
 - **All-in-one** view: one column per channel with the settings you pick, in the order a system
   is set up (name, link, routing, filters, compressor, limiter, gain, EQ, delay, then the

@@ -91,7 +91,9 @@
     </dd>
     <dt>🔈 Channels</dt>
     <dd>
-      Everything about one channel on one page: its meter with CLIP / CMP / LIM, the history of
+      Everything about one channel on one page: its meter with CLIP / CMP / LIM, the path of its
+      signal (from its inputs for an output, up to its outputs for an input; a lit block changes
+      the signal, a tap goes to its settings), the history of
       its level (10 s, 1 min or 5 min, since this page was opened; the coloured marks on top
       show when CLIP, LIM or CMP lit, the lines <em>C</em> and <em>L</em> are the compressor and limiter thresholds), its frequency
       response graph (with other channels' curves on top if you pick them under

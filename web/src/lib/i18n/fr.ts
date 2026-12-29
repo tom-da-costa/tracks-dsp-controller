@@ -360,6 +360,7 @@ export const fr: Messages = {
   "channel.merged":
     "🔗 Voies liées, affichées comme une seule : chaque modification s'applique à toutes (c'est le DSP qui le fait), sauf le nom et le routage, réglés voie par voie plus bas.",
   "channel.phase": "Ø Phase",
+  "chain.title": "Trajet du signal",
   "section.unverified": "non vérifié",
   "section.unverified_title": "Pas encore vérifié sur un vrai DSP 408",
   "section.blocked": "verrouillé : expérimental",
@@ -560,6 +561,7 @@ export const fr: Messages = {
     many: "DSP {name} ({n} DSP sur ce serveur) : en choisir un autre",
     other: "DSP {name} ({n} DSP sur ce serveur) : en choisir un autre",
   },
+  "chain.bands": { one: "{n} bande", many: "{n} bandes", other: "{n} bandes" },
   "peq.title": {
     one: "EQ paramétrique · {n} bande",
     many: "EQ paramétrique · {n} bandes",

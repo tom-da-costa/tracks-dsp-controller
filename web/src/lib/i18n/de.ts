@@ -359,6 +359,7 @@ export const de: Messages = {
   "channel.merged":
     "🔗 Verlinkte Kanäle, als einer angezeigt: jede Änderung gilt für alle (der DSP erledigt das), außer Name und Routing, die unten pro Kanal eingestellt werden.",
   "channel.phase": "Ø Phase",
+  "chain.title": "Signalweg",
   "section.unverified": "ungeprüft",
   "section.unverified_title": "Noch nicht an einem echten DSP 408 geprüft",
   "section.blocked": "gesperrt: experimentell",
@@ -547,6 +548,7 @@ export const de: Messages = {
     one: "DSP {name} (der einzige DSP auf diesem Server)",
     other: "DSP {name} ({n} DSPs auf diesem Server): einen anderen wählen",
   },
+  "chain.bands": { one: "{n} Band", other: "{n} Bänder" },
   "peq.title": { one: "Parametrischer EQ · {n} Band", other: "Parametrischer EQ · {n} Bänder" },
   "link.confirm": {
     one: "{others} übernimmt alle Einstellungen von <strong>{master}</strong> (Gain, Delay, EQ, Filter, Dynamik…), außer Name und Routing. Danach gilt jede Änderung für die ganze Gruppe.",

@@ -1,9 +1,11 @@
 <script lang="ts">
   import { t, tn } from "../lib/i18n/index.svelte";
   // Every setting of one channel (the "Channels" tab).
+  import { tick } from "svelte";
   import { app } from "../lib/app.svelte";
+  import type { BlockKey } from "../lib/chain";
   import { links } from "../lib/links.svelte";
-  import { slotLabel } from "../lib/nav.svelte";
+  import { nav, slotLabel } from "../lib/nav.svelte";
   import type { InputChannel, OutputChannel } from "../lib/types";
   import ChannelMain from "./ChannelMain.svelte";
   import CrossoverSection from "./CrossoverSection.svelte";
@@ -16,6 +18,7 @@
   import NameEditor from "./NameEditor.svelte";
   import RoutingSection from "./RoutingSection.svelte";
   import Section from "./Section.svelte";
+  import SignalChain from "./SignalChain.svelte";
 
   interface Props {
     path: string; // "inputs.0" / "outputs.3"
@@ -46,6 +49,35 @@
       .map((i) => slotLabel(`${isOutput ? "outputs" : "inputs"}.${i}`))
       .join(", "),
   );
+
+  /** The section of each block of the signal path. */
+  const SECTIONS: Record<BlockKey, string> = {
+    matrix: "routing",
+    gain: "channel",
+    mute: "channel",
+    phase: "channel",
+    filters: "crossover",
+    eq: "peq",
+    geq: "geq",
+    gate: "gate",
+    delay: "delay",
+    comp: "compressor",
+    limit: "limiter",
+  };
+
+  /** Unfolds the settings of a block of the signal path and scrolls to them. */
+  async function show(block: BlockKey) {
+    if (block === "matrix" && !isOutput) {
+      nav.selectParam("matrix"); // an input's routing is set on the outputs' side
+      return;
+    }
+    const id = block === "matrix" && merged ? `routing@${members[0]}` : SECTIONS[block];
+    nav.sections[id] = true;
+    await tick();
+    const section = document.getElementById(`section-${id}`);
+    // The EQ from its graph, above its bands.
+    (block === "eq" ? section?.parentElement : section)?.scrollIntoView({ block: "start" });
+  }
 </script>
 
 {#if !channel}
@@ -64,6 +96,8 @@
     {:else if channel.linked.length}
       <p class="linked">{tn("channel.linked", channel.linked.length, { names: linkedNames })}</p>
     {/if}
+
+    <SignalChain {channel} {path} onpick={show} />
 
     <LevelHistory {path} />
     <Section id="channel" title={t("channel.channel")}>

@@ -104,7 +104,9 @@
     </dd>
     <dt>🔈 Kanäle</dt>
     <dd>
-      Alles zu einem Kanal auf einer Seite: Pegelanzeige mit CLIP / CMP / LIM, Pegelverlauf
+      Alles zu einem Kanal auf einer Seite: Pegelanzeige mit CLIP / CMP / LIM, der Signalweg (bei
+      einem Ausgang ab seinen Eingängen, bei einem Eingang bis zu seinen Ausgängen; ein leuchtender
+      Block verändert das Signal, Antippen führt zu seinen Einstellungen), Pegelverlauf
       (10 s, 1 min oder 5 min, seit dem Öffnen dieser Seite; die farbigen Marken oben zeigen,
       wann CLIP, LIM oder CMP geleuchtet haben, die Linien <em>C</em> und <em>L</em> sind die Schwellen von Kompressor und Limiter),
       Frequenzgang (mit
