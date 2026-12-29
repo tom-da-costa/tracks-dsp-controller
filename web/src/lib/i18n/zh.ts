@@ -22,6 +22,7 @@ export const zh: Messages = {
   "tab.channels": "通道",
   "tab.aio": "总览",
   "tab.loud": "DJ 指示灯",
+  "tab.peaks": "峰值",
   "tab.limiter": "限幅计算",
   "tab.presets": "预设",
   "tab.settings": "设置",
@@ -458,11 +459,24 @@ export const zh: Messages = {
   "loud.no_limiter": "没有限幅器在作用",
   "loud.clip": "削波：{names}",
   "loud.no_clip": "没有削波",
+  "loud.clipped": "削波次数：{names}",
+  "loud.no_clipped": "未记录到削波",
   "loud.no_data": "没有电平数据",
   "loud.no_data_long": "没有电平数据：无法连接 DSP 或服务器",
   "loud.aria_lit": "过响。{comp}。{limit}。{clip}。",
   "loud.hint": "偶尔闪烁没关系。如果一直亮着，请调低音量。",
   "loud.brightness": "亮度",
+
+  // --- peaks and clips ---------------------------------------------------------------------------
+  "peaks.title": "峰值与削波",
+  "peaks.since": "自 {time} 起",
+  "peaks.since_by": "自 {time} 起，由 {name} 重置",
+  "peaks.reset_all": "全部重置",
+  "peaks.reset_title": "重新统计该通道（对所有人生效）",
+  "peaks.reset_confirm": "重置所有通道的峰值和削波记录？所有人的记录都会丢失。",
+  "peaks.last_clip": "最近一次削波",
+  "peaks.note":
+    "由服务器为所有客户端统计，服务器停止后清空。CLIP：亮起的次数、持续时间以及最近一次亮起的时间。CMP 和 LIM：压缩器和限幅器工作的时长。两次读取电平表之间（默认每秒 5 次）发生的情况无法检测到。",
 
   // --- Limiter calculator ----------------------------------------------------------------------------
   "lim.title": "限幅器计算",
@@ -520,6 +534,8 @@ export const zh: Messages = {
   "presets.keeps": { other: "本页列出的 {n} 项未保存的更改会被保留。" },
   "presets.restore_n": { other: "恢复 {n} 个预设" },
   "presets.restored": { other: "已恢复 {n} 个预设" },
+  "peaks.clips_n": { other: "{n} 次削波" },
+  "meter.clips_since": { other: "削波：自 {time} 起 {n} 次" },
   "channel.linked": {
     other: "🔗 与 {names} 联动：除名称和路由外，DSP 也会将每项更改应用到联动的通道。",
   },

@@ -114,6 +114,14 @@ so meters only flow for the DSP a tab shows. Parameters are not linked across DS
 - **Values out of range.** The DSP may hold anything (a damaged preset file loaded with another
   program). `state/convert.py` brings every value read into the state's range, so that one odd
   value never hides the whole DSP.
+- **Counters** (`state/counters.py`, one `MeterCounters` per DSP): per channel, since its last
+  reset, the highest level, the clips, and the time spent limiting and compressing. Fed by every
+  meter poll, whether or not a client is connected. A clip is counted when CLIP comes on, not at
+  each poll: a channel that stays above the clip level clipped once (`clip_s` says for how long).
+  A sampled count all the same: what happens between two polls is not seen, and a faster meter rate
+  can tell apart clips that a slower one sees as one. Time without meters (the DSP away for more
+  than 2.5 s) is not counted. A preset recall or a reconnection keeps the counters; another
+  model, or a restart of the server, starts them again.
 - Parameter kinds not yet verified on a DSP 408 are left out of `HARDWARE_VERIFIED` in the
   registry. On a real DSP they are refused unless `--experimental` is given. On a `demo` DSP,
   everything is enabled.
@@ -307,6 +315,12 @@ finds the DSP again when it is plugged back in.
   (`MiniHistory.svelte`). The channel picker's panel turns it off, and the frequency response under
   it (`web/src/lib/liveoptions.svelte.ts`, per browser). It starts empty when the page is loaded or another DSP is picked, and the
   curve is cut where the meters stopped.
+- **Peaks** (`web/src/lib/peakhold.svelte.ts`, `web/src/lib/counters.ts`): every meter has a white
+  line at the highest level of the last 3 s, computed by the browser, and a pink one at the highest
+  level since the last reset, from the server's counters (§3), hidden while the white one is at or
+  above it. The number of clips is on the CLIP indicator; `PeaksView.svelte` (More › Peaks) lists every
+  channel. With *Merge linked channels*, a group shows the highest value of its members, not their
+  sum: they clip together.
 - **Signal path** (`web/src/lib/chain.ts`, `SignalChain.svelte` at the top of the channel page): the
   blocks a channel's signal goes through, in the order of [PROTOCOL.md §8](PROTOCOL.md), up to the
   outputs for an input, from the inputs for an output. A block that changes the signal is lit, with
@@ -452,6 +466,7 @@ JSON messages `{type, ...}`:
 | S→C | `snapshot` | `rev`, full `state` (device info, presets, channels, `modified`: the live setup changed since the last recall or store, `null` when unknown) |
 | S→C | `patch` | `rev`, `changes: [{path, value}]`, `origin` (client_id or `device`) |
 | S→C | `meters` | `seq`, `levels` (12 values in dB or `null`; the whole field is `null` when the poll failed), `clip` (12 bools), `limit` (8 bools or `null`), `comp` (8 bools or `null`), `input_clip` |
+| S→C | `counters` | `inputs`, `outputs`: per channel `{since, by, peak_db, peak_at, clips, clip_s, clip_at, limit_s, comp_s}` since its last reset (§3): `by` who reset it (`null`: nobody), times in Unix seconds, durations in seconds, `limit_s` and `comp_s` `null` on an input. Whole each time; sent on connect, then once per second at most, when something changed |
 | S→C | `device` | `status` (`connecting`, `initialising`, `online`, `offline`, `locked`: waits for its code, `stopped`), `error?`, `model`, `firmware`, `identity`, `model_tested`, `interrupted_import` (name of the preset file that stopped loading half-way, §4; else `null`) |
 | S→C | `devices` | every DSP: `{id, target, demo, removable, status, error, model, active_slot, preset_name, modified}` (`removable`: added with `device.add`; sent on connect and when one of these changes) |
 | S→C | `mute_all` | Mute all: `active`; while there is something to restore, `by` (a name), `at` (Unix time) and `dsps`: `[{id, status}]`, `status` being `muting`, `waiting` (offline: muted when it is back), `muted` or `partly` (some inputs are back on). Sent on connect and on every change |
@@ -472,6 +487,7 @@ JSON messages `{type, ...}`:
 | C→S | `presets.check` | `req`, `data` (a backup, base64, 256 KB max); its `presets`: `[{slot, name, error}]`, `error` saying why one cannot be restored. Nothing is sent to the DSP |
 | C→S | `presets.restore` | `req`, `data`, `slots` (1–20); writes these presets of the backup, each to its own slot (§4). `restore_interrupted` gives the `slot` that may be incomplete |
 | C→S | `changes` | `req`; the unsaved changes (§3): `known` (false when the stored preset has not been seen since the server started), `changes`: `[{path, before, after, revert}]`, `revert` being the `{path, value}` of the `set` that undoes it, or `null`. Allowed to a read-only session |
+| C→S | `counters.reset` | `req`, `channels?` (paths such as `outputs.3`; all of them if absent); starts these counters of this DSP again, for every client. Refused to a read-only session and on a locked screen |
 | C→S | `mute_all` | `req`; mute every input of every DSP. Refused to a read-only session and on a locked screen. Answered at once: the `mute_all` messages tell how far it went |
 | C→S | `mute_all.restore` | `req`; turns back on the inputs that it turned off; fails (`device_offline`…) if a DSP cannot, whose inputs then stay to restore |
 | C→S | `server.shutdown` | `req`; every client gets `shutdown`, the connection to every DSP is closed, then the process exits (code 0) |

@@ -2,11 +2,13 @@
   import { t } from "../lib/i18n/index.svelte";
   // Vertical meter of the Live view: linear dBu scale over the range set in Settings (−40 to
   // +20 dBu by default), graduated every 10 dB, colour zones
-  // (dimmed behind the level), peak hold, and markers at the compressor and limiter thresholds.
+  // (dimmed behind the level), peak hold, highest level since the last reset, and
+  // markers at the compressor and limiter thresholds.
   // The level turns to the limiter's or the compressor's colour while it acts, red on clip.
   import {
     COMP_COLOR,
     LIMIT_COLOR,
+    MAX_COLOR,
     METER_BACKGROUND_OPACITY,
     meterFill,
     meterGradient,
@@ -18,6 +20,7 @@
     segmentLevel,
     segmentZoneStart,
   } from "../lib/meterrange.svelte";
+  import { peakHold } from "../lib/peakhold.svelte";
 
   interface Props {
     level: number | null; // dBu; null = no data
@@ -26,6 +29,7 @@
     limit?: boolean;
     compThreshold?: number | null; // dBu
     limitThreshold?: number | null; // dBu
+    max?: number | null; // dBu, the highest level since the last reset
   }
 
   let {
@@ -35,9 +39,8 @@
     limit = false,
     compThreshold = null,
     limitThreshold = null,
+    max = null,
   }: Props = $props();
-
-  const PEAK_HOLD_MS = 1500;
 
   const BOTTOM = $derived(meterRange.min);
   const TOP = $derived(meterRange.max);
@@ -51,19 +54,9 @@
   const GAPS = $derived(segmentGaps("to top", BOTTOM, TOP, STEP));
   const shown = (db: number) => pos(segmentLevel(db, BOTTOM, STEP));
 
-  let peak = $state<number | null>(null);
-  let peakAt = 0;
-
-  $effect(() => {
-    const t = performance.now();
-    if (level === null) {
-      peak = null; // no live level (server or DSP unreachable): no stale peak either
-    } else if ((peak === null || level >= peak || t - peakAt > PEAK_HOLD_MS)) {
-      peak = level;
-      peakAt = t;
-    }
-  });
-
+  const peak = peakHold(() => level);
+  const peakPos = $derived(peak.db === null ? 0 : shown(peak.db));
+  const maxPos = $derived(max === null ? 0 : shown(max));
   const fill = $derived(level === null ? 0 : shown(level));
 </script>
 
@@ -87,9 +80,11 @@
     {#each TICKS as db (db)}
       <div class="tick" class:zero={db === 0} style:bottom={`${pos(db) * 100}%`}></div>
     {/each}
-    {#if peak !== null && shown(peak) > 0}
-      <div class="peak" style:bottom={`${shown(peak) * 100}%`}></div>
+    <!-- The server tells the maximum once per second: until then, the peak hold is ahead of it. -->
+    {#if maxPos > peakPos}
+      <div class="peak" style:--at={maxPos} style:background={MAX_COLOR}></div>
     {/if}
+    {#if peakPos > 0}<div class="peak" style:--at={peakPos}></div>{/if}
   </div>
   <div class="marks" aria-hidden="true">
     {#if compThreshold !== null}
@@ -167,6 +162,8 @@
     position: absolute;
     left: 0;
     right: 0;
+    /* never above the bar, which would hide it */
+    bottom: min(var(--at) * 100%, 100% - 2px);
     height: 2px;
     background: #fff;
   }

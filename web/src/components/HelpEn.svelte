@@ -73,7 +73,8 @@
       compressor / limiter thresholds in dBu (<em>CMP/LIM</em>; "—": the compressor is off). On a
       phone held sideways, only the two curves are shown. Below, big CLIP / CMP / LIM lights, a meter
       (with markers at the compressor <em>C</em> and limiter <em>L</em> thresholds and a white
-      peak line; no marker for a compressor at 1:1 or a threshold at +20 dBu, which count as off), the gain fader and MUTE. Tap a channel's name to open its page.
+      peak line, held 3 s, and a pink one at the highest level since the last reset; no marker for a compressor at 1:1 or a threshold at +20 dBu, which count as off), the gain fader and MUTE. Tap a channel's name to open its page.
+      The number under CLIP is how many times the channel clipped since the last reset (see <em>More › Peaks</em>).
     </dd>
     <dt>🎚 Params</dt>
     <dd>
@@ -88,7 +89,7 @@
     </dd>
     <dt>🔈 Channels</dt>
     <dd>
-      Everything about one channel on one page: its meter with CLIP / CMP / LIM, the path of its
+      Everything about one channel on one page: its meter with CLIP / CMP / LIM, its peaks and clips since the last reset, the path of its
       signal (from its inputs for an output, up to its outputs for an input; a lit block changes
       the signal, a tap goes to its settings), the history of
       its level (10 s, 1 min or 5 min, since this page was opened; the coloured marks on top
@@ -115,6 +116,14 @@
       One big indicator, <em>TOO LOUD</em>, for whoever sets the volume. It lights when at least one output's
       compressor or limiter is acting or a channel clips, and says which; otherwise it shows <em>VOLUME OK</em>. Flashing now and then is fine; if it
       stays lit, turn the volume down. Its brightness is set at the bottom.
+    </dd>
+    <dt>⋯ More › Peaks</dt>
+    <dd>
+      What happened during the show, for every channel: its highest level, how many times it clipped and for how
+      long, and how long its compressor and limiter acted. The server counts, so nothing is missed while a phone
+      sleeps, and everyone sees the same numbers. ↺ starts one channel again, <em>Reset all</em> every channel, for
+      everyone; the page says who did it. A clip counts once, however long it lasts. The numbers are lost when the
+      server stops.
     </dd>
     <dt>⋯ More › Limiter calc</dt>
     <dd>

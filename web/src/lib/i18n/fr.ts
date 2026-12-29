@@ -22,6 +22,7 @@ export const fr: Messages = {
   "tab.channels": "Voies",
   "tab.aio": "Tout-en-un",
   "tab.loud": "Témoin DJ",
+  "tab.peaks": "Crêtes",
   "tab.limiter": "Calcul limiteur",
   "tab.presets": "Presets",
   "tab.settings": "Réglages",
@@ -470,11 +471,24 @@ export const fr: Messages = {
   "loud.no_limiter": "Aucun limiteur n'agit",
   "loud.clip": "Saturation : {names}",
   "loud.no_clip": "Rien ne sature",
+  "loud.clipped": "Clips comptés : {names}",
+  "loud.no_clipped": "Aucun clip compté",
   "loud.no_data": "Pas de données de vumètre",
   "loud.no_data_long": "Pas de données de vumètre : le DSP ou le serveur est injoignable",
   "loud.aria_lit": "Trop fort. {comp}. {limit}. {clip}.",
   "loud.hint": "Qu'il clignote de temps en temps, ça va. S'il reste allumé, baissez le volume.",
   "loud.brightness": "Luminosité",
+
+  // --- peaks and clips ---------------------------------------------------------------------------
+  "peaks.title": "Crêtes et clips",
+  "peaks.since": "depuis {time}",
+  "peaks.since_by": "depuis {time}, remis à zéro par {name}",
+  "peaks.reset_all": "Tout remettre à zéro",
+  "peaks.reset_title": "Recommencer à compter sur cette voie, pour tout le monde",
+  "peaks.reset_confirm": "Remettre à zéro les crêtes et les clips de toutes les voies ? Ils sont perdus pour tout le monde.",
+  "peaks.last_clip": "Dernier clip",
+  "peaks.note":
+    "Compté par le serveur pour tous les clients, jusqu'à son arrêt. CLIP : combien de fois il s'est allumé, combien de temps, et quand pour la dernière fois. CMP et LIM : combien de temps le compresseur et le limiteur ont agi. Ce qui se passe entre deux lectures des vumètres (5 par seconde par défaut) n'est pas vu.",
 
   // --- Limiter calculator ----------------------------------------------------------------------------
   "lim.title": "Calcul de limiteur",
@@ -553,6 +567,8 @@ export const fr: Messages = {
   },
   "presets.restore_n": { one: "Restaurer {n} preset", other: "Restaurer {n} presets" },
   "presets.restored": { one: "{n} preset restauré", other: "{n} presets restaurés" },
+  "peaks.clips_n": { one: "{n} clip", other: "{n} clips" },
+  "meter.clips_since": { one: "Saturation : {n} fois depuis {time}", other: "Saturation : {n} fois depuis {time}" },
   "channel.linked": {
     one: "🔗 Liée avec {names} : le DSP lui applique aussi chaque modification, sauf le nom et le routage.",
     many: "🔗 Liée avec {names} : le DSP leur applique aussi chaque modification, sauf le nom et le routage.",

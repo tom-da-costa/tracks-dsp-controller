@@ -82,8 +82,9 @@
       200 Hz), das Delay und die Schwellen von Kompressor / Limiter in dBu (<em>CMP/LIM</em>; „—“:
       Kompressor inaktiv). Auf einem quer gehaltenen Telefon erscheinen nur die beiden Kurven. Darunter
       große CLIP / CMP / LIM Anzeigen, eine Pegelanzeige (mit Markierungen an den Schwellen von Kompressor <em>C</em>
-      und Limiter <em>L</em> und einer weißen Spitzenwertlinie; keine Markierung bei einem Kompressor auf 1:1 oder einer Schwelle von +20 dBu, die als aus gelten), der Gain-Fader und MUTE. Den
-      Kanalnamen antippen öffnet die Seite des Kanals.
+      und Limiter <em>L</em> einer weißen Spitzenwertlinie, 3 s gehalten, und einer rosa Linie beim höchsten Pegel seit dem letzten Zurücksetzen; keine Markierung bei einem Kompressor auf 1:1 oder einer Schwelle von +20 dBu, die als aus gelten), der Gain-Fader und MUTE. Den
+      Kanalnamen antippen öffnet die Seite des Kanals. Die Zahl unter CLIP gibt an, wie oft der Kanal seit dem
+      letzten Zurücksetzen übersteuert hat (siehe <em>Mehr › Spitzen</em>).
     </dd>
     <dt>🎚 Parameter</dt>
     <dd>
@@ -99,7 +100,7 @@
     </dd>
     <dt>🔈 Kanäle</dt>
     <dd>
-      Alles zu einem Kanal auf einer Seite: Pegelanzeige mit CLIP / CMP / LIM, der Signalweg (bei
+      Alles zu einem Kanal auf einer Seite: Pegelanzeige mit CLIP / CMP / LIM, Spitzenpegel und Clips seit dem letzten Zurücksetzen, der Signalweg (bei
       einem Ausgang ab seinen Eingängen, bei einem Eingang bis zu seinen Ausgängen; ein leuchtender
       Block verändert das Signal, Antippen führt zu seinen Einstellungen), Pegelverlauf
       (10 s, 1 min oder 5 min, seit dem Öffnen dieser Seite; die farbigen Marken oben zeigen,
@@ -131,6 +132,14 @@
       mindestens ein Kompressor oder Limiter eines Ausgangs arbeitet oder ein Kanal übersteuert, und nennt welche; sonst zeigt sie <em>PEGEL OK</em>.
       Gelegentliches Aufblinken ist in Ordnung; bleibt sie an, die Lautstärke senken. Die
       Helligkeit wird unten eingestellt.
+    </dd>
+    <dt>⋯ Mehr › Spitzen</dt>
+    <dd>
+      Was während der Show passiert ist, für jeden Kanal: der höchste Pegel, wie oft und wie lange er übersteuert
+      hat und wie lange Kompressor und Limiter gearbeitet haben. Der Server zählt: Nichts geht verloren, während
+      ein Telefon schläft, und alle sehen dieselben Zahlen. ↺ beginnt für einen Kanal von vorn, <em>Alle
+      zurücksetzen</em> für jeden Kanal, für alle; die Seite zeigt, wer es war. Ein Clip zählt einmal, egal wie
+      lange er dauert. Die Zahlen gehen verloren, wenn der Server beendet wird.
     </dd>
     <dt>⋯ Mehr › Limiter-Rechner</dt>
     <dd>

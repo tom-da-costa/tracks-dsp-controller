@@ -155,6 +155,28 @@ export interface Meters {
   input_clip?: boolean | null;
 }
 
+/** One channel since its last reset, counted by the server from its meter polls. Times in Unix
+ * seconds. */
+export interface ChannelCounters {
+  since: number;
+  /** Who reset it (null: nobody since the server started). */
+  by: string | null;
+  peak_db: number | null;
+  peak_at: number | null;
+  /** How many times CLIP came on, for how long in all, and when it last did. */
+  clips: number;
+  clip_s: number;
+  clip_at: number | null;
+  /** Time spent limiting and compressing (outputs only). */
+  limit_s: number | null;
+  comp_s: number | null;
+}
+
+export interface Counters {
+  inputs: ChannelCounters[];
+  outputs: ChannelCounters[];
+}
+
 /** "locked": the DSP is locked with a code and waits for it (the `device.unlock` request). */
 export type DeviceStatus =
   | "stopped"

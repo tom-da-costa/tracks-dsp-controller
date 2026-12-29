@@ -70,6 +70,9 @@ export const METER_COLORS = {
 export const COMP_COLOR = METER_COLORS.orange;
 export const LIMIT_COLOR = "#d9480f"; // dark orange (CMP is orange, CLIP red)
 
+/** The line at the highest level since the last reset (the white one is the peak hold). */
+export const MAX_COLOR = "#ff5fd2"; // unlike any colour of the zones
+
 /** Opacity of the dimmed zone colours drawn behind the level. */
 export const METER_BACKGROUND_OPACITY = 0.2;
 

@@ -33,6 +33,7 @@ export const en = {
   "tab.channels": "Channels",
   "tab.aio": "All-in-one",
   "tab.loud": "DJ light",
+  "tab.peaks": "Peaks",
   "tab.limiter": "Limiter calc",
   "tab.presets": "Presets",
   "tab.settings": "Settings",
@@ -474,11 +475,24 @@ export const en = {
   "loud.no_limiter": "No limiter acting",
   "loud.clip": "Clipping: {names}",
   "loud.no_clip": "Nothing clips",
+  "loud.clipped": "Clips counted: {names}",
+  "loud.no_clipped": "No clip counted",
   "loud.no_data": "No meter data",
   "loud.no_data_long": "No meter data: the DSP or the server is not reachable",
   "loud.aria_lit": "Too loud. {comp}. {limit}. {clip}.",
   "loud.hint": "Flashing now and then is fine. If it stays lit, turn the volume down.",
   "loud.brightness": "Brightness",
+
+  // --- peaks and clips ---------------------------------------------------------------------------
+  "peaks.title": "Peaks and clips",
+  "peaks.since": "since {time}",
+  "peaks.since_by": "since {time}, reset by {name}",
+  "peaks.reset_all": "Reset all",
+  "peaks.reset_title": "Start counting again on this channel, for everyone",
+  "peaks.reset_confirm": "Reset the peaks and clips of every channel? They are lost for everyone.",
+  "peaks.last_clip": "Last clip",
+  "peaks.note":
+    "Counted by the server for every client, until it stops. CLIP: how many times it came on, how long it was lit, and when it last came on. CMP and LIM: how long the compressor and the limiter acted. What happens between two readings of the meters (5 per second by default) is not seen.",
 
   // --- Limiter calculator ----------------------------------------------------------------------------
   "lim.title": "Limiter calculator",
@@ -542,6 +556,8 @@ export const en = {
   },
   "presets.restore_n": { one: "Restore {n} preset", other: "Restore {n} presets" },
   "presets.restored": { one: "{n} preset restored", other: "{n} presets restored" },
+  "peaks.clips_n": { one: "{n} clip", other: "{n} clips" },
+  "meter.clips_since": { one: "Clip: {n} time since {time}", other: "Clip: {n} times since {time}" },
   "channel.linked": {
     one: "🔗 Linked with {names}: the DSP applies every change except the name and the routing to it too.",
     other:

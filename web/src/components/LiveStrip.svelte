@@ -1,9 +1,10 @@
 <script lang="ts">
-  import { t } from "../lib/i18n/index.svelte";
+  import { i18n, t, tn } from "../lib/i18n/index.svelte";
   // One channel of the Live view: the history of its level (MiniHistory), a summary of its settings
-  // (LiveSummary), CLIP / CMP / LIM indicators, a graduated meter with the dynamics thresholds and
+  // (LiveSummary), CLIP (with the number of clips since the last reset) / CMP / LIM indicators, a graduated meter with the dynamics thresholds and
   // SIG (signal present) under it, the gain fader with − / +, and MUTE.
   import { app } from "../lib/app.svelte";
+  import { clipCount, formatTime } from "../lib/counters";
   import { links } from "../lib/links.svelte";
   import { COMP_COLOR, LIMIT_COLOR } from "../lib/scale";
   import { liveHistory, liveResponse } from "../lib/liveoptions.svelte";
@@ -41,6 +42,9 @@
   const comp = $derived(meter.comp ?? false);
   const limit = $derived(meter.limit ?? false);
 
+  const counters = $derived(links.counters(path));
+  const clips = $derived(counters?.clips ?? 0);
+
   // CLIP stays lit for 2 s so that a short overload is seen.
   let clipUntil = $state(0);
   let now = $state(0);
@@ -69,8 +73,16 @@
     <LiveSummary {channel} graph={liveResponse.shown} />
 
     <div class="leds">
-      <span class="led" class:on={clip} style:--c="var(--danger)" title={t("meter.clip")}
-        ><span class="full">CLIP</span><span class="short">CL</span></span
+      <span
+        class="led"
+        class:clipped={clips > 0}
+        class:on={clip}
+        style:--c="var(--danger)"
+        title={counters && clips
+          ? tn("meter.clips_since", clips, { time: formatTime(counters.since, i18n.html) })
+          : t("meter.clip")}
+        ><span class="full">CLIP</span><span class="short">CL</span>
+        {#if clips}<span class="count">{clipCount(clips)}</span>{/if}</span
       >
       {#if output}
         <span class="led" class:on={comp} style:--c={COMP_COLOR} title={t("meter.compressor")}
@@ -91,6 +103,7 @@
           {limit}
           compThreshold={thresholds.comp}
           limitThreshold={thresholds.limit}
+          max={counters?.peak_db}
         />
         <!-- Is anything coming in / going out? Level with the fader's −. -->
         <span class="led sig" class:on={sig.lit} style:--c={SIGNAL_COLOR} title={t("meter.signal")}>SIG</span>
@@ -173,6 +186,17 @@
     background: var(--panel-2);
     color: var(--muted);
     border: 1px solid var(--line);
+  }
+  /* It clipped since the last reset: how many times, under CLIP. */
+  .led.clipped {
+    align-content: center;
+    line-height: 1;
+    border-color: var(--danger);
+    color: var(--danger);
+  }
+  .count {
+    font-variant-numeric: tabular-nums;
+    letter-spacing: 0;
   }
   .led.on {
     background: var(--c);

@@ -22,6 +22,7 @@ export const de: Messages = {
   "tab.channels": "Kanäle",
   "tab.aio": "Gesamtansicht",
   "tab.loud": "DJ-Licht",
+  "tab.peaks": "Spitzen",
   "tab.limiter": "Limiter-Rechner",
   "tab.presets": "Presets",
   "tab.settings": "Einstellungen",
@@ -469,12 +470,25 @@ export const de: Messages = {
   "loud.no_limiter": "Kein Limiter greift",
   "loud.clip": "Clipping: {names}",
   "loud.no_clip": "Kein Clipping",
+  "loud.clipped": "Gezählte Clips: {names}",
+  "loud.no_clipped": "Kein Clip gezählt",
   "loud.no_data": "Keine Pegeldaten",
   "loud.no_data_long": "Keine Pegeldaten: der DSP oder der Server ist nicht erreichbar",
   "loud.aria_lit": "Zu laut. {comp}. {limit}. {clip}.",
   "loud.hint":
     "Gelegentliches Aufblinken ist in Ordnung. Bleibt es an, die Lautstärke verringern.",
   "loud.brightness": "Helligkeit",
+
+  // --- peaks and clips ---------------------------------------------------------------------------
+  "peaks.title": "Spitzenpegel und Clips",
+  "peaks.since": "seit {time}",
+  "peaks.since_by": "seit {time}, zurückgesetzt von {name}",
+  "peaks.reset_all": "Alle zurücksetzen",
+  "peaks.reset_title": "Auf diesem Kanal neu zählen, für alle",
+  "peaks.reset_confirm": "Spitzenpegel und Clips aller Kanäle zurücksetzen? Sie gehen für alle verloren.",
+  "peaks.last_clip": "Letzter Clip",
+  "peaks.note":
+    "Vom Server für alle Clients gezählt, bis er beendet wird. CLIP: wie oft die Anzeige anging, wie lange sie leuchtete und wann sie zuletzt anging. CMP und LIM: wie lange Kompressor und Limiter gearbeitet haben. Was zwischen zwei Messungen der Anzeigen (standardmäßig 5 pro Sekunde) geschieht, wird nicht erfasst.",
 
   // --- Limiter calculator ----------------------------------------------------------------------------
   "lim.title": "Limiter-Rechner",
@@ -542,6 +556,8 @@ export const de: Messages = {
   },
   "presets.restore_n": { one: "{n} Preset wiederherstellen", other: "{n} Presets wiederherstellen" },
   "presets.restored": { one: "{n} Preset wiederhergestellt", other: "{n} Presets wiederhergestellt" },
+  "peaks.clips_n": { one: "{n} Clip", other: "{n} Clips" },
+  "meter.clips_since": { one: "Übersteuerung: {n} Mal seit {time}", other: "Übersteuerung: {n} Mal seit {time}" },
   "channel.linked": {
     one: "🔗 Verlinkt mit {names}: der DSP wendet jede Änderung außer Name und Routing auch dort an.",
     other:

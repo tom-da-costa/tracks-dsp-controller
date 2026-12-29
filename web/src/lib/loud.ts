@@ -1,5 +1,5 @@
 // What the "DJ light" tab shows: whether the system is too loud, and which channels say so.
-import type { Meters } from "./types";
+import type { Counters, Meters } from "./types";
 
 /** The channels concerned, by path ("outputs.3"). */
 export interface Loudness {
@@ -27,4 +27,13 @@ export function loudness(meters: Meters | null, inputCount: number): Loudness | 
     limiting,
     lit: clipping.length + compressing.length + limiting.length > 0,
   };
+}
+
+/** The channels that clipped since their last reset, and how many times. */
+export function clippedChannels(counters: Counters | null): { path: string; clips: number }[] {
+  return (["inputs", "outputs"] as const).flatMap((side) =>
+    (counters?.[side] ?? []).flatMap(({ clips }, i) =>
+      clips > 0 ? [{ path: `${side}.${i}`, clips }] : [],
+    ),
+  );
 }

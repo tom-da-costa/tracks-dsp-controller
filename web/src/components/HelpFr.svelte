@@ -82,8 +82,9 @@
       les seuils du compresseur / du limiteur en dBu (<em>CMP/LIM</em> ; « — » : compresseur
       inactif). Sur un téléphone à l'horizontale, seules les deux courbes sont affichées. En dessous, de
       grands voyants CLIP / CMP / LIM, un vumètre (avec des repères aux seuils du compresseur <em>C</em> et du limiteur
-      <em>L</em>, et un trait blanc de crête ; pas de repère pour un compresseur à 1:1 ou un seuil à +20 dBu, considérés comme désactivés), le fader de gain et MUTE. Touchez le nom d'une
-      voie pour ouvrir sa page.
+      <em>L</em>, un trait blanc de crête, tenu 3 s, et un trait rose au niveau le plus haut depuis la dernière remise à zéro ; pas de repère pour un compresseur à 1:1 ou un seuil à +20 dBu, considérés comme désactivés), le fader de gain et MUTE. Touchez le nom d'une
+      voie pour ouvrir sa page. Le nombre sous CLIP dit combien de fois la voie a saturé depuis la dernière remise
+      à zéro (voir <em>Plus › Crêtes</em>).
     </dd>
     <dt>🎚 Paramètres</dt>
     <dd>
@@ -101,6 +102,7 @@
     <dt>🔈 Voies</dt>
     <dd>
       Tout ce qui concerne une voie sur une seule page : son vumètre avec CLIP / CMP / LIM,
+      ses crêtes et ses clips depuis la dernière remise à zéro,
       le trajet de son signal (depuis ses entrées pour une sortie, jusqu'à ses sorties pour une
       entrée ; un bloc allumé modifie le signal, le toucher mène à ses réglages),
       l'historique de son niveau (10 s, 1 min ou 5 min, depuis l'ouverture de la page ; les
@@ -132,6 +134,14 @@
       Un grand voyant, <em>TROP FORT</em>, pour la personne qui règle le volume. Il s'allume dès qu'au moins un
       compresseur ou un limiteur de sortie agit ou qu'une voie sature, et indique lesquels ; sinon il affiche <em>VOLUME OK</em>. Qu'il clignote de temps
       en temps, ça va ; s'il reste allumé, baissez le volume. Sa luminosité se règle en bas.
+    </dd>
+    <dt>⋯ Plus › Crêtes</dt>
+    <dd>
+      Ce qui s'est passé pendant le concert, pour chaque voie : son niveau le plus haut, combien de fois et combien
+      de temps elle a saturé, et combien de temps son compresseur et son limiteur ont agi. C'est le serveur qui
+      compte : rien n'est manqué pendant qu'un téléphone est en veille, et tout le monde voit les mêmes chiffres.
+      ↺ recommence pour une voie, <em>Tout remettre à zéro</em> pour toutes, pour tout le monde ; la page dit qui
+      l'a fait. Un clip compte une fois, quelle que soit sa durée. Les chiffres sont perdus à l'arrêt du serveur.
     </dd>
     <dt>⋯ Plus › Calcul limiteur</dt>
     <dd>

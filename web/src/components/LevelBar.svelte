@@ -1,9 +1,11 @@
 <script lang="ts">
-  import { t } from "../lib/i18n/index.svelte";
+  import { i18n, t, tn } from "../lib/i18n/index.svelte";
   // Horizontal live level of one channel, graduated every 10 dB (numbers below: every 10 dB,
   // every 20 dB when compact), with its CLIP / LIM / COMP indicators: small, in the bar; or, with
-  // `indicators`, as a row under the meter like the Live view's (SIG first, CLIP held 2 s).
+  // `indicators`, as a row under the meter like the Live view's (SIG first, CLIP held 2 s, with the
+  // number of clips since the last reset). White line: peak hold; pink: highest since the reset.
   import { app } from "../lib/app.svelte";
+  import { clipCount, formatTime } from "../lib/counters";
   import { links } from "../lib/links.svelte";
   import {
     meterRange,
@@ -12,11 +14,13 @@
     segmentLevel,
     segmentZoneStart,
   } from "../lib/meterrange.svelte";
+  import { peakHold } from "../lib/peakhold.svelte";
   import { SIGNAL_COLOR, signalLit } from "../lib/signal.svelte";
   import {
     COMP_COLOR,
     formatDb,
     LIMIT_COLOR,
+    MAX_COLOR,
     METER_BACKGROUND_OPACITY,
     meterFill,
     meterGradient,
@@ -56,6 +60,9 @@
   const clipHeld = $derived(clip || clipUntil > now);
   const sig = signalLit(() => level);
 
+  const counters = $derived(links.counters(path));
+  const peak = peakHold(() => level);
+
   // The range set in Settings, as the Live meters (below the device's floor: shown as empty).
   const floor = $derived(Math.max(meterRange.min, app.hello?.profile.meter_floor_db ?? -90));
   const top = $derived(meterRange.max);
@@ -65,9 +72,11 @@
     meterGradient("to right", (db) => meterPos(segmentZoneStart(db, floor, step), floor, top)),
   );
   const gaps = $derived(segmentGaps("to right", floor, top, step));
-  const pos = $derived(
-    meterPos(level === null ? null : segmentLevel(level, floor, step), floor, top),
-  );
+  const posOf = (db: number | null) =>
+    meterPos(db === null ? null : segmentLevel(db, floor, step), floor, top);
+  const pos = $derived(posOf(level));
+  const peakPos = $derived(posOf(peak.db));
+  const maxPos = $derived(posOf(counters?.peak_db ?? null));
 
   // Graduations strictly inside the bar, every 10 dB.
   const ticks = $derived(meterTicks(floor, top).filter((db) => db > floor && db < top));
@@ -89,6 +98,9 @@
   {#each ticks as db (db)}
     <span class="tick" class:zero={db === 0} style:left={at(db)} aria-hidden="true"></span>
   {/each}
+  <!-- The server tells the maximum once per second: until then, the peak hold is ahead of it. -->
+  {#if maxPos > peakPos}<div class="peak" style:--at={maxPos} style:background={MAX_COLOR}></div>{/if}
+  {#if peakPos > 0}<div class="peak" style:--at={peakPos}></div>{/if}
   <span class="db">{level === null ? "—" : `${formatDb(level)} dBu`}</span>
   {#if !indicators}
     {#if clip}<span class="led clip">CLIP</span>{/if}
@@ -104,7 +116,15 @@
 {#if indicators}
   <div class="indicators">
     <span class="big" class:lit={sig.lit} style:--c={SIGNAL_COLOR} title={t("meter.signal")}>SIG</span>
-    <span class="big" class:lit={clipHeld} style:--c="var(--danger)">CLIP</span>
+    <span
+      class="big"
+      class:lit={clipHeld}
+      class:clipped={!!counters?.clips}
+      style:--c="var(--danger)"
+      title={counters?.clips
+        ? tn("meter.clips_since", counters.clips, { time: formatTime(counters.since, i18n.html) })
+        : t("meter.clip")}>CLIP {clipCount(counters?.clips ?? 0)}</span
+    >
     {#if comp !== null}<span class="big" class:lit={comp} style:--c={COMP_COLOR}>CMP</span>{/if}
     {#if limit !== null}<span class="big" class:lit={limit} style:--c={LIMIT_COLOR}>LIM</span>{/if}
   </div>
@@ -181,6 +201,15 @@
     background: var(--danger);
     color: #fff;
   }
+  .peak {
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    /* never past the bar's end, which would hide it */
+    left: min(var(--at) * 100%, 100% - 2px);
+    width: 2px;
+    background: #fff;
+  }
   .tick {
     position: absolute;
     top: 0;
@@ -230,6 +259,11 @@
   .compact .big {
     height: 24px;
     font-size: 0.65rem;
+  }
+  /* It clipped since the last reset. */
+  .big.clipped {
+    border-color: var(--danger);
+    color: var(--danger);
   }
   .big.lit {
     background: var(--c);

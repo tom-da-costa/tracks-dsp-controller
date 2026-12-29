@@ -10,6 +10,7 @@
   import Login from "./components/Login.svelte";
   import NoDsp from "./components/NoDsp.svelte";
   import ParamView from "./components/ParamView.svelte";
+  import PeaksView from "./components/PeaksView.svelte";
   import Presets from "./components/Presets.svelte";
   import Settings from "./components/Settings.svelte";
   import SubTabIcon from "./components/SubTabIcon.svelte";
@@ -220,7 +221,9 @@
         {:else if nav.tab === "aio"}
           <AllInOne />
         {:else if nav.tab === "more"}
-          {#if nav.tool === "loud"}<TooLoud />{:else}<LimiterCalc />{/if}
+          {#if nav.tool === "loud"}<TooLoud />
+          {:else if nav.tool === "peaks"}<PeaksView />
+          {:else}<LimiterCalc />{/if}
         {:else if nav.tab === "presets"}
           <Presets />
         {:else if nav.tab === "help"}
@@ -259,6 +262,7 @@
     background: var(--panel);
     border-right: 1px solid var(--line);
     overflow: hidden auto;
+    scroll-padding-bottom: 60px; /* the sticky Mute all button must not cover the sub-tab revealed */
     transition: width 0.15s ease;
   }
   nav button {

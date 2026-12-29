@@ -5,8 +5,9 @@
 // keep per member. Meters show the loudest member, and an indicator is lit if any member's is.
 
 import { app } from "./app.svelte";
+import { mergeCounters } from "./counters";
 import { slotLabel } from "./nav.svelte";
-import type { Channel } from "./types";
+import type { Channel, ChannelCounters } from "./types";
 
 const STORAGE_KEY = "dsp408.mergeLinked";
 
@@ -107,6 +108,16 @@ class Links {
       if (limit !== null) limit ||= meters?.limit?.[index] ?? false;
     }
     return { level, clip, comp, limit };
+  }
+
+  /** Peaks and clips of `path` since the last reset, merged over its group when merging. */
+  counters(path: string): ChannelCounters | null {
+    const found = this.members(path).flatMap((p) => {
+      const [side, n] = p.split(".");
+      const counted = side === "outputs" ? app.counters?.outputs : app.counters?.inputs;
+      return counted?.[Number(n)] ?? [];
+    });
+    return mergeCounters(found);
   }
 }
 
