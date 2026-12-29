@@ -29,7 +29,6 @@ from tracks_dsp_controller.server.auth import (
 )
 from tracks_dsp_controller.server.devices import Device, DeviceManager, build_devices
 from tracks_dsp_controller.server.lock import LockManager
-from tracks_dsp_controller.server.master import MasterManager
 from tracks_dsp_controller.server.settings import DEFAULT_PIN, ServerConfig
 from tracks_dsp_controller.server.ws import Hub
 from tracks_dsp_controller.simulator import SimulatedDevice, SimulatorServer
@@ -38,9 +37,6 @@ from tracks_dsp_controller.state.store import StateStore
 log = logging.getLogger(__name__)
 
 LOCK_TICK_S = 1.0
-# The master role ends when its holder has had no connection open for this long (a phone asleep,
-# a closed tab), and with it the block on new logins.
-MASTER_ABSENT_S = 300.0
 
 PLACEHOLDER_HTML = """<!doctype html>
 <html lang="en"><head><meta charset="utf-8">
@@ -72,7 +68,6 @@ class AppContext:
     devices: DeviceManager
     auth: AuthManager
     lock: LockManager  # control: one for the server, over every DSP
-    master: MasterManager
     hub: Hub
 
     # The first DSP (there must be one).
@@ -167,9 +162,8 @@ def create_app(
     devices = build_devices(config, profile, model_profile, simulated_device=simulated_device)
     auth = AuthManager(config.pin, config.view_pin)
     lock = LockManager(config.lock_idle_timeout_s)
-    master = MasterManager(MASTER_ABSENT_S)
-    hub = Hub(config, profile, devices, auth, lock, master)
-    ctx = AppContext(config, profile, devices, auth, lock, master, hub)
+    hub = Hub(config, profile, devices, auth, lock)
+    ctx = AppContext(config, profile, devices, auth, lock, hub)
 
     @contextlib.asynccontextmanager
     async def lifespan(app: FastAPI) -> AsyncIterator[None]:
@@ -180,7 +174,7 @@ def create_app(
                 DEFAULT_PIN,
             )
         await devices.start()
-        tasks = [asyncio.create_task(_ticker(lock, master))]
+        tasks = [asyncio.create_task(_ticker(lock))]
         if config.resync_interval_s > 0:
             tasks.append(asyncio.create_task(devices.resync_loop(config.resync_interval_s)))
         try:
@@ -239,17 +233,6 @@ def create_app(
             return JSONResponse(  # type: ignore[return-value]
                 {"error": "wrong_code", "message": "wrong code"}, status_code=401
             )
-        if master.logins_blocked:
-            name = master.state().owner_name
-            owner = name or "the master"
-            return JSONResponse(  # type: ignore[return-value]
-                {
-                    "error": "logins_blocked",
-                    "message": f"New connections are blocked by {owner}",
-                    "owner": name,  # for the UI's own words
-                },
-                status_code=403,
-            )
         client = auth.open_session(body.name, read_only=read_only)
         response.set_cookie(
             SESSION_COOKIE,
@@ -271,7 +254,6 @@ def create_app(
         client = auth.logout(request_token(request))
         if client is not None:
             lock.release(client.client_id)
-            master.release(client.client_id)
             await hub.close_client_sessions(client.client_id)
         response.delete_cookie(SESSION_COOKIE, path="/")
         return {"ok": True}
@@ -343,8 +325,7 @@ def create_app(
     return app
 
 
-async def _ticker(lock: LockManager, master: MasterManager) -> None:
+async def _ticker(lock: LockManager) -> None:
     while True:
         await asyncio.sleep(LOCK_TICK_S)
         lock.expire()
-        master.expire()

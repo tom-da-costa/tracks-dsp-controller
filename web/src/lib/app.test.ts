@@ -271,7 +271,7 @@ describe("several DSPs on one server", () => {
     expect(FakeSocket.last()).toBe(ws); // never reconnected
   });
 
-  it("lets nobody but the holder of Control or the master manage the DSPs", async () => {
+  it("lets nobody but the holder of Control manage the DSPs", async () => {
     const app = await freshApp();
     const ws = FakeSocket.last();
     ws.open();
@@ -281,7 +281,5 @@ describe("several DSPs on one server", () => {
     expect(app.canManageDsps).toBe(false);
     ws.receive({ type: "lock", owner_id: "me", idle_remaining_s: null });
     expect(app.canManageDsps).toBe(true);
-    ws.receive({ type: "master", owner_id: "bob" });
-    expect(app.canManageDsps).toBe(false);
   });
 });

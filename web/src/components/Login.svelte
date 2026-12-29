@@ -28,13 +28,8 @@
           ? t("login.server_invalid")
           : failure === "mixed_content"
             ? t("login.server_mixed")
-            : app.errorText({ error: failure.code, message: failure.message, owner: failure.owner }),
+            : app.errorText({ error: failure.code, message: failure.message }),
   );
-  // Why the login is shown: "Disconnected by <master>" when kicked (the server's close reason).
-  const notice = $derived.by(() => {
-    const kicked = /^Disconnected by (.+)$/.exec(app.loginNotice);
-    return kicked ? t("login.kicked", { name: kicked[1] ?? "" }) : app.loginNotice;
-  });
   let busy = $state(false);
   // The login in progress, aborted by Cancel or by editing the server (a wrong address may not
   // answer at all: the request also gives up on its own, api.REQUEST_TIMEOUT_MS).
@@ -59,7 +54,6 @@
     if (busy) return;
     busy = true;
     failure = null;
-    app.loginNotice = "";
     const origin = normalise(server);
     if (origin === null || blockedAsMixedContent(origin)) {
       failure = origin === null ? "bad_server" : "mixed_content";
@@ -133,7 +127,6 @@
       <span>{t("login.name")} <span class="muted">{t("common.optional")}</span></span>
       <input type="text" maxlength="32" placeholder={t("login.name_placeholder")} bind:value={name} />
     </label>
-    {#if notice}<p class="notice" role="status">{notice}</p>{/if}
     {#if error}<p class="error" role="alert">{error}</p>{/if}
     {#if busy}
       <p class="muted connecting" role="status">{t("app.connecting")}</p>
@@ -145,13 +138,6 @@
 </main>
 
 <style>
-  .notice {
-    margin: 0;
-    padding: 8px 10px;
-    border-radius: 8px;
-    background: color-mix(in srgb, var(--warn) 18%, var(--panel));
-    border-left: 3px solid var(--warn);
-  }
   main {
     min-height: 100%;
     display: grid;

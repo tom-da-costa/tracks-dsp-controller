@@ -202,13 +202,6 @@ export interface ClientEntry {
   devices: string[];
 }
 
-/** Master role: may disconnect clients and block new logins (blocking ends with the role). */
-export interface MasterMessage {
-  owner_id: string | null;
-  owner_name: string | null;
-  logins_blocked: boolean;
-}
-
 /** Mute all: who muted every input, and how far it went on each DSP that has inputs to turn
  * back on (or is not muted yet). */
 export interface MuteAllMessage {

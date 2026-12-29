@@ -64,14 +64,11 @@ export const ru: Messages = {
   "error.locked_other": "Управление у другого клиента",
   "error.screen_locked": "Экран заблокирован",
   "error.read_only": "Этот доступ только для чтения",
-  "error.master_taken": "{name} — мастер",
-  "error.not_master": "Это может сделать только мастер",
   "error.wrong_code": "Неверный код",
   "error.not_locked": "DSP не заблокирован",
   "error.name_taken": "Это имя уже занято другим DSP",
   "error.device_exists": "Этот DSP уже есть в списке",
   "error.rate_limited": "Слишком много попыток: подождите немного и попробуйте снова",
-  "error.logins_blocked": "Новые подключения заблокированы пользователем {name}",
   "error.default_code": "На этом сервере ещё стоит код доступа по умолчанию, он действует только на его собственной странице: откройте адрес сервера в браузере или задайте другой код (--pin)",
   "error.device_offline": "DSP недоступен",
   "error.device_timeout": "DSP не ответил",
@@ -93,7 +90,6 @@ export const ru: Messages = {
   "login.name": "Ваше имя",
   "login.name_placeholder": "напр. телефон у пульта",
   "login.connect": "Войти",
-  "login.kicked": "Отключено пользователем {name}",
   "shutdown.title": "Сервер остановлен",
   "shutdown.text":
     "{name} отключил(а) сервер от DSP и остановил(а) его. DSP сохраняет текущие настройки и свободен для другой программы (например, редактора t.racks).",
@@ -210,27 +206,11 @@ export const ru: Messages = {
     "Язык приложения в этом браузере. Единицы и термины DSP (PEQ, HPF, dBu…) не переводятся.",
   "settings.clients": "Подключённые клиенты ({n})",
   "settings.you": "(вы)",
-  "settings.badge_master": "мастер",
   "settings.badge_control": "управление",
   "settings.badge_read_only": "только чтение",
   "settings.badge_read_only_title": "Вход с кодом просмотра",
-  "settings.disconnect": "Отключить",
-  "settings.kick_confirm": "Отключить {name}? Он(а) вернётся к экрану входа.",
-  "settings.kicked": "{name} отключён(а)",
   "settings.view_code":
     "Код просмотра для доступа только для чтения: <strong>{code}</strong>. Кто входит с ним, видит всё и ничего не может изменить.",
-  "settings.master": "Мастер",
-  "settings.master_me":
-    "Вы — мастер: вы можете отключать других клиентов и блокировать новые подключения.",
-  "settings.master_other": "{name} — мастер.",
-  "settings.master_other_blocked": "{name} — мастер и заблокировал(а) новые подключения.",
-  "settings.master_none":
-    "Мастера нет. Мастер может отключать других клиентов и блокировать новые подключения.",
-  "settings.block": "Блокировать новые подключения",
-  "settings.block_help":
-    "Уже подключённые браузеры остаются подключёнными (перезагрузка или обрыв Wi-Fi не мешают). Блокировка заканчивается вместе с вашей ролью мастера, в том числе если приложение было закрыто 5 минут.",
-  "settings.master_become": "Стать мастером",
-  "settings.master_stop": "Перестать быть мастером",
   "settings.device": "Устройство",
   "settings.demo": "демо: симулируется сервером",
   "settings.status": "Состояние",
@@ -246,7 +226,6 @@ export const ru: Messages = {
   "settings.shutdown_help":
     "Корректно останавливает сервер: он освобождает свои DSP (каждый принимает одну программу за раз) и останавливает приложение для всех клиентов.",
   "settings.shutdown_control": "Сейчас это может сделать только {name}, у кого управление.",
-  "settings.shutdown_master": "Сейчас это может сделать только мастер, {name}.",
   "settings.browser": "Этот браузер",
   "settings.connected_as": "Вы вошли как <strong>{name}</strong>.",
   "settings.read_only_note":

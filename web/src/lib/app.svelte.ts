@@ -13,7 +13,6 @@ import type {
   DeviceMessage,
   DeviceState,
   Hello,
-  MasterMessage,
   LockMessage,
   Meters,
   MuteAllMessage,
@@ -94,12 +93,8 @@ class App {
   lock = $state<LockMessage | null>(null);
   /** performance.now() deadline of the control's idle release (null when free). */
   lockDeadline = $state<number | null>(null);
-  /** Master role (the `master` messages). */
-  master = $state<MasterMessage | null>(null);
   /** The last Mute all, while there is something to restore (the `mute_all` messages). */
   muteAll = $state<MuteAllMessage | null>(null);
-  /** Why the login screen is shown, e.g. "Disconnected by Alice" (cleared on login). */
-  loginNotice = $state("");
   private versionChecked: string | null = null;
   /** Screen lock: this browser is read-only (the screen stays readable) until the access code
    * is typed (kept by the server on the session, so a reload stays locked). */
@@ -131,24 +126,10 @@ class App {
     return !!this.lock?.owner_id && this.lock.owner_id !== this.hello?.client_id;
   }
 
-  get iAmMaster(): boolean {
-    return !!this.master?.owner_id && this.master.owner_id === this.hello?.client_id;
-  }
-
-  get otherMaster(): boolean {
-    return !!this.master?.owner_id && !this.iAmMaster;
-  }
-
   /** Same rule as the server for adding and removing DSPs: refused to a read-only access, and
-   * while another client has Control or is the master. */
+   * while another client has Control. */
   get canManageDsps(): boolean {
-    return (
-      this.connected &&
-      !this.viewOnly &&
-      !this.screenLocked &&
-      !this.lockedByOther &&
-      !this.otherMaster
-    );
+    return this.connected && !this.viewOnly && !this.screenLocked && !this.lockedByOther;
   }
 
   /** The current DSP's entry in the overview. */
@@ -214,7 +195,6 @@ class App {
 
   async login(pin: string, name: string, signal?: AbortSignal): Promise<void> {
     this.me = await api.login(pin, name, signal);
-    this.loginNotice = "";
     this.view = "app";
     this.stopped = false;
     this.connect();
@@ -232,7 +212,6 @@ class App {
     this.resetDevice();
     this.devices = [];
     this.muteAll = null;
-    this.master = null;
     this.screenLocked = false;
     this.connected = false;
     this.retries = 0;
@@ -292,7 +271,6 @@ class App {
     ws.onclose = (event) => {
       if (this.ws !== ws) return;
       if (event.code === 4401) {
-        this.loginNotice = event.reason;
         this.drop();
         this.reset();
         this.view = "login";
@@ -468,9 +446,6 @@ class App {
         this.drop();
         this.view = "shutdown";
         break;
-      case "master":
-        this.master = msg as unknown as MasterMessage;
-        break;
       case "mute_all":
         this.muteAll = msg as unknown as MuteAllMessage;
         break;
@@ -615,7 +590,7 @@ class App {
 
   /** A refused request in words: the server's error code in the UI's language (its English
    * message only for the details of `invalid` and of unknown codes). */
-  errorText(result: { error?: string; message?: string; owner?: string | null }): string {
+  errorText(result: { error?: string; message?: string }): string {
     const message = result.message ?? result.error ?? "?";
     switch (result.error) {
       case "disconnected":
@@ -630,17 +605,10 @@ class App {
         return t("error.screen_locked");
       case "read_only":
         return t("error.read_only");
-      case "master_taken":
-      case "not_master": {
-        const name = this.iAmMaster ? null : this.master?.owner_name;
-        return name ? t("error.master_taken", { name }) : t("error.not_master");
-      }
       case "wrong_code":
         return t("error.wrong_code");
       case "rate_limited":
         return t("error.rate_limited");
-      case "logins_blocked":
-        return t("error.logins_blocked", { name: result.owner ?? "?" });
       case "default_code":
         return t("error.default_code");
       case "preset_changed":

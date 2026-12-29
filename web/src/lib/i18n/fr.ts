@@ -65,14 +65,11 @@ export const fr: Messages = {
   "error.locked_other": "Un autre client a la main",
   "error.screen_locked": "L'écran est verrouillé",
   "error.read_only": "Cet accès est en lecture seule",
-  "error.master_taken": "{name} est le maître",
-  "error.not_master": "Seul le maître peut faire cela",
   "error.wrong_code": "Code incorrect",
   "error.not_locked": "Le DSP n'est pas verrouillé",
   "error.name_taken": "Un autre DSP porte ce nom",
   "error.device_exists": "Ce DSP est déjà dans la liste",
   "error.rate_limited": "Trop de tentatives : patientez un peu et réessayez",
-  "error.logins_blocked": "Les nouvelles connexions sont bloquées par {name}",
   "error.default_code": "Ce serveur a encore le code d'accès par défaut, qui ne marche que sur sa propre page : ouvrez l'adresse du serveur dans le navigateur, ou donnez-lui un autre code (--pin)",
   "error.device_offline": "Le DSP est injoignable",
   "error.device_timeout": "Le DSP n'a pas répondu",
@@ -94,7 +91,6 @@ export const fr: Messages = {
   "login.name": "Votre nom",
   "login.name_placeholder": "ex. téléphone régie",
   "login.connect": "Se connecter",
-  "login.kicked": "Déconnecté par {name}",
   "shutdown.title": "Serveur arrêté",
   "shutdown.text":
     "{name} a déconnecté le serveur du DSP et l'a arrêté. Le DSP garde ses réglages actuels et peut être utilisé par un autre programme (comme l'éditeur t.racks).",
@@ -211,27 +207,11 @@ export const fr: Messages = {
     "La langue de l'application dans ce navigateur. Les unités et les termes du DSP (PEQ, HPF, dBu…) restent tels quels.",
   "settings.clients": "Clients connectés ({n})",
   "settings.you": "(vous)",
-  "settings.badge_master": "maître",
   "settings.badge_control": "a la main",
   "settings.badge_read_only": "lecture seule",
   "settings.badge_read_only_title": "Connecté avec le code de consultation",
-  "settings.disconnect": "Déconnecter",
-  "settings.kick_confirm": "Déconnecter {name} ? Il ou elle revient à l'écran de connexion.",
-  "settings.kicked": "{name} déconnecté",
   "settings.view_code":
     "Code de consultation, pour un accès en lecture seule : <strong>{code}</strong>. Qui se connecte avec voit tout et ne peut rien modifier.",
-  "settings.master": "Maître",
-  "settings.master_me":
-    "Vous êtes le maître : vous pouvez déconnecter les autres clients et bloquer les nouvelles connexions.",
-  "settings.master_other": "{name} est le maître.",
-  "settings.master_other_blocked": "{name} est le maître et a bloqué les nouvelles connexions.",
-  "settings.master_none":
-    "Personne n'est maître. Le maître peut déconnecter les autres clients et bloquer les nouvelles connexions.",
-  "settings.block": "Bloquer les nouvelles connexions",
-  "settings.block_help":
-    "Les navigateurs déjà connectés le restent (un rechargement ou une coupure Wi-Fi ne pose pas de problème). Le blocage cesse avec votre rôle de maître, y compris si l'application est restée fermée 5 minutes.",
-  "settings.master_become": "Devenir maître",
-  "settings.master_stop": "Ne plus être maître",
   "settings.device": "Appareil",
   "settings.demo": "démo : simulé dans le serveur",
   "settings.status": "État",
@@ -247,7 +227,6 @@ export const fr: Messages = {
   "settings.shutdown_help":
     "Arrête proprement le serveur : il libère ses DSP (chacun n'accepte qu'un programme à la fois) et arrête l'application pour tous les clients.",
   "settings.shutdown_control": "Seul {name}, qui a la main, peut le faire maintenant.",
-  "settings.shutdown_master": "Seul {name}, le maître, peut le faire maintenant.",
   "settings.browser": "Ce navigateur",
   "settings.connected_as": "Connecté en tant que <strong>{name}</strong>.",
   "settings.read_only_note":

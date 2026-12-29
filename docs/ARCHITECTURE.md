@@ -83,8 +83,8 @@ Each WebSocket controls one DSP, named in its URL (`/ws?device=NAME`; the first 
 is missing or unknown, and `hello.device_id` says which). Everything about a DSP (`hello`'s
 profile, `snapshot`, `patch`, `meters`, `device`, `settings`) goes only to its sockets; the
 `devices` message, the overview of every DSP, goes to every socket. Clients, control (one
-`LockManager`: its holder is the only one who may write, on every DSP), the master role and the
-screen lock belong to the server. Switching to another DSP in the UI opens a new socket,
+`LockManager`: its holder is the only one who may write, on every DSP) and the screen lock
+belong to the server. Switching to another DSP in the UI opens a new socket,
 so meters only flow for the DSP a tab shows. Parameters are not linked across DSPs.
 
 ## 3. State model
@@ -336,7 +336,7 @@ finds the DSP again when it is plugged back in.
   before); every other client is then read-only (meters keep working), on every DSP of the
   server. The holder keeps it while active: any write, preset or control action, or UI
   interaction (reported with a throttled `activity` message). It is released on request, on
-  logout, on a kick, or after 120 s without activity (`--lock-idle-timeout`).
+  logout, or after 120 s without activity (`--lock-idle-timeout`).
 - **Mute all** (`mute_all`, `server/mute.py`) mutes every input of every DSP with urgent writes
   (§4). The inputs, because their meters read before the mute: what comes in stays visible. Any
   full session may, whoever has control, but not from a locked screen: a device left alone must
@@ -357,14 +357,6 @@ finds the DSP again when it is plugged back in.
   request of that session except `screen.unlock` meanwhile (`screen_locked` error); the code is
   checked with the login's rate limit. Interactions on a locked screen are not activity, so
   a control held by that client still expires.
-- A client can take the **master** role (`master.*` messages, `server/master.py`), one at a time. The
-  master can disconnect another client (`client.kick`: its session ends, its sockets close with
-  4401 and the reason "Disconnected by <master>", which the login screen shows) and block new
-  logins (`logins.block`: `/api/login` checks the code, then answers 403 `logins_blocked`).
-  Sessions already open stay valid (reloads and reconnections still work). The block belongs to
-  the master: it ends with the role, which ends on release, on logout, or after the master has had
-  no connection open for 5 minutes (`MASTER_ABSENT_S`), so the server is never left blocked with
-  nobody to unblock it (a restart also clears it: everything is in memory).
 
 ## 5. Simulator
 
@@ -413,7 +405,7 @@ HTTP (JSON):
 
 | Method | Path | Body / result |
 |---|---|---|
-| `POST` | `/api/login` | `{pin, name?}` → sets the `session` cookie (HttpOnly, SameSite=Strict) and returns `{client_id, name, read_only, token}` (the token, for a frontend on another origin); errors `{error, message}`: 401 `wrong_code`, 429 `rate_limited`, 403 `logins_blocked` (with `owner`, the master's name), 403 `default_code` (§8) |
+| `POST` | `/api/login` | `{pin, name?}` → sets the `session` cookie (HttpOnly, SameSite=Strict) and returns `{client_id, name, read_only, token}` (the token, for a frontend on another origin); errors `{error, message}`: 401 `wrong_code`, 429 `rate_limited`, 403 `default_code` (§8) |
 | `POST` | `/api/logout` | Clears the session and releases the control it held (cookie or bearer token) |
 | `GET` | `/api/session` | `{authenticated, client_id, name}` (cookie or bearer token); 401 when not logged in |
 | `GET` | `/api/health` | `{status, device_status, devices, version, demo}`, no auth (Docker healthcheck); `device_status` is the first DSP's (`null` without a DSP), `devices` lists `{id, status, demo}` of each, `demo` is true when every DSP is simulated |
@@ -445,11 +437,10 @@ JSON messages `{type, ...}`:
 | S→C | `lock` | control: `owner_id?`, `owner_name?`, `idle_remaining_s?`, `idle_timeout_s` |
 | S→C | `mute_all` | Mute all: `active`; while there is something to restore, `by` (a name), `at` (Unix time) and `dsps`: `[{id, status}]`, `status` being `muting`, `waiting` (offline: muted when it is back), `muted` or `partly` (some inputs are back on). Sent on connect and on every change |
 | S→C | `shutdown` | `by`: the server was shut down from Settings; the UI stops reconnecting and shows it |
-| S→C | `master` | master role: `owner_id?`, `owner_name?`, `logins_blocked` |
 | S→C | `screen_lock` | `locked` (to every tab of the session) |
 | S→C | `settings` | `meter_rate_hz` (of this DSP), `lock_idle_timeout_s` (sent on change) |
 | S→C | `clients` | list of `{id, name, read_only, devices}` (the DSPs it has open) |
-| S→C | `result` | `req`, `ok`, extra fields of some requests (`preset.import`: `name`, `notes`; `preset.export`: `filename`, `data`, `notes`; `import.undo`: `notes`; `changes`: `known`, `changes`; `device.add`: `id`), `error?` (`locked`: another client has control, `screen_locked`, `read_only`: a read-only access (view code), `master_taken`, `not_master`, `wrong_code` (also a DSP code the DSP refused), `not_locked`, `name_taken` and `device_exists` (`device.add`), `rate_limited`, `invalid`, `experimental`, `no_device` (the server has no DSP), `preset_changed` (another preset was recalled on the DSP itself: nothing was sent, §4), `import_interrupted` (§4), `device_offline`, `device_timeout`, `internal` (unexpected error, in the server's log)), `message?` |
+| S→C | `result` | `req`, `ok`, extra fields of some requests (`preset.import`: `name`, `notes`; `preset.export`: `filename`, `data`, `notes`; `import.undo`: `notes`; `changes`: `known`, `changes`; `device.add`: `id`), `error?` (`locked`: another client has control, `screen_locked`, `read_only`: a read-only access (view code), `wrong_code` (also a DSP code the DSP refused), `not_locked`, `name_taken` and `device_exists` (`device.add`), `rate_limited`, `invalid`, `experimental`, `no_device` (the server has no DSP), `preset_changed` (another preset was recalled on the DSP itself: nothing was sent, §4), `import_interrupted` (§4), `device_offline`, `device_timeout`, `internal` (unexpected error, in the server's log)), `message?` |
 | S→C | `pong` | `req` |
 | C→S | `set` | `req`, `path`, `value` |
 | C→S | `preset.recall` | `req`, `slot` |
@@ -461,16 +452,13 @@ JSON messages `{type, ...}`:
 | C→S | `mute_all` | `req`; mute every input of every DSP. Allowed without control, refused to a read-only session and on a locked screen. Answered at once: the `mute_all` messages tell how far it went |
 | C→S | `mute_all.restore` | `req`; needs control. Turns back on the inputs that it turned off; fails (`device_offline`…) if a DSP cannot, whose inputs then stay to restore |
 | C→S | `lock.acquire` / `lock.release` | `req`; take or release control |
-| C→S | `master.acquire` / `master.release` | `req`; take or give up the master role (giving it up allows new logins again) |
-| C→S | `client.kick` | `req`, `client_id`; master only: end that client's session |
-| C→S | `logins.block` | `req`, `blocked` (bool); master only |
-| C→S | `server.shutdown` | `req`; refused (`locked` / `not_master`) while another client has control or is the master. Every client gets `shutdown`, the connection to every DSP is closed, then the process exits (code 0) |
+| C→S | `server.shutdown` | `req`; refused (`locked`) while another client has control. Every client gets `shutdown`, the connection to every DSP is closed, then the process exits (code 0) |
 | C→S | `screen.lock` / `screen.unlock` | `req`; `pin` (the access code; the view code unlocks a read-only session only) to unlock |
 | C→S | `activity` | no payload; user interaction, throttled to one every 10 s |
 | C→S | `settings.set` | `req`, `meter_rate_hz` (clamped to 1–10; this DSP's) |
 | C→S | `resync` | `req` |
 | C→S | `device.unlock` | `req`, `code` (4 digits or letters A-Z); gives this DSP its code while it is `locked` (§4). Any full session, without control (nothing is written to the DSP); answered when the DSP accepted it, or `wrong_code` / `not_locked` |
-| C→S | `device.add` | `req`, `address` (as in `--dsp`: `HOST[:PORT][/ID]`, `demo`, `usb[:N]`), `name?` (else `dsp`, `dsp2`…), `model?`, `code?`; the server connects to one more DSP. Answers `id` at once, before the DSP is online. Refused (`locked` / `not_master`) while another client has control or is the master |
+| C→S | `device.add` | `req`, `address` (as in `--dsp`: `HOST[:PORT][/ID]`, `demo`, `usb[:N]`), `name?` (else `dsp`, `dsp2`…), `model?`, `code?`; the server connects to one more DSP. Answers `id` at once, before the DSP is online. Refused (`locked`) while another client has control |
 | C→S | `device.remove` | `req`, `id`; disconnects from a DSP added with `device.add` and forgets it. Same rights |
 | C→S | `link.set` | `req`, `side` (`inputs` / `outputs`), `groups` (lists of channel indices; channels in no group are unlinked) |
 | C→S | `ping` | heartbeat every 4 s; answered by `pong` (any message proves the link alive) |
@@ -492,8 +480,9 @@ The threat model is a trusted private LAN; the goal is to stop casual or acciden
   and the screen lock from them (`READ_ONLY_TYPES`) and answers anything else with the error
   `read_only`, whatever the UI shows. A read-only client is never activity for Control, and the
   view code does not unlock the screen of a full session. Logins with either code share the rate
-  limit and the master's block on new connections.
-- Sessions are random 256-bit tokens kept in memory; they end on logout or server restart.
+  limit.
+- Sessions are random 256-bit tokens kept in memory; they end on logout or server restart. To
+  exclude someone, restart the server with another access code.
 - Login rate limit: 5 failures per IP, then a 30 s cool-down; the screen unlock shares it. Only the
   access code clears the failures: the view code does not, or a guest could send it between two
   guesses and try every access code.

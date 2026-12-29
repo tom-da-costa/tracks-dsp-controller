@@ -241,16 +241,6 @@
       sie ist, aber nichts kann geändert oder gewechselt werden. <em>Bildschirm entsperren</em> fragt
       nach dem Zugangscode. Die Sperre bleibt auch nach einem Neuladen bestehen.
     </dd>
-    <dt>Master (Einstellungen)</dt>
-    <dd>
-      Eine Person kann unter <em>Einstellungen › Verbundene Clients</em> mit <em>Master werden</em>
-      Master werden. Der Master kann einen anderen Client mit <em>Trennen</em> hinauswerfen (er
-      landet wieder auf der Anmeldeseite und muss den Zugangscode erneut eingeben) und mit
-      <em>Neue Verbindungen sperren</em> neue Verbindungen sperren: Niemand kann sich mehr anmelden,
-      bereits verbundene Browser bleiben verbunden. Die Sperre endet, wenn der Master <em>Nicht mehr
-      Master sein</em> antippt, sich abmeldet oder die App seit 5 Minuten geschlossen hat. Um
-      jemanden auszuschließen: erst trennen, dann sperren.
-    </dd>
     <dt>👁 Nur-Lese-Zugang</dt>
     <dd>
       Die Anmeldung mit dem Ansichtscode öffnet einen Nur-Lese-Zugang: alles wird angezeigt (Pegel, Einstellungen,
@@ -353,7 +343,7 @@
       die App nicht sieht (ein dort geladenes Preset bemerkt sie von selbst). <em>Vom DSP trennen und beenden</em> beendet
       den Server sauber: Er gibt den DSP frei (der nur ein Programm gleichzeitig annimmt, z. B.
       für den t.racks-Editor) und beendet dann die App für alle. Der DSP behält seine
-      Einstellungen. Nicht möglich, solange jemand anderes die Kontrolle hat oder Master ist.
+      Einstellungen. Nicht möglich, solange jemand anderes die Kontrolle hat.
     </dd>
     <dt>Dieser Browser</dt>
     <dd><em>Abmelden</em> meldet nur dieses Gerät ab; der Server läuft weiter.</dd>

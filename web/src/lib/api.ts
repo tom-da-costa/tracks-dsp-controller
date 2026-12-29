@@ -10,8 +10,6 @@ export class LoginError extends Error {
   constructor(
     message: string,
     readonly code: string,
-    /** logins_blocked: the master's name. */
-    readonly owner: string | null = null,
   ) {
     super(message);
   }
@@ -72,9 +70,8 @@ export async function login(pin: string, name: string, signal?: AbortSignal): Pr
     const body = (await response.json().catch(() => ({}))) as {
       error?: string;
       message?: string;
-      owner?: string | null;
     };
-    throw new LoginError(body.message ?? "login failed", body.error ?? "error", body.owner ?? null);
+    throw new LoginError(body.message ?? "login failed", body.error ?? "error");
   }
   const me = (await response.json()) as Me & { token?: string };
   if (me.token) setToken(me.token); // kept only for another origin (no cookie there)
