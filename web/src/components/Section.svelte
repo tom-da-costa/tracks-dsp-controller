@@ -14,14 +14,16 @@
     kind?: string;
     /** Unfolded until the user folds it (default), or the reverse. */
     startOpen?: boolean;
+    /** Always unfolded: a plain title. */
+    fixed?: boolean;
     actions?: Snippet;
     children: Snippet;
   }
 
-  let { id, title, kind, startOpen = true, actions, children }: Props = $props();
+  let { id, title, kind, startOpen = true, fixed = false, actions, children }: Props = $props();
 
   const bare = inStrip();
-  const open = $derived(nav.isOpen(id, startOpen));
+  const open = $derived(fixed || nav.isOpen(id, startOpen));
   const unverified = $derived(kind !== undefined && !app.verified(kind));
   const blocked = $derived(unverified && !app.hello?.experimental);
 </script>
@@ -47,9 +49,13 @@
 {:else}
 <section class="card" id={`section-${id}`}>
   <header>
-    <button class="title" onclick={() => nav.toggle(id, startOpen)} aria-expanded={open}>
-      <span class="chevron" class:open aria-hidden="true">›</span>{title}
-    </button>
+    {#if fixed}
+      <h3 class="title">{title}</h3>
+    {:else}
+      <button class="title" onclick={() => nav.toggle(id, startOpen)} aria-expanded={open}>
+        <span class="chevron" class:open aria-hidden="true">›</span>{title}
+      </button>
+    {/if}
     {@render badge()}
     {#if actions && open}<div class="actions">{@render actions()}</div>{/if}
   </header>
@@ -75,6 +81,7 @@
     display: flex;
     align-items: center;
     gap: 8px;
+    margin: 0;
     border: none;
     background: none;
     padding: 0;

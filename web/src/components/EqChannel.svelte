@@ -17,7 +17,8 @@
     id?: string;
     /** Title of the graph; "Frequency response" by default. */
     title?: string;
-    /** Params › EQ: without the graph's "Compare with" row and its note. */
+    /** Params › EQ: without the graph's "Compare with" row and its note, and the bands can be
+     * folded. */
     compact?: boolean;
   }
 
@@ -38,7 +39,7 @@
 {#if channel}
   <div class="card channel">
     <ResponseGraph {path} {compact} {title} {selected} onselect={(n) => (picked = n)} />
-    <Section {id} title={tn("peq.title", channel.peq.length)} kind="peq">
+    <Section {id} title={tn("peq.title", channel.peq.length)} kind="peq" fixed={!compact}>
       {#snippet actions()}
         <button
           class="switch danger"
