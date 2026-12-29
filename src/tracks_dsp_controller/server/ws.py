@@ -33,7 +33,10 @@ from tracks_dsp_controller.device.session import (
     DeviceUnavailableError,
     ImportInterruptedError,
     NotLockedError,
+    PresetBusyError,
     PresetChangedError,
+    PresetMemoryError,
+    RestoreInterruptedError,
 )
 from tracks_dsp_controller.protocol import codecs as c
 from tracks_dsp_controller.protocol.meters import MeterReading
@@ -73,6 +76,9 @@ BACKGROUND_TYPES = {
     "preset.store",
     "preset.import",
     "preset.export",
+    "presets.backup",
+    "presets.check",
+    "presets.restore",
     "import.undo",
     "mute_all.restore",
     "link.set",
@@ -87,6 +93,9 @@ DEVICE_TYPES = {
     "preset.store",
     "preset.import",
     "preset.export",
+    "presets.backup",
+    "presets.check",
+    "presets.restore",
     "import.undo",
     "import.keep",
     "changes",
@@ -96,6 +105,7 @@ DEVICE_TYPES = {
     "resync",
 }
 PRESET_FILE_MAX_BYTES = 16 * 1024  # a DSP 408 preset file is 1452 bytes
+BACKUP_MAX_BYTES = 256 * 1024  # 20 of them, before compression, are 29 kB
 # State paths shown in the overview of every DSP (the `devices` message).
 OVERVIEW_PATHS = {"active_slot", "preset_name", "modified"}
 
@@ -323,6 +333,7 @@ class Hub:
                 "input_count": p.input_count,
                 "output_count": p.output_count,
                 "preset_count": p.preset_count,
+                "preset_memory": p.has_preset_memory,  # its stored presets can be backed up
                 "peq_types": list(p.peq_types),
                 "slopes": list(p.slopes),
                 "ratios": list(c.COMPRESSOR_RATIOS),
@@ -442,6 +453,16 @@ class Hub:
         except PresetChangedError as exc:
             self._send(client, _result(req, "preset_changed", str(exc)))
             return
+        except PresetBusyError as exc:
+            self._send(client, _result(req, "presets_busy", str(exc)))
+            return
+        except PresetMemoryError as exc:
+            self._send(client, _result(req, "preset_memory", str(exc)))
+            return
+        except RestoreInterruptedError as exc:
+            result = _result(req, "restore_interrupted", str(exc))
+            self._send(client, {**result, "slot": exc.slot})
+            return
         except ImportInterruptedError as exc:
             self._send(client, _result(req, "import_interrupted", str(exc)))
             return
@@ -497,7 +518,7 @@ class Hub:
                     raise RequestError("invalid", "name must be a string")
                 await session.store_preset(_int(message, "slot"), name, client.id)
             case "preset.import":
-                data = _preset_file(message.get("data"))
+                data = _file(message.get("data"), PRESET_FILE_MAX_BYTES)
                 slot = message.get("slot")
                 if slot is not None:
                     slot = _int(message, "slot")
@@ -519,6 +540,29 @@ class Hub:
                     "data": base64.b64encode(exported.data).decode("ascii"),
                     "notes": list(exported.notes),
                 }
+            case "presets.backup":
+                self._require_verified("preset_backup", device)
+                exported = await session.backup_presets(self._progress(client, message))
+                return {
+                    "filename": exported.filename,
+                    "data": base64.b64encode(exported.data).decode("ascii"),
+                    "notes": list(exported.notes),
+                }
+            case "presets.check":
+                presets = session.check_backup(_file(message.get("data"), BACKUP_MAX_BYTES))
+                return {
+                    "presets": [{"slot": p.slot, "name": p.name, "error": p.error} for p in presets]
+                }
+            case "presets.restore":
+                self._require_verified("preset_restore", device)
+                data = _file(message.get("data"), BACKUP_MAX_BYTES)
+                slots = message.get("slots")
+                if not _ints(slots):
+                    raise RequestError("invalid", "slots must be a list of integers")
+                notes = await session.restore_presets(
+                    data, slots, client.id, self._progress(client, message)
+                )
+                return {"notes": list(notes)}
             case "import.undo":
                 return {"notes": list(await session.undo_import(client.id))}
             case "import.keep":
@@ -553,6 +597,21 @@ class Hub:
             case "resync":
                 await session.resync()
         return None
+
+    def _require_verified(self, kind: str, device: Device) -> None:
+        if not is_verified(kind) and not self.config.allow_unverified(device.spec):
+            raise RequestError(
+                "experimental", f"{kind} is not verified on a DSP 408 yet (use --experimental)"
+            )
+
+    def _progress(self, client: Client, message: dict[str, Any]) -> Callable[[int, int], None]:
+        """Tell the client how far its long request is."""
+        req = message.get("req")
+
+        def send(done: int, total: int) -> None:
+            self._send(client, {"type": "progress", "req": req, "done": done, "total": total})
+
+        return send
 
     async def _handle_server(
         self, client: Client, kind: str, message: dict[str, Any]
@@ -670,10 +729,10 @@ def _int(message: dict[str, Any], key: str) -> int:
     return value
 
 
-def _preset_file(data: object) -> bytes:
-    """The bytes of a preset file sent in base64."""
-    if not isinstance(data, str) or len(data) > PRESET_FILE_MAX_BYTES * 4 // 3 + 4:
-        raise RequestError("invalid", "data must be a preset file in base64")
+def _file(data: object, max_bytes: int) -> bytes:
+    """The bytes of a file sent in base64."""
+    if not isinstance(data, str) or len(data) > max_bytes * 4 // 3 + 4:
+        raise RequestError("invalid", f"data must be a file of {max_bytes} bytes at most in base64")
     try:
         return base64.b64decode(data, validate=True)
     except binascii.Error as exc:
@@ -688,8 +747,11 @@ def _result(req: Any, error: str | None = None, message: str | None = None) -> d
     return result
 
 
-def _int_groups(groups: object) -> TypeGuard[list[list[int]]]:
-    return isinstance(groups, list) and all(
-        isinstance(g, list) and all(isinstance(i, int) and not isinstance(i, bool) for i in g)
-        for g in groups
+def _ints(values: object) -> TypeGuard[list[int]]:
+    return isinstance(values, list) and all(
+        isinstance(i, int) and not isinstance(i, bool) for i in values
     )
+
+
+def _int_groups(groups: object) -> TypeGuard[list[list[int]]]:
+    return isinstance(groups, list) and all(_ints(group) for group in groups)

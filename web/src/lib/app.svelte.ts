@@ -6,6 +6,7 @@ import { channelColor } from "./colors";
 import { levelHistory } from "./history";
 import { t } from "./i18n/index.svelte";
 import { setPath } from "./paths";
+import { slotLabel } from "./presetfile";
 import type {
   Change,
   ClientEntry,
@@ -28,6 +29,15 @@ export interface Toast {
 interface Pending {
   resolve: (result: ResultMessage) => void;
   timer: ReturnType<typeof setTimeout>;
+  /** Start waiting again: the request goes on (a `progress` message). */
+  extend: () => void;
+}
+
+/** The backup or restore of the presets in progress: presets done, presets in all. */
+export interface Progress {
+  what: "backup" | "restore";
+  done: number;
+  total: number;
 }
 
 const REQUEST_TIMEOUT_MS = 10_000;
@@ -39,6 +49,8 @@ const SLOW_REQUESTS = new Set([
   "preset.recall",
   "preset.store",
   "preset.export",
+  "presets.backup", // these two: since the last progress message
+  "presets.restore",
   "resync",
   "link.set",
   "device.unlock",
@@ -105,6 +117,8 @@ class App {
   private ws: WebSocket | null = null;
   private nextReq = 1;
   private pending = new Map<number, Pending>();
+  /** Set by whoever asks for a backup or a restore, null when none is in progress. */
+  progress = $state<Progress | null>(null);
   private retryMs = RETRY_MIN_MS;
   private retryTimer: ReturnType<typeof setTimeout> | null = null;
   private watchdog: ReturnType<typeof setInterval> | null = null;
@@ -445,6 +459,14 @@ class App {
       case "settings":
         this.settings = msg as unknown as Settings;
         break;
+      case "progress": {
+        const { req, done, total } = msg as unknown as Progress & { req: number };
+        const pending = this.pending.get(req);
+        if (!pending) break;
+        pending.extend();
+        if (this.progress) this.progress = { ...this.progress, done, total };
+        break;
+      }
       case "result": {
         const result = msg as unknown as ResultMessage;
         const pending = result.req === null ? undefined : this.pending.get(result.req);
@@ -488,11 +510,19 @@ class App {
           : SLOW_REQUESTS.has(message.type)
             ? SLOW_REQUEST_TIMEOUT_MS
             : REQUEST_TIMEOUT_MS;
-      const timer = setTimeout(() => {
+      const giveUp = () => {
         this.pending.delete(req);
         resolve({ type: "result", req, ok: false, error: "timeout", message: "no answer" });
-      }, timeout);
-      this.pending.set(req, { resolve, timer });
+      };
+      const pending: Pending = {
+        resolve,
+        timer: setTimeout(giveUp, timeout),
+        extend: () => {
+          clearTimeout(pending.timer);
+          pending.timer = setTimeout(giveUp, timeout);
+        },
+      };
+      this.pending.set(req, pending);
       this.send({ ...message, req });
     });
   }
@@ -564,7 +594,7 @@ class App {
 
   /** A refused request in words: the server's error code in the UI's language (its English
    * message only for the details of `invalid` and of unknown codes). */
-  errorText(result: { error?: string; message?: string }): string {
+  errorText(result: { error?: string; message?: string; slot?: number }): string {
     const message = result.message ?? result.error ?? "?";
     switch (result.error) {
       case "disconnected":
@@ -585,6 +615,12 @@ class App {
         return t("error.preset_changed");
       case "import_interrupted":
         return t("error.import_interrupted");
+      case "presets_busy":
+        return t("error.presets_busy");
+      case "preset_memory":
+        return t("error.preset_memory", { message });
+      case "restore_interrupted":
+        return t("error.restore_interrupted", { slot: slotLabel(result.slot ?? 0) });
       case "device_offline":
         return t("error.device_offline");
       case "name_taken":

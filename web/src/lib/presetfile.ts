@@ -6,6 +6,12 @@ import { t } from "./i18n/index.svelte";
 import { nativeApp } from "./native";
 
 export const PRESET_FILE_MAX_BYTES = 16 * 1024;
+export const BACKUP_MAX_BYTES = 256 * 1024; // backup of the stored presets, a .zip
+
+/** "U05" for slot 5; "F00", the factory preset, for 0. */
+export function slotLabel(slot: number): string {
+  return slot === 0 ? "F00" : `U${String(slot).padStart(2, "0")}`;
+}
 
 export interface PresetFileInfo {
   model: string; // "408", "206", "204"

@@ -21,6 +21,12 @@ class CompressorLayout(StrEnum):
     NARROW = "narrow"  # 4x4 Mini: ratio(1) knee(1) attack(2) release(2) threshold(2)
 
 
+# The settings memory starts with the system settings, passwords included: never read them.
+SYSTEM_MEMORY_SIZE = 0x17
+# A longer read hangs firmware V0104P until it is switched off and on (PROTOCOL §7.2).
+MEMORY_READ_LIMIT = 250
+
+
 class ProfileError(ValueError):
     """Raised for an invalid or unknown profile setting."""
 
@@ -38,6 +44,7 @@ _SECTIONS: dict[str, tuple[str, ...]] = {
         "geq_bands",
     ),
     "config": ("page_count", "page_size", "last_page_size"),
+    "memory": ("preset_base", "preset_record_size", "memory_read_size"),
     "codecs": (
         "freq_steps",
         "freq_min_hz",
@@ -95,6 +102,11 @@ class ProtocolProfile:
     page_count: int = 29
     page_size: int = 50
     last_page_size: int = 48
+    # settings memory (PROTOCOL §7.2): where the stored presets are, to read and write them
+    # without a recall. Record size 0 = not known on this model: never read nor written.
+    preset_base: int = 0x17
+    preset_record_size: int = 0
+    memory_read_size: int = 50  # bytes asked at once
     # codecs
     freq_steps: int = 300
     freq_min_hz: float = 19.70
@@ -143,6 +155,12 @@ class ProtocolProfile:
         for name in positive:
             if getattr(self, name) <= 0:
                 raise ProfileError(f"{name} must be > 0")
+        if self.preset_base < SYSTEM_MEMORY_SIZE:
+            raise ProfileError("preset_base must be past the DSP's system settings")
+        if not 1 <= self.memory_read_size <= MEMORY_READ_LIMIT:
+            raise ProfileError(f"memory_read_size must be 1..{MEMORY_READ_LIMIT}")
+        if self.preset_record_size not in (0, self.page_count * self.page_size):
+            raise ProfileError("preset_record_size must be 0 or the size of all the config pages")
         if not 0 <= self.host_dst <= 0xFF:
             raise ProfileError("host_dst must be a byte")
         if self.input_count > 8 or self.output_count > 8:
@@ -172,6 +190,11 @@ class ProtocolProfile:
     @property
     def config_size(self) -> int:
         return (self.page_count - 1) * self.page_size + self.last_page_size
+
+    @property
+    def has_preset_memory(self) -> bool:
+        """Whether the stored presets can be read and written without a recall."""
+        return self.preset_record_size > 0
 
     def page_length(self, page: int) -> int:
         if not 0 <= page < self.page_count:

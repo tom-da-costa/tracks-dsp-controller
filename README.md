@@ -62,6 +62,9 @@ On a phone, in landscape:
 - **Presets**: recall, store and rename U01–U20, with an "unsaved changes" indicator.
 - **Preset files**: export the live setup as a `.prs` file of the official t.racks editor, or
   import one (and store it in a slot); the outputs are muted while a file loads.
+- **Backup of all presets**: U01–U20 in one file, to restore after a fault or on a replacement DSP,
+  without recalling them: the sound does not change. DSP 408 and 206; not verified on a real DSP
+  yet, so it needs `--experimental`.
 - **Live meters**: level, peak, clip, limiter and compressor indicators on every channel, 1 to
   10 Hz (5 by default).
 - **Several DSPs**: one server controls one DSP or several (one `--dsp` each, models mixed, e.g. a
@@ -384,7 +387,7 @@ GitHub Actions.
 ## Sources and credits
 
 The protocol knowledge builds on the reverse-engineering work of these projects (GPL-3.0, and MIT
-for BetterDSPControl). [docs/PROTOCOL.md §0](docs/PROTOCOL.md) says how much each one is trusted.
+for BetterDSPControl and t.racks-studio). [docs/PROTOCOL.md §0](docs/PROTOCOL.md) says how much each one is trusted.
 
 | Project | Device | Transport | Used for |
 |---|---|---|---|
@@ -393,6 +396,7 @@ for BetterDSPControl). [docs/PROTOCOL.md §0](docs/PROTOCOL.md) says how much ea
 | [FlexiFlizz/t.racks-DSP-control](https://github.com/FlexiFlizz/t.racks-DSP-control) | DSP 206 | TCP + USB HID | Python driver: delay, phase, dynamics, slopes; its Wireshark captures of a real 206 define the simulated 206 |
 | [Givou/BetterDSPControl](https://git.thiemoo.at/Givou/BetterDSPControl) (MIT) | DSP 204, DSP 408 | TCP + USB HID | A control app tested on a real DSP 204: its protocol notes define the simulated 204, its USB notes the USB link |
 | [IMBArator/miniDSP-Linux](https://github.com/IMBArator/miniDSP-Linux) | DSP 4x4 Mini | USB HID | The most rigorous documentation of the protocol family: framing, ACKs, presets, link, meter tail; USB HID reports and the hidraw lock |
+| [clabeuhtegrite/t.racks-studio](https://github.com/clabeuhtegrite/t.racks-studio) (MIT) | DSP 206, DSP 408 | emulated firmware | Its measurements of where the DSP keeps the stored presets, and how to read and write them, make the backup possible (no code was copied) |
 
 The summary at the top of the Live strips, the level history and the delays on one time axis are
 inspired by the interfaces of [FlogFr/meredsp206](https://github.com/FlogFr/meredsp206) and

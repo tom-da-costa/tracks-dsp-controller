@@ -10,11 +10,13 @@ import pytest
 from tracks_dsp_controller import cli
 from tracks_dsp_controller.device.transport import DspConnection, TransportTimeoutError
 from tracks_dsp_controller.framelog import FrameLog
+from tracks_dsp_controller.protocol import backup_file as bf
 from tracks_dsp_controller.protocol import commands as c
 from tracks_dsp_controller.protocol import config_map as cm
 from tracks_dsp_controller.protocol import preset_file as pf
 from tracks_dsp_controller.protocol import responses as r
 from tracks_dsp_controller.protocol.profile import DEFAULT_PROFILE as P
+from tracks_dsp_controller.protocol.profile import load_profile
 from tracks_dsp_controller.simulator import Faults, SimulatedDevice, SimulatorServer, apply_scenario
 from tracks_dsp_controller.simulator import cli as sim_cli
 from tracks_dsp_controller.tools import probe
@@ -95,6 +97,20 @@ async def test_proxy_forwards_and_logs(sim: SimulatorServer, tmp_path: Path) -> 
     assert "SetMute" in records[0]["decoded"]
     assert "DeviceInfo" in records[3]["decoded"]
     assert sim.device.live.outputs[1].mute
+
+
+async def test_backup_presets(sim: SimulatorServer) -> None:
+    async with DspConnection("127.0.0.1", sim.bound_port, P) as conn:
+        await probe.read_info(conn)
+        data, lines = await probe.backup_presets(conn, "DSP408 V0104P")
+        files = bf.decode_backup(data, 20)
+        assert len(lines) == 20
+        assert lines[0] == "U01 Demo 4-way     saved"
+        assert lines[19] == "U20 Default Preset factory settings, left out"
+        assert pf.preset_name(pf.decode_preset_file(files[1], "408", cm.LAYOUT_408)) == "Demo 4-way"
+        conn.profile = load_profile(model="204")
+        with pytest.raises(ValueError, match="not known"):
+            await probe.backup_presets(conn, "DSP204 V0104P")
 
 
 async def test_proxy_without_dsp(tmp_path: Path) -> None:

@@ -39,6 +39,7 @@ The options go before the action: `probe --dsp 192.168.1.50 --timeout 2 meters`.
 | `meters [--watch] [--interval S] [--count N]` | A meter frame: the raw values and the level in dB of each channel, and the limiter / compressor / clip flags; `--watch` repeats it every `--interval` seconds (0.5 by default), `--count` stops after N frames |
 | `dump-config -o FILE` | Save the live configuration to a file (the raw config blob) |
 | `export-preset -o FILE.prs` | Save the live setup as a preset file of the official editor |
+| `backup-presets -o FILE.zip` | Save every stored preset (U01–U20) to a backup file, one `.prs` per preset, without recalling them. Read-only, but **not verified on a real DSP yet** ([PROTOCOL.md §7.2](PROTOCOL.md)): do not try it during a show. Restore it from the app |
 | `diff-config A B` | Compare two config dumps or `.prs` files, offline (no DSP needed): one line per byte that differs (offset, old and new value, the parameter it holds); the model comes from the files |
 | `raw HEX… [--no-init]` | Send a raw payload, e.g. `raw 34 04 18 01`, and print the answer. The init sequence is sent first, unless `--no-init`. **Can write to the DSP** |
 

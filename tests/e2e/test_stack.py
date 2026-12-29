@@ -13,6 +13,8 @@ simulator): ``packaging/test_exe.sh`` does it. ``TDSP_E2E_LOG_DIR`` keeps the pr
 from __future__ import annotations
 
 import asyncio
+import base64
+import io
 import json
 import os
 import re
@@ -22,6 +24,7 @@ import ssl
 import subprocess
 import sys
 import time
+import zipfile
 from collections.abc import Callable, Iterator
 from dataclasses import dataclass, field
 from pathlib import Path
@@ -71,6 +74,7 @@ class Stack:
     sim: subprocess.Popen[bytes] | None = None
     app: subprocess.Popen[bytes] | None = None
     starts: int = 0
+    app_args: tuple[str, ...] = ()
 
     @property
     def tls_dir(self) -> Path:
@@ -109,7 +113,7 @@ class Stack:
                 "--dsp", f"127.0.0.1:{self.sim_port}",
                 "--host", "127.0.0.1", "--port", str(self.app_port), "--pin", PIN,
                 "--https", "--https-port", str(self.https_port), "--https-dir", str(self.tls_dir),
-                "--meter-rate", "10",
+                "--meter-rate", "10", *self.app_args,
             ],
         )  # fmt: skip
 
@@ -322,6 +326,44 @@ def test_https_with_the_generated_certificate(stack: Stack) -> None:
         assert client.post("/api/login", json={"pin": PIN}).status_code == 200
         assert client.get("/api/session").json()["authenticated"]
     assert httpx.get(f"{stack.base_url}/").status_code == 200  # http: served, not redirected
+
+
+async def test_backup_of_the_stored_presets_and_restore(tmp_path: Path) -> None:
+    s = Stack(log_dir=tmp_path, state_dir=tmp_path / "sim", app_args=("--experimental",))
+    u08 = preset_file(s.state_dir, 8)
+    s.start_sim()
+    s.start_app()
+    try:
+        s.wait_device("online")
+        # With the command line, as a second client of the simulated DSP.
+        output = tmp_path / "backup.zip"
+        done = subprocess.run(
+            [*command("TDSP_E2E_APP_CMD"), "probe", "--dsp", f"127.0.0.1:{s.sim_port}",
+             "backup-presets", "-o", str(output)],
+            capture_output=True, timeout=60,
+        )  # fmt: skip
+        assert done.returncode == 0, done.stderr
+        with zipfile.ZipFile(output) as archive:
+            assert "U08 Pas touché svp.prs" in archive.namelist()
+        async with ws_connect(s, s.login("Alice")) as ws:
+            alice = Client(ws)
+            await alice.recv_until(is_type("snapshot"))
+            backup = await alice.request({"type": "presets.backup"})
+            assert backup["ok"], backup
+            data = base64.b64decode(backup["data"])
+            with zipfile.ZipFile(io.BytesIO(data)) as a, zipfile.ZipFile(output) as b:
+                assert a.read("U08 Pas touché svp.prs") == b.read("U08 Pas touché svp.prs")
+            before = cm.decode_config(U08.read_bytes())
+            assert (await alice.request({"type": "preset.store", "slot": 8, "name": "Oops"}))["ok"]
+            restored = await alice.request(
+                {"type": "presets.restore", "data": backup["data"], "slots": [8]}
+            )
+            assert restored["ok"], restored
+            assert restored["notes"] == ["U08: name 'Pas touché svp' written as 'Pas touche svp'"]
+        after = cm.decode_config(u08.read_bytes())
+        assert (after.inputs, after.outputs) == (before.inputs, before.outputs)
+    finally:
+        s.stop()
 
 
 async def test_two_dsps_from_one_server(tmp_path: Path) -> None:

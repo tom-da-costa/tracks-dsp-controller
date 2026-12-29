@@ -86,6 +86,8 @@ export interface Profile {
   input_count: number;
   output_count: number;
   preset_count: number;
+  /** Its stored presets can be backed up and restored (known on the 408 and the 206). */
+  preset_memory: boolean;
   peq_types: string[];
   slopes: string[];
   ratios: string[];
@@ -232,6 +234,10 @@ export interface ResultMessage {
   // changes: whether the stored preset is known, and what differs from it
   known?: boolean;
   changes?: import("./changes").UnsavedChange[];
+  // presets.check: the presets of a backup file (error: why this one cannot be restored)
+  presets?: { slot: number; name: string; error: string | null }[];
+  // presets.restore interrupted: the preset that may be incomplete
+  slot?: number;
   // device.add: the name the DSP got
   id?: string;
 }

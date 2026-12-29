@@ -193,6 +193,25 @@ meanwhile starts a new connection with it; the request is answered once the DSP 
 the session is reading it, or with `wrong_code` after a 2 s delay (slows guessing). A refused
 `#CODE` is dropped. The code is never sent to clients nor logged.
 
+**Backup of the stored presets** (`device/backup.py`, PROTOCOL.md §7.2). `presets.backup` reads the
+record of each user preset in the DSP's settings memory and returns a ZIP of `.prs` files
+(`protocol/backup_file.py`), without recalling anything. `presets.restore` writes the chosen ones
+back, 50 bytes at a time, then reads each one again and compares.
+
+- Both send one request at a time through the pipeline rather than in an exclusive sequence: they
+  can last minutes, and the meters, the writes and the *Mute all* must go on meanwhile. One backup or
+  restore runs at a time (`presets_busy`); the preset being written can be neither recalled nor
+  stored.
+- An answer to `19` does not say which address it holds. A preset read while a request timed out or
+  while a preset was stored is read again, and kept only if the read was clean or two reads agree.
+- A file is checked whole before anything is sent, every value like in an import. The live setup and
+  the active preset do not change. If the active preset is rewritten, it becomes the reference of the
+  unsaved changes (§3).
+- A restore cut half-way leaves one preset that may mix old and new settings: the error
+  `restore_interrupted` names it (`slot`), and restoring the same file again repairs it. The live
+  setup is not concerned. It goes on when the client that asked for it leaves.
+- Both are behind `--experimental` on a real DSP (`preset_backup`, `preset_restore`) until verified.
+
 ### Unstable link to the DSP
 
 The DSP may sit behind a Wi-Fi bridge, a VPN or a congested network, where the round trip
@@ -392,7 +411,8 @@ captures of a real device, the 204 the notes of an app tested on one ([PROTOCOL.
 Every protocol detail that is not certain is a field of a `ProtocolProfile`
 (`protocol/profile.py`, defaults in `protocol/profiles/default.toml`): meter decoder, slots and
 tail bytes, frequency step count and Q scale, delay sample rate, compressor and limiter layouts,
-slope table, device address, channel counts, config pages, command timeouts, active preset
+slope table, device address, channel counts, config pages, addresses of the stored presets, command
+timeouts, active preset
 polling. Other models are
 small files layered on top of the 408 defaults (`dsp206.toml`, `dsp204.toml`,
 `load_profile(model=...)`); the config blob layout follows the channel counts
@@ -439,7 +459,8 @@ JSON messages `{type, ...}`:
 | S→C | `screen_lock` | `locked` (to every tab of the session) |
 | S→C | `settings` | `meter_rate_hz` (of this DSP; sent on change) |
 | S→C | `clients` | list of `{id, name, read_only, devices}` (the DSPs it has open) |
-| S→C | `result` | `req`, `ok`, extra fields of some requests (`preset.import`: `name`, `notes`; `preset.export`: `filename`, `data`, `notes`; `import.undo`: `notes`; `changes`: `known`, `changes`; `device.add`: `id`), `error?` (`screen_locked`, `read_only`: a read-only access (view code), `wrong_code` (also a DSP code the DSP refused), `not_locked`, `name_taken` and `device_exists` (`device.add`), `rate_limited`, `invalid`, `experimental`, `no_device` (the server has no DSP), `preset_changed` (another preset was recalled on the DSP itself: nothing was sent, §4), `import_interrupted` (§4), `device_offline`, `device_timeout`, `internal` (unexpected error, in the server's log)), `message?` |
+| S→C | `result` | `req`, `ok`, extra fields of some requests (`preset.import`: `name`, `notes`; `preset.export`: `filename`, `data`, `notes`; `import.undo`: `notes`; `presets.backup`: `filename`, `data`, `notes`; `presets.check`: `presets`; `presets.restore`: `notes`; `changes`: `known`, `changes`; `device.add`: `id`), `error?` (`screen_locked`, `read_only`: a read-only access (view code), `wrong_code` (also a DSP code the DSP refused), `not_locked`, `name_taken` and `device_exists` (`device.add`), `rate_limited`, `invalid`, `experimental`, `no_device` (the server has no DSP), `preset_changed` (another preset was recalled on the DSP itself: nothing was sent, §4), `import_interrupted` (§4), `device_offline`, `device_timeout`, `internal` (unexpected error, in the server's log)), `message?` |
+| S→C | `progress` | `req`, `done`, `total` (presets): how far the client's own `presets.backup` or `presets.restore` is |
 | S→C | `pong` | `req` |
 | C→S | `set` | `req`, `path`, `value` |
 | C→S | `preset.recall` | `req`, `slot` |
@@ -447,6 +468,9 @@ JSON messages `{type, ...}`:
 | C→S | `preset.import` | `req`, `data` (a `.prs` file of the official editor, base64, 16 KB max), `slot?` and `name?` to store it too. The whole file is checked before anything is sent; then one exclusive sequence (PROTOCOL.md §7.1): outputs muted, links undone, the parameters that differ written, links set again, outputs unmuted, config re-read and compared. `notes` lists what did not load exactly |
 | C→S | `preset.export` | `req`; the config is re-read and returned as a `.prs` file (`filename`, `data` in base64). Allowed to a read-only session, which may wait up to 10 s (§4) |
 | C→S | `import.undo` / `import.keep` | `req`; after an import cut half-way (§4): put back the setup from before it, or leave the DSP as it is |
+| C→S | `presets.backup` | `req`; every stored user preset in one file (`filename`, `data`: a ZIP in base64), without a recall (§4). Fails with `preset_memory` on a model or a firmware whose memory is not the one known |
+| C→S | `presets.check` | `req`, `data` (a backup, base64, 256 KB max); its `presets`: `[{slot, name, error}]`, `error` saying why one cannot be restored. Nothing is sent to the DSP |
+| C→S | `presets.restore` | `req`, `data`, `slots` (1–20); writes these presets of the backup, each to its own slot (§4). `restore_interrupted` gives the `slot` that may be incomplete |
 | C→S | `changes` | `req`; the unsaved changes (§3): `known` (false when the stored preset has not been seen since the server started), `changes`: `[{path, before, after, revert}]`, `revert` being the `{path, value}` of the `set` that undoes it, or `null`. Allowed to a read-only session |
 | C→S | `mute_all` | `req`; mute every input of every DSP. Refused to a read-only session and on a locked screen. Answered at once: the `mute_all` messages tell how far it went |
 | C→S | `mute_all.restore` | `req`; turns back on the inputs that it turned off; fails (`device_offline`…) if a DSP cannot, whose inputs then stay to restore |

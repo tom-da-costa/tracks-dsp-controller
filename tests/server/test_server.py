@@ -13,6 +13,11 @@ from fastapi.testclient import TestClient
 from starlette.testclient import WebSocketTestSession
 from starlette.websockets import WebSocketDisconnect
 
+from tracks_dsp_controller.device.session import (
+    PresetBusyError,
+    PresetMemoryError,
+    RestoreInterruptedError,
+)
 from tracks_dsp_controller.protocol.profile import DEFAULT_PROFILE
 from tracks_dsp_controller.server.app import AppContext, create_app
 from tracks_dsp_controller.server.auth import AuthManager, LoginError, RateLimitedError, clean_name
@@ -112,6 +117,7 @@ def make_app(tmp_path: Path, **overrides: Any) -> tuple[Any, SimulatedDevice]:
     device.timing.default_s = 0.0
     device.timing.recall_s = 0.01
     device.timing.store_s = 0.01
+    device.timing.page_write_s = 0.0
     apply_scenario("demo", device, Faults())
     config = ServerConfig(DEMO, **{"pin": "4321", "meter_rate_hz": 10, **overrides})
     app = create_app(config, P, web_dir=tmp_path, simulated_device=device)
@@ -134,6 +140,12 @@ def client(web_dir: Path) -> Iterator[TestClient]:
         while ctx.session.status.value != "online" and time.monotonic() < deadline:
             time.sleep(0.02)
         yield test_client
+
+
+def wait_online(app: Any) -> None:
+    deadline = time.monotonic() + 5
+    while app.state.ctx.session.status.value != "online" and time.monotonic() < deadline:
+        time.sleep(0.02)
 
 
 def login(client: TestClient, name: str = "tester") -> None:
@@ -611,6 +623,108 @@ def test_links(client: TestClient) -> None:
         ):
             reply = request(ws, {"type": "link.set", "req": 9, **bad})
             assert reply["error"] == "invalid", bad
+
+
+def test_backup_and_restore_of_the_stored_presets(web_dir: Path) -> None:
+    app, device = make_app(web_dir)
+    with TestClient(app) as test_client:
+        wait_online(app)
+        login(test_client, "Op")
+        with test_client.websocket_connect("/ws") as ws:
+            hello = receive_until(ws, "hello")
+            assert hello["profile"]["preset_memory"] is True
+            receive_until(ws, "snapshot")
+            backup = request(ws, {"type": "presets.backup", "req": 1})
+            assert backup["ok"], backup
+            assert backup["filename"].endswith(".zip")
+            assert backup["notes"] == []
+            assert receive_until(ws, "progress") == {
+                "type": "progress",
+                "req": 1,
+                "done": 1,
+                "total": 20,
+            }
+            data = backup["data"]
+            checked = request(ws, {"type": "presets.check", "req": 2, "data": data})
+            assert {"slot": 1, "name": "Demo 4-way", "error": None} in checked["presets"]
+            before, device.presets[2] = device.presets[2], device.presets[0]
+            message = {"type": "presets.restore", "data": data}
+            restored = request(ws, {**message, "req": 3, "slots": [2]})
+            assert restored["ok"], restored
+            assert restored["notes"] == []
+            assert device.presets[2].preset_name == before.preset_name == "Mono Sub"
+            for slots in (None, 2, ["2"], [True], [], [19]):
+                refused = request(ws, {**message, "req": 4, "slots": slots})
+                assert refused["error"] == "invalid", (slots, refused)
+            for kind in ("presets.check", "presets.restore"):
+                for bad in (None, "%%%", base64.b64encode(b"x").decode(), "A" * 400_000):
+                    result = request(ws, {"type": kind, "req": 5, "data": bad, "slots": [1]})
+                    assert result["error"] == "invalid", (kind, result)
+
+
+def test_restore_that_stops_names_the_preset(
+    web_dir: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    app, _ = make_app(web_dir)
+    session = app.state.ctx.session
+
+    async def stops(*_: object) -> None:
+        raise RestoreInterruptedError(5, TimeoutError("lost"))
+
+    async def busy(*_: object) -> None:
+        raise PresetBusyError("busy")
+
+    async def unknown(*_: object) -> None:
+        raise PresetMemoryError("not known")
+
+    message = {"type": "presets.restore", "req": 1, "data": "", "slots": [5]}
+    with TestClient(app) as test_client:
+        wait_online(app)
+        login(test_client)
+        with test_client.websocket_connect("/ws") as ws:
+            monkeypatch.setattr(session, "restore_presets", stops)
+            result = request(ws, message)
+            assert (result["error"], result["slot"]) == ("restore_interrupted", 5)
+            monkeypatch.setattr(session, "restore_presets", busy)
+            assert request(ws, message)["error"] == "presets_busy"
+            monkeypatch.setattr(session, "restore_presets", unknown)
+            assert request(ws, message)["error"] == "preset_memory"
+
+
+def test_a_restore_goes_on_without_its_client(web_dir: Path) -> None:
+    app, device = make_app(web_dir)
+    device.timing.page_write_s = 0.005
+    with TestClient(app) as test_client:
+        wait_online(app)
+        login(test_client)
+        with test_client.websocket_connect("/ws") as ws:
+            data = request(ws, {"type": "presets.backup", "req": 1})["data"]
+            for slot in (1, 2):
+                device.presets[slot] = device.presets[0]
+            ws.send_json({"type": "presets.restore", "req": 2, "data": data, "slots": [1, 2]})
+            time.sleep(0.05)
+            assert device.presets[2] is device.presets[0]  # not over
+        deadline = time.monotonic() + 5
+        while device.presets[2] is device.presets[0] and time.monotonic() < deadline:
+            time.sleep(0.02)
+        assert device.presets[2].preset_name == "Mono Sub"
+
+
+def test_backup_and_restore_need_experimental_on_real_hardware(web_dir: Path) -> None:
+    app, _ = make_app(web_dir, view_pin="9999")
+    ctx: AppContext = app.state.ctx
+    ctx.device.spec = replace(ctx.device.spec, host="10.0.0.9")  # as a real DSP
+    with TestClient(app) as test_client:
+        wait_online(app)
+        login(test_client)
+        with test_client.websocket_connect("/ws") as ws:
+            assert request(ws, {"type": "presets.backup", "req": 1})["error"] == "experimental"
+            restore = {"type": "presets.restore", "req": 2, "data": "", "slots": [1]}
+            assert request(ws, restore)["error"] == "experimental"
+        test_client.post("/api/login", json={"pin": "9999", "name": "Guest"})
+        with test_client.websocket_connect("/ws") as ws:
+            for kind in ("presets.backup", "presets.restore"):
+                assert request(ws, {"type": kind, "req": 1})["error"] == "read_only"
 
 
 def test_links_need_experimental_when_unverified(

@@ -104,6 +104,31 @@ describe("link to the server", () => {
     expect(app.retries).toBe(0);
   });
 
+  it("waits for a long request as long as it progresses", async () => {
+    const app = await freshApp();
+    const ws = FakeSocket.last();
+    ws.open();
+    let result: unknown = null;
+    void app.request({ type: "presets.backup" }).then((r) => (result = r));
+    const { req } = ws.sent.at(-1)!;
+    const wait = async (ms: number) => {
+      for (let t = 0; t < ms; t += 4_000) {
+        ws.receive({ type: "pong", req: null });
+        await vi.advanceTimersByTimeAsync(4_000);
+      }
+    };
+    await wait(40_000);
+    app.progress = { what: "backup", done: 0, total: 20 };
+    ws.receive({ type: "progress", req, done: 3, total: 20 });
+    expect(app.progress).toEqual({ what: "backup", done: 3, total: 20 });
+    await wait(40_000);
+    expect(result).toBeNull();
+    await wait(24_000); // 64 s without progress
+    expect(result).toMatchObject({ ok: false, error: "timeout" });
+    ws.receive({ type: "progress", req, done: 4, total: 20 }); // given up: ignored
+    expect(app.progress.done).toBe(3);
+  });
+
   it("gives up on a connection attempt that hangs", async () => {
     await freshApp();
     vi.advanceTimersByTime(9_000);

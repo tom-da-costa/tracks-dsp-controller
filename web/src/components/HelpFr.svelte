@@ -288,6 +288,18 @@
       chargement, les sorties restent coupées : un bandeau propose alors de remettre les réglages
       d'avant (tant que le serveur n'est pas redémarré).
     </dd>
+    <dt>Sauvegarder tous les presets / restaurer une sauvegarde</dt>
+    <dd>
+      <em>Sauvegarder tous les presets</em> enregistre tous les presets du DSP (U01 à U20) dans un seul
+      fichier, sans les rappeler : le son ne change pas. Les emplacements jamais utilisés n'y sont
+      pas. Les changements pas encore enregistrés non plus : enregistrez-les d'abord. <em>Restaurer une
+      sauvegarde…</em> montre les presets d'un tel fichier ; ceux que vous cochez écrasent ceux du DSP,
+      chacun dans son emplacement. La configuration en cours ne change pas : rappelez un preset
+      restauré pour l'entendre. Le fichier est un ZIP de fichiers <em>.prs</em> : chaque preset s'ouvre
+      donc aussi dans l'éditeur officiel. Comme dans tout fichier <em>.prs</em>, le bypass du PEQ n'est
+      pas gardé ; les niveaux de matrice le sont. Sur un vrai DSP, les deux demandent pour l'instant
+      l'option <code>--experimental</code> du serveur.
+    </dd>
   </dl>
 </section>
 

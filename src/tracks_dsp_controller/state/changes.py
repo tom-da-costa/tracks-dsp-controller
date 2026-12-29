@@ -1,7 +1,7 @@
 """Unsaved changes: what differs between the stored preset and the live setup.
 
-The DSP cannot be asked what its stored preset holds on the 408 (reading a stored preset without
-recalling it is only verified on a sibling: docs/PROTOCOL.md §5.2), so the session keeps a
+Reading a stored preset without recalling it is not verified on a real DSP (docs/PROTOCOL.md §7.2;
+only the backup does it, behind --experimental), so the session keeps a
 **reference**: the state read right after a recall or written by a store, when the live setup
 and the stored preset are the same. The changes are the differences between that reference and
 the live state, one per parameter (a PEQ band's frequency, a gate's threshold…), with the write

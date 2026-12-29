@@ -28,6 +28,9 @@ page_count = 19            # 206: 0x27 pages 0x00-0x12
 page_size = 50             # 206
 last_page_size = 28        # 206: 928-byte blob
 
+[memory]
+preset_record_size = 950   # EMU (as the 408: default.toml)
+
 [meters]
 input_slots = 4            # 206: the meter frame keeps the 408's 4 + 8 slots (LEN = 0x27);
 output_slots = 8           # In C-D and Out 7-8 read zero
