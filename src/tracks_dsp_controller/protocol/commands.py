@@ -4,7 +4,9 @@ Requests carry **raw** protocol values; conversion from physical units lives in 
 Each request can be encoded (backend side) and decoded (simulator side). Validation that
 depends on the device topology needs a profile, so it runs in ``encode``/``decode``.
 
-Deliberately absent: the test-tone generator (0x39) and the device-PIN setter (0x2f).
+Deliberately absent: the test-tone generator (0x39), the device-PIN setter (0x2f), the write to
+any address of the settings memory (0x1a), the factory reset (0x23) and the firmware-update
+commands (0x04, 0x08, 0xa2, 0xa8).
 """
 
 from __future__ import annotations
@@ -26,7 +28,11 @@ from tracks_dsp_controller.protocol.codecs import (
     normalise_device_code,
     time_ms_to_raw,
 )
-from tracks_dsp_controller.protocol.profile import CompressorLayout, ProtocolProfile
+from tracks_dsp_controller.protocol.profile import (
+    MEMORY_READ_LIMIT,
+    CompressorLayout,
+    ProtocolProfile,
+)
 
 
 class Opcode(IntEnum):
@@ -35,10 +41,12 @@ class Opcode(IntEnum):
     ACTIVATE = 0x12
     DEVICE_INFO = 0x13
     ACTIVE_PRESET = 0x14
+    READ_MEMORY = 0x19
     RECALL_PRESET = 0x20
     STORE_PRESET = 0x21
     PRESET_HEADER = 0x22
     CONFIG_PAGE = 0x24  # response to READ_CONFIG_PAGE
+    WRITE_PRESET_PAGE = 0x25
     SET_PRESET_NAME = 0x26
     READ_CONFIG_PAGE = 0x27
     PRESET_NAME = 0x29
@@ -280,6 +288,59 @@ class ReadConfigPage(Request):
 
     def validate(self, profile: ProtocolProfile) -> None:
         _check_range("page", self.page, 0, profile.page_count - 1)
+
+
+# --- stored presets (PROTOCOL.md §7.2) -----------------------------------------------------
+def _check_preset_memory(profile: ProtocolProfile) -> None:
+    if not profile.has_preset_memory:
+        raise CommandError(f"the preset memory of the {profile.model} is not known")
+
+
+@dataclass(frozen=True)
+class ReadMemory(Request):
+    """``length`` bytes of the DSP's settings memory, among the presets' records only: the
+    system settings before them hold the DSP's passwords."""
+
+    OPCODE = Opcode.READ_MEMORY
+    RESPONSE = Opcode.READ_MEMORY
+    FORMAT = "HB"
+    address: int
+    length: int
+
+    def validate(self, profile: ProtocolProfile) -> None:
+        _check_preset_memory(profile)
+        _check_range("length", self.length, 1, MEMORY_READ_LIMIT)
+        # The live settings follow the last user preset, as one more record.
+        end = profile.preset_base + (profile.preset_count + 1) * profile.preset_record_size
+        _check_range("address", self.address, profile.preset_base, end - self.length)
+
+
+@dataclass(frozen=True)
+class WritePresetPage(Request):
+    """Write one page of a stored user preset (``index`` 0 = U01), the live setup untouched."""
+
+    OPCODE = Opcode.WRITE_PRESET_PAGE
+    RESPONSE = Opcode.WRITE_PRESET_PAGE
+    SLOW = True  # writes the DSP's permanent memory, as a store does (its time is not known)
+    page: int
+    index: int
+    data: bytes
+
+    def validate(self, profile: ProtocolProfile) -> None:
+        _check_preset_memory(profile)
+        _check_range("page", self.page, 0, profile.page_count - 1)
+        _check_range("index", self.index, 0, profile.preset_count - 1)
+        if len(self.data) != profile.page_size:
+            raise CommandError(f"a preset page is {profile.page_size} bytes, not {len(self.data)}")
+
+    def _pack(self, profile: ProtocolProfile) -> bytes:
+        return bytes((self.page, self.index)) + self.data
+
+    @classmethod
+    def _unpack(cls, data: bytes, profile: ProtocolProfile) -> Self:
+        if len(data) < 2:
+            raise CommandError("WritePresetPage: malformed payload")
+        return cls(data[0], data[1], bytes(data[2:]))
 
 
 # --- parameters ---------------------------------------------------------------------------

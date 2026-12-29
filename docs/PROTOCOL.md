@@ -14,8 +14,9 @@ open is listed in §9. The DSP 206 and 204, which the simulator can also play, a
 | [FlexiFlizz/t.racks-DSP-control](https://github.com/FlexiFlizz/t.racks-DSP-control) | DSP 206 (2×6) | TCP 9761 + USB HID | Python | Wireshark captures, hardware tests on a 206 | Good for opcodes the 408 project lacks (delay, phase, compressor, limiter, gate, slopes). 408 support is "untested" in that repo. Its Wireshark captures (`*.pcapng`) of the official editor and a real 206 are the source of §10; its own 206 simulator invents its config data and is not used. |
 | [Givou/BetterDSPControl](https://git.thiemoo.at/Givou/BetterDSPControl) (MIT) | **DSP 204**, DSP 408 | TCP 9761 + USB HID | Python | Control app, tested on a real 204 (V0104P, over USB); the 408 "briefly tried" | Source for the 204 (§10). Its protocol notes agree with our 408 verification (frame, checksum, layout, meters, links, encodings). |
 | [IMBArator/miniDSP-Linux](https://github.com/IMBArator/miniDSP-Linux) | DSP 4x4 Mini | USB HID | Python | Very rigorous: every claim backed by a capture, plus a Ghidra pass on the editor | Best documentation of the *protocol family*: framing, ACKs, presets, link, lock, test tone, meter tail. Values and ranges differ per model. |
+| [clabeuhtegrite/t.racks-studio](https://github.com/clabeuhtegrite/t.racks-studio) (MIT) | DSP 206, **DSP 408** | — | TypeScript | Runs the official V0104P firmware of both models in an emulator and measures its answers | Source for the settings memory (§7.2). Good evidence of what this firmware does, but not a real DSP |
 
-The first three are **GPL-3.0**, BetterDSPControl is **MIT**. This project is **AGPL-3.0**;
+The first three are **GPL-3.0**, BetterDSPControl and t.racks-studio are **MIT**. This project is **AGPL-3.0**;
 GPLv3 §13 / AGPLv3 §13 allow combining GPL code, and MIT code can be included with its notice, so
 code may be reused **with attribution** (keep copyright
 headers, and state the origin in the file that reuses it).
@@ -29,6 +30,8 @@ Confidence tags used below:
 - **206**: observed on a real DSP 206 (firmware V0104P) in the Wireshark captures of
   t.racks-DSP-control, decoded by this project (§10).
 - **204**: documented by BetterDSPControl from a real DSP 204 (firmware V0104P) (§10).
+- **EMU**: measured by t.racks-studio on the official V0104P firmware running in an emulator; not
+  tried by this project, neither on a real DSP nor on that emulator.
 - **SIB**: verified on a sibling model only (206 or 4x4 Mini); very likely the same on the 408.
 - **CONFLICT**: sources disagree; the value we will use first is marked ▶.
 - **UNKNOWN**: not documented anywhere; must be captured.
@@ -196,7 +199,12 @@ command to remove the lock is known. The app gives the code after `2c` when the 
 | `26` | `26` + 14 bytes, space-padded | `01 01` + the 14 name bytes (an ACK that echoes the name) | Set the name for the next store | HW |
 | `21` | `21 slot` | ACK after **~7.4 s** (flash write) | Store the current state. **Never use slot 0 (F00).** | HW |
 | `27` | `27 n` (n = 0x00…0x1C) | `24 n` + 50 bytes (the last page has 48) | Read the live config page by page (§7); needs the init sequence | HW |
-| `24`/`28` | `24 slot` then `28 n` | `28 n` + data | Read a stored preset without recalling it | SIB |
+| `19` | `19 addr_lo addr_hi len` | `19` + the bytes, without their address | Read the settings memory (§7.2), the sound untouched. **More than 250 bytes at once hangs the DSP until it is switched off and on.** | EMU |
+| `25` | `25 page i` + 50 bytes (i = 0…19 → U01…U20) | `25 page` | Write one page of a stored preset (§7.2), the sound untouched | EMU |
+| `24`/`28` | `24 slot` then `28 n` | `28 n` + data | 4x4 Mini: read a stored preset without recalling it. t.racks-studio: `24 slot` **recalls** the preset, like `20`, so it would change the sound. ▶ **Never sent** by this app | CONFLICT |
+
+**Never to be sent** (EMU): `04`, `08`, `a2`, `a8` (firmware update; `08` erases the settings), `23`
+(factory reset of every preset), `1a` (write anywhere in the settings memory). None is implemented.
 
 ### 5.3 Parameters (write, ACK expected)
 
@@ -380,6 +388,31 @@ about 12 s (outputs muted meanwhile); the config read afterwards matched the fil
 but the transliterated name. Stored to U04 and recalled, it came back identical. Loading the
 original file back (82 writes) and storing it restored U04 byte for byte.
 
+### 7.2 Settings memory: the presets stored in the DSP
+
+Read with `19`, written with `25` (§5.2). Everything here is **EMU**: measured by t.racks-studio
+(`docs/protocole.md`, `packages/protocol/src/eeprom.ts`), **not yet verified on a real DSP** (Q16).
+Implemented in `protocol/preset_memory.py`; the addresses are in the profile (`[memory]`).
+
+| Address | Content |
+|---|---|
+| `0x00`–`0x16` | System settings: device ID, active preset, IP address, and **the DSP's passwords**. The app never reads them: `ReadMemory` refuses these addresses |
+| `0x17 + (n − 1) × S` | Record of user preset U*n* |
+| `0x17 + 20 × S` | Record of the live settings |
+
+`S` = 1450 bytes on the 408, 950 on the 206, not known on the 204 (no backup there). A record is the
+config blob of §7 from its first byte to the end of the PEQ band bypass masks (1436 bytes on the
+408), so it keeps what a `.prs` file keeps. Its first byte is `ff` for a user preset, `00` for a slot
+that holds the factory settings. The rest reads `ff`.
+
+A stored preset is written as the config pages of §7, with the marker `ff ff` and the last page
+padded with zeros to 50 bytes. How long a real DSP takes for a page is not known (a store, which
+writes as much, takes 7.4 s).
+
+**Backup and restore.** The backup (ARCHITECTURE.md §4) checks that the name in each record is the one
+`29` gives for that slot, and gives up otherwise: another firmware may be laid out differently. The
+restore reads each record again and compares it with what it wrote.
+
 ---
 
 ## 8. Behaviour notes
@@ -437,6 +470,7 @@ with the ▶ choice as default. The hardware session of 2026-11-08 (firmware V01
 | Q13 | Compressor ratio table (16 entries, index 15 = "Limit" from the 206) | Open: compare with the editor |
 | Q14 | USB on a DSP 408: same IDs and reports as the 204? Served together with a TCP client? | Open: `tracks-dsp-controller usb`, then `probe --dsp usb info` (read-only) |
 | Q15 | Does `14` give the preset recalled on the front panel, and the slot of the last store? | Open. ▶ yes to both, as on the simulator. Read-only check: `serve`, then recall a preset on the panel and see whether the app follows |
+| Q16 | Settings memory (§7.2): are the presets there on a real DSP? Does `25` write them without touching the sound, and how long does a page take? | Open: measured on the emulated firmware only. Read-only check, not during a show: `probe backup-presets -o backup.zip`, then compare the `.prs` of the active preset with `probe export-preset` (`probe diff-config`). Then, with the owner's approval, restore a copy into a free slot |
 
 Capture method: Wireshark on the PC that runs the official editor (`tcp.port == 9761`), the
 built-in `proxy` sub-command, or a write + `probe dump-config` + `probe diff-config` cycle on a

@@ -28,6 +28,11 @@ page_count = 29            # 408
 page_size = 50             # 408
 last_page_size = 48        # 408
 
+[memory]                   # EMU: measured by t.racks-studio on the V0104P firmware, emulated
+preset_base = 0x17         # the settings memory holds U01 there, then the other presets
+preset_record_size = 1450  # 0 = not known: no backup of the stored presets
+memory_read_size = 50      # more than 250 at once hangs the DSP
+
 [codecs]
 freq_steps = 300           # CONFLICT -> 300, confirmed by the 408 config blob
 freq_min_hz = 19.70

@@ -8,9 +8,11 @@
     download,
     fromBase64,
     readPresetFile,
+    slotLabel as label,
     toBase64,
     type PresetFileInfo,
   } from "../lib/presetfile";
+  import PresetBackup from "./PresetBackup.svelte";
   import UnsavedChanges from "./UnsavedChanges.svelte";
 
   const device = $derived(app.device);
@@ -51,10 +53,6 @@
   const nameError = $derived(checkName(name));
   const importNameError = $derived(importSlot > 0 ? checkName(importName) : "");
   const exportable = $derived(app.connected && app.status?.status === "online" && !app.screenLocked);
-
-  function label(slot: number): string {
-    return slot === 0 ? "F00" : `U${String(slot).padStart(2, "0")}`;
-  }
 
   /** The unsaved changes as lines of text, for a confirmation. */
   function changeLines(list: UnsavedChange[]): string {
@@ -209,6 +207,7 @@
       <input bind:this={picker} type="file" accept=".prs" hidden onchange={pickFile} />
     </div>
     <p class="muted hint">{t("presets.files_help")}</p>
+    {#if app.hello?.profile.preset_memory}<PresetBackup />{/if}
   </div>
 
   {#if storing !== null}

@@ -198,6 +198,28 @@ class ConfigPage(Response):
 
 
 @dataclass(frozen=True)
+class MemoryData(_Opaque):
+    """0x19 reply: the bytes asked, without their address."""
+
+    OPCODE = Opcode.READ_MEMORY
+
+
+@dataclass(frozen=True)
+class PresetPageWritten(Response):
+    OPCODE = Opcode.WRITE_PRESET_PAGE
+    page: int
+
+    def _pack(self) -> bytes:
+        return bytes((self.page,))
+
+    @classmethod
+    def _unpack(cls, data: bytes) -> Self:
+        if len(data) != 1:
+            raise ResponseError("PresetPageWritten: expected 1 byte")
+        return cls(data[0])
+
+
+@dataclass(frozen=True)
 class PinResult(Response):
     OPCODE = Opcode.SUBMIT_PIN
     accepted: bool

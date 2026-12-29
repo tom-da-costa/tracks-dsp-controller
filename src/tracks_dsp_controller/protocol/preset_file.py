@@ -22,6 +22,7 @@ from __future__ import annotations
 
 import re
 import unicodedata
+from collections.abc import Iterable
 from dataclasses import dataclass, replace
 
 from tracks_dsp_controller.protocol import commands as cmd
@@ -35,6 +36,7 @@ HEADER_SIZE = 16
 MAGIC = b"***"
 IDENTITY_LENGTH = HEADER_SIZE - 2 * len(MAGIC)  # 10
 FILE_END = b"\r\n"
+MATRIX_LEVEL_MAX = 400  # raw, the gain encoding (+12 dB)
 NAME_START = 2  # the file starts at the blob's preset name: the marker is left out
 
 
@@ -113,6 +115,21 @@ def ascii_name(name: str, length: int) -> str:
     return "".join(map(plain, unicodedata.normalize("NFC", name)))[:length].rstrip()
 
 
+def with_ascii_names(config: cm.RawConfig) -> tuple[cm.RawConfig, list[str]]:
+    """``config`` with channel names the DSP accepts, and a note for each one that changes."""
+    notes: list[str] = []
+
+    def plain(index: int, is_input: bool, name: str) -> str:
+        written = ascii_name(name, CHANNEL_NAME_LENGTH)
+        if written != name:
+            notes.append(f"{_label(index, is_input)}: name {name!r} written as {written!r}")
+        return written
+
+    inputs = tuple(replace(c, name=plain(i, True, c.name)) for i, c in enumerate(config.inputs))
+    outputs = tuple(replace(c, name=plain(i, False, c.name)) for i, c in enumerate(config.outputs))
+    return replace(config, inputs=inputs, outputs=outputs), notes
+
+
 _UNSAFE_FILENAME = re.compile(r'[\x00-\x1f\x7f/\\:*?"<>|]+')
 
 
@@ -134,48 +151,62 @@ def _label(index: int, is_input: bool) -> str:
     return f"In {chr(ord('A') + index)}" if is_input else f"Out {index + 1}"
 
 
+def _settings(ch: int, c: cm.RawInput | cm.RawOutput) -> list[cmd.Request]:
+    """Writes of every setting of a channel (name, mute, links and matrix levels aside), always
+    in the same order."""
+    out: list[cmd.Request] = []
+    if isinstance(c, cm.RawInput):
+        g = c.gate
+        out.append(cmd.SetGate(ch, g.attack, g.release, g.hold, g.threshold))
+        out += [cmd.SetGeqBand(ch, n, raw) for n, raw in enumerate(c.geq)]
+    else:
+        k, lim = c.compressor, c.limiter
+        out += [
+            cmd.SetMatrix(ch, c.matrix),
+            cmd.SetCompressor(ch, k.ratio, k.attack, k.release, k.knee, k.threshold),
+            cmd.SetLimiter(ch, lim.attack, lim.release, lim.reserved, lim.threshold),
+        ]
+    out += [
+        cmd.SetPeqBand(ch, n, b.gain, b.freq, b.q, b.type, b.bypass) for n, b in enumerate(c.peq)
+    ]
+    x = c.crossover
+    out += [
+        cmd.SetPeqBypass(ch, c.peq_bypass),
+        cmd.SetHighPass(ch, x.hpf_freq, x.hpf_slope),
+        cmd.SetLowPass(ch, x.lpf_freq, x.lpf_slope),
+        cmd.SetGain(ch, c.gain),
+        cmd.SetPhase(ch, c.phase),
+        cmd.SetDelay(ch, c.delay),
+    ]
+    return out
+
+
 def _channel_writes(
     ch: int,
     cur: cm.RawInput | cm.RawOutput,
     tgt: cm.RawInput | cm.RawOutput,
 ) -> list[cmd.Request]:
     """Writes that turn channel ``cur`` into ``tgt`` (name, mute and links aside)."""
-    out: list[cmd.Request] = []
-    if isinstance(cur, cm.RawInput) and isinstance(tgt, cm.RawInput):
-        if cur.gate != tgt.gate:
-            g = tgt.gate
-            out.append(cmd.SetGate(ch, g.attack, g.release, g.hold, g.threshold))
-        out += [
-            cmd.SetGeqBand(ch, n, raw)
-            for n, (old, raw) in enumerate(zip(cur.geq, tgt.geq, strict=True))
-            if old != raw
-        ]
-    if isinstance(cur, cm.RawOutput) and isinstance(tgt, cm.RawOutput):
-        if cur.matrix != tgt.matrix:
-            out.append(cmd.SetMatrix(ch, tgt.matrix))
-        if cur.compressor != tgt.compressor:
-            k = tgt.compressor
-            out.append(cmd.SetCompressor(ch, k.ratio, k.attack, k.release, k.knee, k.threshold))
-        if cur.limiter != tgt.limiter:
-            lim = tgt.limiter
-            out.append(cmd.SetLimiter(ch, lim.attack, lim.release, lim.reserved, lim.threshold))
-    for n, (old, band) in enumerate(zip(cur.peq, tgt.peq, strict=True)):
-        if old != band:
-            out.append(cmd.SetPeqBand(ch, n, band.gain, band.freq, band.q, band.type, band.bypass))
-    if cur.peq_bypass != tgt.peq_bypass:
-        out.append(cmd.SetPeqBypass(ch, tgt.peq_bypass))
-    x, y = cur.crossover, tgt.crossover
-    if (x.hpf_freq, x.hpf_slope) != (y.hpf_freq, y.hpf_slope):
-        out.append(cmd.SetHighPass(ch, y.hpf_freq, y.hpf_slope))
-    if (x.lpf_freq, x.lpf_slope) != (y.lpf_freq, y.lpf_slope):
-        out.append(cmd.SetLowPass(ch, y.lpf_freq, y.lpf_slope))
-    if cur.gain != tgt.gain:
-        out.append(cmd.SetGain(ch, tgt.gain))
-    if cur.phase != tgt.phase:
-        out.append(cmd.SetPhase(ch, tgt.phase))
-    if cur.delay != tgt.delay:
-        out.append(cmd.SetDelay(ch, tgt.delay))
-    return out
+    both = zip(_settings(ch, cur), _settings(ch, tgt), strict=True)
+    return [wanted for now, wanted in both if now != wanted]
+
+
+def _check_requests(requests: Iterable[cmd.Request], profile: ProtocolProfile) -> None:
+    for request in requests:
+        try:
+            request.encode(profile)
+        except cmd.CommandError as exc:
+            raise PresetFileError(f"the preset holds a value the DSP refuses: {exc}") from exc
+
+
+def check_config(config: cm.RawConfig, profile: ProtocolProfile) -> None:
+    """Raise ``PresetFileError`` unless every setting is one the DSP takes from its editor."""
+    channels: list[cm.RawInput | cm.RawOutput] = [*config.inputs, *config.outputs]
+    for ch, channel in enumerate(channels):
+        _check_requests([*_settings(ch, channel), cmd.SetLink(ch, channel.link)], profile)
+    for i, output in enumerate(config.outputs):
+        if not all(0 <= raw <= MATRIX_LEVEL_MAX for raw in output.crosspoints):
+            raise PresetFileError(f"{_label(i, False)}: matrix level out of range")
 
 
 def _groups(masks: list[int]) -> list[tuple[int, ...]]:
@@ -248,11 +279,7 @@ def plan_import(
     ]
     requests.append(cmd.Activate())
 
-    for request in requests:
-        try:
-            request.encode(profile)
-        except cmd.CommandError as exc:
-            raise PresetFileError(f"the preset holds a value the DSP refuses: {exc}") from exc
+    _check_requests(requests, profile)
     expected = cm.encode_config(replace(target, image=current.image))
     return ImportPlan(tuple(requests), expected, tuple(notes))
 
@@ -281,6 +308,7 @@ __all__ = [
     "ImportPlan",
     "PresetFileError",
     "ascii_name",
+    "check_config",
     "decode_preset_file",
     "encode_preset_file",
     "file_model",
@@ -289,4 +317,6 @@ __all__ = [
     "mismatches",
     "plan_import",
     "preset_name",
+    "stored_end",
+    "with_ascii_names",
 ]

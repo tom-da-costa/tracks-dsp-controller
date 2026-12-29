@@ -24,6 +24,8 @@ from tracks_dsp_controller.protocol.codecs import (
     encode_stored_name,
     normalise_device_code,
 )
+from tracks_dsp_controller.protocol.preset_file import stored_end
+from tracks_dsp_controller.protocol.preset_memory import FACTORY_NAME, blob_of_record
 from tracks_dsp_controller.protocol.profile import ProtocolProfile
 from tracks_dsp_controller.simulator.meters import MeterSimulator
 from tracks_dsp_controller.simulator.models import DEFAULT_MODEL, SIM_MODELS, SimModel
@@ -31,7 +33,7 @@ from tracks_dsp_controller.simulator.models import DEFAULT_MODEL, SIM_MODELS, Si
 log = logging.getLogger(__name__)
 
 DEFAULT_IDENTITY = SIM_MODELS[DEFAULT_MODEL].identity  # "DSP408 V0104P"
-EMPTY_PRESET_NAME = "Default Preset"
+EMPTY_PRESET_NAME = FACTORY_NAME
 
 
 @dataclass(frozen=True, slots=True)
@@ -48,6 +50,7 @@ class Timing:
     default_s: float = 0.002
     recall_s: float = 3.2
     store_s: float = 7.4
+    page_write_s: float = 0.25  # one page of a stored preset: a guess, a store's time / 29 pages
     # A connection left without any request for this long stops answering reads until the next
     # handshake; writes still work (HW: between 5 and 7 s on a DSP 408, PROTOCOL.md §1).
     idle_expiry_s: float = 6.0
@@ -214,6 +217,11 @@ class SimulatedDevice:
                 self.active_slot = slot
                 self._preset_changed()
                 return self._ack(self.timing.store_s)
+            case cmd.ReadMemory(address=address, length=length):
+                return self._reply(rsp.MemoryData(self._memory(address, length)))
+            case cmd.WritePresetPage(page=page, index=index, data=data):
+                self._write_page(page, index, data)
+                return Reply(rsp.PresetPageWritten(page), self.timing.page_write_s)
             case cmd.SubmitPin(pin=code):
                 if self.device_code is not None and code != self.device_code:
                     log.info("wrong DSP code")
@@ -223,6 +231,33 @@ class SimulatedDevice:
             case _:
                 self._apply(r)
                 return self._ack()
+
+    # --- settings memory (PROTOCOL.md §7.2) -------------------------------------------------------
+    def _record(self, index: int) -> bytes:
+        """Record of user preset ``index`` (0 = U01); after the last one, the live settings."""
+        live = index == self.profile.preset_count
+        config = self.live if live else self.presets[index + 1]
+        first = b"\x00" if config is self.presets[0] else b"\xff"
+        blob = cm.encode_config(config)
+        kept = first + b"\xff" + blob[2 : stored_end(self.layout)]
+        return kept.ljust(self.profile.preset_record_size, b"\xff")
+
+    def _memory(self, address: int, length: int) -> bytes:
+        out = b""
+        while len(out) < length:
+            where = address + len(out) - self.profile.preset_base
+            index, offset = divmod(where, self.profile.preset_record_size)
+            out += self._record(index)[offset : offset + length - len(out)]
+        return out
+
+    def _write_page(self, page: int, index: int, data: bytes) -> None:
+        record = bytearray(self._record(index))
+        start = page * self.profile.page_size
+        record[start : start + len(data)] = data
+        blob = blob_of_record(bytes(record), self.layout)
+        self.presets[index + 1] = cm.decode_config(blob, self.layout)
+        if page == self.profile.page_count - 1:
+            self._preset_changed()
 
     def _preset_changed(self) -> None:
         if self.on_preset_change is not None:
@@ -326,4 +361,5 @@ _READS = (
     cmd.GetPresetName,
     cmd.PollMeters,
     cmd.ReadConfigPage,
+    cmd.ReadMemory,
 )

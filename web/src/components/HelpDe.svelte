@@ -289,6 +289,18 @@
       Ausgänge stumm: ein Banner bietet dann an, die vorherigen Einstellungen wiederherzustellen
       (bis zum Neustart des Servers).
     </dd>
+    <dt>Alle Presets sichern / Sicherung wiederherstellen</dt>
+    <dd>
+      <em>Alle Presets sichern</em> speichert alle Presets des DSP (U01–U20) in einer Datei, ohne sie
+      abzurufen: der Ton ändert sich nicht. Nie benutzte Plätze fehlen darin, noch nicht gespeicherte
+      Änderungen ebenfalls: vorher speichern. <em>Sicherung wiederherstellen…</em> zeigt die Presets
+      einer solchen Datei; die markierten überschreiben die des DSP, jedes auf seinem Platz. Das
+      aktuelle Setup ändert sich nicht: ein wiederhergestelltes Preset abrufen, um es zu hören. Die
+      Datei ist ein ZIP aus <em>.prs</em>-Dateien, jedes Preset lässt sich also auch im offiziellen
+      Editor öffnen. Wie in jeder <em>.prs</em>-Datei fehlt der PEQ-Bypass; die Matrix-Pegel sind
+      enthalten. An einem echten DSP brauchen beide vorerst die Serveroption
+      <code>--experimental</code>.
+    </dd>
   </dl>
 </section>
 

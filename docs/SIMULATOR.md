@@ -47,7 +47,7 @@ The options go after `sim`.
 | `--device-id N` | 1 (2 for a 206) | The front-panel ID number, 1-250: the simulated DSP only answers frames sent to it |
 | `--identity TEXT` | the model's | The reply to the identity request (`0x13`) |
 | `--device-code CODE` | none | Lock the simulated DSP with this code (4 digits or letters A-Z): on each connection it answers only the handshake, identity, status (lock flag set) and code (`0x2d`) requests until the right code is given (PROTOCOL.md §5.1) |
-| `--fast` | | Answers preset recall and store at once (a DSP 408 takes about 3 s and 7 s) |
+| `--fast` | | Answers preset recall, store and restore at once (a DSP 408 takes about 3 s to recall and 7 s to store; the time of a restore is a guess) |
 | `--second-client queue\|accept\|refuse\|kick` | `queue` | What a second TCP client gets. `queue` is what a DSP 408 does: the connection waits, unanswered, until the first client leaves |
 | `--latency-ms`, `--drop-rate`, `--corrupt-rate`, `--nan-rate` | 0 | Fault injection: delay every answer, drop, corrupt, or send meter frames without data |
 | `--frame-log FILE` | | Appends every frame to this JSONL file |
@@ -75,5 +75,7 @@ sequence, ACKs, config reads, preset recall and store timings, links, meters (an
 reads before the input mute, a muted output reads zero) and a second client that is kept
 waiting. The levels are computed from a made-up club track (124 BPM, with breaks and drops) that
 goes through the crossovers, EQ, gains and dynamics of the live preset: plausible, not measured.
+The memory of the stored presets, which the backup reads and the restore writes, follows
+measurements made by t.racks-studio on the emulated firmware, not on a real DSP.
 [ARCHITECTURE.md](ARCHITECTURE.md) describes its design, and
 [PROTOCOL.md](PROTOCOL.md) gives the confidence level of each protocol detail it relies on.

@@ -262,6 +262,17 @@
       DSP is lost while it loads, the outputs stay muted: a banner then offers to put the
       previous settings back (until the server is restarted).
     </dd>
+    <dt>Back up all presets / Restore a backup</dt>
+    <dd>
+      <em>Back up all presets</em> saves every stored preset (U01–U20) to one file, without recalling
+      them: the sound does not change. The slots never stored are left out. Changes that are not
+      stored yet are not in it: store them first. <em>Restore a backup…</em> shows the presets of
+      such a file; the ones you check overwrite those of the DSP, each in its own slot. The live setup
+      does not change: recall a restored preset to hear it. The file is a ZIP of <em>.prs</em> files, so
+      each preset also opens in the official editor. As in every <em>.prs</em> file, the PEQ bypass is
+      not kept; the matrix levels are. On a real DSP, both need the server's <code>--experimental</code>
+      option for now.
+    </dd>
   </dl>
 </section>
 

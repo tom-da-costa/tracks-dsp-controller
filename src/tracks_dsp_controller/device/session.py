@@ -15,14 +15,14 @@ import asyncio
 import contextlib
 import logging
 import time
-from collections.abc import AsyncIterator, Callable
+from collections.abc import AsyncIterator, Callable, Iterable, Iterator
 from dataclasses import dataclass, replace
 from enum import StrEnum
 from functools import partial
 from typing import Any
 
 from tracks_dsp_controller.aio import cancel_and_wait
-from tracks_dsp_controller.device import reader
+from tracks_dsp_controller.device import backup, reader
 from tracks_dsp_controller.device.pipeline import (
     CommandPipeline,
     CommandTimeoutError,
@@ -34,6 +34,7 @@ from tracks_dsp_controller.device.transport import (
     TransportTimeoutError,
     connection_for,
 )
+from tracks_dsp_controller.protocol import backup_file as bf
 from tracks_dsp_controller.protocol import commands as cmd
 from tracks_dsp_controller.protocol import config_map as cm
 from tracks_dsp_controller.protocol import preset_file as pf
@@ -45,6 +46,7 @@ from tracks_dsp_controller.protocol.codecs import (
 )
 from tracks_dsp_controller.protocol.links import LinkError, link_requests, masks_for, normalise
 from tracks_dsp_controller.protocol.meters import MeterError, MeterReading, decode_meters
+from tracks_dsp_controller.protocol.preset_memory import FACTORY_NAME, PresetMemoryError
 from tracks_dsp_controller.protocol.profile import (
     MODELS,
     TESTED_MODELS,
@@ -77,6 +79,8 @@ RECALL_SETTLE_S = 4.0
 # Exports asked by read-only sessions re-read the DSP at most this often: a config read keeps
 # everything else waiting (writes, meters), and a guest must not hold the console.
 PACED_READ_INTERVAL_S = 10.0
+# A stored preset read while something was lost on the link, or stored meanwhile, is read again.
+STORED_READ_ATTEMPTS = 4
 
 # A multi-request sequence (recall, store, links, config read) can fail with these.
 SEQUENCE_ERRORS = (
@@ -117,6 +121,19 @@ class ImportInterruptedError(DeviceUnavailableError):
     """A preset file stopped loading half-way (the outputs may be left muted)."""
 
 
+class PresetBusyError(RuntimeError):
+    """The stored presets are being backed up or restored."""
+
+
+class RestoreInterruptedError(DeviceUnavailableError):
+    """The restore of a backup stopped while ``slot`` was written: that preset may mix its old
+    and new settings."""
+
+    def __init__(self, slot: int, reason: BaseException) -> None:
+        super().__init__(f"the restore stopped at {bf.slot_label(slot)}: {reason}")
+        self.slot = slot
+
+
 class NotLockedError(RuntimeError):
     """A code was given for a DSP that does not wait for one."""
 
@@ -152,6 +169,17 @@ class PresetExport:
     notes: tuple[str, ...]
 
 
+@dataclass(frozen=True, slots=True)
+class BackupPreset:
+    """One preset of a backup: what a restore would write, or why it would not."""
+
+    slot: int
+    name: str  # as the DSP can store it
+    notes: tuple[str, ...] = ()
+    config: cm.RawConfig | None = None  # None: refused, for the reason in ``error``
+    error: str | None = None
+
+
 def _error_text(exc: BaseException) -> str:
     """One line for the clients (a validation error, for example, has several)."""
     text = str(exc).strip()
@@ -166,6 +194,7 @@ type ProfileListener = Callable[[ProtocolProfile], None]
 type ProfileFactory = Callable[[str], ProtocolProfile]
 type MeterListener = Callable[[MeterReading | None], None]
 type ConnectionFactory = Callable[[], DspConnection]
+type ProgressListener = Callable[[int, int], None]  # presets done, presets in all
 
 
 def clamp_meter_rate(hz: float) -> float:
@@ -246,6 +275,10 @@ class DeviceSession:
         self._paced_at = float("-inf")
         self._paced_task: asyncio.Task[None] | None = None
         self._interrupted: InterruptedImport | None = None
+        # Backup and restore of the stored presets.
+        self._presets_busy = False  # one at a time
+        self._restoring: int | None = None  # the slot being written
+        self._stores = 0  # how many presets were stored
 
     def _default_connection(self) -> DspConnection:
         # Built at each attempt, so host/port can change (embedded simulator, reconfiguration).
@@ -619,7 +652,7 @@ class DeviceSession:
         try:
             async with pipeline.exclusive() as conn:
                 yield conn
-        except (ParamError, PresetChangedError, PipelineClosedError):
+        except (ParamError, PresetChangedError, PresetBusyError, PipelineClosedError):
             raise  # refused before anything was sent, or already closed
         except Exception as exc:
             if not isinstance(exc, SEQUENCE_ERRORS):
@@ -718,6 +751,7 @@ class DeviceSession:
         if not 0 <= slot <= self.profile.preset_count:
             raise ParamError(f"preset slot out of range: {slot}")
         async with self._sequence(f"recall of preset {slot}") as conn:
+            self._check_not_restoring(slot)
             reader.expect(await conn.request(cmd.RecallPreset(slot)), rsp.Ack)
             state = await self._read_state(conn, previous=self.store.state)
         log.info("preset %d recalled by %s", slot, origin)
@@ -733,7 +767,9 @@ class DeviceSession:
         except ValueError as exc:
             raise ParamError(str(exc)) from exc
         async with self._sequence(f"store to preset {slot}") as conn:
+            self._check_not_restoring(slot)
             self._expect_slot(await reader.read_active_slot(conn))
+            self._stores += 1
             reader.expect(await conn.request(cmd.SetPresetName(name)), rsp.Ack)
             reader.expect(await conn.request(cmd.StorePreset(slot)), rsp.Ack)
             await reader.activate(conn)
@@ -943,6 +979,174 @@ class DeviceSession:
         )
         return PresetExport(pf.file_name(raw.preset_name), data, notes)
 
+    # --- backup of the stored presets -------------------------------------------------------------
+    # One request at a time through the pipeline, not in an ``exclusive`` sequence: it lasts from
+    # seconds to minutes, and the meters, the writes and the Mute all must go on meanwhile.
+    @contextlib.contextmanager
+    def _stored_presets(self) -> Iterator[CommandPipeline]:
+        pipeline = self._require_pipeline()
+        if not self.profile.has_preset_memory:
+            raise PresetMemoryError(f"not known on a {self.profile.model}")
+        if self._presets_busy:
+            raise PresetBusyError("a backup or a restore of the presets is in progress")
+        self._presets_busy = True
+        try:
+            yield pipeline
+        finally:
+            self._presets_busy = False
+
+    def _check_not_restoring(self, slot: int) -> None:
+        """Neither recall nor store a preset that is half-written."""
+        if slot == self._restoring:
+            raise PresetBusyError(f"{bf.slot_label(slot)} is being restored")
+
+    async def backup_presets(self, on_progress: ProgressListener | None = None) -> PresetExport:
+        """Every user preset stored in the DSP, in one file (``backup_file``). Nothing is recalled:
+        the sound does not change."""
+        identity = self.info.identity or self.profile.model
+        found: list[tuple[int, str, bytes]] = []
+        notes: list[str] = []
+        with self._stored_presets() as pipeline:
+            count = self.profile.preset_count
+            for slot in range(1, count + 1):
+                name, blob = await self._read_stored(pipeline, slot)
+                if on_progress is not None:
+                    on_progress(slot, count)
+                label = bf.slot_label(slot)
+                if blob is None:
+                    if name != FACTORY_NAME:
+                        notes.append(f"{label} {name!r} holds the factory settings: left out")
+                    continue
+                layout = cm.layout_for(self.profile)
+                try:
+                    pf.check_config(cm.decode_config(blob, layout), self.profile)
+                except pf.PresetFileError as exc:
+                    notes.append(f"{label} {name!r} is saved, but could not be restored: {exc}")
+                found.append((slot, name, pf.encode_preset_file(blob, layout, identity)))
+        if not found:
+            raise ParamError("no preset to back up: every slot holds the factory settings")
+        now = time.localtime()
+        log.info("%d stored presets backed up", len(found))
+        return PresetExport(
+            f"{self.profile.model} presets {time.strftime('%Y-%m-%d', now)}{bf.FILE_SUFFIX}",
+            bf.encode_backup(found, now[:6]),
+            tuple(notes),
+        )
+
+    async def _read_stored(self, pipeline: CommandPipeline, slot: int) -> tuple[str, bytes | None]:
+        """Name and config blob of a stored preset (None: factory settings).
+
+        The answers do not say what they hold: after a timeout, one could be taken for another's.
+        Such a read counts only if the next one gives the same."""
+        previous: tuple[str, bytes | None] | None = None
+        error: Exception | None = None
+        for _ in range(STORED_READ_ATTEMPTS):
+            before = (self._stores, pipeline.stats.timeouts)
+            try:
+                read = await backup.read_preset(pipeline.submit, self.profile, slot)
+            except (CommandTimeoutError, reader.UnexpectedResponseError, PresetMemoryError) as exc:
+                error, previous = exc, None
+                continue
+            if before == (self._stores, pipeline.stats.timeouts) or read == previous:
+                return read
+            previous = read
+        raise error or CommandTimeoutError(f"{bf.slot_label(slot)} could not be read reliably")
+
+    def check_backup(self, data: bytes) -> list[BackupPreset]:
+        """The presets of a backup file, checked for this DSP. Nothing is sent."""
+        if not self.profile.has_preset_memory:
+            raise PresetMemoryError(f"not known on a {self.profile.model}")
+        try:
+            files = bf.decode_backup(data, self.profile.preset_count)
+        except pf.PresetFileError as exc:
+            raise ParamError(str(exc)) from exc
+        return [self._check_stored(slot, file) for slot, file in files.items()]
+
+    def _check_stored(self, slot: int, file: bytes) -> BackupPreset:
+        layout = cm.layout_for(self.profile)
+        try:
+            blob = pf.decode_preset_file(file, self.model_key or "408", layout)
+        except pf.PresetFileError as exc:
+            return BackupPreset(slot, "", error=str(exc))
+        config = cm.decode_config(blob, layout)
+        name = pf.ascii_name(config.preset_name, PRESET_NAME_LENGTH) or bf.slot_label(slot)
+        try:
+            pf.check_config(config, self.profile)
+        except pf.PresetFileError as exc:
+            return BackupPreset(slot, name, error=str(exc))
+        plain, renamed = pf.with_ascii_names(config)
+        if name != config.preset_name:
+            renamed.insert(0, f"name {config.preset_name!r} written as {name!r}")
+        notes = tuple(f"{bf.slot_label(slot)}: {note}" for note in renamed)
+        return BackupPreset(slot, name, notes, replace(plain, preset_name=name))
+
+    async def restore_presets(
+        self,
+        data: bytes,
+        slots: Iterable[int],
+        origin: str,
+        on_progress: ProgressListener | None = None,
+    ) -> tuple[str, ...]:
+        """Write ``slots`` of a backup back to where they were; return what could not be exact.
+
+        The whole file is checked before anything is sent. The live setup, the active preset and
+        the other slots stay as they are."""
+        presets = {preset.slot: preset for preset in self.check_backup(data)}
+        wanted = sorted(set(slots))
+        if not wanted:
+            raise ParamError("no preset to restore")
+        chosen: list[tuple[BackupPreset, cm.RawConfig]] = []
+        for slot in wanted:
+            preset = presets.get(slot)
+            if preset is None:
+                raise ParamError(f"{bf.slot_label(slot)} is not in this file")
+            if preset.config is None:
+                raise ParamError(f"{bf.slot_label(slot)}: {preset.error}")
+            chosen.append((preset, preset.config))
+        with self._stored_presets() as pipeline:
+            for done, (preset, config) in enumerate(chosen, 1):
+                await self._restore(pipeline, preset, config, origin)
+                if on_progress is not None:
+                    on_progress(done, len(chosen))
+        log.info("presets %s restored by %s", ", ".join(map(bf.slot_label, wanted)), origin)
+        return tuple(note for preset, _ in chosen for note in preset.notes)
+
+    async def _restore(
+        self, pipeline: CommandPipeline, preset: BackupPreset, config: cm.RawConfig, origin: str
+    ) -> None:
+        slot = preset.slot
+        self._restoring = slot
+        try:
+            await backup.write_preset(pipeline.submit, self.profile, slot, cm.encode_config(config))
+        except (
+            PipelineClosedError,
+            CommandTimeoutError,
+            reader.UnexpectedResponseError,
+            PresetMemoryError,
+        ) as exc:
+            log.warning("the restore of preset %d stopped: %s", slot, exc)
+            if slot == self.store.state.active_slot:
+                self.reference = None  # what the DSP holds there is not known any more
+                self.store.apply([("modified", None)], origin)
+            self._resync_soon(RESYNC_DELAY_S)  # its name may have changed
+            raise RestoreInterruptedError(slot, exc) from exc
+        finally:
+            self._restoring = None
+        changes: list[tuple[str, Any]] = [(f"presets.{slot - 1}.name", preset.name)]
+        live = self.store.state
+        if slot == live.active_slot:
+            # The live setup did not change, but the preset it is compared with did.
+            self.reference = build_state(
+                config,
+                self.profile,
+                info=self.info,
+                preset_names=[p.name for p in live.presets],
+                active_slot=slot,
+                previous=live,
+            )
+            changes.append(("modified", not ch.same_config(self.reference, live)))
+        self.store.apply(changes, origin)
+
     async def resync(self, *, abort: bool = False) -> None:
         """Re-read the whole configuration (front-panel changes).
 
@@ -969,12 +1173,16 @@ class DeviceSession:
 
 
 __all__ = [
+    "BackupPreset",
     "DeviceSession",
     "DeviceStatus",
     "DeviceUnavailableError",
     "ImportInterruptedError",
     "NotLockedError",
     "PipelineClosedError",
+    "PresetBusyError",
     "PresetChangedError",
+    "PresetMemoryError",
+    "RestoreInterruptedError",
     "clamp_meter_rate",
 ]

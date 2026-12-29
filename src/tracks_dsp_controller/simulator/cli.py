@@ -151,7 +151,7 @@ def build_device(
             "DSP %s: the bytes of the init replies are copied from the 206", model.key
         )
     if args.fast:
-        device.timing.recall_s = device.timing.store_s = 0.0
+        device.timing.recall_s = device.timing.store_s = device.timing.page_write_s = 0.0
     faults = Faults(
         extra_latency_s=args.latency_ms / 1000,
         drop_rate=args.drop_rate,

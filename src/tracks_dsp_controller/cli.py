@@ -203,6 +203,12 @@ def build_parser() -> argparse.ArgumentParser:
         "export-preset", help="read the live setup to a preset file (.prs) for the editor"
     )
     export.add_argument("-o", "--output", type=Path, required=True)
+    stored = actions.add_parser(
+        "backup-presets",
+        help="read every stored preset to a backup file (.zip), without recalling them "
+        "(read-only; not verified on a real DSP yet)",
+    )
+    stored.add_argument("-o", "--output", type=Path, required=True)
     diff = actions.add_parser(
         "diff-config", help="compare two config dumps or preset files (.prs) (offline)"
     )
@@ -378,6 +384,12 @@ async def _probe(args: argparse.Namespace, profile: ProtocolProfile) -> int:
             args.output.write_bytes(data)
             name = preset_file.preset_name(blob)
             print(f"wrote {name!r} ({len(data)} bytes) to {args.output}")
+        elif args.action == "backup-presets":
+            identity = summary.identity if summary else profile.model
+            data, lines = await probe.backup_presets(conn, identity)
+            args.output.write_bytes(data)
+            print("\n".join(lines))
+            print(f"wrote {len(data)} bytes to {args.output}")
         elif args.action == "raw":
             payload = bytes.fromhex("".join(args.payload))
             print(await probe.send_raw(conn, payload))

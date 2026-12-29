@@ -3,16 +3,21 @@
 from __future__ import annotations
 
 import asyncio
+import time
+from functools import partial
 
+from tracks_dsp_controller.device.backup import read_preset
 from tracks_dsp_controller.device.reader import (
     DeviceSummary,
     UnexpectedResponseError,
+    ask,
     expect,
     read_config_blob,
     read_identity,
     read_info,
 )
 from tracks_dsp_controller.device.transport import DspConnection
+from tracks_dsp_controller.protocol import backup_file as bf
 from tracks_dsp_controller.protocol import commands as cmd
 from tracks_dsp_controller.protocol import config_map as cm
 from tracks_dsp_controller.protocol import preset_file as pf
@@ -95,6 +100,23 @@ def format_diff(before: bytes, after: bytes, layout: cm.ConfigLayout = cm.LAYOUT
     )
 
 
+async def backup_presets(conn: DspConnection, identity: str) -> tuple[bytes, list[str]]:
+    """Backup file of the stored presets, and one line per preset."""
+    profile = conn.profile
+    if not profile.has_preset_memory:
+        raise ValueError(f"the preset memory of the {profile.model} is not known")
+    found: list[tuple[int, str, bytes]] = []
+    lines: list[str] = []
+    for slot in range(1, profile.preset_count + 1):
+        name, blob = await read_preset(partial(ask, conn), profile, slot)
+        kind = "factory settings, left out" if blob is None else "saved"
+        lines.append(f"{bf.slot_label(slot)} {name:<14} {kind}")
+        if blob is not None:
+            layout = cm.layout_for(profile)
+            found.append((slot, name, pf.encode_preset_file(blob, layout, identity)))
+    return bf.encode_backup(found, time.localtime()[:6]), lines
+
+
 async def send_raw(conn: DspConnection, payload: bytes, timeout: float | None = None) -> str:
     frame = await conn.request_raw(payload, timeout)
     return f"{frame.payload.hex(' ')}  {rsp.decode_response(frame.payload)!r}"
@@ -112,6 +134,7 @@ __all__ = [
     "DeviceSummary",
     "ProbeError",
     "as_blob",
+    "backup_presets",
     "file_model",
     "format_diff",
     "format_info",
