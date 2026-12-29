@@ -40,7 +40,7 @@ def test_unusable_files_are_reported(tmp_path: Path) -> None:
 
 def test_an_unwritable_directory_is_reported(tmp_path: Path) -> None:
     (tmp_path / "file").write_text("")
-    with pytest.raises(tls.TlsError, match="--tls-dir"):
+    with pytest.raises(tls.TlsError, match="--https-dir"):
         tls.self_signed(tmp_path / "file" / "tls", NAMES)
 
 
@@ -190,9 +190,8 @@ async def test_a_busy_port_stops_the_start(tmp_path: Path, busy_is_https: bool) 
 @pytest.mark.parametrize(
     ("options", "variables"),
     [
-        (["--tls-cert", "c.pem", "--tls-key", "k.pem"], {}),
-        ([], {"TDSP_TLS_CERT": "c.pem", "TDSP_TLS_KEY": "k.pem"}),
-        ([], {"TDSP_TLS_SELF_SIGNED": "true"}),
+        (["--https-cert", "c.pem", "--https-key", "k.pem"], {}),
+        ([], {"TDSP_HTTPS_CERT": "c.pem", "TDSP_HTTPS_KEY": "k.pem"}),
     ],
 )
 def test_https_settings_without_https_are_refused(
@@ -208,9 +207,31 @@ def test_https_settings_without_https_are_refused(
     assert "--https" in capsys.readouterr().err
 
 
-def test_the_old_self_signed_option_names_its_replacement(
-    capsys: pytest.CaptureFixture[str],
+OLD_NAMES = ["cert", "key", "names", "dir"]
+
+
+@pytest.mark.parametrize(
+    ("option", "instead"),
+    [("--tls-self-signed", "--https"), *((f"--tls-{n}", f"--https-{n}") for n in OLD_NAMES)],
+)
+def test_an_old_option_names_its_replacement(
+    option: str, instead: str, capsys: pytest.CaptureFixture[str]
 ) -> None:
     with pytest.raises(SystemExit):
-        cli.main(["--dsp", "demo", "--tls-self-signed"])
-    assert "use --https" in capsys.readouterr().err
+        cli.main(["--dsp", "demo", "--https", option, "x"])
+    assert capsys.readouterr().err.rstrip().endswith(f"use {instead}")
+
+
+@pytest.mark.parametrize(
+    ("name", "instead"),
+    [
+        ("TDSP_TLS_SELF_SIGNED", "TDSP_HTTPS=true"),
+        *((f"TDSP_TLS_{n.upper()}", f"TDSP_HTTPS_{n.upper()}") for n in OLD_NAMES),
+    ],
+)
+def test_an_old_variable_names_its_replacement(
+    name: str, instead: str, monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]
+) -> None:
+    monkeypatch.setenv(name, "true")
+    assert cli.main(["--dsp", "demo", "--https"]) == 1
+    assert capsys.readouterr().err.rstrip().endswith(f"use {instead}")

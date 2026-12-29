@@ -108,7 +108,7 @@ class Stack:
                 *command("TDSP_E2E_APP_CMD"),
                 "--dsp", f"127.0.0.1:{self.sim_port}",
                 "--host", "127.0.0.1", "--port", str(self.app_port), "--pin", PIN,
-                "--https", "--https-port", str(self.https_port), "--tls-dir", str(self.tls_dir),
+                "--https", "--https-port", str(self.https_port), "--https-dir", str(self.tls_dir),
                 "--meter-rate", "10",
             ],
         )  # fmt: skip

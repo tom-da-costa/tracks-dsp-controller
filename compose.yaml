@@ -21,15 +21,15 @@ services:
       TDSP_LOG_LEVEL: ${TDSP_LOG_LEVEL:-info}
       # HTTPS too: your certificate (mount it), else a self-signed one (kept in the tls volume)
       TDSP_HTTPS: ${TDSP_HTTPS:-false}
-      TDSP_TLS_CERT: ${TDSP_TLS_CERT:-}
-      TDSP_TLS_KEY: ${TDSP_TLS_KEY:-}
-      TDSP_TLS_NAMES: ${TDSP_TLS_NAMES:-}    # e.g. 192.168.1.10,dsp.local: this host's address
+      TDSP_HTTPS_CERT: ${TDSP_HTTPS_CERT:-}
+      TDSP_HTTPS_KEY: ${TDSP_HTTPS_KEY:-}
+      TDSP_HTTPS_NAMES: ${TDSP_HTTPS_NAMES:-}    # e.g. 192.168.1.10,dsp.local: this host's address
     # A DSP on USB (TDSP_DSP=usb): pass its node, readable by the container's user (README, USB)
     # devices:
     #   - /dev/hidraw3
     volumes:
       - tracks-dsp-tls:/app/tls
-      # your own certificate: mount it and set TDSP_TLS_CERT / TDSP_TLS_KEY to these paths
+      # your own certificate: mount it and set TDSP_HTTPS_CERT / TDSP_HTTPS_KEY to these paths
       # - ./certs:/certs:ro
 
 volumes:

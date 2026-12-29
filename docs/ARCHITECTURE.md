@@ -492,10 +492,11 @@ The threat model is a trusted private LAN; the goal is to stop casual or acciden
   lengths (a preset name over 14 characters can crash the DSP firmware).
 - The app is always served over HTTP (`--port`, 8080). `--https` adds HTTPS on a second port
   (`--https-port`, 8083; `server/listener.py`), which must differ. HTTP does not redirect to HTTPS
-  (owner's choice): the access code travels in clear there. HTTPS uses `--tls-cert` / `--tls-key`, else a self-signed
-  certificate (`server/tls.py`: EC P-256, for this machine's names and addresses plus
-  `--tls-names`, generated offline with `cryptography`, kept in `--tls-dir` with a private key
-  file, renewed when it expires or a name is missing, so a browser's exception survives restarts).
+  (owner's choice): the access code travels in clear there. HTTPS uses `--https-cert` /
+  `--https-key`, else a self-signed certificate (`server/tls.py`: EC P-256, for this machine's
+  names and addresses plus `--https-names`, generated offline with `cryptography`, kept in
+  `--https-dir` with a private key file, renewed when it expires or a name is missing, so a
+  browser's exception survives restarts).
   On the HTTPS port, each connection's first byte is peeked: `0x16` (a TLS handshake) goes to
   uvicorn over TLS, anything else (the address typed without `https://`) gets a `308` redirect to
   the same URL in https (the `Host` header is only copied when it is a plain host[:port]).
@@ -532,7 +533,8 @@ tracks-dsp-controller [serve] --dsp 192.168.1.50 [options]   # "serve" is the de
   --device-id N             (default of every --dsp: front-panel ID, 1–250; default: searched for)
   --demo-scenario demo      (of the demo DSPs: demo|silent|clipping|stress)
   --https                   (HTTPS too)          --https-port 8083   (differs from --port)
-  --tls-cert cert.pem --tls-key key.pem  |  [--tls-names IP,name] [--tls-dir DIR]  (self-signed)
+  --https-cert cert.pem --https-key key.pem
+                            (else self-signed: [--https-names IP,name] [--https-dir DIR])
   --log-level info
 tracks-dsp-controller usb                                     # the DSPs on USB (usb:N)
 tracks-dsp-controller probe --dsp IP|usb {info|meters|dump-config|export-preset|diff-config|raw HEX}

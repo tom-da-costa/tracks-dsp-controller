@@ -235,9 +235,9 @@ port: `https://<server-ip>:8083`. `--https-port` changes it; it must differ from
 stays on and does not redirect to HTTPS: over HTTP, the access code travels in clear on the
 network.
 
-Give your certificate with `--tls-cert` and `--tls-key`. Without them, a self-signed one is
+Give your certificate with `--https-cert` and `--https-key`. Without them, a self-signed one is
 generated at the first start: the browser warns about it and asks to accept it. In Docker, publish
-the port (`-p 8083:8083`), give the host's address with `TDSP_TLS_NAMES`, and keep `/app/tls` in a
+the port (`-p 8083:8083`), give the host's address with `TDSP_HTTPS_NAMES`, and keep `/app/tls` in a
 volume; `compose.yaml` has the port and the volume already.
 
 ### USB
@@ -292,9 +292,9 @@ commands too.
 | `--command-timeout S` | `TDSP_COMMAND_TIMEOUT` | `0.5` | Floor of the adaptive command timeout; it grows on a slow link |
 | `--experimental` | `TDSP_EXPERIMENTAL` | off | Allow parameters not yet verified on a real DSP 408 (always allowed on a `demo` DSP) |
 | `--demo-scenario NAME` | `TDSP_DEMO_SCENARIO` | `demo` | Presets and signals of the `demo` DSPs: `demo`, `silent`, `clipping`, `stress` |
-| `--tls-cert FILE`, `--tls-key FILE` | `TDSP_TLS_CERT`, `TDSP_TLS_KEY` | self-signed | Your certificate and its key (PEM) for HTTPS |
-| `--tls-names NAMES` | `TDSP_TLS_NAMES` | | Extra names or addresses for the self-signed certificate, comma-separated |
-| `--tls-dir DIR` | `TDSP_TLS_DIR` | the user's data directory | Where the self-signed certificate is kept |
+| `--https-cert FILE`, `--https-key FILE` | `TDSP_HTTPS_CERT`, `TDSP_HTTPS_KEY` | self-signed | Your certificate and its key (PEM) for HTTPS |
+| `--https-names NAMES` | `TDSP_HTTPS_NAMES` | | Extra names or addresses for the self-signed certificate, comma-separated |
+| `--https-dir DIR` | `TDSP_HTTPS_DIR` | the user's data directory | Where the self-signed certificate is kept |
 | `--log-level LEVEL` | `TDSP_LOG_LEVEL` | `info` | `debug`, `info`, `warning` or `error` |
 | `--profile FILE` | `TDSP_PROFILE` | | Protocol profile (TOML) overriding the model's built-in one |
 | `--version` | | | Print the version |

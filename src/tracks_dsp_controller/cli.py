@@ -146,7 +146,7 @@ def build_parser() -> argparse.ArgumentParser:
     tls = serve.add_argument_group(
         "HTTPS",
         "With --https, the web UI is also served over HTTPS, with your certificate or a "
-        "self-signed one (generated, kept in --tls-dir, renewed when needed: browsers ask to "
+        "self-signed one (generated, kept in --https-dir, renewed when needed: browsers ask to "
         "accept it).",
     )
     tls.add_argument(
@@ -161,18 +161,18 @@ def build_parser() -> argparse.ArgumentParser:
         default=int(_env("HTTPS_PORT") or 8083),
         help="port of the web UI over HTTPS (default 8083)",
     )
-    tls.add_argument("--tls-cert", default=_env("TLS_CERT"), help="your certificate (PEM)")
-    tls.add_argument("--tls-key", default=_env("TLS_KEY"), help="its private key (PEM)")
+    tls.add_argument("--https-cert", default=_env("HTTPS_CERT"), help="your certificate (PEM)")
+    tls.add_argument("--https-key", default=_env("HTTPS_KEY"), help="its private key (PEM)")
     tls.add_argument(
-        "--tls-names",
-        default=_env("TLS_NAMES", ""),
+        "--https-names",
+        default=_env("HTTPS_NAMES", ""),
         help="extra names or addresses for the self-signed certificate, comma-separated "
         "(e.g. this host's address when running in Docker)",
     )
     tls.add_argument(
-        "--tls-dir",
+        "--https-dir",
         type=Path,
-        default=_env("TLS_DIR"),
+        default=_env("HTTPS_DIR"),
         help="where the self-signed certificate is kept (default: the user's data directory)",
     )
     serve.add_argument(
@@ -244,12 +244,12 @@ def _tls_context(args: argparse.Namespace) -> ssl.SSLContext:
     """--https: the certificate given, else the self-signed one."""
     from tracks_dsp_controller.server import tls
 
-    if bool(args.tls_cert) != bool(args.tls_key):
-        raise ValueError("--tls-cert and --tls-key go together")
-    if args.tls_cert:
-        return tls.server_context(tls.TlsFiles(Path(args.tls_cert), Path(args.tls_key)))
-    names = tls.local_names(args.host) + tls.parse_names(args.tls_names)
-    return tls.server_context(tls.self_signed(Path(args.tls_dir or tls.default_dir()), names))
+    if bool(args.https_cert) != bool(args.https_key):
+        raise ValueError("--https-cert and --https-key go together")
+    if args.https_cert:
+        return tls.server_context(tls.TlsFiles(Path(args.https_cert), Path(args.https_key)))
+    names = tls.local_names(args.host) + tls.parse_names(args.https_names)
+    return tls.server_context(tls.self_signed(Path(args.https_dir or tls.default_dir()), names))
 
 
 async def _serve(args: argparse.Namespace, profile: ProtocolProfile) -> int:
@@ -261,7 +261,8 @@ async def _serve(args: argparse.Namespace, profile: ProtocolProfile) -> int:
     from tracks_dsp_controller.server.settings import ServerConfig, parse_dsps, view_pin_for
 
     _check_removed_variables(args)
-    if not args.https and (args.tls_cert or args.tls_key or _env_flag("TLS_SELF_SIGNED")):
+    _check_tls_variables()
+    if not args.https and (args.https_cert or args.https_key):
         raise ValueError("HTTPS is only on with --https (TDSP_HTTPS=true): add it")
     view_pin, generated = view_pin_for(args.view_pin, args.pin)
     config = ServerConfig(
@@ -435,6 +436,7 @@ REMOVED_OPTIONS = {
     "--dsp-port": "--dsp HOST:PORT",
     "--demo": "--dsp demo",
     "--tls-self-signed": "--https",
+    **{f"--tls-{name}": f"--https-{name}" for name in ("cert", "key", "names", "dir")},
 }
 REMOVED_VARIABLES = {
     "TDSP_HOST": "TDSP_DSP=HOST",
@@ -459,6 +461,16 @@ def _check_removed_variables(args: argparse.Namespace) -> None:
     for name, instead in REMOVED_VARIABLES.items():
         if _env(name.removeprefix("TDSP_")):
             raise ValueError(f"{name} is no longer read: use {instead}")
+
+
+def _check_tls_variables() -> None:
+    """Name an old TDSP_TLS_* variable that is set: ignored, HTTPS would silently be off, or on
+    with another certificate."""
+    if _env_flag("TLS_SELF_SIGNED"):
+        raise ValueError("TDSP_TLS_SELF_SIGNED is no longer read: use TDSP_HTTPS=true")
+    for name in ("CERT", "KEY", "NAMES", "DIR"):
+        if _env(f"TLS_{name}"):
+            raise ValueError(f"TDSP_TLS_{name} is no longer read: use TDSP_HTTPS_{name}")
 
 
 def _one_dsp(args: argparse.Namespace, default: str | None) -> DspSpec:

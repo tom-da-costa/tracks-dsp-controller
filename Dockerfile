@@ -30,7 +30,7 @@ RUN useradd --system --uid 10001 --home-dir /app dsp408 \
 COPY --from=build --chown=dsp408:dsp408 /app/.venv /app/.venv
 ENV PATH="/app/.venv/bin:$PATH" \
     PYTHONUNBUFFERED=1 \
-    TDSP_TLS_DIR=/app/tls
+    TDSP_HTTPS_DIR=/app/tls
 USER dsp408
 WORKDIR /app
 EXPOSE 8080 8083 9761

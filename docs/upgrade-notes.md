@@ -17,7 +17,9 @@ GitHub shows the line breaks of release notes.
 
 **HTTPS is now turned on with `--https`** (`TDSP_HTTPS=true`), on its own port, 8083 (`--https-port N` or `TDSP_HTTPS_PORT=N`), next to HTTP on port 8080. Nothing changes if you do not use HTTPS.
 
-**If you use HTTPS**, replace `--tls-self-signed` by `--https`, or add `--https` to `--tls-cert` and `--tls-key`: without it, the server refuses to start with those options. With Docker Compose, replace `TDSP_TLS_SELF_SIGNED=true` by `TDSP_HTTPS=true` in `.env`, or add it next to your certificate. Then open `https://<server-ip>:8083`, also in the Android app and in the *Server* field of the login screen, and allow that port in the firewall (with `docker run`, add `-p 8083:8083`). To keep your present HTTPS port, give it to `--https-port` and another number to `--port`: they must differ.
+**If you use HTTPS**, add `--https` and rename the options: `--tls-cert`, `--tls-key`, `--tls-names` and `--tls-dir` are now `--https-cert`, `--https-key`, `--https-names` and `--https-dir`, and `--https` replaces `--tls-self-signed`. The variables follow: `TDSP_HTTPS_CERT`, `TDSP_HTTPS_KEY`, `TDSP_HTTPS_NAMES`, `TDSP_HTTPS_DIR`, and `TDSP_HTTPS=true` in place of `TDSP_TLS_SELF_SIGNED=true`. The server refuses to start with an old name and gives the new one. With Docker Compose, change them in `.env`: the new `compose.yaml` ignores the old names without a message.
+
+Then open `https://<server-ip>:8083`, also in the Android app and in the *Server* field of the login screen, and allow that port in the firewall (with `docker run`, add `-p 8083:8083`). To keep your present HTTPS port, give it to `--https-port` and another number to `--port`: they must differ.
 
 **The HTTP port now always serves the app** and does not redirect to HTTPS any more: the access code travels in clear there. Block port 8080 in the firewall if you do not want that.
 
