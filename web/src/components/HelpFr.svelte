@@ -105,7 +105,8 @@
     <dd>
       Tout ce qui concerne une voie sur une seule page : son vumètre avec CLIP / CMP / LIM,
       le trajet de son signal (depuis ses entrées pour une sortie, jusqu'à ses sorties pour une
-      entrée ; un bloc allumé modifie le signal, le toucher mène à ses réglages),
+      entrée ; un bloc allumé modifie le signal, le toucher ouvre son réglage dans
+      <em>Paramètres</em>, et le retour ramène à la voie),
       l'historique de son niveau (10 s, 1 min ou 5 min, depuis l'ouverture de la page ; les
       marques de couleur en haut indiquent quand CLIP, LIM ou CMP se sont allumés, les
       lignes <em>C</em> et <em>L</em> sont les seuils du compresseur et du limiteur), sa

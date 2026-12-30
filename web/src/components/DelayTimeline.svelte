@@ -100,6 +100,7 @@
       {@const beyond = ms > end}
       <div
         class="row"
+        data-path={path}
         class:side={i > 0 && path.startsWith("outputs.") && rows[i - 1]?.path.startsWith("inputs.")}
         style:--ch={app.color(path)}
       >

@@ -346,7 +346,8 @@ finds the DSP again when it is plugged back in.
 - **Signal path** (`web/src/lib/chain.ts`, `SignalChain.svelte` at the top of the channel page): the
   blocks a channel's signal goes through, in the order of [PROTOCOL.md §8](PROTOCOL.md), up to the
   outputs for an input, from the inputs for an output. A block that changes the signal is lit, with
-  its main setting; a tap only leads to its settings (scrolls to them, or outlines their card).
+  its main setting; a tap only opens that setting in Params (`BLOCK_PARAM`; mute and phase
+  are on the strips of Gain), with the channel in view, and “back” returns to the channel.
 - **Dynamics that are off** (`activeThresholds` in `web/src/lib/summary.ts`): a compressor at 1:1 or
   with its threshold at +20 dBu, a limiter with its threshold at +20 dBu. The Live meters and the
   level history then do not mark their threshold; the CMP/LIM line of the Live strips stays.

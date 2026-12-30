@@ -23,7 +23,7 @@
   const floor = $derived(app.hello?.profile.meter_floor_db ?? -90);
 </script>
 
-<section class="strip" class:muted={channel.mute} style:--ch={app.color(path)}>
+<section class="strip" data-path={path} class:muted={channel.mute} style:--ch={app.color(path)}>
   <button
     class="name"
     title={t("strip.open_title", { slot: links.slot(path), name: links.name(path) })}

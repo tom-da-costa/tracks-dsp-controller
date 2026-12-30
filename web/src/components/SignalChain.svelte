@@ -2,20 +2,19 @@
   import { t } from "../lib/i18n/index.svelte";
   // The path of the signal through one channel (top of its page): from the inputs routed to an
   // output to that output, or from an input to the outputs it feeds. A lit block changes the signal
-  // and shows its main setting; a tap goes to its settings, and never changes anything.
+  // and shows its main setting; a tap opens that setting in Params, and never changes anything.
   import { app } from "../lib/app.svelte";
-  import { type BlockKey, channelChain, routedText } from "../lib/chain";
+  import { BLOCK_PARAM, channelChain, routedText } from "../lib/chain";
   import { links } from "../lib/links.svelte";
-  import { slotLabel } from "../lib/nav.svelte";
+  import { nav, slotLabel } from "../lib/nav.svelte";
   import type { InputChannel, OutputChannel } from "../lib/types";
 
   interface Props {
     channel: InputChannel | OutputChannel;
     path: string; // "inputs.0" / "outputs.3"
-    onpick: (block: BlockKey) => void;
   }
 
-  let { channel, path, onpick }: Props = $props();
+  let { channel, path }: Props = $props();
 
   const isOutput = $derived(path.startsWith("outputs."));
   /** The inputs of an output, or the outputs of an input; of the whole group when merged. */
@@ -47,7 +46,7 @@
   {#if !isOutput}{@render end()}{/if}
   {#each blocks as { key, label, on, text } (key)}
     <li>
-      <button class:on class:mute={key === "mute"} onclick={() => onpick(key)}>
+      <button class:on class:mute={key === "mute"} onclick={() => nav.openParam(BLOCK_PARAM[key], path)}>
         <span>{t(label)}</span>
         {#if text}<small>{text}</small>{/if}
         {#if !on}<span class="sr">({t("change.off")})</span>{/if}

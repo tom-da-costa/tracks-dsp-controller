@@ -2,11 +2,9 @@
   import { t, tn } from "../lib/i18n/index.svelte";
   // Every setting of one channel (the "Channels" tab), as a scrolling page. On a large screen:
   // ChannelDesk.
-  import { tick } from "svelte";
   import { app } from "../lib/app.svelte";
-  import type { BlockKey } from "../lib/chain";
   import { links } from "../lib/links.svelte";
-  import { nav, slotLabel } from "../lib/nav.svelte";
+  import { slotLabel } from "../lib/nav.svelte";
   import type { InputChannel, OutputChannel } from "../lib/types";
   import ChannelCounters from "./ChannelCounters.svelte";
   import ChannelMain from "./ChannelMain.svelte";
@@ -51,35 +49,6 @@
       .map((i) => slotLabel(`${isOutput ? "outputs" : "inputs"}.${i}`))
       .join(", "),
   );
-
-  /** The section of each block of the signal path. */
-  const SECTIONS: Record<BlockKey, string> = {
-    matrix: "routing",
-    gain: "channel",
-    mute: "channel",
-    phase: "channel",
-    filters: "crossover",
-    eq: "peq",
-    geq: "geq",
-    gate: "gate",
-    delay: "delay",
-    comp: "compressor",
-    limit: "limiter",
-  };
-
-  /** Unfolds the settings of a block of the signal path and scrolls to them. */
-  async function show(block: BlockKey) {
-    if (block === "matrix" && !isOutput) {
-      nav.selectParam("matrix"); // an input's routing is set on the outputs' side
-      return;
-    }
-    const id = block === "matrix" && merged ? `routing@${members[0]}` : SECTIONS[block];
-    nav.sections[id] = true;
-    await tick();
-    const section = document.getElementById(`section-${id}`);
-    // The EQ from its graph, above its bands.
-    (block === "eq" ? section?.parentElement : section)?.scrollIntoView({ block: "start" });
-  }
 </script>
 
 {#if !channel}
@@ -91,7 +60,7 @@
         <h2 style:--ch={app.color(path)}>
           {links.slot(path)} <span class="name">{links.name(path)}</span>
         </h2>
-        <SignalChain {channel} {path} onpick={show} />
+        <SignalChain {channel} {path} />
       </div>
       <!-- Another channel: not the peak and the CLIP held for the previous one. -->
       {#key path}<LevelBar {path} indicators />{/key}
