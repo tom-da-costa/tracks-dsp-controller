@@ -103,16 +103,16 @@ def test_reset_is_refused(hot: TestClient) -> None:
 def test_the_sliding_period_is_a_setting_of_the_dsp(hot: TestClient) -> None:
     login(hot, "Alice")
     with hot.websocket_connect("/ws?device=main") as alice:
-        assert receive_until(alice, "hello")["settings"]["counters_window_s"] == 300
+        assert receive_until(alice, "hello")["settings"]["counters_window_s"] == 120
         login(hot, "Bob")
         with hot.websocket_connect("/ws?device=main") as bob:
-            for asked, got in ((120, 120), (5, 60), (86400, 3600)):
+            for asked, got in ((300, 300), (5, 60), (86400, 3600)):
                 message = {"type": "settings.set", "req": 1, "counters_window_s": asked}
                 assert request(alice, message)["ok"]
                 told = receive_until(bob, "settings")
                 assert told["counters_window_s"] == got
                 assert told["meter_rate_hz"] == 10  # the other setting stays
         with hot.websocket_connect("/ws?device=delay") as delay:
-            assert receive_until(delay, "hello")["settings"]["counters_window_s"] == 300
+            assert receive_until(delay, "hello")["settings"]["counters_window_s"] == 120
         told = next_counters(alice, in_a_clipped)
         assert told["inputs"][0]["recent"]["clip"]["count"] == 1

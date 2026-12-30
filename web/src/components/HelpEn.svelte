@@ -73,7 +73,7 @@
       phone held sideways, only the two curves are shown. Below, big CLIP / CMP / LIM lights, a meter
       (with markers at the compressor <em>C</em> and limiter <em>L</em> thresholds and a white
       peak line, held 3 s, and a pink one at the highest level since the last reset; no marker for a compressor at 1:1 or a threshold at +20 dBu, which count as off), the gain fader and MUTE. Tap a channel's name to open its page.
-      The percentage under CLIP, CMP and LIM is how much of the time with sound each was on lately (the last 5 minutes by default,
+      The percentage under CLIP, CMP and LIM is how much of the time with sound each was on lately (the last 2 minutes by default,
       see <em>More › Peaks</em>); CLIP stays outlined in red once the channel clipped, until the next reset.
     </dd>
     <dt>🎚 Params</dt>
@@ -123,7 +123,7 @@
       (limiter) how much of the time it was on (counting only the time with sound), and the longest at a stretch. The compressor coming
       on in short bursts is the sweet spot, just under the limit: a few percent, a short <em>max</em>. A high percentage or a
       long <em>max</em> means that the system was pushed too hard; the limiter and CLIP should stay at 0. Two periods are
-      counted: a sliding one (the last 5 minutes by default), whose length is set at the top of the page or in
+      counted: a sliding one (the last 2 minutes by default), whose length is set at the top of the page or in
       Settings, and since the last reset; the switch at the top picks the one shown. The server counts, so nothing is missed while a phone sleeps, and everyone
       sees the same numbers. Tap a channel to unfold both
       periods in full and reset it; <em>↺ All</em> resets every channel, for everyone. The page says who did it. A reset does not touch the sliding period. The numbers are lost when the server stops.
@@ -295,7 +295,7 @@
     <dd>How often the meters update (1–10 times a second). It applies to every connected device.</dd>
     <dt>Meters · Sliding period</dt>
     <dd>
-      How far back the sliding counters of the <em>Peaks</em> tab look, from 1 minute to 1 hour (5 minutes by default). The last hour is always kept, so a longer period shows the past at once. It applies to every connected device.
+      How far back the sliding counters of the <em>Peaks</em> tab look, from 1 minute to 1 hour (2 minutes by default). The last hour is always kept, so a longer period shows the past at once. It applies to every connected device.
     </dd>
     <dt>Meters · Scale bottom / top</dt>
     <dd>

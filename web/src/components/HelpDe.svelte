@@ -83,7 +83,7 @@
       große CLIP / CMP / LIM Anzeigen, eine Pegelanzeige (mit Markierungen an den Schwellen von Kompressor <em>C</em>
       und Limiter <em>L</em>, einer weißen Spitzenwertlinie, 3 s gehalten, und einer rosa Linie beim höchsten Pegel seit dem letzten Zurücksetzen; keine Markierung bei einem Kompressor auf 1:1 oder einer Schwelle von +20 dBu, die als aus gelten), der Gain-Fader und MUTE. Den
       Kanalnamen antippen öffnet die Seite des Kanals. Der Prozentwert unter CLIP, CMP und LIM gibt an,
-      welchen Anteil der Zeit mit Ton die Anzeige zuletzt an war (standardmäßig in den letzten 5 Minuten, siehe
+      welchen Anteil der Zeit mit Ton die Anzeige zuletzt an war (standardmäßig in den letzten 2 Minuten, siehe
       <em>Mehr › Spitzen</em>); CLIP bleibt rot umrandet, sobald der Kanal übersteuert hat, bis zum nächsten Zurücksetzen.
     </dd>
     <dt>🎚 Parameter</dt>
@@ -138,7 +138,7 @@
       (Limiter), welchen Anteil der Zeit die Anzeige an war (nur die Zeit mit Ton zählt) und wie lange höchstens am Stück. Ein Kompressor, der
       kurz aufblinkt, ist ideal, knapp unter der Grenze: wenige Prozent, ein kurzes <em>max</em>. Ein hoher Anteil oder ein
       langes <em>max</em> heißt, dass das System zu stark belastet wurde; Limiter und CLIP sollten bei 0 bleiben. Gezählt
-      wird über zwei Zeiträume: einen gleitenden (standardmäßig die letzten 5 Minuten), dessen Länge oben auf der
+      wird über zwei Zeiträume: einen gleitenden (standardmäßig die letzten 2 Minuten), dessen Länge oben auf der
       Seite oder in den Einstellungen gewählt wird, und seit dem letzten Zurücksetzen; der Umschalter oben wählt den angezeigten. Der Server zählt: Nichts geht
       verloren, während ein Telefon schläft, und alle sehen dieselben Zahlen. Einen Kanal antippen zeigt
       beide Zeiträume im Detail und setzt ihn auf Wunsch zurück; <em>↺ Alle</em> setzt jeden Kanal zurück, für alle. Die Seite zeigt, wer es war. Der gleitende Zeitraum bleibt davon
@@ -326,7 +326,7 @@
     </dd>
     <dt>Pegelanzeigen · Gleitender Zeitraum</dt>
     <dd>
-      Wie weit die gleitenden Zähler des Tabs <em>Spitzen</em> zurückreichen, von 1 Minute bis 1 Stunde (standardmäßig 5 Minuten). Die letzte Stunde bleibt immer gespeichert: Ein längerer Zeitraum zeigt sofort, was vorher war. Gilt für alle verbundenen Geräte.
+      Wie weit die gleitenden Zähler des Tabs <em>Spitzen</em> zurückreichen, von 1 Minute bis 1 Stunde (standardmäßig 2 Minuten). Die letzte Stunde bleibt immer gespeichert: Ein längerer Zeitraum zeigt sofort, was vorher war. Gilt für alle verbundenen Geräte.
     </dd>
     <dt>Pegelanzeigen · Skala unten / oben</dt>
     <dd>
