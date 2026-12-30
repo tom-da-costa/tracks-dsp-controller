@@ -40,8 +40,28 @@
   }
 </script>
 
+{#snippet picked()}
+  {#if limits}
+    <Field
+      label={label(selected)}
+      value={channel.geq[selected] ?? 0}
+      min={limits.eq_gain_db[0]}
+      max={limits.eq_gain_db[1]}
+      unit="dB"
+      step={0.1}
+      resolution={0.1}
+      origin={0}
+      format={(v) => formatDb(v)}
+      slider={false}
+      disabled={!editable}
+      onchange={(v) => setBand(selected, v)}
+    />
+  {/if}
+{/snippet}
+
 <Section {id} title={title ?? t("geq.title")} kind="geq" {startOpen}>
   {#snippet actions()}
+    {#if desk}<div class="beside">{@render picked()}</div>{/if}
     {#if confirmFlat}
       <button class="small danger" onclick={resetFlat}>{t("geq.reset")}</button>
       <button class="small" onclick={() => (confirmFlat = false)}>{t("common.cancel")}</button>
@@ -79,22 +99,7 @@
         </div>
       {/each}
     </div>
-    <div class="pick">
-    <Field
-      label={label(selected)}
-      value={channel.geq[selected] ?? 0}
-      {min}
-      {max}
-      unit="dB"
-      step={0.1}
-      resolution={0.1}
-      origin={0}
-      format={(v) => formatDb(v)}
-      slider={false}
-      disabled={!editable}
-      onchange={(v) => setBand(selected, v)}
-    />
-    </div>
+    {#if !desk}<div class="pick">{@render picked()}</div>{/if}
   {/if}
 </Section>
 
@@ -139,8 +144,19 @@
   .slot {
     height: 180px;
   }
+  /* Large screen (ChannelDesk): a low card, with the band selected beside the title. */
+  .desk {
+    margin-bottom: 0;
+    padding-bottom: 0;
+  }
+  .beside {
+    width: 270px;
+  }
   .desk .slot {
-    height: 146px;
+    height: 88px;
+  }
+  .desk .val {
+    min-height: 22px;
   }
   .freq {
     font-size: 0.7rem;

@@ -200,9 +200,10 @@
     min-height: 0;
   }
   .desk.upright .fields {
-    grid-auto-columns: 70px;
+    grid-auto-columns: 64px;
     height: 100%;
     min-height: 0;
+    --slide-min: 60px;
   }
   .choice {
     display: grid;
@@ -219,6 +220,14 @@
   }
   .desk .choice {
     grid-template-columns: auto minmax(0, 1fr);
+  }
+  .desk .choice select {
+    grid-column: 2;
+    min-width: 0;
+    padding: 0 4px 0 8px;
+  }
+  .desk .bare-ratio {
+    container-type: inline-size;
   }
   /* Strips of a width set on a phone (ParamStrips): the select takes what is left. */
   :global(.sized) .choice {

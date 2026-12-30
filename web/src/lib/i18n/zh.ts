@@ -352,8 +352,6 @@ export const zh: Messages = {
   "channel.none": "没有这个通道。",
   "channel.merged":
     "🔗 联动通道，显示为一个：每项更改都会应用到所有通道（由 DSP 完成），名称和路由除外，它们按通道设置。",
-  "channel.settings": "设置",
-  "channel.levels": "电平",
   "channel.rename": "重命名",
   "channel.phase": "Ø 相位",
   "chain.title": "信号路径",

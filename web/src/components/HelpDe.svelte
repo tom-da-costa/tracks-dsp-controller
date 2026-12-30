@@ -108,10 +108,9 @@
       wann CLIP, LIM oder CMP geleuchtet haben, die Linien <em>C</em> und <em>L</em> sind die Schwellen von Kompressor und Limiter),
       Frequenzgang (mit
       den Kurven anderer Kanäle darüber, wenn Sie sie unter <em>Vergleichen mit</em> wählen), alle Einstellungen und ganz unten Spitzenpegel und Clips (siehe <em>Mehr › Spitzen</em>). Den Kanal in der oberen Reihe wählen.
-      Auf einem Computer oder einem großen Tablet im Querformat passt alles ohne Scrollen auf den
-      Bildschirm: Pegelanzeige, Fader, MUTE und Phase bleiben links, der Frequenzgang in der Mitte
-      und die Einstellungen darunter, in Registerkarten, wenn nicht alle Platz haben. Den Namen
-      des Kanals (✎) antippen, um ihn zu ändern.
+      Auf einem Computer oder einem großen Tablet sind alle Einstellungen gleichzeitig zu sehen,
+      ohne Scrollen: Die Seite wird passend verkleinert, ein größeres Fenster zeigt sie also
+      größer. Den Namen des Kanals (✎) antippen, um ihn zu ändern.
     </dd>
     <dt>▥ Gesamtansicht</dt>
     <dd>

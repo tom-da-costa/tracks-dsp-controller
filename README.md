@@ -334,11 +334,10 @@ Other commands, for diagnostics (`tracks-dsp-controller <command> --help` for th
   selected under it. The compressor, the limiter and
   the gate show their curve (level in → level out, with the compressor's knee), here and in the next two views.
 - **Channels** view: every setting of one channel, with the path of its signal block by block (those
-  that change it are lit; a tap goes to their settings), its frequency response and the history
+  that change it are lit; a tap points at their settings), its frequency response and the history
   of its level (last 10 s, 1 min or 5 min) with lines at the compressor and limiter thresholds. On a
-  computer or a large tablet in landscape it fits the screen without scrolling: the channel's strip
-  at the left, the frequency response, and the settings under it, all at once or in tabs depending on
-  the room.
+  computer or a large tablet every setting is on the screen at once, without scrolling or tabs: the
+  page is reduced to fit.
 - **All-in-one** view: one column per channel with the settings you pick, in the order a system
   is set up (name, link, routing, filters, compressor, limiter, gain, EQ, delay, then the
   inputs' gate and GEQ), with the level over the last minute and a tiny EQ + filter curve on top and MUTE under each meter.

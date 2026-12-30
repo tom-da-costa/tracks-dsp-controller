@@ -82,6 +82,7 @@
     min-height: 42px;
   }
   .desk .body {
+    container: card / inline-size;
     flex: 1;
     min-height: 0;
   }

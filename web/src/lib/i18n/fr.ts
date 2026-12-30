@@ -361,8 +361,6 @@ export const fr: Messages = {
   "channel.none": "Cette voie n'existe pas.",
   "channel.merged":
     "🔗 Voies liées, affichées comme une seule : chaque modification s'applique à toutes (c'est le DSP qui le fait), sauf le nom et le routage, réglés voie par voie.",
-  "channel.settings": "Réglages",
-  "channel.levels": "Niveaux",
   "channel.rename": "Renommer",
   "channel.phase": "Ø Phase",
   "chain.title": "Trajet du signal",

@@ -295,16 +295,18 @@ finds the DSP again when it is plugged back in.
   on the slider's own scale, as dense as the measured length of its track allows. Narrow strips and
   the graphic EQ have marks without numbers; Params › Delay draws its common time axis instead.
 - **Channel page** (`ChannelsView.svelte`): two layouts of the same sections, picked from the room
-  measured for the page (`deskLayout` in `web/src/lib/desk.ts`). With at least 900 × 650 layout px,
-  `ChannelDesk.svelte` fits the page to the screen, without scrolling: the channel's strip
-  (`LiveStrip.svelte` with `page`), its response graph, which takes the height left, and under it the
-  settings, one tab at a time or, from 1700 × 1040, all at once; from 2100 wide, the levels have a
-  column of their own. Smaller, `ChannelDetail.svelte` is a scrolling column of cards that fold. The
-  context of `setDeskLayout` (`web/src/lib/layout.ts`) tells the shared sections to fill their card
-  instead of using a fixed height. The layout does not change while a text field has the focus: the
-  on-screen keyboard shrinks the page (Android app), and the field would be removed. What can still
-  scroll in its card: the 31 bands of the GEQ on a tablet (narrower, they would be too small for a
-  finger) and the routing of a large merged group.
+  measured for the page (`deskLayout` in `web/src/lib/desk.ts`). On a computer or a large tablet,
+  `ChannelDesk.svelte` shows every setting at once, without scrolling or tabs: the channel's strip
+  (`LiveStrip.svelte` with `page`), the response graph and the level history, which take the height
+  left, and the other cards. It needs 1520 × 980 layout px; with less, the whole page is reduced to
+  fit, down to 62 %. The reduction is a CSS transform, not a `zoom`: every browser measures a
+  transformed element in screen px, so `pointIn` and `layoutScale` hold. A `position: fixed` element
+  inside is then placed in the page, not in the window. Smaller, `ChannelDetail.svelte` is a
+  scrolling column of cards that fold. The context of `setDeskLayout` (`web/src/lib/layout.ts`)
+  tells the shared sections to fill their card instead of using a fixed height. The layout does not
+  change while a text field has the focus: the on-screen keyboard shrinks the page (Android app), and
+  the field would be removed. Only the routing of a merged group of more than four outputs scrolls,
+  in its card.
 - **PEQ on the response graph** (`ResponseGraph.svelte`, on the channel page and, one graph per
   channel, in Params › EQ): every band has a marker, greyed when it does nothing (off, a peak or
   shelf at 0 dB, or the whole EQ bypassed). A drag that starts on a marker sets the band's frequency (x, snapped to the
@@ -344,7 +346,7 @@ finds the DSP again when it is plugged back in.
 - **Signal path** (`web/src/lib/chain.ts`, `SignalChain.svelte` at the top of the channel page): the
   blocks a channel's signal goes through, in the order of [PROTOCOL.md §8](PROTOCOL.md), up to the
   outputs for an input, from the inputs for an output. A block that changes the signal is lit, with
-  its main setting; a tap only leads to its settings (scrolls to them, or opens their tab).
+  its main setting; a tap only leads to its settings (scrolls to them, or outlines their card).
 - **Dynamics that are off** (`activeThresholds` in `web/src/lib/summary.ts`): a compressor at 1:1 or
   with its threshold at +20 dBu, a limiter with its threshold at +20 dBu. The Live meters and the
   level history then do not mark their threshold; the CMP/LIM line of the Live strips stays.

@@ -112,10 +112,9 @@
       courbe de réponse en fréquence (avec les courbes d'autres voies par-dessus si vous les
       choisissez sous <em>Comparer avec</em>), tous ses réglages, et en bas ses crêtes et ses clips (voir <em>Plus › Crêtes</em>). Choisissez la voie dans la
       rangée du haut.
-      Sur un ordinateur ou une grande tablette en paysage, tout tient à l'écran sans défiler : le
-      vumètre, le fader, MUTE et la phase restent à gauche, la réponse en fréquence au milieu, et
-      les réglages en dessous, dans des onglets quand ils ne tiennent pas tous. Touchez le nom de
-      la voie (✎) pour le changer.
+      Sur un ordinateur ou une grande tablette, tous les réglages sont à l'écran en même temps,
+      sans défiler : la page est réduite pour tenir, donc une fenêtre plus grande l'affiche en plus
+      grand. Touchez le nom de la voie (✎) pour le changer.
     </dd>
     <dt>▥ Tout-en-un</dt>
     <dd>

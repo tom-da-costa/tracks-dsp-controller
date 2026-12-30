@@ -92,6 +92,19 @@
     margin-top: 5px;
     padding-top: 5px;
   }
+  /* Large screen (ChannelDesk): side by side in a wide card. */
+  @container card (width >= 480px) {
+    .desk {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 24px;
+    }
+    .desk .filter + .filter {
+      margin: 0;
+      padding: 0;
+      border: none;
+    }
+  }
   .head {
     display: grid;
     grid-template-columns: 1fr minmax(96px, 120px) auto;

@@ -64,7 +64,7 @@
   let width = $state(600);
   const desk = inDesk();
   let measured = $state(110);
-  const HEIGHT = $derived(desk ? Math.max(110, measured) : 110);
+  const HEIGHT = $derived(desk ? Math.max(96, measured) : 110);
   const LABEL = 13; // width of a threshold's letter, right of the plot
   const PAD = $derived({ left: 30, right: 4 + LABEL * thresholds.length, top: 8, bottom: 16 });
   const plotWidth = $derived(Math.max(1, width - PAD.left - PAD.right));
@@ -195,7 +195,7 @@
   .plot.desk {
     position: relative;
     height: 100%;
-    min-height: 110px;
+    min-height: 96px;
   }
   .desk svg {
     position: absolute;

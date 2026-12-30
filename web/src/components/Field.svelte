@@ -298,7 +298,7 @@
   }
   .vfield .slide {
     flex: 1 1 0; /* the slider takes the height left */
-    min-height: 90px;
+    min-height: var(--slide-min, 90px);
     margin: 0;
     container-type: inline-size;
     display: flex;

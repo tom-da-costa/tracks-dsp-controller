@@ -21,11 +21,9 @@
     /** Params › EQ: without the graph's "Compare with" row and its note, and the bands can be
      * folded. */
     compact?: boolean;
-    /** False: the graph alone (channel page of a large screen, another tab shown). */
-    bands?: boolean;
   }
 
-  let { path, id = `eq@${path}`, title, compact = false, bands = true }: Props = $props();
+  let { path, id = `eq@${path}`, title, compact = false }: Props = $props();
 
   const channel = $derived.by<Channel | undefined>(() => {
     const [side, n] = path.split(".");
@@ -43,7 +41,6 @@
 {#if channel}
   <div class="card channel" class:desk>
     <ResponseGraph {path} {compact} {title} {selected} onselect={(n) => (picked = n)} />
-    {#if bands}
     <Section {id} title={tn("peq.title", channel.peq.length)} kind="peq" fixed={!compact}>
       {#snippet actions()}
         <button
@@ -98,7 +95,6 @@
         {/each}
       </div>
     </Section>
-    {/if}
   </div>
 {/if}
 
@@ -218,7 +214,7 @@
       grid-template-columns: auto minmax(0, 1fr);
     }
   }
-  @container (min-width: 860px) {
+  @container (min-width: 830px) {
     ol {
       grid-template-columns: none;
       grid-auto-flow: column;

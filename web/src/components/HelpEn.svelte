@@ -97,10 +97,9 @@
       show when CLIP, LIM or CMP lit, the lines <em>C</em> and <em>L</em> are the compressor and limiter thresholds), its frequency
       response graph (with other channels' curves on top if you pick them under
       <em>Compare with</em>), all its settings, and at the bottom its peaks and clips (see <em>More › Peaks</em>). Pick the channel in the row at the top.
-      On a computer or a large tablet held sideways, everything fits on the screen without
-      scrolling: the meter, the fader, MUTE and the phase stay at the left, the frequency response
-      in the middle, and the settings under it, in tabs when they do not all fit. Tap the channel's
-      name (✎) to change it.
+      On a computer or a large tablet, every setting is on the screen at once, without scrolling:
+      the page is reduced to fit, so a larger window shows it larger. Tap the channel's name (✎) to
+      change it.
     </dd>
     <dt>▥ All-in-one</dt>
     <dd>

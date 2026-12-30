@@ -360,8 +360,6 @@ export const de: Messages = {
   "channel.none": "Diesen Kanal gibt es nicht.",
   "channel.merged":
     "🔗 Verlinkte Kanäle, als einer angezeigt: jede Änderung gilt für alle (der DSP erledigt das), außer Name und Routing, die pro Kanal eingestellt werden.",
-  "channel.settings": "Einstellungen",
-  "channel.levels": "Pegel",
   "channel.rename": "Umbenennen",
   "channel.phase": "Ø Phase",
   "chain.title": "Signalweg",
