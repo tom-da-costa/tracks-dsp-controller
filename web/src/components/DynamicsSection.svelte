@@ -25,9 +25,11 @@
     title?: string;
     /** Vertical sliders in a card (channel page); in a strip, they always are. */
     upright?: boolean;
+    /** False: without its curve, drawn elsewhere, and with the ratio beside the title. */
+    curve?: boolean;
   }
 
-  let { kind, path, values, output, reduction = null, id, title, upright = false }: Props = $props();
+  let { kind, path, values, output, reduction = null, id, title, upright = false, curve = true }: Props = $props();
 
   const TITLES = {
     compressor: "dyn.compressor",
@@ -67,8 +69,20 @@
   }
 </script>
 
+{#snippet ratio()}
+  <select
+    aria-label={t("dyn.ratio")}
+    value={values.ratio}
+    disabled={!editable}
+    onchange={(e) => set("ratio", Number((e.currentTarget as HTMLSelectElement).value))}
+  >
+    {#each ratios as name, i (i)}<option value={i}>{name}</option>{/each}
+  </select>
+{/snippet}
+
 <Section id={id ?? kind} title={title ?? t(TITLES[kind])} {kind}>
   {#snippet actions()}
+    {#if !curve && kind === "compressor"}<div class="beside">{@render ratio()}</div>{/if}
     {#if reduction !== null}
       <span class="led" class:on={reduction} title={t("dyn.active")}
         >{kind === "limiter" ? "LIM" : "COMP"}</span
@@ -76,7 +90,8 @@
     {/if}
   {/snippet}
   <div class="box" class:upright class:desk>
-  <div class="parts">
+  <div class="parts" class:alone={!curve}>
+  {#if curve}
   <div class="curve">
   {#if kind === "gate"}
     <DynamicsGraph {kind} gate={{ threshold_db: values.threshold_db ?? 0 }} fill={upright} />
@@ -87,18 +102,12 @@
       <div class="bare-ratio">
       <label class="choice">
         <span>{t("dyn.ratio")}</span>
-        <select
-          aria-label={t("dyn.ratio")}
-          value={values.ratio}
-          disabled={!editable}
-          onchange={(e) => set("ratio", Number((e.currentTarget as HTMLSelectElement).value))}
-        >
-          {#each ratios as name, i (i)}<option value={i}>{name}</option>{/each}
-        </select>
+        {@render ratio()}
       </label>
       </div>
   {/if}
   </div>
+  {/if}
   {#if limits}
     <div
       class="fields"
@@ -194,6 +203,15 @@
     grid-template-columns: minmax(0, 1fr) auto;
     gap: 12px;
   }
+  .desk > .parts.alone {
+    grid-template-columns: auto;
+    justify-content: center;
+  }
+  .beside select {
+    min-height: 32px;
+    padding: 0 6px 0 10px;
+    font-size: 0.85rem;
+  }
   .desk .curve {
     display: flex;
     flex-direction: column;
@@ -249,6 +267,7 @@
     }
   }
   .led {
+    align-self: center;
     font-size: 0.7rem;
     font-weight: 700;
     padding: 2px 6px;

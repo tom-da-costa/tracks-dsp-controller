@@ -13,6 +13,7 @@
   import ChannelCounters from "./ChannelCounters.svelte";
   import CrossoverSection from "./CrossoverSection.svelte";
   import DelaySection from "./DelaySection.svelte";
+  import DynamicsGraph from "./DynamicsGraph.svelte";
   import DynamicsSection from "./DynamicsSection.svelte";
   import EqChannel from "./EqChannel.svelte";
   import GeqSection from "./GeqSection.svelte";
@@ -150,8 +151,15 @@
     {#if output}
       <div class="settings output" class:merged>
         <CrossoverSection {channel} {path} />
-        <DynamicsSection kind="compressor" {path} values={{ ...output.compressor }} {output} reduction={meter.comp} upright />
-        <DynamicsSection kind="limiter" {path} values={{ ...output.limiter }} {output} reduction={meter.limit} upright />
+        <!-- One graph for the two: twice as wide as one each. -->
+        <div class="card dynamics">
+          <DynamicsSection kind="compressor" {path} values={{ ...output.compressor }} reduction={meter.comp} upright curve={false} />
+          <div class="curves">
+            <p class="muted">{t("dyn.curve")}</p>
+            <DynamicsGraph kind="both" compressor={output.compressor} limiter={output.limiter} fill />
+          </div>
+          <DynamicsSection kind="limiter" {path} values={{ ...output.limiter }} reduction={meter.limit} upright curve={false} />
+        </div>
         <div class="stack">
           <DelaySection {channel} {path} rangeInTitle />
           <Section id="routing" title={t("routing.title")} kind="matrix">
@@ -278,11 +286,38 @@
   }
   .settings.output {
     height: 340px;
-    grid-template-columns: minmax(0, 27fr) minmax(0, 42fr) minmax(0, 33fr) minmax(326px, 32fr);
+    grid-template-columns: minmax(264px, 1fr) minmax(0, 3fr) minmax(326px, 1.1fr);
     grid-template-rows: minmax(0, 1fr);
   }
   .settings.merged {
     height: 386px; /* a row of routing per output of the group */
+  }
+  .dynamics {
+    padding: 0 12px;
+    min-height: 0;
+    display: grid;
+    grid-template-columns: 268px minmax(0, 1fr) 208px;
+    gap: 14px;
+  }
+  .dynamics > :global(section.card) {
+    padding: 4px 0;
+    border: none;
+    background: none;
+  }
+  .curves {
+    min-height: 0;
+    display: flex;
+    flex-direction: column;
+    padding: 4px 0 8px;
+  }
+  .curves p {
+    display: grid;
+    align-content: center;
+    min-height: 42px;
+    margin: 0;
+    font-size: 0.75rem;
+    line-height: 1.2;
+    text-align: center;
   }
   .stack {
     min-height: 0;

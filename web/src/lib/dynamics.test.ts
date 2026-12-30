@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { compress, compressorCurve, dynBottom, gateCurve, ratioSlope } from "./dynamics";
+import { compress, compressorCurve, dynBottom, dynZoomBottom, gateCurve, ratioSlope } from "./dynamics";
 
 describe("dynamics curves", () => {
   it("reads the DSP's ratio names", () => {
@@ -50,5 +50,16 @@ describe("dynamics curves", () => {
     expect(dynBottom([-30])).toBe(-40);
     expect(dynBottom([0, -31])).toBe(-60);
     expect(dynBottom([-90])).toBe(-100);
+  });
+
+  it("zooms in from just under the first level changed", () => {
+    expect(dynZoomBottom([0.5, 6.5])).toBe(-10);
+    expect(dynZoomBottom([-12])).toBe(-20);
+    expect(dynZoomBottom([-13, 5])).toBe(-30);
+    expect(dynZoomBottom([-90])).toBe(-100);
+    expect(dynZoomBottom([])).toBe(-40); // both off
+    for (let db = -90; db <= 20; db += 0.5) {
+      expect(db - dynZoomBottom([db])).toBeGreaterThanOrEqual(8); // the corner stays in view
+    }
   });
 });

@@ -1,19 +1,17 @@
 <script lang="ts">
   import { t } from "../lib/i18n/index.svelte";
-  // A button that opens a small panel under it, over the page (channel page: the name, "Compare
-  // with"). Closed by a tap outside, by Escape, and by the screen lock.
+  // A button that opens a small panel under it, over the page (channel page: the name).
+  // Closed by a tap outside, by Escape, and by the screen lock.
   import type { Snippet } from "svelte";
   import { app } from "../lib/app.svelte";
 
   interface Props {
     title?: string;
-    /** The panel's right edge is under the button's, instead of the left ones. */
-    right?: boolean;
     button: Snippet;
     children: Snippet;
   }
 
-  let { title, right = false, button, children }: Props = $props();
+  let { title, button, children }: Props = $props();
   let open = $state(false);
   $effect(() => {
     if (app.screenLocked) open = false;
@@ -22,7 +20,7 @@
 
 <svelte:window onkeydown={(e) => open && e.key === "Escape" && (open = false)} />
 
-<div class="wrap" class:right>
+<div class="wrap">
   <button class="opener" {title} aria-expanded={open} disabled={app.screenLocked} onclick={() => (open = !open)}
     >{@render button()}</button
   >
@@ -62,9 +60,5 @@
     border-radius: var(--radius);
     background: var(--panel);
     box-shadow: 0 6px 24px #000a;
-  }
-  .right .panel {
-    left: auto;
-    right: 0;
   }
 </style>

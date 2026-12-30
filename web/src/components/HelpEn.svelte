@@ -409,6 +409,8 @@
       fast it lets go, <strong>knee</strong> how gently it starts. CMP lights while it acts. The
       graph shows the level that comes out for each level that goes in (theoretical curve; the
       DSP's knee may differ slightly), with the limiter dashed.
+      On the channel page of a large screen, one graph shows both, from just under the lowest
+      threshold: <em>C</em> marks the compressor's, <em>L</em> the limiter's. Below, the level is unchanged.
     </dd>
     <dt>Limiter</dt>
     <dd>

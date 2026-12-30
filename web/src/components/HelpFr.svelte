@@ -451,6 +451,9 @@
       <strong>knee</strong> la douceur de son entrée en action. CMP s'allume pendant qu'il agit.
       Le graphique montre le niveau qui sort pour chaque niveau qui entre (courbe théorique ; le
       knee du DSP peut différer légèrement), avec le limiteur en pointillés.
+      Sur la page d'une voie, sur grand écran, un seul graphique montre les deux, à partir de juste
+      sous le seuil le plus bas : <em>C</em> marque celui du compresseur, <em>L</em> celui du
+      limiteur. En dessous, le niveau ne change pas.
     </dd>
     <dt>Limiteur</dt>
     <dd>

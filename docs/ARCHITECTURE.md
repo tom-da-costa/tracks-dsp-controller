@@ -369,6 +369,9 @@ finds the DSP again when it is plugged back in.
   the compressor, the limiter (textbook soft knee) and the inputs' gate (nothing out below the
   threshold), computed from the settings. The DSP's own knee and what its closed gate lets through
   have not been measured, and attack, hold and release do not show on a static curve.
+  The channel page of a large screen has one graph for the compressor and the limiter, which starts
+  just under the first level they change (`dynZoomBottom`): below, out = in. The others keep a scale
+  that several channels share, to compare them side by side.
 - **Channel colours** (`web/src/lib/colors.ts`): fixed by position (inputs and outputs have
   their own palettes), shown on strips, chips, headers, the response graph's overlays and the
   link groups. Linked channels take the colour of the lowest-numbered channel of their group.

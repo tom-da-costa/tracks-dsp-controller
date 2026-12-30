@@ -62,3 +62,10 @@ export const DYN_TOP = 30;
 export function dynBottom(thresholds: readonly number[]): number {
   return Math.min(-40, Math.floor((Math.min(...thresholds) - 10) / 20) * 20);
 }
+
+/** Bottom of a graph that zooms in on what the compressor and the limiter do (channel page of a
+ * large screen): 8 to 18 dB under the lowest level they change. Further down, the level is
+ * unchanged. `lowest`: that level for each of the two that is on. */
+export function dynZoomBottom(lowest: readonly number[]): number {
+  return lowest.length ? Math.floor((Math.min(...lowest) - 8) / 10) * 10 : -40;
+}
