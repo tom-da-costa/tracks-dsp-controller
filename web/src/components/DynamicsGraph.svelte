@@ -90,23 +90,21 @@
     return [...new Set([...main.filter((db) => db > from && db < right), ...low])];
   });
 
+  const level = $derived(props.kind === "both" ? props.signal.level : null);
+  // Between two readings, the level moves as fast as the bars of the meters. The point and the line
+  // are worked out from the level shown, at each frame: moved on their own, they would leave the
+  // curve or light up before the point is there.
+  const shown = Tween.of(() => Math.max(bottom, level ?? bottom), { duration: 120, easing: (k) => k });
   /** Where the signal is: on the curve, or above it while the attack lets it through. */
   const signal = $derived.by(() => {
-    if (props.kind !== "both" || !chain || props.signal.level === null) return null;
-    const { level, comp, limit } = props.signal;
+    if (props.kind !== "both" || !chain || level === null) return null;
+    const { comp, limit } = props.signal;
     return {
-      ...chainPoint(chain, level, right),
+      ...chainPoint(chain, shown.current, right),
       below: level < bottom,
       color: limit ? LIMIT_COLOR : comp ? COMP_COLOR : null,
     };
   });
-  // Between two readings, as fast as the bars of the meters. Numbers, not the point: the same level
-  // again moves nothing.
-  const MOVE = { duration: 120, easing: (k: number) => k };
-  const inTarget = $derived(Math.min(right, Math.max(bottom, signal?.in ?? bottom)));
-  const outTarget = $derived(Math.min(top, Math.max(bottom, signal?.out ?? bottom)));
-  const inNow = Tween.of(() => inTarget, MOVE);
-  const outNow = Tween.of(() => outTarget, MOVE);
 
   const path = (points: [number, number][]) =>
     points.map(([i, o], n) => `${n ? "L" : "M"}${x(i).toFixed(1)},${y(o).toFixed(1)}`).join("");
@@ -179,12 +177,12 @@
       <g class="signal" class:below={signal.below}>
         <!-- On a flat part, or above the curve: the input is somewhere along this line. -->
         {#if signal.open}
-          <line class="along" stroke={signal.color ?? "#fff"} x1={x(inNow.current)} x2={x(right)} y1={y(outNow.current)} y2={y(outNow.current)} />
+          <line class="along" stroke={signal.color ?? "#fff"} x1={x(signal.in)} x2={x(right)} y1={y(signal.out)} y2={y(signal.out)} />
         {/if}
         {#if signal.color}
-          <circle class="halo" cx={x(inNow.current)} cy={y(outNow.current)} r="10" fill={signal.color} />
+          <circle class="halo" cx={x(signal.in)} cy={y(signal.out)} r="10" fill={signal.color} />
         {/if}
-        <circle class="point" cx={x(inNow.current)} cy={y(outNow.current)} r="5" />
+        <circle class="point" cx={x(signal.in)} cy={y(signal.out)} r="5" />
       </g>
     {/if}
   </svg>
