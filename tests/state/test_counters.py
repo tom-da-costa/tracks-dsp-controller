@@ -117,6 +117,7 @@ def test_a_profile_without_limiter_flags_reports_none(rig: Rig) -> None:
 
 
 def test_time_without_meters_is_not_counted_and_ends_a_stretch(rig: Rig) -> None:
+    rig.counters.window_s = 600  # longer than the gap
     rig.poll()
     rig.poll(13)
     rig.poll(13, after=MAX_GAP_S + 60)
@@ -201,8 +202,8 @@ def test_the_highest_level_over_the_sliding_period(rig: Rig) -> None:
 
 
 def test_the_length_of_the_period_is_bounded(rig: Rig) -> None:
-    assert rig.counters.window_s == 120
-    for asked, got in ((1, 60), (90, 90), (10**9, 3600)):
+    assert rig.counters.window_s == 60
+    for asked, got in ((1, 10), (90, 90), (10**9, 3600)):
         rig.counters.window_s = asked
         assert rig.counters.window_s == got
 

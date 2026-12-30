@@ -118,7 +118,7 @@ so meters only flow for the DSP a tab shows. Parameters are not linked across DS
   (of each second, for the sliding period), and for CLIP, the limiter and the compressor, how many times it came on, for how long in all and the longest at a stretch, and the percentage of the
   time with sound (level above −60 dBu), so that breaks do not water it down: it tells a compressor that
   flickers, just under the limit, from one that stays on, which the count does not. Two periods: since the channel's last reset, and a sliding one
-  (`counters_window_s`, 1 min to 1 h, 2 min by default, a setting of the DSP shared by its clients), which a reset does
+  (`counters_window_s`, 10 s to 1 h, 1 min by default, a setting of the DSP shared by its clients), which a reset does
   not touch. Fed by every meter poll, whether or not a client is connected. A stretch is a run of
   polls with the indicator on; the count is the number of stretches, not of polls. The stretches of
   the last hour are kept, so a longer period shows the past at once; one that began before the period
@@ -500,7 +500,7 @@ JSON messages `{type, ...}`:
 | C→S | `mute_all.restore` | `req`; turns back on the inputs that it turned off; fails (`device_offline`…) if a DSP cannot, whose inputs then stay to restore |
 | C→S | `server.shutdown` | `req`; every client gets `shutdown`, the connection to every DSP is closed, then the process exits (code 0) |
 | C→S | `screen.lock` / `screen.unlock` | `req`; `pin` (the access code; the view code unlocks a read-only session only) to unlock |
-| C→S | `settings.set` | `req`, `meter_rate_hz?` (clamped to 1–10), `counters_window_s?` (an integer, clamped to 60–3600); this DSP's, one of them at least |
+| C→S | `settings.set` | `req`, `meter_rate_hz?` (clamped to 1–10), `counters_window_s?` (an integer, clamped to 10–3600); this DSP's, one of them at least |
 | C→S | `resync` | `req` |
 | C→S | `device.unlock` | `req`, `code` (4 digits or letters A-Z); gives this DSP its code while it is `locked` (§4). Any full session (nothing is written to the DSP); answered when the DSP accepted it, or `wrong_code` / `not_locked` |
 | C→S | `device.add` | `req`, `address` (as in `--dsp`: `HOST[:PORT][/ID]`, `demo`, `usb[:N]`), `name?` (else `dsp`, `dsp2`…), `model?`, `code?`; the server connects to one more DSP. Answers `id` at once, before the DSP is online |

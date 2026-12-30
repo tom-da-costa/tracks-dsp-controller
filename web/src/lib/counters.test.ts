@@ -77,7 +77,7 @@ describe("counters", () => {
   it("words the length of the sliding period", () => {
     const words = [...WINDOWS_S, 90].map((s) => windowLabel(s).replaceAll("\u00a0", " "));
     expect(words).toEqual([
-      "1 min", "2 min", "5 min", "10 min", "15 min", "20 min", "30 min", "45 min", "1 h", "1 min 30 s",
+      "10 s", "20 s", "30 s", "1 min", "2 min", "5 min", "10 min", "15 min", "20 min", "30 min", "45 min", "1 h", "1 min 30 s",
     ]);
   });
 

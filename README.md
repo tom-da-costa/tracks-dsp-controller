@@ -69,7 +69,7 @@ On a phone, in landscape:
   10 Hz (5 by default).
 - **Peaks and clips**: what happened during the show, per channel: highest level, and for CLIP, the
   limiter and the compressor, how much of the time with sound each was on and the longest at a
-  stretch (a compressor that flickers from one that stays on), over a sliding period (1 min to 1 h) and since the last reset. Counted by the server, so
+  stretch (a compressor that flickers from one that stays on), over a sliding period (10 s to 1 h) and since the last reset. Counted by the server, so
   every client sees the same numbers and nothing is missed while a phone sleeps.
 - **Several DSPs**: one server controls one DSP or several (one `--dsp` each, models mixed, e.g. a
   main system and a delay line); the DSP picker shows each one's status and preset and switches
@@ -317,7 +317,7 @@ Other commands, for diagnostics (`tracks-dsp-controller <command> --help` for th
 ## Using the app
 
 - **Live** view (first tab): per channel, its level over the last minute (with marks when CLIP, LIM or CMP lit), a summary of its settings (a tiny EQ + filter curve,
-  the crossover as `80→200`, the delay, the compressor / limiter thresholds), CLIP / CMP / LIM indicators (with the percentage of the last 2 minutes each was on; the period is adjustable), a meter graduated every
+  the crossover as `80→200`, the delay, the compressor / limiter thresholds), CLIP / CMP / LIM indicators (with the percentage of the last minute each was on; the period is adjustable), a meter graduated every
   10 dB with the compressor (C) and limiter (L) thresholds (unless off: ratio 1:1 or threshold at +20 dBu), a white line at the peak of the last 3 s and a pink one at the highest level since the last reset, SIG under it
   (signal above a threshold set in Settings, −60 dBu by default), the gain fader with − / + and MUTE. The meters' range
   (−40 to +20 dBu by default) and LED-style segments (continuous by default) are set in
@@ -350,9 +350,9 @@ Other commands, for diagnostics (`tracks-dsp-controller <command> --help` for th
   volume down. Peaks shows, for every channel, its highest level and how much of the time CLIP, CMP and LIM were on
   (of the time with sound), and the longest at a stretch. A compressor that flickers is the sweet spot, just under
   the limit: a few percent, short bursts; the colour of a cell gets stronger as the percentage rises. Two periods are counted: a sliding one
-  (2 minutes by default; its length is set there or in Settings, for every client of the DSP) and since the last
+  (1 minute by default, from 10 seconds to 1 hour; its length is set there or in Settings, for every client of the DSP) and since the last
   reset, per channel or for all of them. A switch picks the one shown; a tap on a channel unfolds both in full. The counters are those of one DSP, shared by every client, and in memory
-  only: a restart of the server clears them and brings the period back to 2 minutes.
+  only: a restart of the server clears them and brings the period back to 1 minute.
 - **Help** view (in the app's language): how to use the app (tabs, buttons, screen
   lock, presets, settings, channel choice) and what each audio setting does (gain, delay, filters, EQ, dynamics, routing,
   links).

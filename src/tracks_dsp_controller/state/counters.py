@@ -35,8 +35,8 @@ from tracks_dsp_controller.protocol.meters import MeterReading
 
 MAX_GAP_S = 2.5  # the slowest meter rate is 1 Hz
 SOUND_DB = -60.0  # as SIG by default; an unconnected input reads about -86 dBu
-WINDOW_DEFAULT_S = 120
-WINDOW_RANGE_S = (60, 3600)
+WINDOW_DEFAULT_S = 60
+WINDOW_RANGE_S = (10, 3600)
 
 _PATH = re.compile(r"(inputs|outputs)\.(\d{1,3})", re.ASCII)
 

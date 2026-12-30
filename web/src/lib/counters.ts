@@ -3,8 +3,8 @@
 // period. How the UI words it.
 import type { Activity, ActivitySinceReset, ChannelCounters, PeriodCounters } from "./types";
 
-/** The lengths offered for the sliding period, in seconds (the server takes 1 min to 1 h). */
-export const WINDOWS_S = [60, 120, 300, 600, 900, 1200, 1800, 2700, 3600] as const;
+/** The lengths offered for the sliding period, in seconds (the server takes 10 s to 1 h). */
+export const WINDOWS_S = [10, 20, 30, 60, 120, 300, 600, 900, 1200, 1800, 2700, 3600] as const;
 
 /** Several channels shown as one (a merged link group): the highest value of each, not the sum,
  * since linked channels clip together. The times go with the values they date. */

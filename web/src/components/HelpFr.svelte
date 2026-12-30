@@ -84,7 +84,7 @@
       grands voyants CLIP / CMP / LIM, un vumètre (avec des repères aux seuils du compresseur <em>C</em> et du limiteur
       <em>L</em>, un trait blanc de crête, tenu 3 s, et un trait rose au niveau le plus haut depuis la dernière remise à zéro ; pas de repère pour un compresseur à 1:1 ou un seuil à +20 dBu, considérés comme désactivés), le fader de gain et MUTE. Touchez le nom d'une
       voie pour ouvrir sa page. Le pourcentage sous CLIP, CMP et LIM dit quelle part du temps avec du son chacun
-      était allumé dernièrement (les 2 dernières minutes par défaut, voir <em>Plus › Crêtes</em>) ; CLIP garde un contour rouge
+      était allumé dernièrement (la dernière minute par défaut, voir <em>Plus › Crêtes</em>) ; CLIP garde un contour rouge
       dès que la voie a saturé, jusqu'à la prochaine remise à zéro.
     </dd>
     <dt>🎚 Paramètres</dt>
@@ -141,7 +141,7 @@
       (compresseur) et LIM (limiteur) la part du temps où il était allumé (en ne comptant que le temps avec du son) et la plus longue durée d'affilée. Un compresseur
       qui s'allume par à-coups, c'est le bon réglage, juste sous la limite : quelques pour cent, un <em>max</em> court. Un
       pourcentage élevé ou un long <em>max</em> veut dire que le système a été trop poussé ; le limiteur et CLIP doivent
-      rester à 0. Deux périodes sont comptées : une période glissante (les 2 dernières minutes par défaut), dont la longueur se
+      rester à 0. Deux périodes sont comptées : une période glissante (la dernière minute par défaut), dont la longueur se
       règle en haut de la page ou dans Réglages, et depuis la dernière remise à zéro ; le bouton du haut choisit celle affichée. C'est le serveur qui compte :
       rien n'est manqué pendant qu'un téléphone est en veille, et tout le monde voit les mêmes chiffres. Touchez
       une voie pour voir les deux périodes en détail et la remettre à zéro ; <em>↺ Toutes</em> remet à zéro toutes les voies, pour tout le monde. La page dit qui l'a fait. La
@@ -327,7 +327,7 @@
     </dd>
     <dt>Vumètres · Période glissante</dt>
     <dd>
-      Jusqu'où remontent les compteurs glissants de l'onglet <em>Crêtes</em>, de 1 minute à 1 heure (2 minutes par défaut). La dernière heure est toujours gardée : une période plus longue montre aussitôt le passé. Elle s'applique à tous les appareils connectés.
+      Jusqu'où remontent les compteurs glissants de l'onglet <em>Crêtes</em>, de 10 secondes à 1 heure (1 minute par défaut). La dernière heure est toujours gardée : une période plus longue montre aussitôt le passé. Elle s'applique à tous les appareils connectés.
     </dd>
     <dt>Vumètres · Bas / haut de l'échelle</dt>
     <dd>

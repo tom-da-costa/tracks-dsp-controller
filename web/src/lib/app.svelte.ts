@@ -146,7 +146,7 @@ class App {
 
   /** Length of the sliding period of the counters, in seconds. */
   get countersWindow(): number {
-    return this.settings?.counters_window_s ?? 120;
+    return this.settings?.counters_window_s ?? 60;
   }
 
   /** The current DSP's entry in the overview. */
