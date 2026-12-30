@@ -480,7 +480,6 @@ export const de: Messages = {
   "loud.brightness": "Helligkeit",
 
   // --- peaks and clips ---------------------------------------------------------------------------
-  "peaks.title": "Spitzenpegel und Clips",
   "peaks.since": "seit {time}",
   "peaks.since_by": "seit {time}, zurückgesetzt von {name}",
   "peaks.reset_all": "Alle zurücksetzen",
@@ -497,8 +496,14 @@ export const de: Messages = {
   "peaks.longest_title": "Längste Dauer am Stück",
   "peaks.last": "Zuletzt",
   "peaks.last_title": "Wann sie zuletzt anging",
-  "peaks.note":
-    "Vom Server für alle Clients gezählt, bis er beendet wird. CLIP, CMP und LIM: wie oft die Anzeige anging, wie lange sie insgesamt an war und wie lange höchstens am Stück (Max.). Das Zurücksetzen ändert den gleitenden Zeitraum nicht. Was zwischen zwei Messungen der Anzeigen (standardmäßig 5 pro Sekunde) geschieht, wird nicht erfasst.",
+  "peaks.sliding": "Gleitend",
+  "peaks.since_reset": "Seit Zurücksetzen",
+  "peaks.mixed": "Nicht alle gleichzeitig zurückgesetzt: einen Kanal antippen.",
+  "peaks.legend":
+    "CLIP, CMP, LIM: Anteil der Zeit mit Ton, in der die Anzeige an war, und die längste Dauer am Stück (max). CMP: wenige Prozent in kurzen Schüben heißt knapp unter der Grenze; ein hoher Anteil oder ein langes max ist zu laut. Einen Kanal für Details antippen.",
+  "peaks.title": "Spitzenpegel und Clips",
+  "peaks.sound": "{time} mit Ton",
+  "peaks.percent_title": "Anteil der Zeit mit Ton, in der die Anzeige an war",
 
   // --- Limiter calculator ----------------------------------------------------------------------------
   "lim.title": "Limiter-Rechner",

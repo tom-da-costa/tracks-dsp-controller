@@ -89,13 +89,13 @@
     </dd>
     <dt>🔈 Channels</dt>
     <dd>
-      Everything about one channel on one page: its meter with CLIP / CMP / LIM, its peaks and clips since the last reset, the path of its
+      Everything about one channel on one page: its meter with CLIP / CMP / LIM, the path of its
       signal (from its inputs for an output, up to its outputs for an input; a lit block changes
       the signal, a tap goes to its settings), the history of
       its level (10 s, 1 min or 5 min, since this page was opened; the coloured marks on top
       show when CLIP, LIM or CMP lit, the lines <em>C</em> and <em>L</em> are the compressor and limiter thresholds), its frequency
       response graph (with other channels' curves on top if you pick them under
-      <em>Compare with</em>), and all its settings. Pick the channel in the row at the top.
+      <em>Compare with</em>), all its settings, and at the bottom its peaks and clips (see <em>More › Peaks</em>). Pick the channel in the row at the top.
     </dd>
     <dt>▥ All-in-one</dt>
     <dd>
@@ -120,11 +120,13 @@
     <dt>⋯ More › Peaks</dt>
     <dd>
       What happened during the show, for every channel: its highest level, then for CLIP, CMP (compressor) and LIM
-      (limiter) how many times each came on, how long it was on in all, and the longest at a stretch. Two periods are
+      (limiter) how much of the time it was on (counting only the time with sound), and the longest at a stretch. The compressor coming
+      on in short bursts is the sweet spot, just under the limit: a few percent, a short <em>max</em>. A high percentage or a
+      long <em>max</em> means that the system was pushed too hard; the limiter and CLIP should stay at 0. Two periods are
       counted: a sliding one (the last 10 minutes by default), whose length is set at the top of the page or in
-      Settings, and since the last reset. The server counts, so nothing is missed while a phone sleeps, and everyone
-      sees the same numbers. ↺ resets one channel, <em>Reset all</em> every channel, for everyone; the page says who
-      did it. A reset does not touch the sliding period. The numbers are lost when the server stops.
+      Settings, and since the last reset; the switch at the top picks the one shown. The server counts, so nothing is missed while a phone sleeps, and everyone
+      sees the same numbers. Tap a channel to unfold both
+      periods in full and reset it; <em>↺ All</em> resets every channel, for everyone. The page says who did it. A reset does not touch the sliding period. The numbers are lost when the server stops.
     </dd>
     <dt>⋯ More › Limiter calc</dt>
     <dd>

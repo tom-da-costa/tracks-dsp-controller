@@ -68,8 +68,8 @@ On a phone, in landscape:
 - **Live meters**: level, peak hold, clip, limiter and compressor indicators on every channel, 1 to
   10 Hz (5 by default).
 - **Peaks and clips**: what happened during the show, per channel: highest level, and for CLIP, the
-  limiter and the compressor, how many times each came on, for how long in all and the longest at a
-  stretch, over a sliding period (1 min to 1 h) and since the last reset. Counted by the server, so
+  limiter and the compressor, how much of the time with sound each was on and the longest at a
+  stretch (a compressor that flickers from one that stays on), over a sliding period (1 min to 1 h) and since the last reset. Counted by the server, so
   every client sees the same numbers and nothing is missed while a phone sleeps.
 - **Several DSPs**: one server controls one DSP or several (one `--dsp` each, models mixed, e.g. a
   main system and a delay line); the DSP picker shows each one's status and preset and switches
@@ -347,10 +347,11 @@ Other commands, for diagnostics (`tracks-dsp-controller <command> --help` for th
   fills the screen, for whoever sets the volume. It lights in the compressor's colour when at least
   one output's compressor or limiter acts or a channel clips (and names them); otherwise it stays grey and says *VOLUME OK*. Its
   brightness is adjustable (per browser). Flashing now and then is fine; if it stays lit, turn the
-  volume down. Peaks shows, for every channel, its highest level and what CLIP, CMP and LIM did: how
-  many times each came on, how long in all, and the longest at a stretch. Two periods are counted: a sliding one
+  volume down. Peaks shows, for every channel, its highest level and how much of the time CLIP, CMP and LIM were on
+  (of the time with sound), and the longest at a stretch. A compressor that flickers is the sweet spot, just under
+  the limit: a few percent, short bursts; the colour of a cell gets stronger as the percentage rises. Two periods are counted: a sliding one
   (10 minutes by default; its length is set there or in Settings, for every client of the DSP) and since the last
-  reset, per channel or for all of them. The counters are those of one DSP, shared by every client, and in memory
+  reset, per channel or for all of them. A switch picks the one shown; a tap on a channel unfolds both in full. The counters are those of one DSP, shared by every client, and in memory
   only: a restart of the server clears them and brings the period back to 10 minutes.
 - **Help** view (in the app's language): how to use the app (tabs, buttons, screen
   lock, presets, settings, channel choice) and what each audio setting does (gain, delay, filters, EQ, dynamics, routing,

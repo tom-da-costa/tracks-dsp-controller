@@ -102,14 +102,13 @@
     <dt>🔈 Voies</dt>
     <dd>
       Tout ce qui concerne une voie sur une seule page : son vumètre avec CLIP / CMP / LIM,
-      ses crêtes et ses clips depuis la dernière remise à zéro,
       le trajet de son signal (depuis ses entrées pour une sortie, jusqu'à ses sorties pour une
       entrée ; un bloc allumé modifie le signal, le toucher mène à ses réglages),
       l'historique de son niveau (10 s, 1 min ou 5 min, depuis l'ouverture de la page ; les
       marques de couleur en haut indiquent quand CLIP, LIM ou CMP se sont allumés, les
       lignes <em>C</em> et <em>L</em> sont les seuils du compresseur et du limiteur), sa
       courbe de réponse en fréquence (avec les courbes d'autres voies par-dessus si vous les
-      choisissez sous <em>Comparer avec</em>), et tous ses réglages. Choisissez la voie dans la
+      choisissez sous <em>Comparer avec</em>), tous ses réglages, et en bas ses crêtes et ses clips (voir <em>Plus › Crêtes</em>). Choisissez la voie dans la
       rangée du haut.
     </dd>
     <dt>▥ Tout-en-un</dt>
@@ -138,11 +137,13 @@
     <dt>⋯ Plus › Crêtes</dt>
     <dd>
       Ce qui s'est passé pendant le concert, pour chaque voie : son niveau le plus haut, puis pour CLIP, CMP
-      (compresseur) et LIM (limiteur) le nombre d'allumages, la durée totale d'allumage et la plus longue d'affilée.
-      Deux périodes sont comptées : une période glissante (les 10 dernières minutes par défaut), dont la longueur se
-      règle en haut de la page ou dans Réglages, et depuis la dernière remise à zéro. C'est le serveur qui compte :
-      rien n'est manqué pendant qu'un téléphone est en veille, et tout le monde voit les mêmes chiffres. ↺ remet une
-      voie à zéro, <em>Tout remettre à zéro</em> toutes les voies, pour tout le monde ; la page dit qui l'a fait. La
+      (compresseur) et LIM (limiteur) la part du temps où il était allumé (en ne comptant que le temps avec du son) et la plus longue durée d'affilée. Un compresseur
+      qui s'allume par à-coups, c'est le bon réglage, juste sous la limite : quelques pour cent, un <em>max</em> court. Un
+      pourcentage élevé ou un long <em>max</em> veut dire que le système a été trop poussé ; le limiteur et CLIP doivent
+      rester à 0. Deux périodes sont comptées : une période glissante (les 10 dernières minutes par défaut), dont la longueur se
+      règle en haut de la page ou dans Réglages, et depuis la dernière remise à zéro ; le bouton du haut choisit celle affichée. C'est le serveur qui compte :
+      rien n'est manqué pendant qu'un téléphone est en veille, et tout le monde voit les mêmes chiffres. Touchez
+      une voie pour voir les deux périodes en détail et la remettre à zéro ; <em>↺ Toutes</em> remet à zéro toutes les voies, pour tout le monde. La page dit qui l'a fait. La
       remise à zéro ne touche pas la période glissante. Les chiffres sont perdus à l'arrêt du serveur.
     </dd>
     <dt>⋯ Plus › Calcul limiteur</dt>

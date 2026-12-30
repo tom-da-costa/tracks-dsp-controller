@@ -63,7 +63,15 @@ def activity(count: int, total: float, longest: float) -> dict[str, Any]:
 
 
 def since_reset(channel: dict[str, Any], name: str) -> dict[str, Any]:
-    return {key: value for key, value in channel[name].items() if key != "last_at"}
+    return without(channel[name], "last_at", "percent")
+
+
+def without(counted: dict[str, Any], *keys: str) -> dict[str, Any]:
+    return {key: value for key, value in counted.items() if key not in keys}
+
+
+def recent(channel: dict[str, Any], name: str = "clip") -> dict[str, Any]:
+    return without(channel["recent"][name], "percent")
 
 
 def test_counted_when_it_comes_on_not_at_each_poll(rig: Rig) -> None:
@@ -72,12 +80,12 @@ def test_counted_when_it_comes_on_not_at_each_poll(rig: Rig) -> None:
     first = rig.wall
     rig.poll(14)
     rig.poll(12)
-    assert rig.input()["clip"] == {**activity(1, 0.6, 0.6), "last_at": first}
+    assert without(rig.input()["clip"], "percent") == {**activity(1, 0.6, 0.6), "last_at": first}
     rig.poll(0)
     rig.poll(13)
-    assert rig.input()["clip"] == {**activity(2, 0.8, 0.6), "last_at": rig.wall}
-    assert rig.input()["recent"]["clip"] == activity(2, 0.8, 0.6)
-    assert rig.input(1)["clip"] == {**activity(0, 0, 0), "last_at": None}
+    assert without(rig.input()["clip"], "percent") == {**activity(2, 0.8, 0.6), "last_at": rig.wall}
+    assert recent(rig.input()) == activity(2, 0.8, 0.6)
+    assert without(rig.input(1)["clip"], "percent") == {**activity(0, 0, 0), "last_at": None}
 
 
 def test_a_reading_without_data_does_not_split_a_clip(rig: Rig) -> None:
@@ -85,7 +93,7 @@ def test_a_reading_without_data_does_not_split_a_clip(rig: Rig) -> None:
     for level in (13, None, 13, 0, None, 0):
         rig.poll(level)
     assert since_reset(rig.input(), "clip") == activity(1, 0.6, 0.6)
-    assert rig.input()["recent"]["clip"] == activity(1, 0.6, 0.6)
+    assert recent(rig.input()) == activity(1, 0.6, 0.6)
 
 
 def test_limiter_and_compressor_are_counted_like_clips(rig: Rig) -> None:
@@ -114,7 +122,7 @@ def test_time_without_meters_is_not_counted_and_ends_a_stretch(rig: Rig) -> None
     rig.poll(13, after=MAX_GAP_S + 60)
     rig.poll(13, after=0.5)
     assert since_reset(rig.input(), "clip") == activity(2, 0.7, 0.5)
-    assert rig.input()["recent"]["clip"] == activity(2, 0.7, 0.5)
+    assert recent(rig.input()) == activity(2, 0.7, 0.5)
 
 
 # --- the sliding period ---------------------------------------------------------------------------
@@ -123,13 +131,13 @@ def test_the_sliding_period_forgets_what_the_reset_one_keeps(rig: Rig) -> None:
     rig.poll(0)
     for level in (13, 13, 13, 0, 13, 0):
         rig.poll(level, after=1)
-    assert rig.input()["recent"]["clip"] == activity(2, 4, 3)
+    assert recent(rig.input()) == activity(2, 4, 3)
     rig.wait(55)  # the first second of the first clip is out: 2 s of it are left
-    assert rig.input()["recent"]["clip"] == activity(2, 3, 2)
+    assert recent(rig.input()) == activity(2, 3, 2)
     rig.wait(2.5)  # the first clip is out
-    assert rig.input()["recent"]["clip"] == activity(1, 1, 1)
+    assert recent(rig.input()) == activity(1, 1, 1)
     rig.wait(2)
-    assert rig.input()["recent"]["clip"] == activity(0, 0, 0)
+    assert recent(rig.input()) == activity(0, 0, 0)
     assert since_reset(rig.input(), "clip") == activity(2, 4, 3)
 
 
@@ -137,8 +145,30 @@ def test_a_clip_that_never_ends_fills_the_sliding_period(rig: Rig) -> None:
     rig.counters.window_s = 60
     for _ in range(100):
         rig.poll(13, after=1)
-    assert rig.input()["recent"]["clip"] == activity(1, 60, 60)
+    assert recent(rig.input()) == activity(1, 60, 60)
     assert since_reset(rig.input(), "clip") == activity(1, 99, 99)
+
+
+def test_percentage_of_the_time_with_sound(rig: Rig) -> None:
+    """Flickering and stuck: the count says the opposite of what matters, not the percentage."""
+    rig.counters.window_s = 60
+    rig.poll(after=1)
+    on, off = (True, True), (False, True)
+    for _ in range(10):
+        rig.poll(0, 0, 0, 0, comp=on, after=1)
+        rig.poll(0, 0, 0, 0, comp=off, after=1)
+    for _ in range(20):
+        rig.poll(after=1)  # a break: no sound, not counted
+    for counted in (rig.output(0), rig.output(0)["recent"]):
+        assert counted["sound_s"] == 20
+        assert (counted["comp"]["count"], counted["comp"]["percent"]) == (10, 50)
+    for counted in (rig.output(1), rig.output(1)["recent"]):
+        assert (counted["comp"]["count"], counted["comp"]["percent"]) == (1, 100)
+    rig.wait(30)  # the first 10 s with sound are out of the sliding period
+    assert rig.output(0)["recent"]["sound_s"] == 10
+    assert rig.output(0)["sound_s"] == 20
+    rig.counters.reset(None, "Alice")
+    assert rig.output(0)["sound_s"] == rig.output(0)["comp"]["percent"] == 0
 
 
 def test_a_longer_period_shows_what_happened_before_it_was_set(rig: Rig) -> None:
@@ -149,7 +179,25 @@ def test_a_longer_period_shows_what_happened_before_it_was_set(rig: Rig) -> None
     rig.wait(300)
     assert rig.input()["recent"]["clip"]["count"] == 0
     rig.counters.window_s = 600
-    assert rig.input()["recent"]["clip"] == activity(1, 0.2, 0.2)
+    assert recent(rig.input()) == activity(1, 0.2, 0.2)
+
+
+def test_the_highest_level_over_the_sliding_period(rig: Rig) -> None:
+    rig.counters.window_s = 60
+    assert rig.input()["recent"]["peak_db"] is None
+    rig.poll(5)
+    first = rig.wall
+    rig.poll(3)
+    rig.poll(4, after=30)
+    lately = rig.input()["recent"]
+    assert (lately["peak_db"], lately["peak_at"]) == (5, first)
+    rig.wait(40)  # the first second is out
+    lately = rig.input()["recent"]
+    assert (lately["peak_db"], lately["peak_at"]) == (4, first + 30.2)
+    rig.counters.reset(None, "Alice")
+    assert rig.input()["recent"]["peak_db"] == 4  # a reset does not touch it
+    rig.wait(60)
+    assert rig.input()["recent"]["peak_db"] is None
 
 
 def test_the_length_of_the_period_is_bounded(rig: Rig) -> None:
@@ -171,7 +219,7 @@ def test_the_sliding_period_agrees_with_a_plain_count_over_hours(rig: Rig) -> No
         polls.append(on)
         rig.poll(13 if on else 0, after=1)
     runs = [len(run) for run in "".join("x" if p else " " for p in polls[-3600:]).split()]
-    assert rig.input()["recent"]["clip"] == activity(len(runs), sum(runs), max(runs))
+    assert recent(rig.input()) == activity(len(runs), sum(runs), max(runs))
 
 
 # --- reset ----------------------------------------------------------------------------------------
@@ -184,9 +232,9 @@ def test_reset_one_channel_or_all(rig: Rig) -> None:
     rig.counters.reset(["inputs.0", "outputs.1"], "Alice")
     for channel in (rig.input(0), rig.output(1)):
         assert channel["peak_db"] is None
-        assert channel["clip"] == {**activity(0, 0, 0), "last_at": None}
+        assert without(channel["clip"], "percent") == {**activity(0, 0, 0), "last_at": None}
         assert (channel["since"], channel["by"]) == (rig.wall, "Alice")
-        assert channel["recent"]["clip"] == activity(1, 0.2, 0.2)  # not reset
+        assert recent(channel) == activity(1, 0.2, 0.2)  # not reset
     assert since_reset(rig.output(1), "limit") == activity(0, 0, 0)
     assert rig.input(1)["clip"]["count"] == 1
     assert (rig.input(1)["since"], rig.input(1)["by"]) == (start, None)
@@ -201,7 +249,7 @@ def test_a_clip_under_way_at_the_reset_is_counted_again_but_not_split(rig: Rig) 
     rig.counters.reset(None, "Alice")
     rig.poll(13)
     assert since_reset(rig.input(), "clip") == activity(1, 0.2, 0.2)
-    assert rig.input()["recent"]["clip"] == activity(1, 0.4, 0.4)
+    assert recent(rig.input()) == activity(1, 0.4, 0.4)
 
 
 @pytest.mark.parametrize("path", ["inputs.2", "outputs.-1", "inputs", "inputs.0.mute", "", "x.0"])

@@ -480,7 +480,6 @@ export const fr: Messages = {
   "loud.brightness": "Luminosité",
 
   // --- peaks and clips ---------------------------------------------------------------------------
-  "peaks.title": "Crêtes et clips",
   "peaks.since": "depuis {time}",
   "peaks.since_by": "depuis {time}, remis à zéro par {name}",
   "peaks.reset_all": "Tout remettre à zéro",
@@ -497,8 +496,14 @@ export const fr: Messages = {
   "peaks.longest_title": "Plus longue durée d'allumage d'affilée",
   "peaks.last": "Dernier",
   "peaks.last_title": "Dernier allumage",
-  "peaks.note":
-    "Compté par le serveur pour tous les clients, jusqu'à son arrêt. CLIP, CMP et LIM : combien de fois chacun s'est allumé, combien de temps en tout, et le plus longtemps d'affilée (Max). La remise à zéro ne touche pas la période glissante. Ce qui se passe entre deux lectures des vumètres (5 par seconde par défaut) n'est pas vu.",
+  "peaks.sliding": "Glissante",
+  "peaks.since_reset": "Depuis le reset",
+  "peaks.mixed": "Pas toutes remises à zéro en même temps : touchez une voie.",
+  "peaks.legend":
+    "CLIP, CMP, LIM : pourcentage du temps avec du son où chacun était allumé, et plus longue durée d'affilée (max). CMP : quelques pour cent par à-coups, on est juste sous la limite ; un pourcentage élevé ou un long max, c'est trop fort. Touchez une voie pour le détail.",
+  "peaks.title": "Crêtes et clips",
+  "peaks.sound": "{time} de son",
+  "peaks.percent_title": "Part du temps avec du son pendant laquelle il était allumé",
 
   // --- Limiter calculator ----------------------------------------------------------------------------
   "lim.title": "Calcul de limiteur",

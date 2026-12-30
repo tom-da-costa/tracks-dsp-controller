@@ -241,7 +241,7 @@
     /* the whole width, in equal parts */
     display: grid;
     grid-auto-flow: column;
-    grid-auto-columns: 1fr;
+    grid-auto-columns: minmax(0, 1fr);
     gap: 6px;
     margin-top: 4px;
   }

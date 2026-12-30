@@ -468,7 +468,6 @@ export const zh: Messages = {
   "loud.brightness": "亮度",
 
   // --- peaks and clips ---------------------------------------------------------------------------
-  "peaks.title": "峰值与削波",
   "peaks.since": "自 {time} 起",
   "peaks.since_by": "自 {time} 起，由 {name} 重置",
   "peaks.reset_all": "全部重置",
@@ -485,8 +484,14 @@ export const zh: Messages = {
   "peaks.longest_title": "最长连续亮起时长",
   "peaks.last": "最近",
   "peaks.last_title": "最近一次亮起的时间",
-  "peaks.note":
-    "由服务器为所有客户端统计，服务器停止后清空。CLIP、CMP 和 LIM：各自亮起的次数、总时长以及最长连续时长。重置不影响滑动时段。两次读取电平表之间（默认每秒 5 次）发生的情况无法检测到。",
+  "peaks.sliding": "滑动时段",
+  "peaks.since_reset": "自重置以来",
+  "peaks.mixed": "各通道重置时间不同：点击通道查看。",
+  "peaks.legend":
+    "CLIP、CMP、LIM：在有声时间中亮起的百分比，以及最长连续时长（max）。CMP：短促闪烁、只占百分之几，说明刚好低于极限；百分比高或 max 很长则过响。点击通道查看详情。",
+  "peaks.title": "峰值与削波",
+  "peaks.sound": "有声 {time}",
+  "peaks.percent_title": "有声时间中亮起的比例",
 
   // --- Limiter calculator ----------------------------------------------------------------------------
   "lim.title": "限幅器计算",

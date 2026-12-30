@@ -161,6 +161,8 @@ export interface Meters {
 export interface Activity {
   /** How many times it came on. */
   count: number;
+  /** How much of the time with sound it was on. */
+  percent: number;
   total_s: number;
   /** The longest time it stayed on. */
   longest_s: number;
@@ -171,6 +173,18 @@ export interface ActivitySinceReset extends Activity {
   last_at: number | null;
 }
 
+/** What a channel did over a period. Unix seconds. */
+export interface PeriodCounters {
+  peak_db: number | null;
+  peak_at: number | null;
+  /** For how long the channel had sound: what the percentages are of. */
+  sound_s: number;
+  clip: Activity;
+  /** Outputs only. */
+  limit: Activity | null;
+  comp: Activity | null;
+}
+
 /** One channel, counted by the server from its meter polls. Times in Unix seconds. */
 export interface ChannelCounters {
   /** Since then (the last reset): */
@@ -179,12 +193,13 @@ export interface ChannelCounters {
   by: string | null;
   peak_db: number | null;
   peak_at: number | null;
+  sound_s: number;
   clip: ActivitySinceReset;
   /** Outputs only. */
   limit: ActivitySinceReset | null;
   comp: ActivitySinceReset | null;
   /** Over the sliding period (`Settings.counters_window_s`), which a reset does not touch. */
-  recent: { clip: Activity; limit: Activity | null; comp: Activity | null };
+  recent: PeriodCounters;
 }
 
 export interface Counters {

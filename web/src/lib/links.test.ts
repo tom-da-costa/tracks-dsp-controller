@@ -78,7 +78,7 @@ describe("links, merging on", () => {
 
   it("counts a group once: the highest of its members", () => {
     const counted = (count: number, peak_db: number) => {
-      const activity = { count, total_s: count, longest_s: count };
+      const activity = { count, percent: count, total_s: count, longest_s: count };
       const clip = { ...activity, last_at: null };
       return { since: 1, by: null, peak_db, clip, recent: { clip: activity } };
     };

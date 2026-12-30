@@ -1,7 +1,7 @@
 // What the server counted from the meters (issue #68, state/counters.py): highest level, and how
 // many times and how long CLIP, LIM and CMP were on, since the last reset and over a sliding
 // period. How the UI words it.
-import type { Activity, ActivitySinceReset, ChannelCounters } from "./types";
+import type { Activity, ActivitySinceReset, ChannelCounters, PeriodCounters } from "./types";
 
 /** The lengths offered for the sliding period, in seconds (the server takes 1 min to 1 h). */
 export const WINDOWS_S = [60, 120, 300, 600, 900, 1200, 1800, 2700, 3600] as const;
@@ -15,16 +15,17 @@ export function mergeCounters(channels: ChannelCounters[]): ChannelCounters | nu
 
 function mergeTwo(a: ChannelCounters, b: ChannelCounters): ChannelCounters {
   const oldest = b.since < a.since ? b : a;
-  const loudest = (b.peak_db ?? -Infinity) > (a.peak_db ?? -Infinity) ? b : a;
   return {
     since: oldest.since,
     by: oldest.by,
-    peak_db: loudest.peak_db,
-    peak_at: loudest.peak_at,
+    ...loudest(a, b),
+    sound_s: Math.max(a.sound_s, b.sound_s),
     clip: mergeSinceReset(a.clip, b.clip),
     limit: a.limit && b.limit && mergeSinceReset(a.limit, b.limit),
     comp: a.comp && b.comp && mergeSinceReset(a.comp, b.comp),
     recent: {
+      ...loudest(a.recent, b.recent),
+      sound_s: Math.max(a.recent.sound_s, b.recent.sound_s),
       clip: mergeActivity(a.recent.clip, b.recent.clip),
       limit: a.recent.limit && b.recent.limit && mergeActivity(a.recent.limit, b.recent.limit),
       comp: a.recent.comp && b.recent.comp && mergeActivity(a.recent.comp, b.recent.comp),
@@ -32,9 +33,17 @@ function mergeTwo(a: ChannelCounters, b: ChannelCounters): ChannelCounters {
   };
 }
 
+type Peak = Pick<PeriodCounters, "peak_db" | "peak_at">;
+
+function loudest(a: Peak, b: Peak): Peak {
+  const { peak_db, peak_at } = (b.peak_db ?? -Infinity) > (a.peak_db ?? -Infinity) ? b : a;
+  return { peak_db, peak_at };
+}
+
 function mergeActivity(a: Activity, b: Activity): Activity {
   return {
     count: Math.max(a.count, b.count),
+    percent: Math.max(a.percent, b.percent),
     total_s: Math.max(a.total_s, b.total_s),
     longest_s: Math.max(a.longest_s, b.longest_s),
   };
@@ -61,7 +70,23 @@ export function formatDuration(seconds: number): string {
   return `${Math.floor(minutes / 60)}\u00a0h ${String(minutes % 60).padStart(2, "0")}\u00a0min`;
 }
 
-/** The number of clips on a small indicator: nothing for 0, four characters at most. */
+/** The same, for a table: "0.4s", "42s", "3m05", "1h12". */
+export function shortDuration(seconds: number): string {
+  if (seconds < 9.95) return `${seconds === 0 ? "0" : seconds.toFixed(1)}s`;
+  const s = Math.round(seconds);
+  if (s < 60) return `${s}s`;
+  const two = (n: number) => String(n).padStart(2, "0");
+  if (s < 3600) return `${Math.floor(s / 60)}m${two(s % 60)}`;
+  return `${Math.floor(s / 3600)}h${two(Math.floor((s % 3600) / 60))}`;
+}
+
+/** How much of the time an indicator was on: "0 %", "<1 %", "12 %". */
+export function formatPercent({ count, percent }: Activity): string {
+  if (count === 0) return "0\u00a0%";
+  return percent < 1 ? "<1\u00a0%" : `${Math.round(percent)}\u00a0%`;
+}
+
+/** The number of clips on the CLIP indicator: nothing for 0, four characters at most. */
 export function clipCount(clips: number): string {
   return clips === 0 ? "" : clips > 999 ? "999+" : String(clips);
 }

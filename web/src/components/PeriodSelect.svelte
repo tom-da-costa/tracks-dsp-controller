@@ -5,6 +5,9 @@
   import { app } from "../lib/app.svelte";
   import { windowLabel, WINDOWS_S } from "../lib/counters";
 
+  /** Without its label (the Peaks tab, where the switch beside it says what it is). */
+  let { bare = false }: { bare?: boolean } = $props();
+
   const current = $derived(app.settings?.counters_window_s ?? 600);
   // Another client may have set a length that is not offered here.
   const lengths = $derived([...new Set([...WINDOWS_S, current])].sort((a, b) => a - b));
@@ -16,8 +19,10 @@
 </script>
 
 <label>
-  <span>{t("peaks.window")}</span>
+  {#if !bare}<span>{t("peaks.window")}</span>{/if}
   <select
+    class:bare
+    aria-label={bare ? t("peaks.window") : undefined}
     value={String(current)}
     disabled={!app.canSetCounters || app.noDsp}
     onchange={(e) => pick(e.currentTarget)}
@@ -37,5 +42,10 @@
   }
   select {
     width: auto;
+  }
+  .bare {
+    min-height: 40px;
+    padding: 0 4px 0 8px;
+    font-size: 0.85rem;
   }
 </style>

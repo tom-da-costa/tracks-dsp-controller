@@ -100,14 +100,13 @@
     </dd>
     <dt>🔈 Kanäle</dt>
     <dd>
-      Alles zu einem Kanal auf einer Seite: Pegelanzeige mit CLIP / CMP / LIM, Spitzenpegel und Clips seit dem letzten Zurücksetzen, der Signalweg (bei
+      Alles zu einem Kanal auf einer Seite: Pegelanzeige mit CLIP / CMP / LIM,  der Signalweg (bei
       einem Ausgang ab seinen Eingängen, bei einem Eingang bis zu seinen Ausgängen; ein leuchtender
       Block verändert das Signal, Antippen führt zu seinen Einstellungen), Pegelverlauf
       (10 s, 1 min oder 5 min, seit dem Öffnen dieser Seite; die farbigen Marken oben zeigen,
       wann CLIP, LIM oder CMP geleuchtet haben, die Linien <em>C</em> und <em>L</em> sind die Schwellen von Kompressor und Limiter),
       Frequenzgang (mit
-      den Kurven anderer Kanäle darüber, wenn Sie sie unter <em>Vergleichen mit</em> wählen) und
-      alle Einstellungen. Den Kanal in der oberen Reihe wählen.
+      den Kurven anderer Kanäle darüber, wenn Sie sie unter <em>Vergleichen mit</em> wählen), alle Einstellungen und ganz unten Spitzenpegel und Clips (siehe <em>Mehr › Spitzen</em>). Den Kanal in der oberen Reihe wählen.
     </dd>
     <dt>▥ Gesamtansicht</dt>
     <dd>
@@ -136,11 +135,13 @@
     <dt>⋯ Mehr › Spitzen</dt>
     <dd>
       Was während der Show passiert ist, für jeden Kanal: der höchste Pegel, dann für CLIP, CMP (Kompressor) und LIM
-      (Limiter), wie oft die Anzeige anging, wie lange sie insgesamt an war und wie lange höchstens am Stück. Gezählt
+      (Limiter), welchen Anteil der Zeit die Anzeige an war (nur die Zeit mit Ton zählt) und wie lange höchstens am Stück. Ein Kompressor, der
+      kurz aufblinkt, ist ideal, knapp unter der Grenze: wenige Prozent, ein kurzes <em>max</em>. Ein hoher Anteil oder ein
+      langes <em>max</em> heißt, dass das System zu stark belastet wurde; Limiter und CLIP sollten bei 0 bleiben. Gezählt
       wird über zwei Zeiträume: einen gleitenden (standardmäßig die letzten 10 Minuten), dessen Länge oben auf der
-      Seite oder in den Einstellungen gewählt wird, und seit dem letzten Zurücksetzen. Der Server zählt: Nichts geht
-      verloren, während ein Telefon schläft, und alle sehen dieselben Zahlen. ↺ setzt einen Kanal zurück, <em>Alle
-      zurücksetzen</em> jeden Kanal, für alle; die Seite zeigt, wer es war. Der gleitende Zeitraum bleibt davon
+      Seite oder in den Einstellungen gewählt wird, und seit dem letzten Zurücksetzen; der Umschalter oben wählt den angezeigten. Der Server zählt: Nichts geht
+      verloren, während ein Telefon schläft, und alle sehen dieselben Zahlen. Einen Kanal antippen zeigt
+      beide Zeiträume im Detail und setzt ihn auf Wunsch zurück; <em>↺ Alle</em> setzt jeden Kanal zurück, für alle. Die Seite zeigt, wer es war. Der gleitende Zeitraum bleibt davon
       unberührt. Die Zahlen gehen verloren, wenn der Server beendet wird.
     </dd>
     <dt>⋯ Mehr › Limiter-Rechner</dt>

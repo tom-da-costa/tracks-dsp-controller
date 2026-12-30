@@ -7,8 +7,8 @@
   import { links } from "../lib/links.svelte";
   import { nav, slotLabel } from "../lib/nav.svelte";
   import type { InputChannel, OutputChannel } from "../lib/types";
-  import ChannelMain from "./ChannelMain.svelte";
   import ChannelCounters from "./ChannelCounters.svelte";
+  import ChannelMain from "./ChannelMain.svelte";
   import CrossoverSection from "./CrossoverSection.svelte";
   import DelaySection from "./DelaySection.svelte";
   import DynamicsSection from "./DynamicsSection.svelte";
@@ -103,7 +103,6 @@
     {/if}
 
     <LevelHistory {path} />
-    <Section id="peaks" title={t("peaks.title")}><ChannelCounters {path} /></Section>
     <Section id="channel" title={t("channel.channel")}>
       <ChannelMain {channel} {path}>
         {#snippet names()}
@@ -158,6 +157,7 @@
         </div>
       </div>
     {/if}
+    <Section id="peaks" title={t("peaks.title")}><ChannelCounters {path} /></Section>
   </div>
 {/if}
 

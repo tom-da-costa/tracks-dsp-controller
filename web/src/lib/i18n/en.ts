@@ -484,7 +484,6 @@ export const en = {
   "loud.brightness": "Brightness",
 
   // --- peaks and clips ---------------------------------------------------------------------------
-  "peaks.title": "Peaks and clips",
   "peaks.since": "since {time}",
   "peaks.since_by": "since {time}, reset by {name}",
   "peaks.reset_all": "Reset all",
@@ -501,8 +500,14 @@ export const en = {
   "peaks.longest_title": "Longest time on at a stretch",
   "peaks.last": "Last",
   "peaks.last_title": "When it last came on",
-  "peaks.note":
-    "Counted by the server for every client, until it stops. CLIP, CMP and LIM: how many times each came on, how long it was on in all, and the longest at a stretch. A reset does not touch the sliding period. What happens between two readings of the meters (5 per second by default) is not seen.",
+  "peaks.sliding": "Sliding",
+  "peaks.since_reset": "Since reset",
+  "peaks.mixed": "Not all reset at the same time: tap a channel.",
+  "peaks.legend":
+    "CLIP, CMP, LIM: how much of the time with sound each was on, and the longest at a stretch (max). CMP: a few percent in short bursts is just under the limit; a high percentage or a long max is too loud. Tap a channel for the details.",
+  "peaks.title": "Peaks and clips",
+  "peaks.sound": "{time} with sound",
+  "peaks.percent_title": "How much of the time with sound it was on",
 
   // --- Limiter calculator ----------------------------------------------------------------------------
   "lim.title": "Limiter calculator",

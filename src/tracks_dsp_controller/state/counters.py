@@ -1,5 +1,6 @@
 """What the meters showed, per channel: highest level, and for CLIP, the limiter and the
-compressor, how many times each came on, for how long in all and the longest at a stretch.
+compressor, how many times each came on, for how long in all, the share of the time and the longest
+at a stretch.
 
 Two periods are counted: since the last reset, and a sliding one (the last ``window_s`` seconds),
 which a reset does not touch.
@@ -13,6 +14,9 @@ nothing is missed while a tab is hidden or a phone asleep. In memory only.
   meters are a sample (5 Hz by default): what happens between two polls is not seen.
 * A stretch that began before the period, but was still going on in it, counts: for its part inside
   the period.
+* The **percentage** is the share of the time with sound (level above ``SOUND_DB``), so that the
+  sound check and the breaks do not water it down. It tells a compressor that flickers from one that
+  stays on, which the count does not.
 * After ``MAX_GAP_S`` without meters (the DSP was away), nothing is known of the time between: it is
   not counted, and no stretch goes on across it.
 """
@@ -24,19 +28,35 @@ import time
 from bisect import bisect_right
 from collections.abc import Callable, Sequence
 from dataclasses import dataclass, field
+from operator import itemgetter
 from typing import Any
 
 from tracks_dsp_controller.protocol.meters import MeterReading
 
 MAX_GAP_S = 2.5  # the slowest meter rate is 1 Hz
+SOUND_DB = -60.0  # as SIG by default; an unconnected input reads about -86 dBu
 WINDOW_DEFAULT_S = 600
 WINDOW_RANGE_S = (60, 3600)
 
 _PATH = re.compile(r"(inputs|outputs)\.(\d{1,3})", re.ASCII)
 
 
-def _activity(count: int, total_s: float, longest_s: float) -> dict[str, Any]:
-    return {"count": count, "total_s": round(total_s, 1), "longest_s": round(longest_s, 1)}
+@dataclass(frozen=True, slots=True)
+class Activity:
+    """What an indicator did over a period."""
+
+    count: int
+    total_s: float
+    longest_s: float
+
+    def as_dict(self, sound_s: float) -> dict[str, Any]:
+        percent = 100 * self.total_s / sound_s if sound_s > 0 else 0.0
+        return {
+            "count": self.count,
+            "percent": round(min(100.0, percent), 1),
+            "total_s": round(self.total_s, 1),
+            "longest_s": round(self.longest_s, 1),
+        }
 
 
 class Stretches:
@@ -64,21 +84,44 @@ class Stretches:
         self._ends[-1] = end
         self._lengths[-1] = end - self._starts[-1]
 
-    def after(self, since: float) -> dict[str, Any]:
+    def after(self, since: float) -> Activity:
         """Count, total and longest from ``since`` on."""
         first = bisect_right(self._ends, since)
         count = len(self._ends) - first
         if count == 0:
-            return _activity(0, 0.0, 0.0)
+            return Activity(0, 0.0, 0.0)
         cut = max(0.0, since - self._starts[first])  # the part of the first one before the period
         total = self._before[-1] + self._lengths[-1] - self._before[first] - cut
         longest = max(self._lengths[first + 1 :], default=0.0)
-        return _activity(count, total, max(longest, self._lengths[first] - cut))
+        return Activity(count, total, max(longest, self._lengths[first] - cut))
+
+
+class Peaks:
+    """The highest level of each second of the last hour."""
+
+    def __init__(self) -> None:
+        self._clocks: list[float] = []  # when each second began
+        self._peaks: list[tuple[float, float]] = []  # (level, Unix time)
+
+    def add(self, level: float, clock: float, now: float) -> None:
+        if self._clocks and clock - self._clocks[-1] < 1:
+            self._peaks[-1] = max(self._peaks[-1], (level, now), key=itemgetter(0))
+            return
+        if self._clocks and self._clocks[0] < clock - 1.1 * WINDOW_RANGE_S[1]:  # in blocks
+            old = bisect_right(self._clocks, clock - WINDOW_RANGE_S[1])
+            del self._clocks[:old], self._peaks[:old]
+        self._clocks.append(clock)
+        self._peaks.append((level, now))
+
+    def after(self, since: float) -> dict[str, float | None]:
+        first = bisect_right(self._clocks, since)
+        level, at = max(self._peaks[first:], default=(None, None), key=itemgetter(0))
+        return {"peak_db": None if level is None else round(level, 1), "peak_at": at}
 
 
 @dataclass(slots=True)
 class Indicator:
-    """CLIP, the limiter or the compressor of one channel."""
+    """CLIP, the limiter or the compressor of one channel, or whether it has sound."""
 
     lit: bool = False  # at the last poll
     stretches: Stretches = field(default_factory=Stretches)
@@ -116,8 +159,9 @@ class Indicator:
         self.count, self.total_s, self.longest_s, self.last_at = 0, 0.0, 0.0, None
         self.counted, self.run_s = False, 0.0  # still on: it came on since the reset
 
-    def as_dict(self) -> dict[str, Any]:
-        return {**_activity(self.count, self.total_s, self.longest_s), "last_at": self.last_at}
+    def as_dict(self, sound_s: float) -> dict[str, Any]:
+        activity = Activity(self.count, self.total_s, self.longest_s)
+        return {**activity.as_dict(sound_s), "last_at": self.last_at}
 
 
 @dataclass(slots=True)
@@ -126,22 +170,33 @@ class ChannelCounters:
     by: str | None = None  # who reset it
     peak_db: float | None = None  # highest level; None = no level read yet
     peak_at: float | None = None  # when
+    peaks: Peaks = field(default_factory=Peaks)  # for the sliding period
+    sound: Indicator = field(default_factory=Indicator)
     clip: Indicator = field(default_factory=Indicator)
     limit: Indicator | None = None  # None: not reported (an input)
     comp: Indicator | None = None
 
     def indicators(self) -> list[Indicator]:
-        return [i for i in (self.clip, self.limit, self.comp) if i is not None]
+        return [i for i in (self.sound, self.clip, self.limit, self.comp) if i is not None]
 
     def as_dict(self, window_start: float) -> dict[str, Any]:
         named = {"clip": self.clip, "limit": self.limit, "comp": self.comp}
+        recent_sound = self.sound.stretches.after(window_start).total_s
         return {
             "since": self.since,
             "by": self.by,
             "peak_db": None if self.peak_db is None else round(self.peak_db, 1),
             "peak_at": self.peak_at,
-            **{name: i and i.as_dict() for name, i in named.items()},
-            "recent": {name: i and i.stretches.after(window_start) for name, i in named.items()},
+            "sound_s": round(self.sound.total_s, 1),
+            **{name: i and i.as_dict(self.sound.total_s) for name, i in named.items()},
+            "recent": {
+                **self.peaks.after(window_start),
+                "sound_s": round(recent_sound, 1),
+                **{
+                    name: i and i.stretches.after(window_start).as_dict(recent_sound)
+                    for name, i in named.items()
+                },
+            },
         }
 
 
@@ -201,9 +256,13 @@ class MeterCounters:
                     indicator.stop()
         self._last = clock
         for channel, level, clip in zip(channels, reading.levels_db, reading.clip, strict=False):
-            if level is not None and (channel.peak_db is None or level > channel.peak_db):
-                channel.peak_db, channel.peak_at = level, now
+            if level is not None:
+                channel.peaks.add(level, clock, now)
+                if channel.peak_db is None or level > channel.peak_db:
+                    channel.peak_db, channel.peak_at = level, now
             # No data: not the end of a clip.
+            sound = channel.sound.lit if level is None else level > SOUND_DB
+            channel.sound.add(sound, previous, clock, now)
             on = channel.clip.lit if level is None else clip
             channel.clip.add(on, previous, clock, now)
         for index, output in enumerate(self.outputs):
