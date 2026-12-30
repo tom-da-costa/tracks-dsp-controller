@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import {
-  chainIn,
   chainOut,
+  chainPoint,
   compress,
   compressorCurve,
   type DynChain,
@@ -100,23 +100,36 @@ describe("dynamics curves", () => {
   });
 
   it("finds the input level from the output's", () => {
-    expect(chainIn(chain(null), 12)).toEqual({ db: 12, open: false });
-    expect(chainIn(chain(-10, 0.25), -30)).toEqual({ db: -30, open: false });
-    expect(chainIn(chain(-10, 0.25), -5)).toEqual({ db: 10, open: false });
+    const at = (c: DynChain, level: number) => chainPoint(c, level, 20);
+    expect(at(chain(null), 12)).toEqual({ in: 12, out: 12, open: false });
+    expect(at(chain(-10, 0.25), -30)).toEqual({ in: -30, out: -30, open: false });
+    expect(at(chain(-10, 0.25), -5)).toEqual({ in: 10, out: -5, open: false });
     for (const c of [chain(-10, 0.5, null, 12), chain(-10, 0.25, 0, 6), chain(0, 0, null, 12)]) {
       for (let db = -30; db < 5; db += 0.5) {
-        const found = chainIn(c, chainOut(c, db));
-        if (!found.open) expect(found.db).toBeCloseTo(db, 2);
+        const found = at(c, chainOut(c, db));
+        expect(found.out).toBeCloseTo(chainOut(c, db), found.open ? 0 : 5);
+        if (!found.open) expect(found.in).toBeCloseTo(db, 2);
       }
     }
   });
 
   it("does not claim an input level where the curve is flat", () => {
-    expect(chainIn(chain(-7.5, 0, -1.5), -7.5)).toEqual({ db: -7.5, open: true });
-    expect(chainIn(chain(-7.5, 0, -1.5), -3)).toEqual({ db: -7.5, open: true }); // overshoot
-    expect(chainIn(chain(null, 0, 3), 3)).toEqual({ db: 3, open: true });
-    expect(chainIn(chain(-10, 0.5, 0), 0)).toEqual({ db: 10, open: true }); // limiter after the ratio
-    expect(chainIn(chain(-10, 0.05), -9)).toEqual({ db: -10, open: true }); // 1:20: hardly readable
-    expect(chainIn(chain(0, 0, -5), -5)).toEqual({ db: -5, open: true }); // limiter under the compressor
+    const corner = (c: DynChain, level: number) => {
+      const { in: db, open } = chainPoint(c, level, 20);
+      return open ? db : null;
+    };
+    expect(corner(chain(-7.5, 0, -1.5), -7.5)).toBe(-7.5);
+    expect(corner(chain(null, 0, 3), 3)).toBe(3);
+    expect(corner(chain(-10, 0.5, 0), 0)).toBe(10); // limiter after the ratio
+    expect(corner(chain(-10, 0.05), -10)).toBe(-10); // 1:20: hardly readable
+    expect(corner(chain(0, 0, -5), -5)).toBe(-5); // limiter under the compressor
+  });
+
+  it("shows what the attack lets through above the curve", () => {
+    const through = (level: number) => ({ in: level, out: level, open: true });
+    expect(chainPoint(chain(-7.5, 0, -1.5), -3, 20)).toEqual(through(-3));
+    expect(chainPoint(chain(-7.5, 0, -1.5), 0, 20)).toEqual(through(0)); // the limiter's attack too
+    expect(chainPoint(chain(-10, 0.25), 0, 20)).toEqual(through(0)); // settled, it would take +30 dBu
+    expect(dynZoom(chain(-7.5)).top).toBe(5); // room for it without a limiter
   });
 });

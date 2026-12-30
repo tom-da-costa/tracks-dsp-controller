@@ -456,7 +456,9 @@
       plus claire, le niveau ne change pas et l'échelle est plus serrée. Le point blanc est le signal,
       avec un halo quand le compresseur ou le limiteur agit. Le DSP ne mesure le niveau qu'après eux :
       le niveau avant est calculé d'après la courbe. Là où la courbe est plate, il est impossible à
-      connaître : le point s'arrête au coude et la partie plate s'éclaire.
+      connaître : le point s'arrête au coude et la partie plate s'éclaire. Pendant l'attaque, le
+      niveau peut dépasser la courbe : le point la quitte alors en suivant la ligne pointillée (niveau
+      inchangé), et y revient à mesure que le niveau est réduit.
     </dd>
     <dt>Limiteur</dt>
     <dd>

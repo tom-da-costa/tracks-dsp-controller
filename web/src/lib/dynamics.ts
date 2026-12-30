@@ -91,7 +91,8 @@ export interface DynZoom {
 /** Scale of the graph of the two (channel page of a large screen), which zooms in on what they do:
  * - from 8 to 18 dB under the lowest level they change;
  * - inputs up to full scale (+20 dBu), or above when a corner is close to it;
- * - outputs up to just above the higher curve: nothing comes out above it.
+ * - outputs up to just above the higher curve, with 10 dB for what a compressor's attack lets
+ *   through when no limiter stops it.
  * Below, where the level is unchanged, 40 dB more in a fifth of the width, to follow the signal.
  * Their share of the height is such that the line "out = in" stays straight across both parts: a
  * bend there would look like a compression. */
@@ -102,7 +103,10 @@ export function dynZoom({ comp, limit }: DynChain): DynZoom {
   const right = highest > 10 ? DYN_TOP : 20;
   let top = right;
   if (comp || limit !== null) {
-    const out = Math.max(comp ? chainOut({ comp, limit: null }, right) : -Infinity, limit ?? -Infinity);
+    const out = Math.max(
+      comp ? chainOut({ comp, limit: null }, right) : -Infinity,
+      limit ?? (comp ? comp.threshold_db + 7 : -Infinity),
+    );
     // Not flatter than 1:2, for very low thresholds.
     top = Math.min(right, Math.max(Math.ceil((out + 3) / 5) * 5, zoom + (right - zoom) / 2));
   }
@@ -125,30 +129,46 @@ const FLAT_SLOPE = 0.1;
 /** How close to a flat part of the curve (dB) a meter counts as on it. */
 const FLAT_MARGIN = 0.5;
 
-/** The input level that gives the output level `out`: the DSP only measures the output, after the
- * compressor and the limiter. `open`: on a flat part of the curve, the input is `db` or anything
- * above. Settled levels: attack and release are ignored. */
-export function chainIn({ comp, limit }: DynChain, out: number): { db: number; open: boolean } {
-  let from = -Infinity; // where the compressor's straight part starts
-  let end = Infinity;
-  if (comp) {
-    from = comp.threshold_db - comp.knee_db / 2;
-    end = comp.threshold_db + comp.knee_db / 2;
-  }
-  const before = (level: number): number => {
-    if (!comp || level <= from) return level;
-    const corner = chainOut({ comp, limit: null }, end);
-    if (level >= corner) return comp.slope > 0 ? end + (level - corner) / comp.slope : end;
+/** Where the signal is on the graph, from the output's meter: the DSP does not measure the level
+ * before the compressor and the limiter. */
+export interface DynPoint {
+  in: number;
+  out: number;
+  /** The input is `in` or anything above. */
+  open: boolean;
+}
+
+/** The point of the output level `level`, on a graph that ends at the input `right`:
+ * - on the curve, at the input that gives this level;
+ * - where the curve is flat, at its corner: any input above gives the same;
+ * - above the curve (the attack lets a level through before reducing it), on the line "out = in":
+ *   the input is at least the output. */
+export function chainPoint(chain: DynChain, level: number, right: number): DynPoint {
+  const { comp, limit } = chain;
+  const from = comp ? comp.threshold_db - comp.knee_db / 2 : Infinity;
+  const end = comp ? comp.threshold_db + comp.knee_db / 2 : Infinity;
+  const compOut = (db: number) => chainOut({ comp, limit: null }, db);
+  /** The input for which the compressor alone lets `out` through. */
+  const before = (out: number): number => {
+    if (!comp || out <= from) return out;
+    const corner = compOut(end);
+    if (out >= corner) return comp.slope > 0 ? end + (out - corner) / comp.slope : end;
     let [low, high] = [from, end];
     for (let i = 0; i < 20; i++) {
       const middle = (low + high) / 2;
-      if (chainOut({ comp, limit: null }, middle) < level) low = middle;
+      if (compOut(middle) < out) low = middle;
       else high = middle;
     }
     return high;
   };
-  const flat = comp && comp.slope <= FLAT_SLOPE ? chainOut({ comp, limit: null }, end) : Infinity;
-  if (flat <= (limit ?? Infinity) && out >= flat - FLAT_MARGIN) return { db: end, open: true };
-  if (limit !== null && out >= limit - FLAT_MARGIN) return { db: before(limit), open: true };
-  return { db: before(out), open: false };
+  const compFlat = comp && comp.slope <= FLAT_SLOPE ? compOut(end) : Infinity;
+  const flat = Math.min(compFlat, limit ?? Infinity);
+  if (level > flat + FLAT_MARGIN) return { in: level, out: level, open: true };
+  if (level >= flat - FLAT_MARGIN) {
+    const corner = compFlat <= (limit ?? Infinity) ? end : before(flat);
+    return { in: corner, out: chainOut(chain, corner), open: true };
+  }
+  const db = before(level);
+  // More than full scale at the input: the compressor has not taken hold yet either.
+  return db > right ? { in: level, out: level, open: true } : { in: db, out: level, open: false };
 }

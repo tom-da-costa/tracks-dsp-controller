@@ -7,8 +7,7 @@
   import { Tween } from "svelte/motion";
   import { app } from "../lib/app.svelte";
   import {
-    chainIn,
-    chainOut,
+    chainPoint,
     compressorCurve,
     DYN_TOP,
     type DynChain,
@@ -91,22 +90,23 @@
     return [...new Set([...main.filter((db) => db > from && db < right), ...low])];
   });
 
-  /** Where the signal is on the curve: at the input level that gives the level measured. */
+  /** Where the signal is: on the curve, or above it while the attack lets it through. */
   const signal = $derived.by(() => {
     if (props.kind !== "both" || !chain || props.signal.level === null) return null;
     const { level, comp, limit } = props.signal;
-    const { db, open } = chainIn(chain, level);
     return {
-      at: Math.min(right, Math.max(bottom, db)),
-      open,
-      below: db < bottom,
-      out: chainOut(chain, db),
+      ...chainPoint(chain, level, right),
+      below: level < bottom,
       color: limit ? LIMIT_COLOR : comp ? COMP_COLOR : null,
     };
   });
-  // Follows the curve between two readings, as fast as the bars of the meters.
-  const target = $derived(signal?.at ?? bottom); // a number: the same level again moves nothing
-  const at = Tween.of(() => target, { duration: 120, easing: (k) => k });
+  // Between two readings, as fast as the bars of the meters. Numbers, not the point: the same level
+  // again moves nothing.
+  const MOVE = { duration: 120, easing: (k: number) => k };
+  const inTarget = $derived(Math.min(right, Math.max(bottom, signal?.in ?? bottom)));
+  const outTarget = $derived(Math.min(top, Math.max(bottom, signal?.out ?? bottom)));
+  const inNow = Tween.of(() => inTarget, MOVE);
+  const outNow = Tween.of(() => outTarget, MOVE);
 
   const path = (points: [number, number][]) =>
     points.map(([i, o], n) => `${n ? "L" : "M"}${x(i).toFixed(1)},${y(o).toFixed(1)}`).join("");
@@ -175,16 +175,16 @@
         {/if}
       {/each}
     {/if}
-    {#if signal && chain}
+    {#if signal}
       <g class="signal" class:below={signal.below}>
-        <!-- On a flat part: the input is somewhere along it. -->
+        <!-- On a flat part, or above the curve: the input is somewhere along this line. -->
         {#if signal.open}
-          <line class="along" stroke={signal.color ?? "#fff"} x1={x(signal.at)} x2={x(right)} y1={y(signal.out)} y2={y(chainOut(chain, right))} />
+          <line class="along" stroke={signal.color ?? "#fff"} x1={x(inNow.current)} x2={x(right)} y1={y(outNow.current)} y2={y(outNow.current)} />
         {/if}
         {#if signal.color}
-          <circle class="halo" cx={x(at.current)} cy={y(chainOut(chain, at.current))} r="10" fill={signal.color} />
+          <circle class="halo" cx={x(inNow.current)} cy={y(outNow.current)} r="10" fill={signal.color} />
         {/if}
-        <circle class="point" cx={x(at.current)} cy={y(chainOut(chain, at.current))} r="5" />
+        <circle class="point" cx={x(inNow.current)} cy={y(outNow.current)} r="5" />
       </g>
     {/if}
   </svg>

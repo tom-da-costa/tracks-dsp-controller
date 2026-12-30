@@ -7,8 +7,12 @@ compressor, limiter and mute. As on the DSP 408, an input meter reads before the
 muted input still shows its level but feeds no output), an input without signal reads the noise of
 the converters, a muted output reads zero, and an output meter reads after the dynamics.
 
-Simplifications: the dynamics follow their static curves (no attack or release), the input gate is
-ignored, and the input meter reads before the input's filters (not verified on a 408).
+The compressor and the limiter take their attack to reduce a level and their release to let go: a
+sound that has just risen above a threshold comes out above it.
+
+Simplifications: attack and release are time constants (63 % of the way; the DSP's own definition
+has not been measured) applied to the level at each poll, the input gate is ignored, and the input
+meter reads before the input's filters (not verified on a 408).
 """
 
 from __future__ import annotations
@@ -21,13 +25,18 @@ from dataclasses import dataclass, field
 from enum import StrEnum
 
 from tracks_dsp_controller.protocol import config_map as cm
-from tracks_dsp_controller.protocol.codecs import gain_raw_to_db, threshold_raw_to_db
+from tracks_dsp_controller.protocol.codecs import (
+    gain_raw_to_db,
+    threshold_raw_to_db,
+    time_raw_to_ms,
+)
 from tracks_dsp_controller.protocol.meters import encode_meters
 from tracks_dsp_controller.protocol.profile import ProtocolProfile
 from tracks_dsp_controller.simulator import music
 from tracks_dsp_controller.simulator.filters import BANDS_HZ, compress, power_response
 
 ADC_NOISE_DBU = -86.0  # an input without signal (HW, PROTOCOL.md §6)
+ACTIVE_FROM_DB = 0.5  # reduction from which a compressor or a limiter shows as active
 _FLAT = (1 / len(BANDS_HZ),) * len(BANDS_HZ)  # pink: the same power in each band
 
 
@@ -53,6 +62,23 @@ class Source:
     depth_db: float = 9.0  # NOISE: variation around the level
 
 
+@dataclass(slots=True)
+class Reduction:
+    """How much a compressor or a limiter lowers the level (dB), over time."""
+
+    db: float | None = None  # None: not measured yet
+
+    def follow(self, target: float, elapsed: float, attack_raw: int, release_raw: int) -> float:
+        """Move towards ``target`` for ``elapsed`` seconds. The first time, be there at once: the
+        sound was playing before anyone looked."""
+        if self.db is None:
+            self.db = target
+        else:
+            tau = time_raw_to_ms(attack_raw if target > self.db else release_raw) / 1000
+            self.db = target + (self.db - target) * math.exp(-elapsed / tau)
+        return self.db
+
+
 @dataclass
 class MeterSimulator:
     profile: ProtocolProfile
@@ -62,11 +88,16 @@ class MeterSimulator:
     nan_next: bool = field(init=False, default=False)  # next frame reports "no data"
     _rng: random.Random = field(init=False, repr=False)
     _start: float = field(init=False, repr=False)  # the music starts with the simulator
+    _last: float = field(init=False, repr=False)  # time of the previous reading
+    _comp: list[Reduction] = field(init=False, repr=False)
+    _limit: list[Reduction] = field(init=False, repr=False)
 
     def __post_init__(self) -> None:
         self.sources = [Source() for _ in range(self.profile.input_count)]
         self._rng = random.Random(self.seed)
-        self._start = self._now()
+        self._start = self._last = self._now()
+        self._comp = [Reduction() for _ in range(self.profile.output_count)]
+        self._limit = [Reduction() for _ in range(self.profile.output_count)]
 
     def _now(self) -> float:
         return (self.clock or time.monotonic)()
@@ -92,6 +123,7 @@ class MeterSimulator:
         ``None`` here means silence; it is rendered at the meter floor.
         """
         now = self._now()
+        elapsed, self._last = max(0.0, now - self._last), now
         inputs: list[float | None] = []  # the input meters: after the gain, before the mute
         routed: list[list[float] | None] = []  # what each input sends to the matrix, per band
         for i, ch in enumerate(config.inputs):
@@ -105,7 +137,7 @@ class MeterSimulator:
         outputs: list[float | None] = []
         limit: list[bool] = []
         comp: list[bool] = []
-        for out in config.outputs:
+        for n, out in enumerate(config.outputs):
             response = power_response(out, self.profile)
             power = sum(
                 _power(gain_raw_to_db(out.crosspoints[i]))
@@ -114,18 +146,18 @@ class MeterSimulator:
                 if bands is not None and out.matrix >> i & 1
             )
             level = None if out.mute else _db(power * _power(gain_raw_to_db(out.gain)))
-            compressing = limiting = False
+            c, lim = out.compressor, out.limiter
+            over = 0.0  # without a signal, both let go
             if level is not None:
-                c = out.compressor
-                threshold = threshold_raw_to_db(c.threshold)
-                compressing = c.ratio > 0 and level > threshold
-                level = compress(level, threshold, c.ratio, c.knee)
-                ceiling = threshold_raw_to_db(out.limiter.threshold)
-                limiting = level > ceiling
-                level = min(level, ceiling)
-            outputs.append(level)
-            comp.append(compressing)
-            limit.append(limiting)
+                over = level - compress(level, threshold_raw_to_db(c.threshold), c.ratio, c.knee)
+            reduction = self._comp[n].follow(over, elapsed, c.attack, c.release)
+            comp.append(level is not None and max(over, reduction) >= ACTIVE_FROM_DB)
+            if level is not None:
+                level -= reduction
+            over = 0.0 if level is None else max(0.0, level - threshold_raw_to_db(lim.threshold))
+            reduction = self._limit[n].follow(over, elapsed, lim.attack, lim.release)
+            limit.append(level is not None and max(over, reduction) >= ACTIVE_FROM_DB)
+            outputs.append(None if level is None else level - reduction)
         return inputs + outputs, limit, comp
 
     def render(self, config: cm.RawConfig) -> bytes:

@@ -372,9 +372,11 @@ finds the DSP again when it is plugged back in.
   The channel page of a large screen has one graph for the compressor and the limiter, zoomed in on
   what they change (`dynZoom`): inputs up to full scale, outputs up to just above the curves, and
   below, where out = in, 40 dB more on a tighter scale. A point follows the signal on the curve. An
-  output meter reads after the dynamics, so `chainIn` works the input level out from the curve; on a
+  output meter reads after the dynamics, so `chainPoint` works the input level out from the curve; on a
   flat part (limiter, ratio of 1:10 or more) many inputs give the same output: the point stays at the
-  corner and the flat part is highlighted. It ignores attack and release. The other graphs keep a
+  corner and the flat part is highlighted. A level above the curve is one that the attack lets
+  through: the point is then on the line out = in (the input is at least that). Otherwise attack and
+  release are ignored. The other graphs keep a
   scale that several channels share, to compare them side by side.
 - **Channel colours** (`web/src/lib/colors.ts`): fixed by position (inputs and outputs have
   their own palettes), shown on strips, chips, headers, the response graph's overlays and the
@@ -438,8 +440,9 @@ captures of a real device, the 204 the notes of an app tested on one ([PROTOCOL.
   odd inputs (In A, C) get its left channel, even ones (In B, D) its right one.
   `simulator/filters.py` applies the live config to the bands (crossovers, PEQ, graphic EQ, with
   the formulas of the UI's graphs), so a sub output follows the kick and a high output the hats;
-  the output compressor and limiter hold the level (static curves: no attack or release). The
-  input gate is not simulated, and the input meter reads before the input's filters (not verified).
+  the output compressor and limiter hold the level, with their attack and release (as time constants,
+  applied at each meter poll: the DSP's own definition has not been measured). The input gate is not
+  simulated, and the input meter reads before the input's filters (not verified).
 - Fault injection: latency, dropped responses, malformed frames, NaN meters, disconnects, slow
   recall/store, a second TCP client queued until the first leaves (as on a 408; or accepted,
   refused, kicking the first), reads unanswered on a connection left idle for 6 s.
