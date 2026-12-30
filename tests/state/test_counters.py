@@ -201,7 +201,7 @@ def test_the_highest_level_over_the_sliding_period(rig: Rig) -> None:
 
 
 def test_the_length_of_the_period_is_bounded(rig: Rig) -> None:
-    assert rig.counters.window_s == 600
+    assert rig.counters.window_s == 300
     for asked, got in ((1, 60), (90, 90), (10**9, 3600)):
         rig.counters.window_s = asked
         assert rig.counters.window_s == got

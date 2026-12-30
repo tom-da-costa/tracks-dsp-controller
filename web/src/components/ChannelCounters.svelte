@@ -79,7 +79,7 @@
   <div class="counters">
     <div class="periods">
       {@render period(
-        t("peaks.window_of", { time: windowLabel(app.settings?.counters_window_s ?? 600) }),
+        t("peaks.window_of", { time: windowLabel(app.countersWindow) }),
         c.recent,
         false,
       )}

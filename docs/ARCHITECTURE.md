@@ -118,7 +118,7 @@ so meters only flow for the DSP a tab shows. Parameters are not linked across DS
   (of each second, for the sliding period), and for CLIP, the limiter and the compressor, how many times it came on, for how long in all and the longest at a stretch, and the percentage of the
   time with sound (level above −60 dBu), so that breaks do not water it down: it tells a compressor that
   flickers, just under the limit, from one that stays on, which the count does not. Two periods: since the channel's last reset, and a sliding one
-  (`counters_window_s`, 1 min to 1 h, a setting of the DSP shared by its clients), which a reset does
+  (`counters_window_s`, 1 min to 1 h, 5 min by default, a setting of the DSP shared by its clients), which a reset does
   not touch. Fed by every meter poll, whether or not a client is connected. A stretch is a run of
   polls with the indicator on; the count is the number of stretches, not of polls. The stretches of
   the last hour are kept, so a longer period shows the past at once; one that began before the period
@@ -315,14 +315,16 @@ finds the DSP again when it is plugged back in.
   `App.svelte`), so that it never covers the tabs.
 - **Level history** (`web/src/lib/history.ts`, `LevelHistory.svelte` on the channel page): each
   browser keeps the meter frames it receives for 5 minutes, in memory, for every channel; the
-  server stores nothing. The Live strips show its last minute under the channel's name
-  (`MiniHistory.svelte`). The channel picker's panel turns it off, and the frequency response under
+  server stores nothing. The Live strips and the All-in-one columns show its last minute under the
+  channel's name, with the marks of CLIP, LIM and CMP on top (`MiniHistory.svelte`). The panel of Live's channel picker turns it off there, and the frequency response under
   it (`web/src/lib/liveoptions.svelte.ts`, per browser). It starts empty when the page is loaded or another DSP is picked, and the
   curve is cut where the meters stopped.
 - **Peaks** (`web/src/lib/peakhold.svelte.ts`, `web/src/lib/counters.ts`): every meter has a white
   line at the highest level of the last 3 s, computed by the browser, and a pink one at the highest
   level since the last reset, from the server's counters (§3), hidden while the white one is at or
-  above it. The number of clips is on the CLIP indicator. `PeaksView.svelte` (More › Peaks) is
+  above it. The CLIP indicator of the channel page
+  and of All-in-one gives the number of clips since the reset; the Live indicators give the percentage of the
+  sliding period. `PeaksView.svelte` (More › Peaks) is
   one table of every channel, over one period at a time (`peaksview.svelte.ts`, remembered per browser);
   a tap on a row unfolds both (`ChannelCounters.svelte`, also at the bottom of the channel page). `PeriodSelect.svelte` sets the length of the
   sliding period, there and in Settings. With *Merge linked channels*, a group shows the highest value of its members, not their

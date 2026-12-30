@@ -144,6 +144,11 @@ class App {
     return this.connected && !this.viewOnly && !this.screenLocked;
   }
 
+  /** Length of the sliding period of the counters, in seconds. */
+  get countersWindow(): number {
+    return this.settings?.counters_window_s ?? 300;
+  }
+
   /** The current DSP's entry in the overview. */
   get currentDevice(): DeviceEntry | undefined {
     return this.devices.find((d) => d.id === this.deviceId);

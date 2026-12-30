@@ -5,6 +5,7 @@ import {
   formatPercent,
   formatTime,
   mergeCounters,
+  percentNumber,
   shortDuration,
   windowLabel,
   WINDOWS_S,
@@ -100,6 +101,7 @@ describe("counters", () => {
     expect(percent(3, 0.9)).toBe("<1 %");
     expect(percent(3, 12.4)).toBe("12 %");
     expect(percent(1, 100)).toBe("100 %");
+    expect(percentNumber({ ...NONE, count: 3, percent: 12.4 })).toBe("12");
   });
 
   it("keeps the clip count short", () => {

@@ -316,8 +316,8 @@ Other commands, for diagnostics (`tracks-dsp-controller <command> --help` for th
 
 ## Using the app
 
-- **Live** view (first tab): per channel, its level over the last minute, a summary of its settings (a tiny EQ + filter curve,
-  the crossover as `80→200`, the delay, the compressor / limiter thresholds), CLIP (with the number of clips since the last reset) / CMP / LIM indicators, a meter graduated every
+- **Live** view (first tab): per channel, its level over the last minute (with marks when CLIP, LIM or CMP lit), a summary of its settings (a tiny EQ + filter curve,
+  the crossover as `80→200`, the delay, the compressor / limiter thresholds), CLIP / CMP / LIM indicators (with the percentage of the last 5 minutes each was on; the period is adjustable), a meter graduated every
   10 dB with the compressor (C) and limiter (L) thresholds (unless off: ratio 1:1 or threshold at +20 dBu), a white line at the peak of the last 3 s and a pink one at the highest level since the last reset, SIG under it
   (signal above a threshold set in Settings, −60 dBu by default), the gain fader with − / + and MUTE. The meters' range
   (−40 to +20 dBu by default) and LED-style segments (continuous by default) are set in
@@ -338,7 +338,7 @@ Other commands, for diagnostics (`tracks-dsp-controller <command> --help` for th
   of its level (last 10 s, 1 min or 5 min) with lines at the compressor and limiter thresholds.
 - **All-in-one** view: one column per channel with the settings you pick, in the order a system
   is set up (name, link, routing, filters, compressor, limiter, gain, EQ, delay, then the
-  inputs' gate and GEQ), with a tiny EQ + filter curve on top and MUTE under each meter.
+  inputs' gate and GEQ), with the level over the last minute and a tiny EQ + filter curve on top and MUTE under each meter.
 - In Live, Params and All-in-one, a small button at the top right (`12/12`) opens a panel that
   picks the channels shown (all, inputs, outputs or any set), the width of the strips (Live,
   Params), the small graphs of the strips (level history, frequency response; Live) and the settings shown (All-in-one). The choices are remembered in the browser; Live
@@ -350,9 +350,9 @@ Other commands, for diagnostics (`tracks-dsp-controller <command> --help` for th
   volume down. Peaks shows, for every channel, its highest level and how much of the time CLIP, CMP and LIM were on
   (of the time with sound), and the longest at a stretch. A compressor that flickers is the sweet spot, just under
   the limit: a few percent, short bursts; the colour of a cell gets stronger as the percentage rises. Two periods are counted: a sliding one
-  (10 minutes by default; its length is set there or in Settings, for every client of the DSP) and since the last
+  (5 minutes by default; its length is set there or in Settings, for every client of the DSP) and since the last
   reset, per channel or for all of them. A switch picks the one shown; a tap on a channel unfolds both in full. The counters are those of one DSP, shared by every client, and in memory
-  only: a restart of the server clears them and brings the period back to 10 minutes.
+  only: a restart of the server clears them and brings the period back to 5 minutes.
 - **Help** view (in the app's language): how to use the app (tabs, buttons, screen
   lock, presets, settings, channel choice) and what each audio setting does (gain, delay, filters, EQ, dynamics, routing,
   links).

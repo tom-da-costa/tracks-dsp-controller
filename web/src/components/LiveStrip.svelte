@@ -1,17 +1,17 @@
 <script lang="ts">
   import { i18n, t, tn } from "../lib/i18n/index.svelte";
   // One channel of the Live view: the history of its level (MiniHistory), a summary of its settings
-  // (LiveSummary), CLIP (with the number of clips since the last reset) / CMP / LIM indicators, a graduated meter with the dynamics thresholds and
+  // (LiveSummary), CLIP / CMP / LIM indicators (with how much of the sliding period each was on), a graduated meter with the dynamics thresholds and
   // SIG (signal present) under it, the gain fader with − / +, and MUTE.
   import { app } from "../lib/app.svelte";
-  import { clipCount, formatTime } from "../lib/counters";
+  import { formatPercent, formatTime, percentNumber, windowLabel } from "../lib/counters";
   import { links } from "../lib/links.svelte";
   import { COMP_COLOR, LIMIT_COLOR } from "../lib/scale";
   import { liveHistory, liveResponse } from "../lib/liveoptions.svelte";
   import { nav } from "../lib/nav.svelte";
   import { SIGNAL_COLOR, signalLit } from "../lib/signal.svelte";
   import { activeThresholds } from "../lib/summary";
-  import type { InputChannel, OutputChannel } from "../lib/types";
+  import type { Activity, InputChannel, OutputChannel } from "../lib/types";
   import BigMeter from "./BigMeter.svelte";
   import Fader from "./Fader.svelte";
   import LiveSummary from "./LiveSummary.svelte";
@@ -44,6 +44,14 @@
 
   const counters = $derived(links.counters(path));
   const clips = $derived(counters?.clip.count ?? 0);
+  const recent = $derived(counters?.recent);
+
+  /** "Limiter: 12 % (Sliding period: 5 min)" */
+  function title(name: string, activity: Activity | null | undefined): string {
+    if (!activity) return name;
+    const period = t("peaks.window_of", { time: windowLabel(app.countersWindow) });
+    return `${name}: ${formatPercent(activity)} (${period})`;
+  }
 
   // CLIP stays lit for 2 s so that a short overload is seen.
   let clipUntil = $state(0);
@@ -62,6 +70,13 @@
   const sig = signalLit(() => level);
 </script>
 
+<!-- How much of the sliding period it was on. -->
+{#snippet share(activity: Activity | null | undefined)}
+  {#if activity}
+    <span class="share">{percentNumber(activity)}<span class="unit">%</span></span>
+  {/if}
+{/snippet}
+
 {#if channel}
   <section class="strip" class:muted={channel.mute} style:--ch={app.color(path)}>
     <button class="name" onclick={() => nav.open(path)} title={t("common.open_channel")}>
@@ -78,18 +93,19 @@
         class:clipped={clips > 0}
         class:on={clip}
         style:--c="var(--danger)"
-        title={counters && clips
-          ? tn("meter.clips_since", clips, { time: formatTime(counters.since, i18n.html) })
-          : t("meter.clip")}
+        title={title(t("meter.clip"), recent?.clip) +
+          (counters && clips
+            ? `\n${tn("meter.clips_since", clips, { time: formatTime(counters.since, i18n.html) })}`
+            : "")}
         ><span class="full">CLIP</span><span class="short">CL</span>
-        {#if clips}<span class="count">{clipCount(clips)}</span>{/if}</span
+        {@render share(recent?.clip)}</span
       >
       {#if output}
-        <span class="led" class:on={comp} style:--c={COMP_COLOR} title={t("meter.compressor")}
-          ><span class="full">CMP</span><span class="short">CP</span></span
+        <span class="led" class:on={comp} style:--c={COMP_COLOR} title={title(t("meter.compressor"), recent?.comp)}
+          ><span class="full">CMP</span><span class="short">CP</span>{@render share(recent?.comp)}</span
         >
-        <span class="led" class:on={limit} style:--c={LIMIT_COLOR} title={t("meter.limiter")}
-          ><span class="full">LIM</span><span class="short">LM</span></span
+        <span class="led" class:on={limit} style:--c={LIMIT_COLOR} title={title(t("meter.limiter"), recent?.limit)}
+          ><span class="full">LIM</span><span class="short">LM</span>{@render share(recent?.limit)}</span
         >
       {/if}
     </div>
@@ -178,6 +194,8 @@
   .led {
     display: grid;
     place-items: center;
+    align-content: center;
+    line-height: 1;
     height: 30px;
     border-radius: 6px;
     font-size: 0.72rem;
@@ -187,14 +205,12 @@
     color: var(--muted);
     border: 1px solid var(--line);
   }
-  /* It clipped since the last reset: how many times, under CLIP. */
+  /* It clipped since the last reset. */
   .led.clipped {
-    align-content: center;
-    line-height: 1;
     border-color: var(--danger);
     color: var(--danger);
   }
-  .count {
+  .share {
     font-variant-numeric: tabular-nums;
     letter-spacing: 0;
   }
@@ -260,6 +276,7 @@
   /* Short screen (a phone in landscape): tighter, so that MUTE stays on screen. */
   @media (max-height: 499px) {
     .strip {
+      --history-height: 14px;
       gap: 4px;
       padding-block: 3px;
     }
@@ -281,6 +298,12 @@
       min-height: 36px;
     }
   }
+  /* No room at all for the level history (as LiveSummary): the fader keeps its travel. */
+  @media (max-height: 379px) {
+    .strip {
+      --history-display: none;
+    }
+  }
   /* Very narrow strip (content box under 70 px, ~60 to 84 px wide: "Fit screen"). */
   .short {
     display: none;
@@ -291,7 +314,8 @@
       font-size: 0.5rem;
       letter-spacing: 0;
     }
-    .full {
+    .full,
+    .unit {
       display: none;
     }
     .short {

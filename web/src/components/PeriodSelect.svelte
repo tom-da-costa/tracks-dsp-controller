@@ -8,7 +8,7 @@
   /** Without its label (the Peaks tab, where the switch beside it says what it is). */
   let { bare = false }: { bare?: boolean } = $props();
 
-  const current = $derived(app.settings?.counters_window_s ?? 600);
+  const current = $derived(app.countersWindow);
   // Another client may have set a length that is not offered here.
   const lengths = $derived([...new Set([...WINDOWS_S, current])].sort((a, b) => a - b));
 

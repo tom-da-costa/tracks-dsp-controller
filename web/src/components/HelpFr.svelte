@@ -77,14 +77,15 @@
   <dl>
     <dt>🎛 Live</dt>
     <dd>
-      Pour faire tourner un concert : une tranche par voie. Sous son nom, le niveau de la
-      dernière minute en petit, puis une mini-courbe de réponse (EQ et filtres), le crossover (<em>XO</em>, par ex. 80→200 : de 80 à 200 Hz), le délai et
+      Pour faire tourner un concert : une tranche par voie. Sous son nom, le niveau de la dernière minute en petit, avec en haut des marques de couleur quand CLIP, LIM ou CMP
+      se sont allumés, puis une mini-courbe de réponse (EQ et filtres), le crossover (<em>XO</em>, par ex. 80→200 : de 80 à 200 Hz), le délai et
       les seuils du compresseur / du limiteur en dBu (<em>CMP/LIM</em> ; « — » : compresseur
       inactif). Sur un téléphone à l'horizontale, seules les deux courbes sont affichées. En dessous, de
       grands voyants CLIP / CMP / LIM, un vumètre (avec des repères aux seuils du compresseur <em>C</em> et du limiteur
       <em>L</em>, un trait blanc de crête, tenu 3 s, et un trait rose au niveau le plus haut depuis la dernière remise à zéro ; pas de repère pour un compresseur à 1:1 ou un seuil à +20 dBu, considérés comme désactivés), le fader de gain et MUTE. Touchez le nom d'une
-      voie pour ouvrir sa page. Le nombre sous CLIP dit combien de fois la voie a saturé depuis la dernière remise
-      à zéro (voir <em>Plus › Crêtes</em>).
+      voie pour ouvrir sa page. Le pourcentage sous CLIP, CMP et LIM dit quelle part du temps avec du son chacun
+      était allumé dernièrement (les 5 dernières minutes par défaut, voir <em>Plus › Crêtes</em>) ; CLIP garde un contour rouge
+      dès que la voie a saturé, jusqu'à la prochaine remise à zéro.
     </dd>
     <dt>🎚 Paramètres</dt>
     <dd>
@@ -115,8 +116,8 @@
     <dd>
       Une colonne par voie avec les réglages choisis avec le bouton en haut à droite, dans l'ordre où l'on
       règle un système : Nom, Liens, Routage, Filtres, Comp, Limiteur, Gain, EQ, Délai, puis Gate
-      et GEQ (entrées seulement, masqués au départ). Une mini-courbe de
-      fréquence (EQ et filtres) est en tête de chaque colonne et <strong>Mute</strong> est sous
+      et GEQ (entrées seulement, masqués au départ). Le niveau de la dernière minute, avec les mêmes marques qu'en Live, et une
+      mini-courbe de fréquence (EQ et filtres) sont en tête de chaque colonne, et <strong>Mute</strong> est sous
       chaque vu-mètre. Pratique sur un ordinateur pour voir tout un système.
     </dd>
     <dt>☰ Presets</dt>
@@ -140,7 +141,7 @@
       (compresseur) et LIM (limiteur) la part du temps où il était allumé (en ne comptant que le temps avec du son) et la plus longue durée d'affilée. Un compresseur
       qui s'allume par à-coups, c'est le bon réglage, juste sous la limite : quelques pour cent, un <em>max</em> court. Un
       pourcentage élevé ou un long <em>max</em> veut dire que le système a été trop poussé ; le limiteur et CLIP doivent
-      rester à 0. Deux périodes sont comptées : une période glissante (les 10 dernières minutes par défaut), dont la longueur se
+      rester à 0. Deux périodes sont comptées : une période glissante (les 5 dernières minutes par défaut), dont la longueur se
       règle en haut de la page ou dans Réglages, et depuis la dernière remise à zéro ; le bouton du haut choisit celle affichée. C'est le serveur qui compte :
       rien n'est manqué pendant qu'un téléphone est en veille, et tout le monde voit les mêmes chiffres. Touchez
       une voie pour voir les deux périodes en détail et la remettre à zéro ; <em>↺ Toutes</em> remet à zéro toutes les voies, pour tout le monde. La page dit qui l'a fait. La
@@ -326,7 +327,7 @@
     </dd>
     <dt>Vumètres · Période glissante</dt>
     <dd>
-      Jusqu'où remontent les compteurs glissants de l'onglet <em>Crêtes</em>, de 1 minute à 1 heure (10 minutes par défaut). La dernière heure est toujours gardée : une période plus longue montre aussitôt le passé. Elle s'applique à tous les appareils connectés.
+      Jusqu'où remontent les compteurs glissants de l'onglet <em>Crêtes</em>, de 1 minute à 1 heure (5 minutes par défaut). La dernière heure est toujours gardée : une période plus longue montre aussitôt le passé. Elle s'applique à tous les appareils connectés.
     </dd>
     <dt>Vumètres · Bas / haut de l'échelle</dt>
     <dd>

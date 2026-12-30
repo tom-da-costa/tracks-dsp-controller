@@ -81,9 +81,14 @@ export function shortDuration(seconds: number): string {
 }
 
 /** How much of the time an indicator was on: "0 %", "<1 %", "12 %". */
-export function formatPercent({ count, percent }: Activity): string {
-  if (count === 0) return "0\u00a0%";
-  return percent < 1 ? "<1\u00a0%" : `${Math.round(percent)}\u00a0%`;
+export function formatPercent(activity: Activity): string {
+  return `${percentNumber(activity)}\u00a0%`;
+}
+
+/** The same without its unit, for a very narrow place. */
+export function percentNumber({ count, percent }: Activity): string {
+  if (count === 0) return "0";
+  return percent < 1 ? "<1" : String(Math.round(percent));
 }
 
 /** The number of clips on the CLIP indicator: nothing for 0, four characters at most. */
