@@ -1,5 +1,21 @@
 import { describe, expect, it } from "vitest";
-import { compress, compressorCurve, dynBottom, dynZoomBottom, gateCurve, ratioSlope } from "./dynamics";
+import {
+  chainIn,
+  chainOut,
+  compress,
+  compressorCurve,
+  type DynChain,
+  dynBottom,
+  dynZoom,
+  gateCurve,
+  ratioSlope,
+  zoomPos,
+} from "./dynamics";
+
+const chain = (threshold_db: number | null, slope = 0, limit: number | null = null, knee_db = 0): DynChain => ({
+  comp: threshold_db === null ? null : { threshold_db, knee_db, slope },
+  limit,
+});
 
 describe("dynamics curves", () => {
   it("reads the DSP's ratio names", () => {
@@ -52,14 +68,55 @@ describe("dynamics curves", () => {
     expect(dynBottom([-90])).toBe(-100);
   });
 
-  it("zooms in from just under the first level changed", () => {
-    expect(dynZoomBottom([0.5, 6.5])).toBe(-10);
-    expect(dynZoomBottom([-12])).toBe(-20);
-    expect(dynZoomBottom([-13, 5])).toBe(-30);
-    expect(dynZoomBottom([-90])).toBe(-100);
-    expect(dynZoomBottom([])).toBe(-40); // both off
-    for (let db = -90; db <= 20; db += 0.5) {
-      expect(db - dynZoomBottom([db])).toBeGreaterThanOrEqual(8); // the corner stays in view
+  it("zooms in on what the compressor and the limiter do", () => {
+    // Both flat: no empty half above them.
+    expect(dynZoom(chain(-7.5, 0, -1.5))).toMatchObject({ bottom: -60, zoom: -20, right: 20, top: 5 });
+    expect(dynZoom(chain(-13, 0.5, 5))).toMatchObject({ zoom: -30, right: 20, top: 10 });
+    expect(dynZoom(chain(null, 0, 15))).toMatchObject({ zoom: 0, right: 30, top: 20 });
+    expect(dynZoom(chain(-90))).toMatchObject({ bottom: -100, zoom: -100, right: 20, top: -40, lowX: 0, lowY: 0 });
+    expect(dynZoom(chain(null))).toMatchObject({ zoom: -40, right: 20, top: 20 }); // both off
+    for (let db = -90; db < 20; db += 0.5) {
+      for (const c of [chain(db), chain(db, 0.5, null, 12), chain(null, 0, db)]) {
+        const { zoom, right, top } = dynZoom(c);
+        const knee = (c.comp?.knee_db ?? 0) / 2;
+        expect(db - knee - zoom).toBeGreaterThanOrEqual(8); // the corner stays in view
+        expect(right).toBeGreaterThan(db + knee);
+        expect(top).toBeGreaterThan(chainOut(c, right));
+      }
     }
+  });
+
+  it("keeps the unchanged part straight across the two scales", () => {
+    for (const c of [chain(-7.5, 0, -1.5), chain(-55, 0.5), chain(null)]) {
+      const scale = dynZoom(c);
+      const { bottom, zoom, right, top, lowX, lowY } = scale;
+      const at = (db: number) => [zoomPos(db, scale, right, lowX), zoomPos(db, scale, top, lowY)] as const;
+      expect(at(bottom)).toEqual([0, 0]);
+      expect(zoomPos(right, scale, right, lowX)).toBeCloseTo(1);
+      expect(zoomPos(top, scale, top, lowY)).toBeCloseTo(1);
+      const [[x1, y1], [x2, y2]] = [at((bottom + zoom) / 2), at(zoom + 8)];
+      expect(y1 / x1).toBeCloseTo(y2 / x2);
+    }
+  });
+
+  it("finds the input level from the output's", () => {
+    expect(chainIn(chain(null), 12)).toEqual({ db: 12, open: false });
+    expect(chainIn(chain(-10, 0.25), -30)).toEqual({ db: -30, open: false });
+    expect(chainIn(chain(-10, 0.25), -5)).toEqual({ db: 10, open: false });
+    for (const c of [chain(-10, 0.5, null, 12), chain(-10, 0.25, 0, 6), chain(0, 0, null, 12)]) {
+      for (let db = -30; db < 5; db += 0.5) {
+        const found = chainIn(c, chainOut(c, db));
+        if (!found.open) expect(found.db).toBeCloseTo(db, 2);
+      }
+    }
+  });
+
+  it("does not claim an input level where the curve is flat", () => {
+    expect(chainIn(chain(-7.5, 0, -1.5), -7.5)).toEqual({ db: -7.5, open: true });
+    expect(chainIn(chain(-7.5, 0, -1.5), -3)).toEqual({ db: -7.5, open: true }); // overshoot
+    expect(chainIn(chain(null, 0, 3), 3)).toEqual({ db: 3, open: true });
+    expect(chainIn(chain(-10, 0.5, 0), 0)).toEqual({ db: 10, open: true }); // limiter after the ratio
+    expect(chainIn(chain(-10, 0.05), -9)).toEqual({ db: -10, open: true }); // 1:20: hardly readable
+    expect(chainIn(chain(0, 0, -5), -5)).toEqual({ db: -5, open: true }); // limiter under the compressor
   });
 });

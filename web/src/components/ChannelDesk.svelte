@@ -156,7 +156,7 @@
           <DynamicsSection kind="compressor" {path} values={{ ...output.compressor }} reduction={meter.comp} upright curve={false} />
           <div class="curves">
             <p class="muted">{t("dyn.curve")}</p>
-            <DynamicsGraph kind="both" compressor={output.compressor} limiter={output.limiter} fill />
+            <DynamicsGraph kind="both" compressor={output.compressor} limiter={output.limiter} signal={meter} fill />
           </div>
           <DynamicsSection kind="limiter" {path} values={{ ...output.limiter }} reduction={meter.limit} upright curve={false} />
         </div>

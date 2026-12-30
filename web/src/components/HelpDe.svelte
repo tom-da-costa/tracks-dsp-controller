@@ -448,9 +448,12 @@
       <strong>Knee</strong>, wie sanft er einsetzt. CMP leuchtet, solange er arbeitet.
       Die Grafik zeigt den Ausgangspegel zu jedem Eingangspegel (theoretische Kurve; das Knee des
       DSP kann leicht abweichen), mit dem Limiter gestrichelt.
-      Auf der Kanalseite eines großen Bildschirms zeigt eine Grafik beide, ab knapp unter der
-      niedrigsten Schwelle: <em>C</em> markiert die des Kompressors, <em>L</em> die des Limiters.
-      Darunter bleibt der Pegel unverändert.
+      Auf der Kanalseite eines großen Bildschirms zeigt eine Grafik beide, vergrößert um die
+      Schwellen: <em>C</em> markiert die des Kompressors, <em>L</em> die des Limiters. Im helleren Teil
+      bleibt der Pegel unverändert und die Skala ist enger. Der weiße Punkt ist das Signal, mit einem
+      Hof, solange Kompressor oder Limiter arbeiten. Der DSP misst den Pegel nur danach: Der Pegel davor
+      wird aus der Kurve berechnet. Wo die Kurve flach ist, lässt er sich nicht bestimmen: Der Punkt
+      bleibt am Knick stehen und der flache Teil leuchtet auf.
     </dd>
     <dt>Limiter</dt>
     <dd>
