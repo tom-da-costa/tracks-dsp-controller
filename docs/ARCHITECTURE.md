@@ -114,6 +114,19 @@ so meters only flow for the DSP a tab shows. Parameters are not linked across DS
 - **Values out of range.** The DSP may hold anything (a damaged preset file loaded with another
   program). `state/convert.py` brings every value read into the state's range, so that one odd
   value never hides the whole DSP.
+- **Counters** (`state/counters.py`, one `MeterCounters` per DSP): per channel, the highest level
+  (of each second, for the sliding period), and for CLIP, the limiter and the compressor, how many times it came on, for how long in all and the longest at a stretch, and the percentage of the
+  time with sound (level above −60 dBu), so that breaks do not water it down; and `held_percent`, the same for
+  the stretches longer than 2 s alone (`HELD_S`). On music, a compressor that flickers, just under the limit, can be
+  on most of the time: only the held stretches tell it from one that stays on. Two periods: since the channel's last reset, and a sliding one
+  (`counters_window_s`, 10 s to 1 h, 1 min by default, a setting of the DSP shared by its clients), which a reset does
+  not touch. Fed by every meter poll, whether or not a client is connected. A stretch is a run of
+  polls with the indicator on; the count is the number of stretches, not of polls. The stretches of
+  the last hour are kept, so a longer period shows the past at once; one that began before the period
+  counts for its part inside it. A sampled count all the same: what happens between two polls is not
+  seen, and a faster meter rate can tell apart clips that a slower one sees as one. Time without
+  meters (the DSP away for more than 2.5 s) is not counted and ends a stretch. A preset recall or a
+  reconnection keeps the counters; another model, or a restart of the server, starts them again.
 - Parameter kinds not yet verified on a DSP 408 are left out of `HARDWARE_VERIFIED` in the
   registry. On a real DSP they are refused unless `--experimental` is given. On a `demo` DSP,
   everything is enabled.
@@ -303,10 +316,20 @@ finds the DSP again when it is plugged back in.
   `App.svelte`), so that it never covers the tabs.
 - **Level history** (`web/src/lib/history.ts`, `LevelHistory.svelte` on the channel page): each
   browser keeps the meter frames it receives for 5 minutes, in memory, for every channel; the
-  server stores nothing. The Live strips show its last minute under the channel's name
-  (`MiniHistory.svelte`). The channel picker's panel turns it off, and the frequency response under
+  server stores nothing. The Live strips and the All-in-one columns show its last minute under the
+  channel's name, with the marks of CLIP, LIM and CMP on top (`MiniHistory.svelte`). The panel of Live's channel picker turns it off there, and the frequency response under
   it (`web/src/lib/liveoptions.svelte.ts`, per browser). It starts empty when the page is loaded or another DSP is picked, and the
   curve is cut where the meters stopped.
+- **Peaks** (`web/src/lib/peakhold.svelte.ts`, `web/src/lib/counters.ts`): every meter has a white
+  line at the highest level of the last 3 s, computed by the browser, and a pink one at the highest
+  level since the last reset, from the server's counters (§3), hidden while the white one is at or
+  above it. The CLIP indicator of the channel page
+  and of All-in-one gives the number of clips since the reset; the Live indicators give the percentage of the
+  sliding period, with an outline when CMP or LIM was held in it. `PeaksView.svelte` (More › Peaks) is
+  one table of every channel, over one period at a time (`peaksview.svelte.ts`, remembered per browser);
+  a tap on a row unfolds both (`ChannelCounters.svelte`, also at the bottom of the channel page). `PeriodSelect.svelte` sets the length of the
+  sliding period, there and in Settings. With *Merge linked channels*, a group shows the highest value of its members, not their
+  sum: they clip together.
 - **Signal path** (`web/src/lib/chain.ts`, `SignalChain.svelte` at the top of the channel page): the
   blocks a channel's signal goes through, in the order of [PROTOCOL.md §8](PROTOCOL.md), up to the
   outputs for an input, from the inputs for an output. A block that changes the signal is lit, with
@@ -452,12 +475,13 @@ JSON messages `{type, ...}`:
 | S→C | `snapshot` | `rev`, full `state` (device info, presets, channels, `modified`: the live setup changed since the last recall or store, `null` when unknown) |
 | S→C | `patch` | `rev`, `changes: [{path, value}]`, `origin` (client_id or `device`) |
 | S→C | `meters` | `seq`, `levels` (12 values in dB or `null`; the whole field is `null` when the poll failed), `clip` (12 bools), `limit` (8 bools or `null`), `comp` (8 bools or `null`), `input_clip` |
+| S→C | `counters` | `inputs`, `outputs`: per channel (§3) `since` and `by` (when and by whom it was last reset; `null`: nobody), `peak_db`, `peak_at`, `sound_s` (the time with sound, what the percentages are of), then `clip`, `limit`, `comp`: `{count, percent, held_percent, total_s, longest_s, last_at}` since that reset, and `recent`: `{peak_db, peak_at, sound_s, clip, limit, comp}`, each of the last three `{count, percent, held_percent, total_s, longest_s}`, over the sliding period. Unix times; `limit` and `comp` are `null` on an input. Whole each time; sent on connect, then once per second at most, when something changed |
 | S→C | `device` | `status` (`connecting`, `initialising`, `online`, `offline`, `locked`: waits for its code, `stopped`), `error?`, `model`, `firmware`, `identity`, `model_tested`, `interrupted_import` (name of the preset file that stopped loading half-way, §4; else `null`) |
 | S→C | `devices` | every DSP: `{id, target, demo, removable, status, error, model, active_slot, preset_name, modified}` (`removable`: added with `device.add`; sent on connect and when one of these changes) |
 | S→C | `mute_all` | Mute all: `active`; while there is something to restore, `by` (a name), `at` (Unix time) and `dsps`: `[{id, status}]`, `status` being `muting`, `waiting` (offline: muted when it is back), `muted` or `partly` (some inputs are back on). Sent on connect and on every change |
 | S→C | `shutdown` | `by`: the server was shut down from Settings; the UI stops reconnecting and shows it |
 | S→C | `screen_lock` | `locked` (to every tab of the session) |
-| S→C | `settings` | `meter_rate_hz` (of this DSP; sent on change) |
+| S→C | `settings` | `meter_rate_hz`, `counters_window_s` (the sliding period of the counters, §3), both of this DSP; sent on change |
 | S→C | `clients` | list of `{id, name, read_only, devices}` (the DSPs it has open) |
 | S→C | `result` | `req`, `ok`, extra fields of some requests (`preset.import`: `name`, `notes`; `preset.export`: `filename`, `data`, `notes`; `import.undo`: `notes`; `presets.backup`: `filename`, `data`, `notes`; `presets.check`: `presets`; `presets.restore`: `notes`; `changes`: `known`, `changes`; `device.add`: `id`), `error?` (`screen_locked`, `read_only`: a read-only access (view code), `wrong_code` (also a DSP code the DSP refused), `not_locked`, `name_taken` and `device_exists` (`device.add`), `rate_limited`, `invalid`, `experimental`, `no_device` (the server has no DSP), `preset_changed` (another preset was recalled on the DSP itself: nothing was sent, §4), `import_interrupted` (§4), `device_offline`, `device_timeout`, `internal` (unexpected error, in the server's log)), `message?` |
 | S→C | `progress` | `req`, `done`, `total` (presets): how far the client's own `presets.backup` or `presets.restore` is |
@@ -472,11 +496,12 @@ JSON messages `{type, ...}`:
 | C→S | `presets.check` | `req`, `data` (a backup, base64, 256 KB max); its `presets`: `[{slot, name, error}]`, `error` saying why one cannot be restored. Nothing is sent to the DSP |
 | C→S | `presets.restore` | `req`, `data`, `slots` (1–20); writes these presets of the backup, each to its own slot (§4). `restore_interrupted` gives the `slot` that may be incomplete |
 | C→S | `changes` | `req`; the unsaved changes (§3): `known` (false when the stored preset has not been seen since the server started), `changes`: `[{path, before, after, revert}]`, `revert` being the `{path, value}` of the `set` that undoes it, or `null`. Allowed to a read-only session |
+| C→S | `counters.reset` | `req`, `channels?` (paths such as `outputs.3`; all of them if absent); starts these counters of this DSP again, for every client (not the sliding period). Refused to a read-only session and on a locked screen |
 | C→S | `mute_all` | `req`; mute every input of every DSP. Refused to a read-only session and on a locked screen. Answered at once: the `mute_all` messages tell how far it went |
 | C→S | `mute_all.restore` | `req`; turns back on the inputs that it turned off; fails (`device_offline`…) if a DSP cannot, whose inputs then stay to restore |
 | C→S | `server.shutdown` | `req`; every client gets `shutdown`, the connection to every DSP is closed, then the process exits (code 0) |
 | C→S | `screen.lock` / `screen.unlock` | `req`; `pin` (the access code; the view code unlocks a read-only session only) to unlock |
-| C→S | `settings.set` | `req`, `meter_rate_hz` (clamped to 1–10; this DSP's) |
+| C→S | `settings.set` | `req`, `meter_rate_hz?` (clamped to 1–10), `counters_window_s?` (an integer, clamped to 10–3600); this DSP's, one of them at least |
 | C→S | `resync` | `req` |
 | C→S | `device.unlock` | `req`, `code` (4 digits or letters A-Z); gives this DSP its code while it is `locked` (§4). Any full session (nothing is written to the DSP); answered when the DSP accepted it, or `wrong_code` / `not_locked` |
 | C→S | `device.add` | `req`, `address` (as in `--dsp`: `HOST[:PORT][/ID]`, `demo`, `usb[:N]`), `name?` (else `dsp`, `dsp2`…), `model?`, `code?`; the server connects to one more DSP. Answers `id` at once, before the DSP is online |

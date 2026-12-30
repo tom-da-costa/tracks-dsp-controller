@@ -5,10 +5,11 @@
   // clips (a single colour, so that it does not flash between several) and says TOO LOUD;
   // otherwise it stays grey and says VOLUME OK. The channels concerned are listed with their
   // names (lib/loud.ts). How bright it lights is set at the bottom (from nearly grey to the full
-  // colour), remembered in this browser.
+  // colour), remembered in this browser. Under it, how many times each channel clipped since the
+  // last reset (lib/counters.ts), which leads to the Peaks tab.
   import { app } from "../lib/app.svelte";
-  import { loudness } from "../lib/loud";
-  import { slotLabel } from "../lib/nav.svelte";
+  import { clippedChannels, loudness } from "../lib/loud";
+  import { nav, slotLabel } from "../lib/nav.svelte";
   import { COMP_COLOR } from "../lib/scale";
 
   /** "Out 3 (Sub), Out 4 (Kick)" for a list of channel paths. */
@@ -64,6 +65,11 @@
   const clipLine = $derived(
     loud?.clipping.length ? t("loud.clip", { names: names(loud.clipping) }) : t("loud.no_clip"),
   );
+  const clipped = $derived(
+    clippedChannels(app.counters)
+      .map(({ path, clips }) => `${names([path])} × ${clips}`)
+      .join(", "),
+  );
 </script>
 
 <div class="loud">
@@ -96,6 +102,9 @@
     {/if}
   </div>
   <p class="hint">{t("loud.hint")}</p>
+  <button class="clipped" onclick={() => nav.selectTool("peaks")} disabled={app.screenLocked}
+    >{clipped ? t("loud.clipped", { names: clipped }) : t("loud.no_clipped")}</button
+  >
   <label class="brightness">
     <span>{t("loud.brightness")}</span>
     <input
@@ -117,7 +126,7 @@
     height: 100%;
     min-height: 280px;
     display: grid;
-    grid-template-rows: 1fr auto auto;
+    grid-template-rows: 1fr auto auto auto;
     gap: 12px;
   }
   .light {
@@ -181,6 +190,12 @@
     font-variant-numeric: tabular-nums;
     text-align: right;
     white-space: nowrap;
+  }
+  .clipped {
+    justify-self: center;
+    max-width: 100%;
+    color: var(--muted);
+    font-variant-numeric: tabular-nums;
   }
   .hint {
     margin: 0;

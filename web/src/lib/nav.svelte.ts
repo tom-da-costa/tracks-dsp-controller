@@ -39,6 +39,7 @@ export type Param = (typeof PARAMS)[number][0];
 /** The sub-tabs of "…": key, label (i18n key). */
 export const TOOLS = [
   ["loud", "tab.loud"],
+  ["peaks", "tab.peaks"],
   ["limiter", "tab.limiter"],
 ] as const satisfies readonly (readonly [string, TextKey])[];
 export type Tool = (typeof TOOLS)[number][0];

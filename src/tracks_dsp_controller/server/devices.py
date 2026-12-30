@@ -20,6 +20,7 @@ from tracks_dsp_controller.protocol.profile import MODELS, ProtocolProfile, dete
 from tracks_dsp_controller.server.settings import DspSpec, ServerConfig
 from tracks_dsp_controller.simulator import Faults, SimulatedDevice, SimulatorServer, apply_scenario
 from tracks_dsp_controller.simulator.models import SIM_MODELS
+from tracks_dsp_controller.state.counters import MeterCounters
 from tracks_dsp_controller.state.store import StateStore
 
 log = logging.getLogger(__name__)
@@ -40,11 +41,12 @@ class NameTakenError(ValueError):
 
 @dataclass(eq=False)
 class Device:
-    """One DSP: its connection and its state mirror."""
+    """One DSP: its connection, its state mirror and its counters."""
 
     spec: DspSpec
     session: DeviceSession
     store: StateStore
+    counters: MeterCounters
     simulator: SimulatorServer | None = None
     removable: bool = False  # added by a client, which may remove it; not those of --dsp
 
@@ -171,7 +173,8 @@ def build_devices(
             device_id=spec.device_id,
             device_code=spec.code,
         )
-        return Device(spec, session, store, simulator)
+        counters = MeterCounters(start.input_count, start.output_count)
+        return Device(spec, session, store, counters, simulator)
 
     devices = []
     given = simulated_device

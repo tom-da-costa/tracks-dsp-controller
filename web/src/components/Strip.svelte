@@ -38,7 +38,7 @@
     <span class="label">{links.name(path)}</span>
   </button>
   <div class="body">
-    <Meter {level} {clip} {limit} {comp} {floor} />
+    <Meter {level} {clip} {limit} {comp} {floor} max={links.counters(path)?.peak_db} />
     <Fader
       value={channel.gain_db}
       label={links.name(path)}

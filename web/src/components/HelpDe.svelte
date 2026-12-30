@@ -77,13 +77,15 @@
   <dl>
     <dt>🎛 Live</dt>
     <dd>
-      Für den Betrieb während einer Show: ein Kanalzug pro Kanal. Unter dem Namen klein der
-      Pegel der letzten Minute, dann ein kleiner Frequenzgang (EQ und Filter), die Trennfrequenzen (<em>XO</em>, z. B. 80→200: von 80 bis
+      Für den Betrieb während einer Show: ein Kanalzug pro Kanal. Unter dem Namen klein der Pegel der letzten Minute, darüber farbige Marken, wenn CLIP, LIM oder CMP geleuchtet haben, dann ein kleiner Frequenzgang (EQ und Filter), die Trennfrequenzen (<em>XO</em>, z. B. 80→200: von 80 bis
       200 Hz), das Delay und die Schwellen von Kompressor / Limiter in dBu (<em>CMP/LIM</em>; „—“:
       Kompressor inaktiv). Auf einem quer gehaltenen Telefon erscheinen nur die beiden Kurven. Darunter
       große CLIP / CMP / LIM Anzeigen, eine Pegelanzeige (mit Markierungen an den Schwellen von Kompressor <em>C</em>
-      und Limiter <em>L</em> und einer weißen Spitzenwertlinie; keine Markierung bei einem Kompressor auf 1:1 oder einer Schwelle von +20 dBu, die als aus gelten), der Gain-Fader und MUTE. Den
-      Kanalnamen antippen öffnet die Seite des Kanals.
+      und Limiter <em>L</em>, einer weißen Spitzenwertlinie, 3 s gehalten, und einer rosa Linie beim höchsten Pegel seit dem letzten Zurücksetzen; keine Markierung bei einem Kompressor auf 1:1 oder einer Schwelle von +20 dBu, die als aus gelten), der Gain-Fader und MUTE. Den
+      Kanalnamen antippen öffnet die Seite des Kanals. Der Prozentwert unter CLIP, CMP und LIM gibt an,
+      welchen Anteil der Zeit mit Ton die Anzeige zuletzt an war (standardmäßig in der letzten Minute, siehe
+      <em>Mehr › Spitzen</em>); CMP und LIM sind umrandet, wenn sie länger als zwei Sekunden am
+      Stück an waren: Ohne Umrandung haben sie nur geblinkt, egal bei welchem Prozentwert. CLIP bleibt rot umrandet, sobald der Kanal übersteuert hat, bis zum nächsten Zurücksetzen.
     </dd>
     <dt>🎚 Parameter</dt>
     <dd>
@@ -99,21 +101,20 @@
     </dd>
     <dt>🔈 Kanäle</dt>
     <dd>
-      Alles zu einem Kanal auf einer Seite: Pegelanzeige mit CLIP / CMP / LIM, der Signalweg (bei
+      Alles zu einem Kanal auf einer Seite: Pegelanzeige mit CLIP / CMP / LIM,  der Signalweg (bei
       einem Ausgang ab seinen Eingängen, bei einem Eingang bis zu seinen Ausgängen; ein leuchtender
       Block verändert das Signal, Antippen führt zu seinen Einstellungen), Pegelverlauf
       (10 s, 1 min oder 5 min, seit dem Öffnen dieser Seite; die farbigen Marken oben zeigen,
       wann CLIP, LIM oder CMP geleuchtet haben, die Linien <em>C</em> und <em>L</em> sind die Schwellen von Kompressor und Limiter),
       Frequenzgang (mit
-      den Kurven anderer Kanäle darüber, wenn Sie sie unter <em>Vergleichen mit</em> wählen) und
-      alle Einstellungen. Den Kanal in der oberen Reihe wählen.
+      den Kurven anderer Kanäle darüber, wenn Sie sie unter <em>Vergleichen mit</em> wählen), alle Einstellungen und ganz unten Spitzenpegel und Clips (siehe <em>Mehr › Spitzen</em>). Den Kanal in der oberen Reihe wählen.
     </dd>
     <dt>▥ Gesamtansicht</dt>
     <dd>
       Eine Spalte pro Kanal mit den Einstellungen, die mit der Taste oben rechts gewählt sind, in der Reihenfolge, in
       der man ein System einstellt: Name, Link, Routing, Filter, Comp, Limiter, Gain, EQ, Delay,
-      dann Gate und GEQ (nur Eingänge, anfangs ausgeblendet). Ein kleiner
-      Frequenzgang (EQ und Filter) steht oben in jeder Spalte, <strong>Mute</strong> unter jeder
+      dann Gate und GEQ (nur Eingänge, anfangs ausgeblendet). Der Pegel der letzten Minute, mit denselben
+      Marken wie in Live, und ein kleiner Frequenzgang (EQ und Filter) stehen oben in jeder Spalte, <strong>Mute</strong> unter jeder
       Pegelanzeige. Praktisch am Computer, um ein ganzes System zu überblicken.
     </dd>
     <dt>☰ Presets</dt>
@@ -131,6 +132,19 @@
       mindestens ein Kompressor oder Limiter eines Ausgangs arbeitet oder ein Kanal übersteuert, und nennt welche; sonst zeigt sie <em>PEGEL OK</em>.
       Gelegentliches Aufblinken ist in Ordnung; bleibt sie an, die Lautstärke senken. Die
       Helligkeit wird unten eingestellt.
+    </dd>
+    <dt>⋯ Mehr › Spitzen</dt>
+    <dd>
+      Was während der Show passiert ist, für jeden Kanal: der höchste Pegel, dann für CLIP, CMP (Kompressor) und LIM
+      (Limiter), welchen Anteil der Zeit die Anzeige an war (nur die Zeit mit Ton zählt), wie oft sie anging und wie lange höchstens am Stück (<em>max</em>). Ein
+      Kompressor, der blinkt, ist ideal, knapp unter der Grenze: Er geht oft an, und <em>max</em> bleibt unter 2 Sekunden, auch bei
+      einem hohen Prozentwert. Ist <em>max</em> länger, blieb er an: Das System wurde zu stark belastet, und das Feld wird kräftiger;
+      <em>&gt; 2 s</em> in den Details sagt, für welchen Anteil der Zeit. Limiter und CLIP sollten bei 0 bleiben. Gezählt
+      wird über zwei Zeiträume: einen gleitenden (standardmäßig die letzte Minute), dessen Länge oben auf der
+      Seite oder in den Einstellungen gewählt wird, und seit dem letzten Zurücksetzen; der Umschalter oben wählt den angezeigten. Der Server zählt: Nichts geht
+      verloren, während ein Telefon schläft, und alle sehen dieselben Zahlen. Einen Kanal antippen zeigt
+      beide Zeiträume im Detail und setzt ihn auf Wunsch zurück; <em>↺ Alle</em> setzt jeden Kanal zurück, für alle. Die Seite zeigt, wer es war. Der gleitende Zeitraum bleibt davon
+      unberührt. Die Zahlen gehen verloren, wenn der Server beendet wird.
     </dd>
     <dt>⋯ Mehr › Limiter-Rechner</dt>
     <dd>
@@ -311,6 +325,10 @@
     <dd>
       Wie oft die Pegelanzeigen aktualisiert werden (1 bis 10 Mal pro Sekunde). Gilt für alle
       verbundenen Geräte.
+    </dd>
+    <dt>Pegelanzeigen · Gleitender Zeitraum</dt>
+    <dd>
+      Wie weit die gleitenden Zähler des Tabs <em>Spitzen</em> zurückreichen, von 10 Sekunden bis 1 Stunde (standardmäßig 1 Minute). Die letzte Stunde bleibt immer gespeichert: Ein längerer Zeitraum zeigt sofort, was vorher war. Gilt für alle verbundenen Geräte.
     </dd>
     <dt>Pegelanzeigen · Skala unten / oben</dt>
     <dd>

@@ -144,6 +144,8 @@ export interface Hello {
 
 export interface Settings {
   meter_rate_hz: number;
+  /** Length of the sliding period of the counters. */
+  counters_window_s: number;
 }
 
 export interface Meters {
@@ -153,6 +155,58 @@ export interface Meters {
   limit?: boolean[] | null;
   comp?: boolean[] | null;
   input_clip?: boolean | null;
+}
+
+/** What an indicator (CLIP, LIM, CMP) did over a period. */
+export interface Activity {
+  /** How many times it came on. */
+  count: number;
+  /** How much of the time with sound it was on. */
+  percent: number;
+  /** The same, for the stretches longer than 2 s alone: it stayed on, it did not flicker. */
+  held_percent: number;
+  total_s: number;
+  /** The longest time it stayed on. */
+  longest_s: number;
+}
+
+export interface ActivitySinceReset extends Activity {
+  /** When it last came on. */
+  last_at: number | null;
+}
+
+/** What a channel did over a period. Unix seconds. */
+export interface PeriodCounters {
+  peak_db: number | null;
+  peak_at: number | null;
+  /** For how long the channel had sound: what the percentages are of. */
+  sound_s: number;
+  clip: Activity;
+  /** Outputs only. */
+  limit: Activity | null;
+  comp: Activity | null;
+}
+
+/** One channel, counted by the server from its meter polls. Times in Unix seconds. */
+export interface ChannelCounters {
+  /** Since then (the last reset): */
+  since: number;
+  /** Who reset it (null: nobody since the server started). */
+  by: string | null;
+  peak_db: number | null;
+  peak_at: number | null;
+  sound_s: number;
+  clip: ActivitySinceReset;
+  /** Outputs only. */
+  limit: ActivitySinceReset | null;
+  comp: ActivitySinceReset | null;
+  /** Over the sliding period (`Settings.counters_window_s`), which a reset does not touch. */
+  recent: PeriodCounters;
+}
+
+export interface Counters {
+  inputs: ChannelCounters[];
+  outputs: ChannelCounters[];
 }
 
 /** "locked": the DSP is locked with a code and waits for it (the `device.unlock` request). */

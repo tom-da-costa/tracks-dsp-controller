@@ -22,6 +22,7 @@ export const de: Messages = {
   "tab.channels": "Kanäle",
   "tab.aio": "Gesamtansicht",
   "tab.loud": "DJ-Licht",
+  "tab.peaks": "Spitzen",
   "tab.limiter": "Limiter-Rechner",
   "tab.presets": "Presets",
   "tab.settings": "Einstellungen",
@@ -469,12 +470,42 @@ export const de: Messages = {
   "loud.no_limiter": "Kein Limiter greift",
   "loud.clip": "Clipping: {names}",
   "loud.no_clip": "Kein Clipping",
+  "loud.clipped": "Gezählte Clips: {names}",
+  "loud.no_clipped": "Kein Clip gezählt",
   "loud.no_data": "Keine Pegeldaten",
   "loud.no_data_long": "Keine Pegeldaten: der DSP oder der Server ist nicht erreichbar",
   "loud.aria_lit": "Zu laut. {comp}. {limit}. {clip}.",
   "loud.hint":
     "Gelegentliches Aufblinken ist in Ordnung. Bleibt es an, die Lautstärke verringern.",
   "loud.brightness": "Helligkeit",
+
+  // --- peaks and clips ---------------------------------------------------------------------------
+  "peaks.since": "seit {time}",
+  "peaks.since_by": "seit {time}, zurückgesetzt von {name}",
+  "peaks.reset_all": "Alle zurücksetzen",
+  "peaks.reset_title": "Auf diesem Kanal neu zählen, für alle",
+  "peaks.reset_confirm": "Spitzenpegel und Clips aller Kanäle zurücksetzen? Sie gehen für alle verloren.",
+  "peaks.window": "Gleitender Zeitraum",
+  "peaks.window_of": "Gleitender Zeitraum: {time}",
+  "peaks.window_help": "Tab Spitzen: wie weit die gleitenden Zähler zurückreichen. Gilt für alle Clients.",
+  "peaks.count": "Anzahl",
+  "peaks.count_title": "Wie oft die Anzeige anging",
+  "peaks.total": "Gesamt",
+  "peaks.total_title": "Wie lange sie insgesamt an war",
+  "peaks.longest": "Max.",
+  "peaks.longest_title": "Längste Dauer am Stück",
+  "peaks.held_title": "Anteil der Zeit mit Ton, in der die Anzeige länger als zwei Sekunden am Stück an war",
+  "peaks.flickered": "blinkt ({n}×, höchstens {time} am Stück)",
+  "peaks.stayed": "bis zu {time} am Stück an ({n}×)",
+  "peaks.last_title": "Wann sie zuletzt anging",
+  "peaks.sliding": "Gleitend",
+  "peaks.since_reset": "Seit Zurücksetzen",
+  "peaks.mixed": "Nicht alle gleichzeitig zurückgesetzt: einen Kanal antippen.",
+  "peaks.legend":
+    "CLIP, CMP, LIM: Anteil der Zeit mit Ton, in der die Anzeige an war, wie oft sie anging und die längste Dauer am Stück (max). CMP, das oft angeht und dessen max unter 2 s liegt, blinkt: knapp unter der Grenze, egal bei welchem Prozentwert. Über 2 s bleibt es an: zu laut, und das Feld wird kräftiger. Einen Kanal für Details antippen.",
+  "peaks.title": "Spitzenpegel und Clips",
+  "peaks.sound": "{time} mit Ton",
+  "peaks.percent_title": "Anteil der Zeit mit Ton, in der die Anzeige an war",
 
   // --- Limiter calculator ----------------------------------------------------------------------------
   "lim.title": "Limiter-Rechner",
@@ -542,6 +573,7 @@ export const de: Messages = {
   },
   "presets.restore_n": { one: "{n} Preset wiederherstellen", other: "{n} Presets wiederherstellen" },
   "presets.restored": { one: "{n} Preset wiederhergestellt", other: "{n} Presets wiederhergestellt" },
+  "meter.clips_since": { one: "Übersteuerung: {n} Mal seit {time}", other: "Übersteuerung: {n} Mal seit {time}" },
   "channel.linked": {
     one: "🔗 Verlinkt mit {names}: der DSP wendet jede Änderung außer Name und Routing auch dort an.",
     other:

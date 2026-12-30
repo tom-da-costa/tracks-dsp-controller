@@ -26,6 +26,8 @@
     geq: "M5 4v16M12 4v16M19 4v16M3 9h4M10 15h4M17 7h4",
     // a warning beacon
     loud: "M7 17v-4a5 5 0 0 1 10 0v4M4 17h16v4H4zM12 2v2M4 5l1.5 1.5M20 5l-1.5 1.5",
+    // levels, each with its peak above
+    peaks: "M6 20v-6M12 20v-9M18 20v-4M4 10h4M10 5h4M16 12h4",
     // a calculator
     limiter: "M6 3h12v18H6zM9 7h6M9 12v.01M12 12v.01M15 12v.01M9 16v.01M12 16v.01M15 16v.01",
   };

@@ -77,13 +77,16 @@
   <dl>
     <dt>🎛 Live</dt>
     <dd>
-      Pour faire tourner un concert : une tranche par voie. Sous son nom, le niveau de la
-      dernière minute en petit, puis une mini-courbe de réponse (EQ et filtres), le crossover (<em>XO</em>, par ex. 80→200 : de 80 à 200 Hz), le délai et
+      Pour faire tourner un concert : une tranche par voie. Sous son nom, le niveau de la dernière minute en petit, avec en haut des marques de couleur quand CLIP, LIM ou CMP
+      se sont allumés, puis une mini-courbe de réponse (EQ et filtres), le crossover (<em>XO</em>, par ex. 80→200 : de 80 à 200 Hz), le délai et
       les seuils du compresseur / du limiteur en dBu (<em>CMP/LIM</em> ; « — » : compresseur
       inactif). Sur un téléphone à l'horizontale, seules les deux courbes sont affichées. En dessous, de
       grands voyants CLIP / CMP / LIM, un vumètre (avec des repères aux seuils du compresseur <em>C</em> et du limiteur
-      <em>L</em>, et un trait blanc de crête ; pas de repère pour un compresseur à 1:1 ou un seuil à +20 dBu, considérés comme désactivés), le fader de gain et MUTE. Touchez le nom d'une
-      voie pour ouvrir sa page.
+      <em>L</em>, un trait blanc de crête, tenu 3 s, et un trait rose au niveau le plus haut depuis la dernière remise à zéro ; pas de repère pour un compresseur à 1:1 ou un seuil à +20 dBu, considérés comme désactivés), le fader de gain et MUTE. Touchez le nom d'une
+      voie pour ouvrir sa page. Le pourcentage sous CLIP, CMP et LIM dit quelle part du temps avec du son chacun
+      était allumé dernièrement (la dernière minute par défaut, voir <em>Plus › Crêtes</em>) ; CMP et LIM ont un contour de couleur quand ils sont
+      restés allumés plus de deux secondes d'affilée : sans contour, ils n'ont fait que clignoter, quel que soit le pourcentage. CLIP garde un contour rouge
+      dès que la voie a saturé, jusqu'à la prochaine remise à zéro.
     </dd>
     <dt>🎚 Paramètres</dt>
     <dd>
@@ -107,15 +110,15 @@
       marques de couleur en haut indiquent quand CLIP, LIM ou CMP se sont allumés, les
       lignes <em>C</em> et <em>L</em> sont les seuils du compresseur et du limiteur), sa
       courbe de réponse en fréquence (avec les courbes d'autres voies par-dessus si vous les
-      choisissez sous <em>Comparer avec</em>), et tous ses réglages. Choisissez la voie dans la
+      choisissez sous <em>Comparer avec</em>), tous ses réglages, et en bas ses crêtes et ses clips (voir <em>Plus › Crêtes</em>). Choisissez la voie dans la
       rangée du haut.
     </dd>
     <dt>▥ Tout-en-un</dt>
     <dd>
       Une colonne par voie avec les réglages choisis avec le bouton en haut à droite, dans l'ordre où l'on
       règle un système : Nom, Liens, Routage, Filtres, Comp, Limiteur, Gain, EQ, Délai, puis Gate
-      et GEQ (entrées seulement, masqués au départ). Une mini-courbe de
-      fréquence (EQ et filtres) est en tête de chaque colonne et <strong>Mute</strong> est sous
+      et GEQ (entrées seulement, masqués au départ). Le niveau de la dernière minute, avec les mêmes marques qu'en Live, et une
+      mini-courbe de fréquence (EQ et filtres) sont en tête de chaque colonne, et <strong>Mute</strong> est sous
       chaque vu-mètre. Pratique sur un ordinateur pour voir tout un système.
     </dd>
     <dt>☰ Presets</dt>
@@ -132,6 +135,19 @@
       Un grand voyant, <em>TROP FORT</em>, pour la personne qui règle le volume. Il s'allume dès qu'au moins un
       compresseur ou un limiteur de sortie agit ou qu'une voie sature, et indique lesquels ; sinon il affiche <em>VOLUME OK</em>. Qu'il clignote de temps
       en temps, ça va ; s'il reste allumé, baissez le volume. Sa luminosité se règle en bas.
+    </dd>
+    <dt>⋯ Plus › Crêtes</dt>
+    <dd>
+      Ce qui s'est passé pendant le concert, pour chaque voie : son niveau le plus haut, puis pour CLIP, CMP
+      (compresseur) et LIM (limiteur) la part du temps où il était allumé (en ne comptant que le temps avec du son), le nombre d'allumages et la plus longue durée d'affilée (<em>max</em>). Un
+      compresseur qui clignote, c'est le bon réglage, juste sous la limite : il s'allume souvent et <em>max</em> reste sous 2 secondes,
+      même avec un pourcentage élevé. Quand <em>max</em> est plus long, il est resté allumé : le système a été trop poussé, et la case
+      se colore davantage ; <em>&gt; 2 s</em>, dans le détail, dit pendant quelle part du temps. Le limiteur et CLIP doivent
+      rester à 0. Deux périodes sont comptées : une période glissante (la dernière minute par défaut), dont la longueur se
+      règle en haut de la page ou dans Réglages, et depuis la dernière remise à zéro ; le bouton du haut choisit celle affichée. C'est le serveur qui compte :
+      rien n'est manqué pendant qu'un téléphone est en veille, et tout le monde voit les mêmes chiffres. Touchez
+      une voie pour voir les deux périodes en détail et la remettre à zéro ; <em>↺ Toutes</em> remet à zéro toutes les voies, pour tout le monde. La page dit qui l'a fait. La
+      remise à zéro ne touche pas la période glissante. Les chiffres sont perdus à l'arrêt du serveur.
     </dd>
     <dt>⋯ Plus › Calcul limiteur</dt>
     <dd>
@@ -310,6 +326,10 @@
     <dd>
       La fréquence de mise à jour des vumètres (1 à 10 fois par seconde). Elle s'applique à tous
       les appareils connectés.
+    </dd>
+    <dt>Vumètres · Période glissante</dt>
+    <dd>
+      Jusqu'où remontent les compteurs glissants de l'onglet <em>Crêtes</em>, de 10 secondes à 1 heure (1 minute par défaut). La dernière heure est toujours gardée : une période plus longue montre aussitôt le passé. Elle s'applique à tous les appareils connectés.
     </dd>
     <dt>Vumètres · Bas / haut de l'échelle</dt>
     <dd>

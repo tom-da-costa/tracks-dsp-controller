@@ -11,6 +11,7 @@
   import ChannelPicker from "./ChannelPicker.svelte";
   import ChipBar from "./ChipBar.svelte";
   import LevelBar from "./LevelBar.svelte";
+  import MiniHistory from "./MiniHistory.svelte";
   import MiniResponse from "./MiniResponse.svelte";
   import NameEditor from "./NameEditor.svelte";
   import ParamBlock from "./ParamBlock.svelte";
@@ -109,6 +110,7 @@
         <span class="slot">{links.slot(path)}{links.mark(path)}</span>
         <strong>{links.name(path)}</strong>
       </button>
+      <MiniHistory {path} />
       <MiniResponse {channel} />
       <LevelBar {path} compact indicators />
       <button
@@ -181,6 +183,7 @@
   }
   .strip {
     --mini-height: 48px;
+    --history-height: 48px;
     flex: 0 0 min(300px, calc(100vw / var(--zoom) - 110px));
     scroll-snap-align: start;
     display: grid;

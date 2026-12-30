@@ -10,6 +10,7 @@ import { slotLabel } from "./presetfile";
 import type {
   Change,
   ClientEntry,
+  Counters,
   DeviceEntry,
   DeviceMessage,
   DeviceState,
@@ -106,6 +107,8 @@ class App {
    * is typed (kept by the server on the session, so a reload stays locked). */
   screenLocked = $state(false);
   meters = $state.raw<Meters | null>(null);
+  /** Peaks and clips since the last reset and lately (kept while the link is down). */
+  counters = $state.raw<Counters | null>(null);
   clients = $state<ClientEntry[]>([]);
   settings = $state<Settings | null>(null);
   connected = $state(false);
@@ -133,6 +136,17 @@ class App {
    * on a locked screen. */
   get canManageDsps(): boolean {
     return this.connected && !this.viewOnly && !this.screenLocked;
+  }
+
+  /** Same rule as the server for resetting the counters and setting their period: every client
+   * shares them. */
+  get canSetCounters(): boolean {
+    return this.connected && !this.viewOnly && !this.screenLocked;
+  }
+
+  /** Length of the sliding period of the counters, in seconds. */
+  get countersWindow(): number {
+    return this.settings?.counters_window_s ?? 60;
   }
 
   /** The current DSP's entry in the overview. */
@@ -225,6 +239,7 @@ class App {
     this.device = null;
     this.status = null;
     this.meters = null;
+    this.counters = null;
     levelHistory.clear();
     this.rev = 0;
   }
@@ -423,6 +438,9 @@ class App {
         this.meters = msg as unknown as Meters;
         levelHistory.push(this.meters, performance.now());
         break;
+      case "counters":
+        this.counters = msg as unknown as Counters;
+        break;
       case "device":
         this.status = msg as unknown as DeviceMessage;
         if (this.status.status !== "online") this.meters = null; // no stale levels
@@ -546,6 +564,16 @@ class App {
 
   set(path: string, value: unknown): Promise<boolean> {
     return this.run({ type: "set", path, value });
+  }
+
+  /** Length of the sliding period of the counters, for every client. */
+  setCountersWindow(seconds: number): Promise<boolean> {
+    return this.run({ type: "settings.set", counters_window_s: seconds });
+  }
+
+  /** Start the counters of these channels again, or of all of them, for every client. */
+  resetCounters(channels?: string[]): Promise<boolean> {
+    return this.run({ type: "counters.reset", ...(channels && { channels }) });
   }
 
   lockScreen(): Promise<boolean> {

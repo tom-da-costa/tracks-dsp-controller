@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
-import { loudness } from "./loud";
-import type { Meters } from "./types";
+import { clippedChannels, loudness } from "./loud";
+import type { ChannelCounters, Meters } from "./types";
 
 function flags(count: number, ...on: number[]): boolean[] {
   return Array.from({ length: count }, (_, i) => on.includes(i));
@@ -58,5 +58,18 @@ describe("DJ light", () => {
     expect(loudness(null, 4)).toBeNull();
     expect(loudness(meters({ levels: null }), 4)).toBeNull();
     expect(loudness(meters({ limit: null }), 4)).toBeNull();
+  });
+});
+
+describe("clip counts", () => {
+  it("lists the channels that clipped since their reset", () => {
+    const counted = (...clips: number[]) => clips.map((count) => ({ clip: { count } }) as ChannelCounters);
+    const counters = { inputs: counted(0, 3), outputs: counted(1, 0, 12) };
+    expect(clippedChannels(counters)).toEqual([
+      { path: "inputs.1", clips: 3 },
+      { path: "outputs.0", clips: 1 },
+      { path: "outputs.2", clips: 12 },
+    ]);
+    expect(clippedChannels(null)).toEqual([]);
   });
 });

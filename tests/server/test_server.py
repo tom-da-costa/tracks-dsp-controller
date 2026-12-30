@@ -424,6 +424,8 @@ def test_invalid_requests(client: TestClient) -> None:
             ({"type": "preset.store", "req": 6, "slot": 0, "name": "x"}, "invalid"),
             ({"type": "preset.store", "req": 7, "slot": 1}, "invalid"),
             ({"type": "settings.set", "req": 8, "meter_rate_hz": "fast"}, "invalid"),
+            ({"type": "settings.set", "req": 9, "counters_window_s": 90.5}, "invalid"),
+            ({"type": "settings.set", "req": 10}, "invalid"),
             ({"type": "bogus", "req": 10}, "invalid"),
             ({"type": "rename", "req": 11, "name": "x"}, "invalid"),  # names are set at login
         ]

@@ -65,8 +65,12 @@ On a phone, in landscape:
 - **Backup of all presets**: U01–U20 in one file, to restore after a fault or on a replacement DSP,
   without recalling them: the sound does not change. DSP 408 and 206; not verified on a real DSP
   yet, so it needs `--experimental`.
-- **Live meters**: level, peak, clip, limiter and compressor indicators on every channel, 1 to
+- **Live meters**: level, peak hold, clip, limiter and compressor indicators on every channel, 1 to
   10 Hz (5 by default).
+- **Peaks and clips**: what happened during the show, per channel: highest level, and for CLIP, the
+  limiter and the compressor, how much of the time with sound each was on and the longest at a
+  stretch (a compressor that flickers from one that stays on), over a sliding period (10 s to 1 h) and since the last reset. Counted by the server, so
+  every client sees the same numbers and nothing is missed while a phone sleeps.
 - **Several DSPs**: one server controls one DSP or several (one `--dsp` each, models mixed, e.g. a
   main system and a delay line); the DSP picker shows each one's status and preset and switches
   the browser tab to another. DSPs can also be added (and removed) from the picker while the
@@ -312,9 +316,9 @@ Other commands, for diagnostics (`tracks-dsp-controller <command> --help` for th
 
 ## Using the app
 
-- **Live** view (first tab): per channel, its level over the last minute, a summary of its settings (a tiny EQ + filter curve,
-  the crossover as `80→200`, the delay, the compressor / limiter thresholds), CLIP / CMP / LIM indicators, a meter graduated every
-  10 dB with the compressor (C) and limiter (L) thresholds (unless off: ratio 1:1 or threshold at +20 dBu), SIG under it
+- **Live** view (first tab): per channel, its level over the last minute (with marks when CLIP, LIM or CMP lit), a summary of its settings (a tiny EQ + filter curve,
+  the crossover as `80→200`, the delay, the compressor / limiter thresholds), CLIP / CMP / LIM indicators (with the percentage of the last minute each was on; the period is adjustable; outlined when CMP or LIM stayed on for more than two seconds at a stretch), a meter graduated every
+  10 dB with the compressor (C) and limiter (L) thresholds (unless off: ratio 1:1 or threshold at +20 dBu), a white line at the peak of the last 3 s and a pink one at the highest level since the last reset, SIG under it
   (signal above a threshold set in Settings, −60 dBu by default), the gain fader with − / + and MUTE. The meters' range
   (−40 to +20 dBu by default) and LED-style segments (continuous by default) are set in
   Settings.
@@ -334,16 +338,22 @@ Other commands, for diagnostics (`tracks-dsp-controller <command> --help` for th
   of its level (last 10 s, 1 min or 5 min) with lines at the compressor and limiter thresholds.
 - **All-in-one** view: one column per channel with the settings you pick, in the order a system
   is set up (name, link, routing, filters, compressor, limiter, gain, EQ, delay, then the
-  inputs' gate and GEQ), with a tiny EQ + filter curve on top and MUTE under each meter.
+  inputs' gate and GEQ), with the level over the last minute and a tiny EQ + filter curve on top and MUTE under each meter.
 - In Live, Params and All-in-one, a small button at the top right (`12/12`) opens a panel that
   picks the channels shown (all, inputs, outputs or any set), the width of the strips (Live,
   Params), the small graphs of the strips (level history, frequency response; Live) and the settings shown (All-in-one). The choices are remembered in the browser; Live
   and Params share theirs.
-- **…** tab (*More*): **DJ light** and **Limiter calc**, as sub-tabs that unfold like those of Params. DJ light is one indicator, *TOO LOUD*, that
+- **…** tab (*More*): **DJ light**, **Peaks** and **Limiter calc**, as sub-tabs that unfold like those of Params. DJ light is one indicator, *TOO LOUD*, that
   fills the screen, for whoever sets the volume. It lights in the compressor's colour when at least
   one output's compressor or limiter acts or a channel clips (and names them); otherwise it stays grey and says *VOLUME OK*. Its
   brightness is adjustable (per browser). Flashing now and then is fine; if it stays lit, turn the
-  volume down.
+  volume down. Peaks shows, for every channel, its highest level and how much of the time CLIP, CMP and LIM were on
+  (of the time with sound), how many times each came on, and the longest at a stretch. A compressor that flickers is the sweet spot, just under
+  the limit: it can be on most of the time, but never for more than two seconds at a stretch. The colour of a cell gets
+  stronger with the time it stayed on for longer than that. Two periods are counted: a sliding one
+  (1 minute by default, from 10 seconds to 1 hour; its length is set there or in Settings, for every client of the DSP) and since the last
+  reset, per channel or for all of them. A switch picks the one shown; a tap on a channel unfolds both in full. The counters are those of one DSP, shared by every client, and in memory
+  only: a restart of the server clears them and brings the period back to 1 minute.
 - **Help** view (in the app's language): how to use the app (tabs, buttons, screen
   lock, presets, settings, channel choice) and what each audio setting does (gain, delay, filters, EQ, dynamics, routing,
   links).

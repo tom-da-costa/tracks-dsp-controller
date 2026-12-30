@@ -68,12 +68,14 @@
   <dl>
     <dt>🎛 Live</dt>
     <dd>
-      For running a show: one strip per channel. Under its name, the level over the last minute, in
-      small, then a tiny frequency curve (EQ and filters), the crossover (<em>XO</em>, e.g. 80→200: from 80 to 200 Hz), the delay, and the
+      For running a show: one strip per channel. Under its name, the level over the last minute, in small, with coloured marks on top when CLIP, LIM or CMP lit, then a tiny frequency curve (EQ and filters), the crossover (<em>XO</em>, e.g. 80→200: from 80 to 200 Hz), the delay, and the
       compressor / limiter thresholds in dBu (<em>CMP/LIM</em>; "—": the compressor is off). On a
       phone held sideways, only the two curves are shown. Below, big CLIP / CMP / LIM lights, a meter
       (with markers at the compressor <em>C</em> and limiter <em>L</em> thresholds and a white
-      peak line; no marker for a compressor at 1:1 or a threshold at +20 dBu, which count as off), the gain fader and MUTE. Tap a channel's name to open its page.
+      peak line, held 3 s, and a pink one at the highest level since the last reset; no marker for a compressor at 1:1 or a threshold at +20 dBu, which count as off), the gain fader and MUTE. Tap a channel's name to open its page.
+      The percentage under CLIP, CMP and LIM is how much of the time with sound each was on lately (the last minute by default,
+      see <em>More › Peaks</em>); CMP and LIM are outlined when they stayed on for more than two seconds
+      at a stretch: without the outline, they only flickered, whatever the percentage. CLIP stays outlined in red once the channel clipped, until the next reset.
     </dd>
     <dt>🎚 Params</dt>
     <dd>
@@ -94,14 +96,14 @@
       its level (10 s, 1 min or 5 min, since this page was opened; the coloured marks on top
       show when CLIP, LIM or CMP lit, the lines <em>C</em> and <em>L</em> are the compressor and limiter thresholds), its frequency
       response graph (with other channels' curves on top if you pick them under
-      <em>Compare with</em>), and all its settings. Pick the channel in the row at the top.
+      <em>Compare with</em>), all its settings, and at the bottom its peaks and clips (see <em>More › Peaks</em>). Pick the channel in the row at the top.
     </dd>
     <dt>▥ All-in-one</dt>
     <dd>
       One column per channel with the settings you pick with the button at the top right, in the order a system is
       set up: Name, Link, Routing, Filters, Comp, Limit, Gain, EQ, Delay, then Gate and GEQ (inputs
-      only, hidden at first). A tiny frequency curve (EQ and filters)
-      heads each column and <strong>Mute</strong> sits under each meter. Handy on a computer to
+      only, hidden at first). The level over the last minute, with the same marks as in Live, and a tiny frequency curve (EQ and
+      filters) head each column, and <strong>Mute</strong> sits under each meter. Handy on a computer to
       see a whole system.
     </dd>
     <dt>☰ Presets</dt>
@@ -115,6 +117,18 @@
       One big indicator, <em>TOO LOUD</em>, for whoever sets the volume. It lights when at least one output's
       compressor or limiter is acting or a channel clips, and says which; otherwise it shows <em>VOLUME OK</em>. Flashing now and then is fine; if it
       stays lit, turn the volume down. Its brightness is set at the bottom.
+    </dd>
+    <dt>⋯ More › Peaks</dt>
+    <dd>
+      What happened during the show, for every channel: its highest level, then for CLIP, CMP (compressor) and LIM
+      (limiter) how much of the time it was on (counting only the time with sound), how many times it came on, and the longest at a stretch (<em>max</em>). A compressor that
+      flickers is the sweet spot, just under the limit: it comes on often, and <em>max</em> stays under 2 seconds, even with a high
+      percentage. When <em>max</em> is longer, it stayed on: the system was pushed too hard, and the cell gets stronger; <em>&gt; 2 s</em>, in
+      the details, says for how much of the time. The limiter and CLIP should stay at 0. Two periods are
+      counted: a sliding one (the last minute by default), whose length is set at the top of the page or in
+      Settings, and since the last reset; the switch at the top picks the one shown. The server counts, so nothing is missed while a phone sleeps, and everyone
+      sees the same numbers. Tap a channel to unfold both
+      periods in full and reset it; <em>↺ All</em> resets every channel, for everyone. The page says who did it. A reset does not touch the sliding period. The numbers are lost when the server stops.
     </dd>
     <dt>⋯ More › Limiter calc</dt>
     <dd>
@@ -281,6 +295,10 @@
   <dl>
     <dt>Meters · Refresh rate</dt>
     <dd>How often the meters update (1–10 times a second). It applies to every connected device.</dd>
+    <dt>Meters · Sliding period</dt>
+    <dd>
+      How far back the sliding counters of the <em>Peaks</em> tab look, from 10 seconds to 1 hour (1 minute by default). The last hour is always kept, so a longer period shows the past at once. It applies to every connected device.
+    </dd>
     <dt>Meters · Scale bottom / top</dt>
     <dd>
       The range every meter shows, −40 to +20 dBu by default (+20 dBu is the DSP's full scale).

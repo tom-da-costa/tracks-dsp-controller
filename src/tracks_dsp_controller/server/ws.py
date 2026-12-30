@@ -20,6 +20,7 @@ import binascii
 import contextlib
 import json
 import logging
+import time
 from collections.abc import Callable
 from dataclasses import dataclass, field
 from typing import Any, TypeGuard
@@ -55,6 +56,7 @@ from tracks_dsp_controller.server.devices import (
 )
 from tracks_dsp_controller.server.mute import MuteAll
 from tracks_dsp_controller.server.settings import ServerConfig, parse_client_dsp
+from tracks_dsp_controller.state.counters import WINDOW_DEFAULT_S
 from tracks_dsp_controller.state.registry import HARDWARE_VERIFIED, ParamError, is_verified
 from tracks_dsp_controller.state.store import Patch, Snapshot, StoreEvent
 
@@ -63,6 +65,7 @@ log = logging.getLogger(__name__)
 QUEUE_SIZE = 256
 SHUTDOWN_FLUSH_S = 0.3  # lets the clients get the "shutdown" message before the server stops
 REMOVED_FLUSH_S = 0.3  # lets the clients of a removed DSP switch by themselves
+COUNTERS_INTERVAL_S = 1.0  # the counters go out once per second at most, while they change
 REMOVED_CLOSE_CODE = 4404  # the DSP of this socket was removed: reconnect to get another
 # Accepted while the session's screen is locked.
 SCREEN_LOCK_TYPES = {"screen.lock", "screen.unlock"}
@@ -99,6 +102,7 @@ DEVICE_TYPES = {
     "import.undo",
     "import.keep",
     "changes",
+    "counters.reset",
     "link.set",
     "settings.set",
     "device.unlock",
@@ -167,6 +171,8 @@ class Hub:
         # Stops the server process (set by the CLI: uvicorn's should_exit).
         self.request_exit: Callable[[], None] | None = None
         self._meter_seq: dict[str, int] = {}
+        # The last counters sent, per DSP, and when (monotonic).
+        self._counters_told: dict[str, tuple[float, dict[str, Any]]] = {}
         self._watches: dict[str, list[Callable[[], None]]] = {}  # to stop watching, per DSP
         self._closing: set[asyncio.Task[None]] = set()  # sockets of removed DSPs (strong refs)
         self.mute_all = MuteAll(devices, self.broadcast)
@@ -185,6 +191,7 @@ class Hub:
         for stop in self._watches.pop(device.id, []):
             stop()
         self._meter_seq.pop(device.id, None)
+        self._counters_told.pop(device.id, None)
 
     # --- outgoing ---------------------------------------------------------------------------------
     def _send(self, client: Client, message: dict[str, Any], *, droppable: bool = False) -> None:
@@ -234,6 +241,22 @@ class Hub:
                 input_clip=reading.input_clip_flag,
             )
         self.broadcast(message, droppable=True, device=device)
+        if reading is not None:
+            device.counters.add(reading)
+        told = self._counters_told.get(device.id)
+        if told is None or time.monotonic() - told[0] >= COUNTERS_INTERVAL_S:
+            self._tell_counters(device)
+
+    def counters_message(self, device: Device) -> dict[str, Any]:
+        return {"type": "counters", **device.counters.as_dict()}
+
+    def _tell_counters(self, device: Device) -> None:
+        message = self.counters_message(device)
+        told = self._counters_told.get(device.id)
+        self._counters_told[device.id] = (time.monotonic(), message)
+        if told is None or told[1] != message:
+            # Whole each time, so a slow client can miss one.
+            self.broadcast(message, droppable=True, device=device)
 
     def device_message(self, device: Device) -> dict[str, Any]:
         session = device.session
@@ -275,12 +298,16 @@ class Hub:
         self.broadcast(self.device_message(device), device=device)
         self.broadcast(self.devices_message())
         self.mute_all.on_status(device)
+        self._tell_counters(device)  # the last ones before the DSP was lost
 
     def _on_profile(self, device: Device) -> None:
         """Another model was detected: its clients get the new channel counts and ranges."""
+        profile = device.session.profile
+        device.counters.resize(profile.input_count, profile.output_count)
         for client in list(self.clients):
             if client.device is device:
                 self._send(client, self.hello_message(client))
+        self._tell_counters(device)
 
     def clients_message(self) -> dict[str, Any]:
         names: dict[str, str] = {}
@@ -308,7 +335,8 @@ class Hub:
 
     def settings_message(self, device: Device | None) -> dict[str, Any]:
         rate = self.config.meter_rate_hz if device is None else device.session.meter_rate_hz
-        return {"type": "settings", "meter_rate_hz": rate}
+        window = WINDOW_DEFAULT_S if device is None else device.counters.window_s
+        return {"type": "settings", "meter_rate_hz": rate, "counters_window_s": window}
 
     def hello_message(self, client: Client) -> dict[str, Any]:
         device = client.device
@@ -363,6 +391,7 @@ class Hub:
         snap = device.store.snapshot()
         self._send(client, {"type": "snapshot", "rev": snap.rev, "state": snap.state})
         self._send(client, self.device_message(device))
+        self._send(client, self.counters_message(device))
 
     def _move(self, source: Device | None, target: Device | None) -> None:
         """Give the clients of ``source`` another DSP, on the same socket."""
@@ -533,6 +562,15 @@ class Hub:
                     "known": found is not None,
                     "changes": [c.as_dict() for c in found or []],
                 }
+            case "counters.reset":
+                channels = message.get("channels")
+                if channels is not None and not _strings(channels):
+                    raise RequestError("invalid", "channels must be a list of channel paths")
+                try:
+                    device.counters.reset(channels, client.session.name)
+                except ValueError as exc:
+                    raise RequestError("invalid", str(exc)) from exc
+                self._tell_counters(device)
             case "preset.export":
                 exported = await session.export_preset(paced=client.session.read_only)
                 return {
@@ -575,11 +613,19 @@ class Hub:
                     raise RequestError("invalid", "side must be a string, groups lists of ints")
                 await session.set_links(side, groups, client.id)
             case "settings.set":
-                rate = message.get("meter_rate_hz")
+                if "meter_rate_hz" not in message and "counters_window_s" not in message:
+                    raise RequestError("invalid", "no setting given")
+                # All checked before any is applied.
+                rate = message.get("meter_rate_hz", session.meter_rate_hz)
                 if isinstance(rate, bool) or not isinstance(rate, int | float):
                     raise RequestError("invalid", "meter_rate_hz must be a number")
+                window = message.get("counters_window_s", device.counters.window_s)
+                if isinstance(window, bool) or not isinstance(window, int):
+                    raise RequestError("invalid", "counters_window_s must be an integer")
                 session.meter_rate_hz = rate
+                device.counters.window_s = window
                 self.broadcast(self.settings_message(device), device=device)
+                self._tell_counters(device)
             case "device.unlock":
                 # Not a write to the DSP: any full session may give it its code.
                 code = message.get("code")
@@ -751,6 +797,10 @@ def _ints(values: object) -> TypeGuard[list[int]]:
     return isinstance(values, list) and all(
         isinstance(i, int) and not isinstance(i, bool) for i in values
     )
+
+
+def _strings(values: object) -> TypeGuard[list[str]]:
+    return isinstance(values, list) and all(isinstance(value, str) for value in values)
 
 
 def _int_groups(groups: object) -> TypeGuard[list[list[int]]]:

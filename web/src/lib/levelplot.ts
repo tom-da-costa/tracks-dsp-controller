@@ -1,5 +1,5 @@
 // What the two drawings of the level history share (LevelHistory on the channel page, MiniHistory
-// in the Live strips): the meters of a channel, and the colours of the meters.
+// in the Live strips and the All-in-one columns): the meters of a channel, and the colours of the meters.
 
 import { app } from "./app.svelte";
 import type { HistoryChannels } from "./history";

@@ -7,6 +7,7 @@
   import { links } from "../lib/links.svelte";
   import { nav, slotLabel } from "../lib/nav.svelte";
   import type { InputChannel, OutputChannel } from "../lib/types";
+  import ChannelCounters from "./ChannelCounters.svelte";
   import ChannelMain from "./ChannelMain.svelte";
   import CrossoverSection from "./CrossoverSection.svelte";
   import DelaySection from "./DelaySection.svelte";
@@ -91,7 +92,8 @@
         </h2>
         <SignalChain {channel} {path} onpick={show} />
       </div>
-      <LevelBar {path} indicators />
+      <!-- Another channel: not the peak and the CLIP held for the previous one. -->
+      {#key path}<LevelBar {path} indicators />{/key}
     </div>
 
     {#if merged}
@@ -155,6 +157,7 @@
         </div>
       </div>
     {/if}
+    <Section id="peaks" title={t("peaks.title")}><ChannelCounters {path} /></Section>
   </div>
 {/if}
 
