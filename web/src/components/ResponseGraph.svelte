@@ -3,8 +3,10 @@
   // Frequency response of one channel (filters + PEQ + GEQ), computed from its settings, with
   // the total curves of other channels picked in the "Compare with" row. The PEQ bands are
   // edited on the graph: drag a band's marker (horizontally: frequency, vertically: gain, for
-  // peak and shelf bands), turn the mouse wheel over it for its Q.
+  // peak and shelf bands), turn the mouse wheel over it for its Q. On the channel page of a large
+  // screen it takes the height left: "Compare with" is beside the title, the legend on the plot.
   import { app } from "../lib/app.svelte";
+  import { inDesk } from "../lib/layout";
   import { links } from "../lib/links.svelte";
   import { overlays } from "../lib/overlays.svelte";
   import { channelResponse, F_MAX, F_MIN, usesGain } from "../lib/response";
@@ -205,7 +207,9 @@
   );
 
   let width = $state(600);
-  const HEIGHT = 240;
+  const desk = inDesk();
+  let measured = $state(240);
+  const HEIGHT = $derived(desk ? Math.max(84, measured) : 240);
   const PAD = { left: 34, right: 16, top: 8, bottom: 20 };
   const BOTTOM_DB = -30;
   const topDb = $derived(
@@ -262,18 +266,7 @@
   );
 </script>
 
-<section class="graph">
-  <header>
-    <h2>{title ?? t("graph.title")}</h2>
-    <span class="legend">
-      <span class="key total"></span>{t("graph.total")}
-      <span class="key xo"></span>HPF / LPF
-      <span class="key band"></span>{t("graph.bands")}
-      {#if response?.geq}<span class="key geq"></span>GEQ{/if}
-      {#each others as o (o.path)}<span class="key" style:background={o.color}></span><span style:color={o.color}>{o.name}</span>{/each}
-    </span>
-  </header>
-  {#if !compact}
+{#snippet compareRow()}
   <div class="compare">
     <span class="muted">{t("graph.compare")}</span>
     <ChipBar
@@ -285,8 +278,25 @@
       label={t("graph.overlay")}
     />
   </div>
-  {/if}
-  <div class="plot" bind:clientWidth={width}>
+{/snippet}
+
+{#snippet legend()}
+  <span class="legend">
+    <span class="key total"></span>{t("graph.total")}
+    <span class="key xo"></span>HPF / LPF
+    <span class="key band"></span>{t("graph.bands")}
+    {#if response?.geq}<span class="key geq"></span>GEQ{/if}
+    {#each others as o (o.path)}<span class="key" style:background={o.color}></span><span style:color={o.color}>{o.name}</span>{/each}
+  </span>
+{/snippet}
+
+<section class="graph" class:desk>
+  <header>
+    <h2 title={desk ? t("graph.note") : undefined}>{title ?? t("graph.title")}</h2>
+    {#if desk}{@render compareRow()}{:else}{@render legend()}{/if}
+  </header>
+  {#if !compact && !desk}{@render compareRow()}{/if}
+  <div class="plot" bind:clientWidth={width} bind:clientHeight={measured}>
     {#if response}
       <svg
         bind:this={svg}
@@ -353,8 +363,9 @@
         {/if}
       </svg>
     {/if}
+    {#if desk}{@render legend()}{/if}
   </div>
-  {#if !compact}
+  {#if !compact && !desk}
   <p class="note muted">{t("graph.note")}</p>
   {/if}
 </section>
@@ -370,6 +381,55 @@
   h2 {
     margin: 0 0 6px;
     font-size: 1rem;
+  }
+  .desk {
+    flex: 1;
+    min-height: 0;
+    display: flex;
+    flex-direction: column;
+  }
+  .desk header {
+    align-items: center;
+    margin-bottom: 6px;
+  }
+  .desk h2 {
+    margin: 0;
+  }
+  .desk header {
+    flex-wrap: nowrap;
+  }
+  .desk h2 {
+    white-space: nowrap;
+  }
+  .desk .compare {
+    min-width: 0;
+    white-space: nowrap;
+  }
+  .desk .compare :global(.chips) {
+    gap: 4px;
+    padding: 0;
+  }
+  .desk .compare :global(.chips button) {
+    padding: 0 8px;
+  }
+  .desk .legend {
+    position: absolute;
+    top: 12px;
+    right: 20px;
+    max-width: 75%; /* the readout is at the left */
+    padding: 1px 6px 1px 0;
+    border-radius: 4px;
+    background: rgb(11 12 15 / 0.75);
+    pointer-events: none; /* the markers under it can still be dragged */
+  }
+  /* The graph is as tall as the plot, not the reverse. */
+  .desk .plot {
+    position: relative;
+    flex: 1;
+    min-height: 84px;
+  }
+  .desk svg {
+    position: absolute;
   }
   .legend {
     display: flex;

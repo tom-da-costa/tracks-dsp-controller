@@ -112,6 +112,9 @@
       courbe de réponse en fréquence (avec les courbes d'autres voies par-dessus si vous les
       choisissez sous <em>Comparer avec</em>), tous ses réglages, et en bas ses crêtes et ses clips (voir <em>Plus › Crêtes</em>). Choisissez la voie dans la
       rangée du haut.
+      Sur un ordinateur ou une grande tablette, tous les réglages sont à l'écran en même temps,
+      sans défiler : la page est réduite pour tenir, donc une fenêtre plus grande l'affiche en plus
+      grand. Touchez le nom de la voie (✎) pour le changer.
     </dd>
     <dt>▥ Tout-en-un</dt>
     <dd>
@@ -155,7 +158,8 @@
       gain de l'ampli, de la puissance et de l'impédance de l'enceinte et du type de caisson,
       puis les applique aux sorties choisies (voir <em>Limiteur</em> plus bas). Le seuil est
       arrondi au pas de 0,5 dB du DSP vers le bas, ou vers le haut si vous le choisissez (jusqu'à
-      0,5 dB au-dessus de la valeur calculée).
+      0,5 dB au-dessus de la valeur calculée). Il propose aussi une attaque pour le compresseur de
+      chaque voie (sub, kick, mid, high), que vous pouvez modifier.
     </dd>
   </dl>
 </section>
@@ -227,6 +231,8 @@
       sur les côtés pour sa fréquence et vers le haut / bas pour son gain ; avec une souris,
       tournez la molette dessus pour changer son Q. Les points gris sont des bandes sans effet
       (désactivées, ou à 0 dB).
+      La courbe est calculée à partir des réglages, sans le gain de la voie, la dynamique ni le
+      délai ; celle du DSP peut différer légèrement.
     </dd>
     <dt>Badges</dt>
     <dd>
@@ -423,7 +429,7 @@
       ils répartissent le son entre les enceintes (filtrage actif). La pente indique la raideur
       de la coupure (6 à 48 dB par octave) et sa forme : BW (Butterworth), BL (Bessel) ou LR
       (Linkwitz-Riley, le choix habituel pour raccorder deux enceintes). <em>Off</em> désactive
-      le filtre.
+      le filtre et garde sa pente pour quand il est réactivé.
     </dd>
     <dt>EQ (égaliseur paramétrique)</dt>
     <dd>
@@ -446,6 +452,14 @@
       <strong>knee</strong> la douceur de son entrée en action. CMP s'allume pendant qu'il agit.
       Le graphique montre le niveau qui sort pour chaque niveau qui entre (courbe théorique ; le
       knee du DSP peut différer légèrement), avec le limiteur en pointillés.
+      Sur la page d'une voie, sur grand écran, un seul graphique montre les deux, agrandi autour
+      des seuils : <em>C</em> marque celui du compresseur, <em>L</em> celui du limiteur. Dans la partie
+      plus claire, le niveau ne change pas et l'échelle est plus serrée. Le point blanc est le signal,
+      avec un halo quand le compresseur ou le limiteur agit. Le DSP ne mesure le niveau qu'après eux :
+      le niveau avant est calculé d'après la courbe. Là où la courbe est plate, il est impossible à
+      connaître : le point s'arrête au coude. Pendant l'attaque, le
+      niveau peut dépasser la courbe : le point la quitte alors en suivant la ligne pointillée (niveau
+      inchangé), et y revient à mesure que le niveau est réduit.
     </dd>
     <dt>Limiteur</dt>
     <dd>

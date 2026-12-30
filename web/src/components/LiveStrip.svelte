@@ -2,7 +2,8 @@
   import { i18n, t, tn } from "../lib/i18n/index.svelte";
   // One channel of the Live view: the history of its level (MiniHistory), a summary of its settings
   // (LiveSummary), CLIP / CMP / LIM indicators (with how much of the sliding period each was on), a graduated meter with the dynamics thresholds and
-  // SIG (signal present) under it, the gain fader with − / +, and MUTE.
+  // SIG (signal present) under it, the gain fader with − / +, and MUTE. With `page`, the strip of
+  // the channel page: without what the page shows larger, and with the phase.
   import { app } from "../lib/app.svelte";
   import { formatPercent, formatTime, percentNumber, shortDuration, stayedOn, windowLabel } from "../lib/counters";
   import { links } from "../lib/links.svelte";
@@ -19,9 +20,10 @@
 
   interface Props {
     path: string; // "inputs.0" / "outputs.3"
+    page?: boolean;
   }
 
-  let { path }: Props = $props();
+  let { path, page = false }: Props = $props();
 
   const CLIP_LATCH_MS = 2000;
 
@@ -86,6 +88,7 @@
 
 {#if channel}
   <section class="strip" class:muted={channel.mute} style:--ch={app.color(path)}>
+    {#if !page}
     <button class="name" onclick={() => nav.open(path)} title={t("common.open_channel")}>
       <span class="slot">{links.slot(path)}{links.mark(path)}</span>
       <strong>{links.name(path)}</strong>
@@ -93,6 +96,7 @@
 
     {#if liveHistory.shown}<MiniHistory {path} />{/if}
     <LiveSummary {channel} graph={liveResponse.shown} />
+    {/if}
 
     <div class="leds">
       <span
@@ -146,6 +150,16 @@
       aria-pressed={channel.mute}
       onclick={() => app.set(`${path}.mute`, !channel.mute)}>MUTE</button
     >
+    {#if page}
+      <button
+        class="switch"
+        class:on={channel.phase}
+        disabled={!app.editable("phase")}
+        aria-pressed={channel.phase}
+        title={t("strip.phase_title")}
+        onclick={() => app.set(`${path}.phase`, !channel.phase)}>{t("channel.phase")}</button
+      >
+    {/if}
   </section>
 {/if}
 

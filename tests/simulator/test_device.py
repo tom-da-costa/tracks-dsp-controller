@@ -264,6 +264,43 @@ def test_dynamics_hold_the_output_level(device: SimulatedDevice) -> None:
     assert levels[8] == pytest.approx(-4.0, abs=0.01)  # Out5, also fed by In A, is not limited
 
 
+def test_dynamics_take_their_attack_and_release(device: SimulatedDevice) -> None:
+    now = 0.0
+    device.meters.clock = lambda: now
+    source = device.meters.sources[0] = Source(Shape.STEADY, -20.0)
+    # Out1: "Limit" at -10 dBu, attack 300 ms, release 1000 ms; limiter at -2 dBu, 1 ms.
+    ask(device, c.SetCompressor(4, 15, 299, 999, 0, 160))
+    ask(device, c.SetLimiter(4, 0, 999, 0, 176))
+
+    def read(at: float) -> tuple[float, bool, bool]:
+        nonlocal now
+        now = at
+        levels, limit, comp = device.meters.levels(device.live)
+        assert levels[4] is not None
+        return levels[4], comp[0], limit[0]
+
+    assert read(0.0) == (pytest.approx(-20.0, abs=0.01), False, False)
+    source.level_db = -4.0
+    assert read(0.0) == (pytest.approx(-4.0, abs=0.01), True, False)  # not reduced yet
+    assert read(0.3)[0] == pytest.approx(-10 + 6 * 0.368, abs=0.05)
+    assert read(3.0) == (pytest.approx(-10.0, abs=0.01), True, False)
+    source.level_db = -20.0
+    assert read(3.0) == (pytest.approx(-26.0, abs=0.01), True, False)  # not released yet
+    assert read(4.0)[0] == pytest.approx(-20 - 6 * 0.368, abs=0.05)
+    assert read(12.0) == (pytest.approx(-20.0, abs=0.01), False, False)
+    # Far above: the fast limiter catches what the slow compressor lets through.
+    source.level_db = 6.0
+    read(12.0)
+    level, comp, limit = read(12.05)
+    assert (comp, limit) == (True, True)
+    assert level == pytest.approx(-2.0, abs=0.1)
+    device.live = replace(
+        device.live, outputs=(replace(device.live.outputs[0], mute=True), *device.live.outputs[1:])
+    )
+    levels, muted_limit, muted_comp = device.meters.levels(device.live)
+    assert (levels[4], muted_limit[0], muted_comp[0]) == (None, False, False)
+
+
 def test_output_filters_shape_the_meters(device: SimulatedDevice) -> None:
     apply_scenario("clipping", device, Faults())  # the demo's 4-way system
     device.meters.sources = [Source(Shape.MUSIC, -18.0) for _ in range(4)]
@@ -359,8 +396,9 @@ def test_demo_system_is_protected_as_limiter_calc_would() -> None:
     }
     for comp, limiter in dynamics.values():
         assert COMPRESSOR_RATIOS[comp.ratio] == "Limit"
-        assert (comp.attack_ms, comp.release_ms, comp.knee_db) == (1, 1000, 0)
+        assert (comp.release_ms, comp.knee_db) == (1000, 0)
         assert (limiter.attack_ms, limiter.release_ms) == (1, 1000)
+    assert [comp.attack_ms for comp, _ in dynamics.values()] == [350, 300, 250, 150, 250, 150]
     assert [out.compressor.ratio for out in outputs[6:]] == [0, 0]  # the monitors: untouched
 
 

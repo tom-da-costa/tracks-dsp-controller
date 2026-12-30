@@ -4,7 +4,7 @@
   // beside it, with vertical sliders: `upright`).
   import { untrack } from "svelte";
   import { app } from "../lib/app.svelte";
-  import { inStrip, setUprightFields } from "../lib/layout";
+  import { inDesk, inStrip, setUprightFields } from "../lib/layout";
   import type { Limits, OutputChannel } from "../lib/types";
   import DynamicsGraph from "./DynamicsGraph.svelte";
   import Field from "./Field.svelte";
@@ -25,9 +25,11 @@
     title?: string;
     /** Vertical sliders in a card (channel page); in a strip, they always are. */
     upright?: boolean;
+    /** False: without its curve, drawn elsewhere, and with the ratio beside the title. */
+    curve?: boolean;
   }
 
-  let { kind, path, values, output, reduction = null, id, title, upright = false }: Props = $props();
+  let { kind, path, values, output, reduction = null, id, title, upright = false, curve = true }: Props = $props();
 
   const TITLES = {
     compressor: "dyn.compressor",
@@ -48,6 +50,7 @@
   } as const satisfies Record<FieldKey, TextKey>;
 
   const strip = inStrip();
+  const desk = inDesk();
   if (untrack(() => upright)) setUprightFields();
   const limits = $derived(app.hello?.limits);
   const ratios = $derived(app.hello?.profile.ratios ?? []);
@@ -66,19 +69,32 @@
   }
 </script>
 
+{#snippet ratio()}
+  <select
+    aria-label={t("dyn.ratio")}
+    value={values.ratio}
+    disabled={!editable}
+    onchange={(e) => set("ratio", Number((e.currentTarget as HTMLSelectElement).value))}
+  >
+    {#each ratios as name, i (i)}<option value={i}>{name}</option>{/each}
+  </select>
+{/snippet}
+
 <Section id={id ?? kind} title={title ?? t(TITLES[kind])} {kind}>
   {#snippet actions()}
+    {#if !curve && kind === "compressor"}<div class="beside">{@render ratio()}</div>{/if}
     {#if reduction !== null}
       <span class="led" class:on={reduction} title={t("dyn.active")}
         >{kind === "limiter" ? "LIM" : "COMP"}</span
       >
     {/if}
   {/snippet}
-  <div class="box" class:upright>
-  <div class="parts">
+  <div class="box" class:upright class:desk>
+  <div class="parts" class:alone={!curve}>
+  {#if curve}
   <div class="curve">
   {#if kind === "gate"}
-    <DynamicsGraph {kind} gate={{ threshold_db: values.threshold_db ?? 0 }} />
+    <DynamicsGraph {kind} gate={{ threshold_db: values.threshold_db ?? 0 }} fill={upright} />
   {:else if output}
     <DynamicsGraph {kind} compressor={output.compressor} limiter={output.limiter} fill={upright} />
   {/if}
@@ -86,18 +102,12 @@
       <div class="bare-ratio">
       <label class="choice">
         <span>{t("dyn.ratio")}</span>
-        <select
-          aria-label={t("dyn.ratio")}
-          value={values.ratio}
-          disabled={!editable}
-          onchange={(e) => set("ratio", Number((e.currentTarget as HTMLSelectElement).value))}
-        >
-          {#each ratios as name, i (i)}<option value={i}>{name}</option>{/each}
-        </select>
+        {@render ratio()}
       </label>
       </div>
   {/if}
   </div>
+  {/if}
   {#if limits}
     <div
       class="fields"
@@ -183,6 +193,36 @@
       grid-auto-columns: 76px;
     }
   }
+  /* Large screen (ChannelDesk): always side by side, as tall as the card. */
+  .upright.desk,
+  .desk > .parts {
+    height: 100%;
+  }
+  .desk > .parts {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    gap: 12px;
+  }
+  .desk > .parts.alone {
+    grid-template-columns: auto;
+    justify-content: center;
+  }
+  .beside select {
+    min-height: 32px;
+    padding: 0 6px 0 10px;
+    font-size: 0.85rem;
+  }
+  .desk .curve {
+    display: flex;
+    flex-direction: column;
+    min-height: 0;
+  }
+  .desk.upright .fields {
+    grid-auto-columns: 64px;
+    height: 100%;
+    min-height: 0;
+    --slide-min: 60px;
+  }
   .choice {
     display: grid;
     grid-template-columns: minmax(80px, 120px) 1fr;
@@ -195,6 +235,17 @@
   .choice select {
     min-height: 36px;
     color: var(--text);
+  }
+  .desk .choice {
+    grid-template-columns: auto minmax(0, 1fr);
+  }
+  .desk .choice select {
+    grid-column: 2;
+    min-width: 0;
+    padding: 0 4px 0 8px;
+  }
+  .desk .bare-ratio {
+    container-type: inline-size;
   }
   /* Strips of a width set on a phone (ParamStrips): the select takes what is left. */
   :global(.sized) .choice {
@@ -216,6 +267,7 @@
     }
   }
   .led {
+    align-self: center;
     font-size: 0.7rem;
     font-weight: 700;
     padding: 2px 6px;

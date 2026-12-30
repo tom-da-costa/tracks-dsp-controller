@@ -45,9 +45,11 @@ FOUR_WAY_THRESHOLDS = {
     "High": -12.0,  # 100 W AES, 8 ohm, open load
 }
 LIMITER_ABOVE_COMP_DB = 6.0
+# Compressor attack (ms) of each way, as Limiter calc suggests: the lower the band, the slower.
+FOUR_WAY_ATTACKS_MS = {"Sub": 350, "Kick": 300, "Mid": 250, "High": 150}
 
 
-def _protect(output: cm.RawOutput, threshold_db: float) -> cm.RawOutput:
+def _protect(output: cm.RawOutput, threshold_db: float, attack_ms: float) -> cm.RawOutput:
     """The settings that Limiter calc applies (web/src/lib/limiter.ts): the compressor holds the
     level at the threshold, the limiter is a safety net above it."""
     attack, release = time_ms_to_raw(1), time_ms_to_raw(1000)
@@ -55,7 +57,7 @@ def _protect(output: cm.RawOutput, threshold_db: float) -> cm.RawOutput:
         output,
         compressor=cm.RawCompressor(
             ratio=COMPRESSOR_RATIOS.index("Limit"),
-            attack=attack,
+            attack=time_ms_to_raw(attack_ms),
             release=release,
             knee=0,
             threshold=threshold_db_to_raw(threshold_db),
@@ -92,7 +94,8 @@ def _system(name: str, device: SimulatedDevice) -> cm.RawConfig:
             limiter=replace(outputs[i].limiter, threshold=threshold_db_to_raw(0.0)),
         )
         if ways is FOUR_WAY:
-            outputs[i] = _protect(outputs[i], FOUR_WAY_THRESHOLDS[label.split()[0]])
+            way = label.split()[0]
+            outputs[i] = _protect(outputs[i], FOUR_WAY_THRESHOLDS[way], FOUR_WAY_ATTACKS_MS[way])
     if device.layout.outputs >= 8 and device.layout.inputs >= 4:
         outputs[6] = replace(outputs[6], name="Mon L", matrix=IN_C)
         outputs[7] = replace(outputs[7], name="Mon R", matrix=IN_D)

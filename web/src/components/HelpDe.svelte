@@ -108,6 +108,9 @@
       wann CLIP, LIM oder CMP geleuchtet haben, die Linien <em>C</em> und <em>L</em> sind die Schwellen von Kompressor und Limiter),
       Frequenzgang (mit
       den Kurven anderer Kanäle darüber, wenn Sie sie unter <em>Vergleichen mit</em> wählen), alle Einstellungen und ganz unten Spitzenpegel und Clips (siehe <em>Mehr › Spitzen</em>). Den Kanal in der oberen Reihe wählen.
+      Auf einem Computer oder einem großen Tablet sind alle Einstellungen gleichzeitig zu sehen,
+      ohne Scrollen: Die Seite wird passend verkleinert, ein größeres Fenster zeigt sie also
+      größer. Den Namen des Kanals (✎) antippen, um ihn zu ändern.
     </dd>
     <dt>▥ Gesamtansicht</dt>
     <dd>
@@ -152,7 +155,8 @@
       Verstärkung der Endstufe, Leistung und Impedanz des Lautsprechers und der Gehäuseart, und
       überträgt sie auf die gewählten Ausgänge (siehe <em>Limiter</em> unten). Die Schwelle wird
       auf den 0,5-dB-Schritt des DSP abgerundet oder, wenn gewählt, aufgerundet (bis zu 0,5 dB
-      über dem berechneten Wert).
+      über dem berechneten Wert). Er schlägt auch eine Attack für den Kompressor jedes Weges vor
+      (Sub, Kick, Mitten, Höhen), die Sie ändern können.
     </dd>
   </dl>
 </section>
@@ -226,6 +230,8 @@
       Jedes EQ-Band hat einen nummerierten Punkt im Frequenzgang: seitlich ziehen für die
       Frequenz, nach oben / unten für die Verstärkung; mit einer Maus das Mausrad darüber drehen,
       um den Q-Wert zu ändern. Graue Punkte sind Bänder ohne Wirkung (aus oder bei 0 dB).
+      Die Kurve wird aus den Einstellungen berechnet, ohne Kanal-Gain, Dynamik und Delay; die
+      genaue Kurve des DSP kann leicht abweichen.
     </dd>
     <dt>Kennzeichen</dt>
     <dd>
@@ -419,7 +425,8 @@
       den Klang auf die Lautsprecher (Frequenzweiche). Die Flankensteilheit (slope) sagt, wie
       steil abgeschnitten wird (6 bis 48 dB pro Oktave), und die Charakteristik: BW
       (Butterworth), BL (Bessel) oder LR (Linkwitz-Riley, die übliche Wahl, um zwei
-      Lautsprecher zu verbinden). <em>Aus</em> schaltet den Filter ab.
+      Lautsprecher zu verbinden). <em>Aus</em> schaltet den Filter ab;
+      seine Flankensteilheit bleibt für das Wiedereinschalten erhalten.
     </dd>
     <dt>EQ (parametrischer Equalizer)</dt>
     <dd>
@@ -442,6 +449,14 @@
       <strong>Knee</strong>, wie sanft er einsetzt. CMP leuchtet, solange er arbeitet.
       Die Grafik zeigt den Ausgangspegel zu jedem Eingangspegel (theoretische Kurve; das Knee des
       DSP kann leicht abweichen), mit dem Limiter gestrichelt.
+      Auf der Kanalseite eines großen Bildschirms zeigt eine Grafik beide, vergrößert um die
+      Schwellen: <em>C</em> markiert die des Kompressors, <em>L</em> die des Limiters. Im helleren Teil
+      bleibt der Pegel unverändert und die Skala ist enger. Der weiße Punkt ist das Signal, mit einem
+      Hof, solange Kompressor oder Limiter arbeiten. Der DSP misst den Pegel nur danach: Der Pegel davor
+      wird aus der Kurve berechnet. Wo die Kurve flach ist, lässt er sich nicht bestimmen: Der Punkt
+      bleibt am Knick stehen. Während der Attack-Zeit kann
+      der Pegel über der Kurve liegen: Der Punkt verlässt sie dann entlang der gestrichelten Linie (Pegel
+      unverändert) und kehrt zurück, sobald der Pegel abgesenkt wird.
     </dd>
     <dt>Limiter</dt>
     <dd>

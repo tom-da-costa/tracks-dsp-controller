@@ -4,6 +4,7 @@
   // bands side by side (one tile each, on two lines) and, always shown, the settings of the band
   // selected. A band is selected by its tile or by its marker on the graph.
   import { app } from "../lib/app.svelte";
+  import { inDesk } from "../lib/layout";
   import { usesGain } from "../lib/response";
   import { formatDb, formatHz, formatQ } from "../lib/scale";
   import type { Channel } from "../lib/types";
@@ -31,13 +32,14 @@
   const types = $derived(app.hello?.profile.peq_types ?? []);
   const editable = $derived(app.editable("peq"));
 
+  const desk = inDesk();
   let picked = $state(0);
   /** Another DSP model may have fewer bands. */
   const selected = $derived(Math.min(picked, (channel?.peq.length ?? 1) - 1));
 </script>
 
 {#if channel}
-  <div class="card channel">
+  <div class="card channel" class:desk>
     <ResponseGraph {path} {compact} {title} {selected} onselect={(n) => (picked = n)} />
     <Section {id} title={tn("peq.title", channel.peq.length)} kind="peq" fixed={!compact}>
       {#snippet actions()}
@@ -106,6 +108,15 @@
     padding: 0;
     border: none;
     background: none;
+  }
+  .desk {
+    height: 100%;
+    min-height: 0;
+    display: flex;
+    flex-direction: column;
+  }
+  .desk > :global(section.card) {
+    flex: none; /* the graph takes the rest */
   }
   .eq {
     container-type: inline-size;
@@ -194,11 +205,16 @@
       grid-template-columns: repeat(2, minmax(0, 1fr));
     }
   }
-  /* Room for every band on one row, and for the four settings. */
-  @container (min-width: 900px) {
+  /* Room for the four settings, then for every band on one row. */
+  @container (min-width: 780px) {
     .editor {
       grid-template-columns: repeat(4, minmax(0, 1fr));
     }
+    .editor > :global(.choice) {
+      grid-template-columns: auto minmax(0, 1fr);
+    }
+  }
+  @container (min-width: 830px) {
     ol {
       grid-template-columns: none;
       grid-auto-flow: column;

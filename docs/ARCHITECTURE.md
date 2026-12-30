@@ -294,6 +294,19 @@ finds the DSP again when it is plugged back in.
 - **Graduations** of the sliders and faders (`web/src/lib/ticks.ts`, `Ticks.svelte`): round values
   on the slider's own scale, as dense as the measured length of its track allows. Narrow strips and
   the graphic EQ have marks without numbers; Params › Delay draws its common time axis instead.
+- **Channel page** (`ChannelsView.svelte`): two layouts of the same sections, picked from the room
+  measured for the page (`deskLayout` in `web/src/lib/desk.ts`). On a computer or a large tablet,
+  `ChannelDesk.svelte` shows every setting at once, without scrolling or tabs: the channel's strip
+  (`LiveStrip.svelte` with `page`), the response graph and the level history, which take the height
+  left, and the other cards. It needs 1520 × 980 layout px; with less, the whole page is reduced to
+  fit, down to 62 %. The reduction is a CSS transform, not a `zoom`: every browser measures a
+  transformed element in screen px, so `pointIn` and `layoutScale` hold. A `position: fixed` element
+  inside is then placed in the page, not in the window. Smaller, `ChannelDetail.svelte` is a
+  scrolling column of cards that fold. The context of `setDeskLayout` (`web/src/lib/layout.ts`)
+  tells the shared sections to fill their card instead of using a fixed height. The layout does not
+  change while a text field has the focus: the on-screen keyboard shrinks the page (Android app), and
+  the field would be removed. Only the routing of a merged group of more than four outputs scrolls,
+  in its card.
 - **PEQ on the response graph** (`ResponseGraph.svelte`, on the channel page and, one graph per
   channel, in Params › EQ): every band has a marker, greyed when it does nothing (off, a peak or
   shelf at 0 dB, or the whole EQ bypassed). A drag that starts on a marker sets the band's frequency (x, snapped to the
@@ -327,13 +340,13 @@ finds the DSP again when it is plugged back in.
   and of All-in-one gives the number of clips since the reset; the Live indicators give the percentage of the
   sliding period, with an outline when CMP or LIM was held in it. `PeaksView.svelte` (More › Peaks) is
   one table of every channel, over one period at a time (`peaksview.svelte.ts`, remembered per browser);
-  a tap on a row unfolds both (`ChannelCounters.svelte`, also at the bottom of the channel page). `PeriodSelect.svelte` sets the length of the
+  a tap on a row unfolds both (`ChannelCounters.svelte`, also on the channel page). `PeriodSelect.svelte` sets the length of the
   sliding period, there and in Settings. With *Merge linked channels*, a group shows the highest value of its members, not their
   sum: they clip together.
 - **Signal path** (`web/src/lib/chain.ts`, `SignalChain.svelte` at the top of the channel page): the
   blocks a channel's signal goes through, in the order of [PROTOCOL.md §8](PROTOCOL.md), up to the
   outputs for an input, from the inputs for an output. A block that changes the signal is lit, with
-  its main setting; a tap only scrolls to its settings.
+  its main setting; a tap only leads to its settings (scrolls to them, or outlines their card).
 - **Dynamics that are off** (`activeThresholds` in `web/src/lib/summary.ts`): a compressor at 1:1 or
   with its threshold at +20 dBu, a limiter with its threshold at +20 dBu. The Live meters and the
   level history then do not mark their threshold; the CMP/LIM line of the Live strips stays.
@@ -356,6 +369,15 @@ finds the DSP again when it is plugged back in.
   the compressor, the limiter (textbook soft knee) and the inputs' gate (nothing out below the
   threshold), computed from the settings. The DSP's own knee and what its closed gate lets through
   have not been measured, and attack, hold and release do not show on a static curve.
+  The channel page of a large screen has one graph for the compressor and the limiter, zoomed in on
+  what they change (`dynZoom`): inputs up to full scale, outputs up to just above the curves, and
+  below, where out = in, 40 dB more on a tighter scale. A point follows the signal on the curve. An
+  output meter reads after the dynamics, so `chainPoint` works the input level out from the curve; on a
+  flat part (limiter, ratio of 1:10 or more) many inputs give the same output: the point stays at the
+  corner. A level above the curve is one that the attack lets
+  through: the point is then on the line out = in (the input is at least that). Otherwise attack and
+  release are ignored. The other graphs keep a
+  scale that several channels share, to compare them side by side.
 - **Channel colours** (`web/src/lib/colors.ts`): fixed by position (inputs and outputs have
   their own palettes), shown on strips, chips, headers, the response graph's overlays and the
   link groups. Linked channels take the colour of the lowest-numbered channel of their group.
@@ -418,8 +440,9 @@ captures of a real device, the 204 the notes of an app tested on one ([PROTOCOL.
   odd inputs (In A, C) get its left channel, even ones (In B, D) its right one.
   `simulator/filters.py` applies the live config to the bands (crossovers, PEQ, graphic EQ, with
   the formulas of the UI's graphs), so a sub output follows the kick and a high output the hats;
-  the output compressor and limiter hold the level (static curves: no attack or release). The
-  input gate is not simulated, and the input meter reads before the input's filters (not verified).
+  the output compressor and limiter hold the level, with their attack and release (as time constants,
+  applied at each meter poll: the DSP's own definition has not been measured). The input gate is not
+  simulated, and the input meter reads before the input's filters (not verified).
 - Fault injection: latency, dropped responses, malformed frames, NaN meters, disconnects, slow
   recall/store, a second TCP client queued until the first leaves (as on a 408; or accepted,
   refused, kicking the first), reads unanswered on a connection left idle for 6 s.

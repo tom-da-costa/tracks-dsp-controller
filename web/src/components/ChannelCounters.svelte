@@ -1,7 +1,7 @@
 <script lang="ts">
   import { i18n, t } from "../lib/i18n/index.svelte";
   // What one channel did (issue #68): its highest level, then how many times and how long CLIP,
-  // CMP and LIM were on, over the sliding period and since the last reset. At the bottom of the
+  // CMP and LIM were on, over the sliding period and since the last reset. On the
   // channel page and, with `open`, unfolded under a channel of the Peaks tab.
   import { app } from "../lib/app.svelte";
   import {
@@ -21,9 +21,11 @@
     path: string; // "inputs.0" / "outputs.3"
     /** With a button that opens the channel's page. */
     open?: boolean;
+    /** Without its buttons (channel page of a large screen: Reset is beside the title). */
+    bare?: boolean;
   }
 
-  let { path, open = false }: Props = $props();
+  let { path, open = false, bare = false }: Props = $props();
 
   const c = $derived(links.counters(path));
   const time = (at: number) => formatTime(at, i18n.html);
@@ -101,6 +103,7 @@
         true,
       )}
     </div>
+    {#if !bare}
     <div class="actions">
       {#if open}<button onclick={() => nav.open(path)}>{t("common.open_channel")}</button>{/if}
       <button
@@ -109,6 +112,7 @@
         onclick={() => app.resetCounters(links.members(path))}>↺ {t("common.reset")}</button
       >
     </div>
+    {/if}
   </div>
 {:else}
   <p class="muted">{t("loud.no_data")}</p>

@@ -1,6 +1,7 @@
 <script lang="ts">
   import { t } from "../lib/i18n/index.svelte";
   import { app } from "../lib/app.svelte";
+  import { inDesk } from "../lib/layout";
   import { formatDb, formatGeqFreq, GEQ_FREQS, snap } from "../lib/scale";
   import type { InputChannel } from "../lib/types";
   import Field from "./Field.svelte";
@@ -17,6 +18,7 @@
 
   let { channel, path, id = "geq", title, startOpen = true }: Props = $props();
 
+  const desk = inDesk();
   let selected = $state(17); // 1 kHz
   let confirmFlat = $state(false);
 
@@ -38,8 +40,28 @@
   }
 </script>
 
+{#snippet picked()}
+  {#if limits}
+    <Field
+      label={label(selected)}
+      value={channel.geq[selected] ?? 0}
+      min={limits.eq_gain_db[0]}
+      max={limits.eq_gain_db[1]}
+      unit="dB"
+      step={0.1}
+      resolution={0.1}
+      origin={0}
+      format={(v) => formatDb(v)}
+      slider={false}
+      disabled={!editable}
+      onchange={(v) => setBand(selected, v)}
+    />
+  {/if}
+{/snippet}
+
 <Section {id} title={title ?? t("geq.title")} kind="geq" {startOpen}>
   {#snippet actions()}
+    {#if desk}<div class="beside">{@render picked()}</div>{/if}
     {#if confirmFlat}
       <button class="small danger" onclick={resetFlat}>{t("geq.reset")}</button>
       <button class="small" onclick={() => (confirmFlat = false)}>{t("common.cancel")}</button>
@@ -51,7 +73,7 @@
   {/snippet}
   {#if limits}
     {@const [min, max] = limits.eq_gain_db}
-    <div class="bands" role="group" aria-label={t("geq.bands")}>
+    <div class="bands" class:desk role="group" aria-label={t("geq.bands")}>
       {#each channel.geq as gain, n (n)}
         <div class="band" class:selected={selected === n}>
           <button class="val" onclick={() => (selected = n)} aria-label={t("geq.select", { band: label(n) })}
@@ -77,22 +99,7 @@
         </div>
       {/each}
     </div>
-    <div class="pick">
-    <Field
-      label={label(selected)}
-      value={channel.geq[selected] ?? 0}
-      {min}
-      {max}
-      unit="dB"
-      step={0.1}
-      resolution={0.1}
-      origin={0}
-      format={(v) => formatDb(v)}
-      slider={false}
-      disabled={!editable}
-      onchange={(v) => setBand(selected, v)}
-    />
-    </div>
+    {#if !desk}<div class="pick">{@render picked()}</div>{/if}
   {/if}
 </Section>
 
@@ -136,6 +143,20 @@
   }
   .slot {
     height: 180px;
+  }
+  /* Large screen (ChannelDesk): a low card, with the band selected beside the title. */
+  .desk {
+    margin-bottom: 0;
+    padding-bottom: 0;
+  }
+  .beside {
+    width: 270px;
+  }
+  .desk .slot {
+    height: 88px;
+  }
+  .desk .val {
+    min-height: 22px;
   }
   .freq {
     font-size: 0.7rem;

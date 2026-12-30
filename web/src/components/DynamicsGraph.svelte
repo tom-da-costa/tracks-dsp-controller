@@ -1,18 +1,40 @@
 <script lang="ts">
   import { t } from "../lib/i18n/index.svelte";
   // Level in → level out (lib/dynamics) of an output's compressor or limiter, with the other of
-  // the two behind it, dashed, or of an input's noise gate. Read-only.
+  // the two behind it, dashed, or of an input's noise gate; or of both, `kind="both"`: as strong,
+  // each threshold with its letter, on a scale that zooms in on them, with the output's present
+  // level as a point on the curve. Read-only.
+  import { Tween } from "svelte/motion";
   import { app } from "../lib/app.svelte";
-  import { compressorCurve, DYN_TOP, dynBottom, GATE_BOTTOM, gateCurve, ratioSlope } from "../lib/dynamics";
+  import {
+    chainPoint,
+    compressorCurve,
+    DYN_TOP,
+    type DynChain,
+    dynBottom,
+    dynZoom,
+    GATE_BOTTOM,
+    gateCurve,
+    ratioSlope,
+    zoomPos,
+  } from "../lib/dynamics";
   import { inStrip } from "../lib/layout";
   import { COMP_COLOR, LIMIT_COLOR, toPos } from "../lib/scale";
+  import { activeThresholds } from "../lib/summary";
   import type { Compressor, Gate, Limiter } from "../lib/types";
 
   /** `fill`: as tall as its parent (a flex column) allows, instead of a fixed height. */
   type Props = { fill?: boolean } & (
     | { kind: "compressor" | "limiter"; compressor: Compressor; limiter: Limiter }
+    | { kind: "both"; compressor: Compressor; limiter: Limiter; signal: Signal }
     | { kind: "gate"; gate: Pick<Gate, "threshold_db"> }
   );
+  /** From the output's meter: its level, measured after both, and which of them is at work. */
+  interface Signal {
+    level: number | null;
+    comp: boolean | null;
+    limit: boolean | null;
+  }
   interface Stage {
     d: string;
     color: string;
@@ -29,20 +51,58 @@
   let width = $state(140);
   let measured = $state(0);
   const HEIGHT = $derived(props.fill ? Math.max(MIN_HEIGHT, measured) : MIN_HEIGHT);
-  const bottom = $derived(
-    props.kind === "gate"
-      ? GATE_BOTTOM
-      : dynBottom([props.compressor.threshold_db, props.limiter.threshold_db]),
-  );
+  const both = $derived(props.kind === "both");
+  /** The output's compressor and limiter, `kind="both"`. */
+  const chain = $derived.by((): DynChain | null => {
+    if (props.kind !== "both") return null;
+    const { compressor } = props;
+    const on = activeThresholds(props);
+    const slope = ratioSlope(app.hello?.profile.ratios[compressor.ratio]);
+    return {
+      comp: on.comp === null ? null : { threshold_db: on.comp, knee_db: compressor.knee_db, slope },
+      limit: on.limit,
+    };
+  });
+  const zoomed = $derived(chain && dynZoom(chain));
+  /** Lowest level of both axes, highest input (right) and highest output (top). */
+  const { bottom, right, top } = $derived.by(() => {
+    if (zoomed) return zoomed;
+    const low =
+      props.kind === "gate"
+        ? GATE_BOTTOM
+        : dynBottom([props.compressor.threshold_db, props.limiter.threshold_db]);
+    return { bottom: low, right: DYN_TOP, top: DYN_TOP };
+  });
   const x = (db: number) =>
-    PAD.left + Math.max(1, width - PAD.left - PAD.right) * toPos(db, bottom, DYN_TOP);
+    PAD.left +
+    Math.max(1, width - PAD.left - PAD.right) *
+      (zoomed ? zoomPos(db, zoomed, right, zoomed.lowX) : toPos(db, bottom, right));
   const y = (db: number) =>
-    PAD.top + (HEIGHT - PAD.top - PAD.bottom) * (1 - toPos(db, bottom, DYN_TOP));
+    PAD.top +
+    (HEIGHT - PAD.top - PAD.bottom) *
+      (1 - (zoomed ? zoomPos(db, zoomed, top, zoomed.lowY) : toPos(db, bottom, top)));
   const ticks = $derived.by(() => {
-    const step = DYN_TOP - bottom > 90 ? 40 : 20;
-    return Array.from({ length: Math.floor((20 - bottom) / step) + 1 }, (_, i) => 20 - i * step).filter(
-      (db) => db > bottom,
-    );
+    const from = zoomed?.zoom ?? bottom;
+    const step = right - from > 90 ? 40 : both && right - from <= 60 ? 10 : 20;
+    const main = Array.from({ length: Math.floor((20 - from) / step) + 1 }, (_, i) => 20 - i * step);
+    // Where the scale changes, and the middle of its tighter part.
+    const low = zoomed && zoomed.zoom > bottom ? [zoomed.zoom, (zoomed.zoom + bottom) / 2] : [];
+    return [...new Set([...main.filter((db) => db > from && db < right), ...low])];
+  });
+
+  const level = $derived(props.kind === "both" ? props.signal.level : null);
+  // Between two readings, the level moves as fast as the bars of the meters. The point is
+  // worked out from the level shown, at each frame: moved on its own, it would leave the curve.
+  const shown = Tween.of(() => Math.max(bottom, level ?? bottom), { duration: 120, easing: (k) => k });
+  /** Where the signal is: on the curve, or above it while the attack lets it through. */
+  const signal = $derived.by(() => {
+    if (props.kind !== "both" || !chain || level === null) return null;
+    const { comp, limit } = props.signal;
+    return {
+      ...chainPoint(chain, shown.current, right),
+      below: level < bottom,
+      color: limit ? LIMIT_COLOR : comp ? COMP_COLOR : null,
+    };
   });
 
   const path = (points: [number, number][]) =>
@@ -51,45 +111,75 @@
   const [own, other] = $derived.by((): [Stage, Stage?] => {
     if (props.kind === "gate") {
       const threshold = props.gate.threshold_db;
-      const d = path(gateCurve(threshold, bottom, DYN_TOP));
+      const d = path(gateCurve(threshold, bottom, right));
       return [{ d, color: "var(--accent)", threshold, active: true }];
     }
     const { kind, compressor, limiter } = props;
     const slope = ratioSlope(app.hello?.profile.ratios[compressor.ratio]);
     const comp: Stage = {
-      d: path(compressorCurve(compressor, slope, bottom, DYN_TOP)),
+      d: path(compressorCurve(compressor, slope, bottom, right)),
       color: COMP_COLOR,
       threshold: compressor.threshold_db,
-      active: compressor.ratio > 0,
+      active: chain ? chain.comp !== null : compressor.ratio > 0,
     };
     const limit: Stage = {
       d: path(
-        compressorCurve({ threshold_db: limiter.threshold_db, knee_db: 0 }, 0, bottom, DYN_TOP),
+        compressorCurve({ threshold_db: limiter.threshold_db, knee_db: 0 }, 0, bottom, right),
       ),
       color: LIMIT_COLOR,
       threshold: limiter.threshold_db,
-      active: true,
+      active: !chain || chain.limit !== null,
     };
-    return kind === "compressor" ? [comp, limit] : [limit, comp];
+    return kind === "limiter" ? [limit, comp] : [comp, limit];
   });
 </script>
 
 <div class="graph" class:strip class:fill={props.fill} bind:clientWidth={width} bind:clientHeight={measured}>
   <svg {width} height={HEIGHT} role="img" aria-label={t("dyn.curve")}>
     <title>{t("dyn.curve")}</title>
+    {#if zoomed}
+      <!-- The part with the tighter scale. -->
+      <rect class="low" x={PAD.left} y={PAD.top} width={x(zoomed.zoom) - PAD.left} height={HEIGHT - PAD.top - PAD.bottom} />
+      <rect class="low" x={x(zoomed.zoom)} y={y(zoomed.zoom)} width={width - PAD.right - x(zoomed.zoom)} height={HEIGHT - PAD.bottom - y(zoomed.zoom)} />
+    {/if}
     {#each ticks as db (db)}
-      <line class="grid" class:zero={db === 0} x1={PAD.left} x2={width - PAD.right} y1={y(db)} y2={y(db)} />
       <line class="grid" class:zero={db === 0} x1={x(db)} x2={x(db)} y1={PAD.top} y2={HEIGHT - PAD.bottom} />
-      <text class="out" x={PAD.left - 3} y={y(db) + 3}>{db > 0 ? `+${db}` : db}</text>
+      {#if db < top}
+        <line class="grid" class:zero={db === 0} x1={PAD.left} x2={width - PAD.right} y1={y(db)} y2={y(db)} />
+        <text class="out" x={PAD.left - 3} y={y(db) + 3}>{db > 0 ? `+${db}` : db}</text>
+      {/if}
       <text class="in" x={x(db)} y={HEIGHT - 3}>{db > 0 ? `+${db}` : db}</text>
     {/each}
     <!-- Unchanged level: out = in. -->
-    <line class="unity" x1={x(bottom)} y1={y(bottom)} x2={x(DYN_TOP)} y2={y(DYN_TOP)} />
-    {#if other?.active}<path class="other" d={other.d} stroke={other.color} />{/if}
+    <line class="unity" x1={x(bottom)} y1={y(bottom)} x2={x(top)} y2={y(top)} />
+    {#if other?.active}<path class={both ? "own" : "other"} d={other.d} stroke={other.color} />{/if}
+    {#if both && other?.active}
+      <line class="threshold" stroke={other.color} x1={x(other.threshold)} x2={x(other.threshold)} y1={PAD.top} y2={HEIGHT - PAD.bottom} />
+    {/if}
     {#if own.active}
       <line class="threshold" stroke={own.color} x1={x(own.threshold)} x2={x(own.threshold)} y1={PAD.top} y2={HEIGHT - PAD.bottom} />
     {/if}
-    <path class="own" class:off={!own.active} d={own.d} stroke={own.color} />
+    <!-- Off, over the limiter's curve, it would look as if nothing was limited. -->
+    {#if own.active || !both || !other?.active}<path class="own" class:off={!own.active} d={own.d} stroke={own.color} />{/if}
+    {#if both}
+      <!-- On the bottom end of the threshold lines, one above the other: two close ones stay readable. -->
+      {#each [own, other] as stage, i (i)}
+        {#if stage?.active}
+          <g class="letter" transform={`translate(${x(stage.threshold)} ${HEIGHT - PAD.bottom - 10 - 15 * i})`}>
+            <rect x="-6" y="-6" width="12" height="12" rx="2" fill={stage.color} />
+            <text y="3.5">{i ? "L" : "C"}</text>
+          </g>
+        {/if}
+      {/each}
+    {/if}
+    {#if signal}
+      <g class="signal" class:below={signal.below}>
+        {#if signal.color}
+          <circle class="halo" cx={x(signal.in)} cy={y(signal.out)} r="10" fill={signal.color} />
+        {/if}
+        <circle class="point" cx={x(signal.in)} cy={y(signal.out)} r="5" />
+      </g>
+    {/if}
   </svg>
 </div>
 
@@ -151,10 +241,31 @@
   .threshold {
     opacity: 0.45;
   }
+  .low {
+    fill: rgba(255, 255, 255, 0.045);
+  }
+  .halo {
+    opacity: 0.55;
+  }
+  .point {
+    fill: #fff;
+    stroke: #0b0c0f;
+    stroke-width: 1.5;
+  }
+  /* Under the bottom of the scale. */
+  .below {
+    opacity: 0.45;
+  }
   text {
     fill: var(--muted);
     font-size: 9px;
     font-variant-numeric: tabular-nums;
+  }
+  .letter text {
+    fill: #000;
+    font-size: 10px;
+    font-weight: 800;
+    text-anchor: middle;
   }
   .out {
     text-anchor: end;

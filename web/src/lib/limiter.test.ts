@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { computeLimiter, inputDbu, type LimiterInput, validate } from "./limiter";
+import { computeLimiter, inputDbu, type LimiterInput, validate, WAY_ATTACKS } from "./limiter";
 
 const HORNPLANS_EXAMPLE: LimiterInput = {
   // the calculator's default: 2 x 800 W AES 8 ohm speakers on one channel of a 2000 W / 4 ohm amp
@@ -110,6 +110,17 @@ describe("limiter calculator", () => {
     expect(computeLimiter(exact).thresholdDbu).toBe(1);
     expect(computeLimiter(exact).compThresholdDbu).toBe(1);
     expect(computeLimiter({ ...exact, rounding: "up" }).compThresholdDbu).toBe(1);
+  });
+
+  it("attack: the fastest unless chosen, in the DSP's range and in whole ms", () => {
+    expect(computeLimiter(OWNER).attackMs).toBe(1);
+    expect(computeLimiter({ ...OWNER, attackMs: 350 }).attackMs).toBe(350);
+    expect(computeLimiter({ ...OWNER, attackMs: 12.6 }).attackMs).toBe(13);
+    expect(WAY_ATTACKS.map((way) => way.ms)).toEqual([350, 300, 250, 150, 1]);
+    for (const { ms } of WAY_ATTACKS) expect(validate({ ...OWNER, attackMs: ms })).toBeNull();
+    for (const attackMs of [0, 1000, NaN]) {
+      expect(validate({ ...OWNER, attackMs })).toMatch(/attack.*1.*999/i);
+    }
   });
 
   it("validates", () => {

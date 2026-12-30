@@ -1,7 +1,7 @@
 <script lang="ts">
   import { t } from "../lib/i18n/index.svelte";
   import { app } from "../lib/app.svelte";
-  import { inStrip } from "../lib/layout";
+  import { inDesk, inStrip } from "../lib/layout";
   import { formatHz, logIndexStep } from "../lib/scale";
   import type { Channel, Filter } from "../lib/types";
   import Field from "./Field.svelte";
@@ -17,6 +17,7 @@
   let { channel, path, id = "crossover", title }: Props = $props();
 
   const vertical = inStrip();
+  const desk = inDesk();
   const profile = $derived(app.hello?.profile);
   const editable = $derived(app.editable("crossover"));
   const FILTERS = [
@@ -31,7 +32,7 @@
 
 <Section {id} title={title ?? t("xo.title")} kind="crossover">
   {#if profile}
-    <div class:cols={vertical}>
+    <div class:cols={vertical} class:desk>
     {#each FILTERS as [which, titleKey, short] (which)}
       {@const filter = channel.crossover[which]}
       {@const title = t(titleKey)}
@@ -75,7 +76,7 @@
       </div>
     {/each}
     </div>
-    {#if !vertical}
+    {#if !vertical && !desk}
       <p class="hint muted">{t("xo.hint")}</p>
     {/if}
   {/if}
@@ -86,6 +87,23 @@
     margin-top: 10px;
     padding-top: 10px;
     border-top: 1px solid var(--line);
+  }
+  .desk .filter + .filter {
+    margin-top: 5px;
+    padding-top: 5px;
+  }
+  /* Large screen (ChannelDesk): side by side in a wide card. */
+  @container card (width >= 480px) {
+    .desk {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 24px;
+    }
+    .desk .filter + .filter {
+      margin: 0;
+      padding: 0;
+      border: none;
+    }
   }
   .head {
     display: grid;

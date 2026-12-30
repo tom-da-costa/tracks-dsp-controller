@@ -360,7 +360,8 @@ export const fr: Messages = {
   "channel.channel": "Voie",
   "channel.none": "Cette voie n'existe pas.",
   "channel.merged":
-    "🔗 Voies liées, affichées comme une seule : chaque modification s'applique à toutes (c'est le DSP qui le fait), sauf le nom et le routage, réglés voie par voie plus bas.",
+    "🔗 Voies liées, affichées comme une seule : chaque modification s'applique à toutes (c'est le DSP qui le fait), sauf le nom et le routage, réglés voie par voie.",
+  "channel.rename": "Renommer",
   "channel.phase": "Ø Phase",
   "chain.title": "Trajet du signal",
   "section.unverified": "non vérifié",
@@ -531,6 +532,15 @@ export const fr: Messages = {
   "lim.down_help": "jamais au-dessus du seuil calculé (côté sûr)",
   "lim.up": "Vers le haut",
   "lim.up_help": "jusqu'à 0,5 dB au-dessus du seuil calculé",
+  "lim.attack": "Attaque du compresseur",
+  "lim.attack_suggested": "Attaques proposées",
+  "lim.attack_help":
+    "Propositions par voie ; toute valeur est possible. Une attaque lente laisse le début des sons dépasser le seuil : le limiteur, {db} dB au-dessus avec 1 ms d'attaque, reste un plafond.",
+  "lim.way_sub": "Sub",
+  "lim.way_kick": "Kick",
+  "lim.way_mid": "Mid",
+  "lim.way_high": "High",
+  "lim.way_fast": "Min.",
   "lim.result": "Résultat",
   "lim.speaker_limit": "Limite de l'enceinte",
   "lim.amp_limit": "Limite de l'ampli",
@@ -539,13 +549,13 @@ export const fr: Messages = {
   "lim.step_down": "Pas du DSP (0,5 dB, arrondi vers le bas)",
   "lim.step_up": "Pas du DSP (0,5 dB, arrondi vers le haut)",
   "lim.compressor": "Compresseur",
-  "lim.comp_settings": "ratio Limit · attaque 1 ms · relâchement 1000 ms · knee 0",
+  "lim.comp_settings": "ratio Limit · attaque {attack} ms · relâchement 1000 ms · knee 0",
   "lim.limiter_settings": "compresseur +{db} dB · attaque 1 ms · relâchement 1000 ms",
   "lim.clamped": "Hors de la plage de seuil du DSP (−90 … +20 dBu) : limité.",
   "lim.apply_to": "Appliquer à",
   "lim.outputs": "Sorties",
   "lim.confirm":
-    "{slots} : compresseur <strong>{comp}</strong>, ratio Limit, attaque 1 ms, relâchement 1000 ms, knee 0 ; limiteur <strong>{limit}</strong>, attaque 1 ms, relâchement 1000 ms. Les sorties liées suivent (le DSP copie la modification).",
+    "{slots} : compresseur <strong>{comp}</strong>, ratio Limit, attaque {attack} ms, relâchement 1000 ms, knee 0 ; limiteur <strong>{limit}</strong>, attaque 1 ms, relâchement 1000 ms. Les sorties liées suivent (le DSP copie la modification).",
   "lim.apply": "Appliquer",
   "lim.apply_selected": "Appliquer à la sélection",
   "lim.applied": "Appliqué à {slots}",
@@ -555,6 +565,7 @@ export const fr: Messages = {
   "lim.err_impedance": "L'impédance doit être > 0",
   "lim.err_amp_gain": "Le gain de l'ampli est obligatoire",
   "lim.err_amp_power": "La puissance de l'ampli doit être > 0",
+  "lim.err_attack": "L'attaque doit être entre {min} et {max} ms",
 
   // --- plurals ----------------------------------------------------------------------------------------
   "changes.count": {

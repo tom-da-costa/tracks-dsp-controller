@@ -97,6 +97,9 @@
       show when CLIP, LIM or CMP lit, the lines <em>C</em> and <em>L</em> are the compressor and limiter thresholds), its frequency
       response graph (with other channels' curves on top if you pick them under
       <em>Compare with</em>), all its settings, and at the bottom its peaks and clips (see <em>More › Peaks</em>). Pick the channel in the row at the top.
+      On a computer or a large tablet, every setting is on the screen at once, without scrolling:
+      the page is reduced to fit, so a larger window shows it larger. Tap the channel's name (✎) to
+      change it.
     </dd>
     <dt>▥ All-in-one</dt>
     <dd>
@@ -135,7 +138,8 @@
       Computes compressor and limiter thresholds that protect your speakers, from the amplifier
       gain, the speaker's power and impedance and the type of box, then applies them to the
       outputs you pick (see <em>Limiter</em> below). The threshold is rounded down to the DSP's
-      0.5 dB step, or up if you choose (up to 0.5 dB above the computed value).
+      0.5 dB step, or up if you choose (up to 0.5 dB above the computed value). It also suggests an attack for
+      the compressor of each way (sub, kick, mid, high), which you can change.
     </dd>
   </dl>
 </section>
@@ -203,7 +207,8 @@
     <dd>
       Each EQ band has a numbered dot on the frequency graph: drag it sideways for its
       frequency and up / down for its gain; with a mouse, turn the wheel over it to change its
-      Q. Grey dots are bands that do nothing (off, or at 0 dB).
+      Q. Grey dots are bands that do nothing (off, or at 0 dB). The curve is computed from the
+      settings, without the channel's gain, dynamics and delay; the DSP's exact one may differ slightly.
     </dd>
     <dt>Badges</dt>
     <dd>
@@ -384,7 +389,7 @@
       sent to a sub). Together they split the sound between speakers (crossover). The slope
       says how steep the cut is (6 to 48 dB per octave) and its shape: BW (Butterworth), BL
       (Bessel) or LR (Linkwitz-Riley, the usual choice to join two speakers). <em>Off</em>
-      disables the filter.
+      disables the filter and keeps its slope for when it is turned back on.
     </dd>
     <dt>EQ (parametric equaliser)</dt>
     <dd>
@@ -405,6 +410,13 @@
       fast it lets go, <strong>knee</strong> how gently it starts. CMP lights while it acts. The
       graph shows the level that comes out for each level that goes in (theoretical curve; the
       DSP's knee may differ slightly), with the limiter dashed.
+      On the channel page of a large screen, one graph shows both, enlarged around the
+      thresholds: <em>C</em> marks the compressor's, <em>L</em> the limiter's. In the lighter part, the
+      level is unchanged and the scale is tighter. The white point is the signal, with a halo while the
+      compressor or the limiter is at work. The DSP only measures the level after them: the level
+      before is worked out from the curve. Where the curve is flat it cannot be known: the point stops
+      at the corner. During the attack, the level can go over the curve: the
+      point then leaves it, along the dashed line (level unchanged), and comes back as the level is reduced.
     </dd>
     <dt>Limiter</dt>
     <dd>
