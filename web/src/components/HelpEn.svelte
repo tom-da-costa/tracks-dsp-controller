@@ -415,7 +415,7 @@
       level is unchanged and the scale is tighter. The white point is the signal, with a halo while the
       compressor or the limiter is at work. The DSP only measures the level after them: the level
       before is worked out from the curve. Where the curve is flat it cannot be known: the point stops
-      at the corner and the flat part lights up. During the attack, the level can go over the curve: the
+      at the corner. During the attack, the level can go over the curve: the
       point then leaves it, along the dashed line (level unchanged), and comes back as the level is reduced.
     </dd>
     <dt>Limiter</dt>

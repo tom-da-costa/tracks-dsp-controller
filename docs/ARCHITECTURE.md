@@ -374,7 +374,7 @@ finds the DSP again when it is plugged back in.
   below, where out = in, 40 dB more on a tighter scale. A point follows the signal on the curve. An
   output meter reads after the dynamics, so `chainPoint` works the input level out from the curve; on a
   flat part (limiter, ratio of 1:10 or more) many inputs give the same output: the point stays at the
-  corner and the flat part is highlighted. A level above the curve is one that the attack lets
+  corner. A level above the curve is one that the attack lets
   through: the point is then on the line out = in (the input is at least that). Otherwise attack and
   release are ignored. The other graphs keep a
   scale that several channels share, to compare them side by side.

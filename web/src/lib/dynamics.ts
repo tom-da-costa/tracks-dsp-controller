@@ -134,8 +134,6 @@ const FLAT_MARGIN = 0.5;
 export interface DynPoint {
   in: number;
   out: number;
-  /** The input is `in` or anything above. */
-  open: boolean;
 }
 
 /** The point of the output level `level`, on a graph that ends at the input `right`:
@@ -163,12 +161,12 @@ export function chainPoint(chain: DynChain, level: number, right: number): DynPo
   };
   const compFlat = comp && comp.slope <= FLAT_SLOPE ? compOut(end) : Infinity;
   const flat = Math.min(compFlat, limit ?? Infinity);
-  if (level > flat + FLAT_MARGIN) return { in: level, out: level, open: true };
+  if (level > flat + FLAT_MARGIN) return { in: level, out: level };
   if (level >= flat - FLAT_MARGIN) {
     const corner = compFlat <= (limit ?? Infinity) ? end : before(flat);
-    return { in: corner, out: chainOut(chain, corner), open: true };
+    return { in: corner, out: chainOut(chain, corner) };
   }
   const db = before(level);
   // More than full scale at the input: the compressor has not taken hold yet either.
-  return db > right ? { in: level, out: level, open: true } : { in: db, out: level, open: false };
+  return { in: db > right ? level : db, out: level };
 }

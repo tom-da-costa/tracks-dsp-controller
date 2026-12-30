@@ -91,9 +91,8 @@
   });
 
   const level = $derived(props.kind === "both" ? props.signal.level : null);
-  // Between two readings, the level moves as fast as the bars of the meters. The point and the line
-  // are worked out from the level shown, at each frame: moved on their own, they would leave the
-  // curve or light up before the point is there.
+  // Between two readings, the level moves as fast as the bars of the meters. The point is
+  // worked out from the level shown, at each frame: moved on its own, it would leave the curve.
   const shown = Tween.of(() => Math.max(bottom, level ?? bottom), { duration: 120, easing: (k) => k });
   /** Where the signal is: on the curve, or above it while the attack lets it through. */
   const signal = $derived.by(() => {
@@ -175,10 +174,6 @@
     {/if}
     {#if signal}
       <g class="signal" class:below={signal.below}>
-        <!-- On a flat part, or above the curve: the input is somewhere along this line. -->
-        {#if signal.open}
-          <line class="along" stroke={signal.color ?? "#fff"} x1={x(signal.in)} x2={x(right)} y1={y(signal.out)} y2={y(signal.out)} />
-        {/if}
         {#if signal.color}
           <circle class="halo" cx={x(signal.in)} cy={y(signal.out)} r="10" fill={signal.color} />
         {/if}
@@ -248,10 +243,6 @@
   }
   .low {
     fill: rgba(255, 255, 255, 0.045);
-  }
-  .along {
-    stroke-width: 10;
-    opacity: 0.4;
   }
   .halo {
     opacity: 0.55;

@@ -454,7 +454,7 @@
       bleibt der Pegel unverändert und die Skala ist enger. Der weiße Punkt ist das Signal, mit einem
       Hof, solange Kompressor oder Limiter arbeiten. Der DSP misst den Pegel nur danach: Der Pegel davor
       wird aus der Kurve berechnet. Wo die Kurve flach ist, lässt er sich nicht bestimmen: Der Punkt
-      bleibt am Knick stehen und der flache Teil leuchtet auf. Während der Attack-Zeit kann
+      bleibt am Knick stehen. Während der Attack-Zeit kann
       der Pegel über der Kurve liegen: Der Punkt verlässt sie dann entlang der gestrichelten Linie (Pegel
       unverändert) und kehrt zurück, sobald der Pegel abgesenkt wird.
     </dd>
