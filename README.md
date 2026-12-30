@@ -58,7 +58,8 @@ On a phone, in landscape:
   curves as overlays. Drag a PEQ band's marker for its frequency and gain, turn the mouse wheel
   over it for its Q.
 - **Limiter calculator**: compressor and limiter thresholds from the amplifier gain and the
-  speaker's power, impedance and load.
+  speaker's power, impedance and load, with a suggested compressor attack per way (sub, kick, mid,
+  high).
 - **Presets**: recall, store and rename U01–U20, with an "unsaved changes" indicator.
 - **Preset files**: export the live setup as a `.prs` file of the official t.racks editor, or
   import one (and store it in a slot); the outputs are muted while a file loads.

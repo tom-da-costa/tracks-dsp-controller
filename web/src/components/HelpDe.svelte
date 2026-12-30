@@ -155,7 +155,8 @@
       Verstärkung der Endstufe, Leistung und Impedanz des Lautsprechers und der Gehäuseart, und
       überträgt sie auf die gewählten Ausgänge (siehe <em>Limiter</em> unten). Die Schwelle wird
       auf den 0,5-dB-Schritt des DSP abgerundet oder, wenn gewählt, aufgerundet (bis zu 0,5 dB
-      über dem berechneten Wert).
+      über dem berechneten Wert). Er schlägt auch eine Attack für den Kompressor jedes Weges vor
+      (Sub, Kick, Mitten, Höhen), die Sie ändern können.
     </dd>
   </dl>
 </section>

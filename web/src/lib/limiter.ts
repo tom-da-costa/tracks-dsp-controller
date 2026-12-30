@@ -26,6 +26,16 @@ export const LOAD_FACTOR: Record<Load, number> = { open: 1.5625, closed: 2.34375
 export const SOFT_EXTRA_DB: Record<Mode, number> = { hard: 0, soft: 2 };
 export const LIMITER_ABOVE_COMP_DB = 6;
 export const THRESHOLD_RANGE_DBU: [number, number] = [-90, 20];
+export const ATTACK_RANGE_MS: [number, number] = [1, 999];
+/** Suggested compressor attack per way: the lower the band, the slower. The demo system has them too
+ * (simulator/scenarios.py). Meanwhile the limiter, 6 dB above, reacts in 1 ms. */
+export const WAY_ATTACKS = [
+  { name: "lim.way_sub", ms: 350 },
+  { name: "lim.way_kick", ms: 300 },
+  { name: "lim.way_mid", ms: 250 },
+  { name: "lim.way_high", ms: 150 },
+  { name: "lim.way_fast", ms: 1 },
+] as const;
 const DBU_REF_V = 0.775;
 const THRESHOLD_STEP = 0.5;
 
@@ -37,6 +47,7 @@ export interface LimiterInput {
   load: Load;
   mode: Mode;
   rounding?: Rounding; // default "down"
+  attackMs?: number; // the compressor's; default 1, the fastest
 }
 
 export interface LimiterResult {
@@ -49,6 +60,7 @@ export interface LimiterResult {
   compThresholdDbu: number; // what is applied (0.5 dB steps, clamped to the DSP range)
   rounding: Rounding;
   limitThresholdDbu: number;
+  attackMs: number; // the compressor's, in whole ms
   clamped: boolean; // the result was outside the DSP's threshold range
 }
 
@@ -76,6 +88,9 @@ export function validate(input: LimiterInput): string | null {
   if (!(input.impedanceOhm > 0)) return t("lim.err_impedance");
   if (!Number.isFinite(input.ampGainDb)) return t("lim.err_amp_gain");
   if (input.ampPowerW !== null && !(input.ampPowerW > 0)) return t("lim.err_amp_power");
+  const [min, max] = ATTACK_RANGE_MS;
+  const attack = input.attackMs ?? min;
+  if (!(attack >= min && attack <= max)) return t("lim.err_attack", { min, max });
   return null;
 }
 
@@ -106,12 +121,14 @@ export function computeLimiter(input: LimiterInput): LimiterResult {
     compThresholdDbu,
     rounding,
     limitThresholdDbu,
+    attackMs: Math.round(input.attackMs ?? ATTACK_RANGE_MS[0]),
     clamped: compThresholdDbu !== wanted,
   };
 }
 
-/** Compressor and limiter settings applied by the calculator (besides the thresholds). */
+/** Compressor and limiter settings applied by the calculator (besides the thresholds and the
+ * compressor's attack). */
 export const APPLIED = {
-  compressor: { attack_ms: 1, release_ms: 1000, knee_db: 0 }, // ratio: "Limit"
+  compressor: { release_ms: 1000, knee_db: 0 }, // ratio: "Limit"
   limiter: { attack_ms: 1, release_ms: 1000 },
 } as const;

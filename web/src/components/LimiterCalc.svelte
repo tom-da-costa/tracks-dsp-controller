@@ -13,6 +13,7 @@
     type Mode,
     type Rounding,
     validate,
+    WAY_ATTACKS,
   } from "../lib/limiter";
   import { formatDb } from "../lib/scale";
 
@@ -26,6 +27,7 @@
     load: Load;
     mode: Mode;
     rounding: Rounding;
+    attackMs: string;
   }
 
   function load(): Form {
@@ -37,6 +39,7 @@
       load: "open",
       mode: "hard",
       rounding: "down",
+      attackMs: "1",
     };
     try {
       return { ...fallback, ...(JSON.parse(localStorage.getItem(STORAGE_KEY) ?? "{}") as Form) };
@@ -65,6 +68,7 @@
     load: form.load,
     mode: form.mode,
     rounding: form.rounding,
+    attackMs: num(form.attackMs),
   });
   const error = $derived(validate(input));
   const result = $derived(error ? null : computeLimiter(input));
@@ -92,6 +96,7 @@
       ok =
         (await app.set(`outputs.${i}.compressor`, {
           ...APPLIED.compressor,
+          attack_ms: result.attackMs,
           ratio: limitRatio,
           threshold_db: result.compThresholdDbu,
         })) && ok;
@@ -174,6 +179,26 @@
         <small>{t("lim.up_help")}</small></label
       >
     </fieldset>
+    <fieldset>
+      <legend>{t("lim.attack")}</legend>
+      <div class="ways" role="group" aria-label={t("lim.attack_suggested")}>
+        {#each WAY_ATTACKS as way (way.name)}
+          {@const on = num(form.attackMs) === way.ms}
+          <button class:on aria-pressed={on} onclick={() => (form.attackMs = `${way.ms}`)}>
+            <span>{t(way.name)}</span>
+            <small>{way.ms} ms</small>
+          </button>
+        {/each}
+      </div>
+      <div class="fields">
+        <label>
+          <span>{t("dyn.attack")}</span>
+          <input type="text" inputmode="numeric" bind:value={form.attackMs} />
+          <small>ms</small>
+        </label>
+      </div>
+      <p class="hint muted">{t("lim.attack_help", { db: LIMITER_ABOVE_COMP_DB })}</p>
+    </fieldset>
   </section>
 
   <section class="card result">
@@ -201,7 +226,7 @@
         <div>
           <span>{t("lim.compressor")}</span>
           <strong>{dbu(result.compThresholdDbu)}</strong>
-          <small>{t("lim.comp_settings")}</small>
+          <small>{t("lim.comp_settings", { attack: result.attackMs })}</small>
         </div>
         <div>
           <span>{t("lim.limiter")}</span>
@@ -241,6 +266,7 @@
             {@html th("lim.confirm", {
               slots: selected.map((i) => links.slot(`outputs.${i}`)).join(", "),
               comp: dbu(result.compThresholdDbu),
+              attack: result.attackMs,
               limit: dbu(result.limitThresholdDbu),
             })}
           </p>
@@ -319,6 +345,24 @@
     flex: none; /* a long description must not shrink the radio */
     width: 20px;
     height: 20px;
+  }
+  .ways {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(72px, 1fr));
+    gap: 6px;
+    margin: 4px 0 8px;
+  }
+  .ways button {
+    display: grid;
+    justify-items: center;
+    padding: 6px 2px;
+    line-height: 1.15;
+    min-width: 0;
+  }
+  .ways .on {
+    outline: 2px solid var(--accent);
+    outline-offset: -2px;
+    background: color-mix(in srgb, var(--accent) 18%, var(--panel-2));
   }
   dl {
     display: grid;

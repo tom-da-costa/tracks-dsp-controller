@@ -45,13 +45,13 @@ FOUR_WAY_THRESHOLDS = {
     "High": -12.0,  # 100 W AES, 8 ohm, open load
 }
 LIMITER_ABOVE_COMP_DB = 6.0
-# Compressor attack (ms) of each way: the lower the band, the slower.
+# Compressor attack (ms) of each way, as Limiter calc suggests: the lower the band, the slower.
 FOUR_WAY_ATTACKS_MS = {"Sub": 350, "Kick": 300, "Mid": 250, "High": 150}
 
 
 def _protect(output: cm.RawOutput, threshold_db: float, attack_ms: float) -> cm.RawOutput:
-    """The settings that Limiter calc applies (web/src/lib/limiter.ts), with a slower compressor:
-    it holds the level at the threshold, the limiter is a safety net above it."""
+    """The settings that Limiter calc applies (web/src/lib/limiter.ts): the compressor holds the
+    level at the threshold, the limiter is a safety net above it."""
     attack, release = time_ms_to_raw(1), time_ms_to_raw(1000)
     return replace(
         output,

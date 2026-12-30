@@ -527,6 +527,15 @@ export const ru: Messages = {
   "lim.down_help": "никогда не выше рассчитанного порога (безопасно)",
   "lim.up": "Вверх",
   "lim.up_help": "до 0,5 dB выше рассчитанного порога",
+  "lim.attack": "Атака компрессора",
+  "lim.attack_suggested": "Предлагаемые значения атаки",
+  "lim.attack_help":
+    "Предложения для каждой полосы; можно задать любое значение. Медленная атака пропускает начало звуков выше порога: лимитер, на {db} dB выше с атакой 1 ms, остаётся потолком.",
+  "lim.way_sub": "Саб",
+  "lim.way_kick": "Кик",
+  "lim.way_mid": "СЧ",
+  "lim.way_high": "ВЧ",
+  "lim.way_fast": "Мин.",
   "lim.result": "Результат",
   "lim.speaker_limit": "Предел АС",
   "lim.amp_limit": "Предел усилителя",
@@ -535,13 +544,13 @@ export const ru: Messages = {
   "lim.step_down": "Шаг DSP (0,5 dB, вниз)",
   "lim.step_up": "Шаг DSP (0,5 dB, вверх)",
   "lim.compressor": "Компрессор",
-  "lim.comp_settings": "ratio Limit · атака 1 ms · восстановление 1000 ms · колено 0",
+  "lim.comp_settings": "ratio Limit · атака {attack} ms · восстановление 1000 ms · колено 0",
   "lim.limiter_settings": "компрессор +{db} dB · атака 1 ms · восстановление 1000 ms",
   "lim.clamped": "Вне диапазона порогов DSP (−90 … +20 dBu): ограничено.",
   "lim.apply_to": "Применить к",
   "lim.outputs": "Выходы",
   "lim.confirm":
-    "{slots}: компрессор <strong>{comp}</strong>, ratio Limit, атака 1 ms, восстановление 1000 ms, колено 0; лимитер <strong>{limit}</strong>, атака 1 ms, восстановление 1000 ms. Связанные выходы следуют (DSP копирует изменение).",
+    "{slots}: компрессор <strong>{comp}</strong>, ratio Limit, атака {attack} ms, восстановление 1000 ms, колено 0; лимитер <strong>{limit}</strong>, атака 1 ms, восстановление 1000 ms. Связанные выходы следуют (DSP копирует изменение).",
   "lim.apply": "Применить",
   "lim.apply_selected": "Применить к выбранным",
   "lim.applied": "Применено к {slots}",
@@ -551,6 +560,7 @@ export const ru: Messages = {
   "lim.err_impedance": "Импеданс должен быть > 0",
   "lim.err_amp_gain": "Нужно усиление усилителя",
   "lim.err_amp_power": "Мощность усилителя должна быть > 0",
+  "lim.err_attack": "Атака должна быть от {min} до {max} ms",
 
   // --- plurals ----------------------------------------------------------------------------------------
   "changes.count": {

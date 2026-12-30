@@ -138,7 +138,8 @@
       Computes compressor and limiter thresholds that protect your speakers, from the amplifier
       gain, the speaker's power and impedance and the type of box, then applies them to the
       outputs you pick (see <em>Limiter</em> below). The threshold is rounded down to the DSP's
-      0.5 dB step, or up if you choose (up to 0.5 dB above the computed value).
+      0.5 dB step, or up if you choose (up to 0.5 dB above the computed value). It also suggests an attack for
+      the compressor of each way (sub, kick, mid, high), which you can change.
     </dd>
   </dl>
 </section>
