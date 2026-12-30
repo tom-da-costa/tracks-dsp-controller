@@ -317,7 +317,7 @@ Other commands, for diagnostics (`tracks-dsp-controller <command> --help` for th
 ## Using the app
 
 - **Live** view (first tab): per channel, its level over the last minute (with marks when CLIP, LIM or CMP lit), a summary of its settings (a tiny EQ + filter curve,
-  the crossover as `80→200`, the delay, the compressor / limiter thresholds), CLIP / CMP / LIM indicators (with the percentage of the last minute each was on; the period is adjustable), a meter graduated every
+  the crossover as `80→200`, the delay, the compressor / limiter thresholds), CLIP / CMP / LIM indicators (with the percentage of the last minute each was on; the period is adjustable; outlined when CMP or LIM stayed on for more than a second at a stretch), a meter graduated every
   10 dB with the compressor (C) and limiter (L) thresholds (unless off: ratio 1:1 or threshold at +20 dBu), a white line at the peak of the last 3 s and a pink one at the highest level since the last reset, SIG under it
   (signal above a threshold set in Settings, −60 dBu by default), the gain fader with − / + and MUTE. The meters' range
   (−40 to +20 dBu by default) and LED-style segments (continuous by default) are set in
@@ -348,8 +348,9 @@ Other commands, for diagnostics (`tracks-dsp-controller <command> --help` for th
   one output's compressor or limiter acts or a channel clips (and names them); otherwise it stays grey and says *VOLUME OK*. Its
   brightness is adjustable (per browser). Flashing now and then is fine; if it stays lit, turn the
   volume down. Peaks shows, for every channel, its highest level and how much of the time CLIP, CMP and LIM were on
-  (of the time with sound), and the longest at a stretch. A compressor that flickers is the sweet spot, just under
-  the limit: a few percent, short bursts; the colour of a cell gets stronger as the percentage rises. Two periods are counted: a sliding one
+  (of the time with sound), how many times each came on, and the longest at a stretch. A compressor that flickers is the sweet spot, just under
+  the limit: it can be on most of the time, but never for more than a second at a stretch. The colour of a cell gets
+  stronger with the time it stayed on for longer than that. Two periods are counted: a sliding one
   (1 minute by default, from 10 seconds to 1 hour; its length is set there or in Settings, for every client of the DSP) and since the last
   reset, per channel or for all of them. A switch picks the one shown; a tap on a channel unfolds both in full. The counters are those of one DSP, shared by every client, and in memory
   only: a restart of the server clears them and brings the period back to 1 minute.

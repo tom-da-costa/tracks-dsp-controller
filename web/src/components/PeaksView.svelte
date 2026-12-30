@@ -5,7 +5,7 @@
   // (ChannelCounters). Counted by the server (state/counters.py): every client sees the same
   // numbers, and a reset is for everyone.
   import { app } from "../lib/app.svelte";
-  import { formatPercent, formatTime, shortDuration } from "../lib/counters";
+  import { formatPercent, formatTime, shortDuration, stayedOn } from "../lib/counters";
   import { links } from "../lib/links.svelte";
   import { peaksView, type Period } from "../lib/peaksview.svelte";
   import { COMP_COLOR, formatDb, LIMIT_COLOR } from "../lib/scale";
@@ -43,18 +43,23 @@
   }
 </script>
 
-<!-- The longer it was on, the stronger the colour. A compressor that flickers is fine: it starts
-     faint; a clip or the limiter never is. -->
+<!-- The more it stayed on (over a second at a stretch), the stronger the colour. A compressor that
+     only flickers is fine: it stays faint; a clip or the limiter never is. -->
 {#snippet cell(activity: Activity | null, color: string, faintest = 20)}
   <td
     class="cell"
     class:on={!!activity?.count}
     style:--c={color}
-    style:--tint={`${Math.round(faintest + (activity?.percent ?? 0) * 0.35)}%`}
+    style:--tint={`${Math.round((activity && stayedOn(activity) ? Math.max(faintest, 15) : faintest) + (activity?.held_percent ?? 0) * 0.35)}%`}
   >
     {#if activity?.count}
       <strong>{formatPercent(activity)}</strong>
-      <small>max {shortDuration(activity.longest_s)}</small>
+      <small
+        ><span title={t("peaks.count_title")}>{activity.count}×</span><i> · </i><span
+          class:stayed={stayedOn(activity)}
+          title={t("peaks.longest_title")}>max {shortDuration(activity.longest_s)}</span
+        ></small
+      >
     {:else if activity}
       <span class="none">{formatPercent(activity)}</span>
     {/if}
@@ -234,6 +239,13 @@
     font-size: 0.68rem;
     white-space: nowrap;
   }
+  .cell i {
+    margin: 0 0.3em;
+    font-style: normal;
+  }
+  .stayed {
+    font-weight: 700;
+  }
   /* What happened stands out; what did not fades. */
   .channel .cell.on {
     background: color-mix(in srgb, var(--c) var(--tint), var(--panel));
@@ -262,8 +274,18 @@
     .bar > button {
       padding: 0 10px;
     }
+    /* The count, then the longest: one under the other. */
     .cell small {
-      font-size: 0.62rem;
+      font-size: 0.6rem;
+      line-height: 1.15;
+      letter-spacing: -0.03em;
+    }
+    .cell small span {
+      display: block;
+      font-weight: 400; /* "max 12m15" just fits */
+    }
+    .cell i {
+      display: none;
     }
     td {
       font-size: 0.85rem;

@@ -4,7 +4,7 @@
   // (LiveSummary), CLIP / CMP / LIM indicators (with how much of the sliding period each was on), a graduated meter with the dynamics thresholds and
   // SIG (signal present) under it, the gain fader with − / +, and MUTE.
   import { app } from "../lib/app.svelte";
-  import { formatPercent, formatTime, percentNumber, windowLabel } from "../lib/counters";
+  import { formatPercent, formatTime, percentNumber, shortDuration, stayedOn, windowLabel } from "../lib/counters";
   import { links } from "../lib/links.svelte";
   import { COMP_COLOR, LIMIT_COLOR } from "../lib/scale";
   import { liveHistory, liveResponse } from "../lib/liveoptions.svelte";
@@ -50,8 +50,15 @@
   function title(name: string, activity: Activity | null | undefined): string {
     if (!activity) return name;
     const period = t("peaks.window_of", { time: windowLabel(app.countersWindow) });
-    return `${name}: ${formatPercent(activity)} (${period})`;
+    if (!activity.count) return `${name}: ${formatPercent(activity)} (${period})`;
+    const how = t(stayedOn(activity) ? "peaks.stayed" : "peaks.flickered", {
+      n: activity.count,
+      time: shortDuration(activity.longest_s),
+    });
+    return `${name}: ${formatPercent(activity)}, ${how} (${period})`;
   }
+  /** Outlined: it stayed on lately, it did not just flicker. */
+  const held = (activity: Activity | null | undefined) => !!activity && stayedOn(activity);
 
   // CLIP stays lit for 2 s so that a short overload is seen.
   let clipUntil = $state(0);
@@ -101,10 +108,10 @@
         {@render share(recent?.clip)}</span
       >
       {#if output}
-        <span class="led" class:on={comp} style:--c={COMP_COLOR} title={title(t("meter.compressor"), recent?.comp)}
+        <span class="led" class:held={held(recent?.comp)} class:on={comp} style:--c={COMP_COLOR} title={title(t("meter.compressor"), recent?.comp)}
           ><span class="full">CMP</span><span class="short">CP</span>{@render share(recent?.comp)}</span
         >
-        <span class="led" class:on={limit} style:--c={LIMIT_COLOR} title={title(t("meter.limiter"), recent?.limit)}
+        <span class="led" class:held={held(recent?.limit)} class:on={limit} style:--c={LIMIT_COLOR} title={title(t("meter.limiter"), recent?.limit)}
           ><span class="full">LIM</span><span class="short">LM</span>{@render share(recent?.limit)}</span
         >
       {/if}
@@ -209,6 +216,11 @@
   .led.clipped {
     border-color: var(--danger);
     color: var(--danger);
+  }
+  /* It stayed on for more than a second lately; without this outline, it only flickered. */
+  .led.held {
+    border-color: var(--c);
+    color: var(--c);
   }
   .share {
     font-variant-numeric: tabular-nums;

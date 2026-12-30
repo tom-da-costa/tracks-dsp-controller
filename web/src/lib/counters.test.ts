@@ -2,11 +2,13 @@ import { describe, expect, it } from "vitest";
 import {
   clipCount,
   formatDuration,
+  formatHeld,
   formatPercent,
   formatTime,
   mergeCounters,
   percentNumber,
   shortDuration,
+  stayedOn,
   windowLabel,
   WINDOWS_S,
 } from "./counters";
@@ -15,6 +17,7 @@ import type { ChannelCounters } from "./types";
 const activity = (count: number, total_s: number, longest_s: number) => ({
   count,
   percent: total_s, // of 100 s with sound
+  held_percent: 0,
   total_s,
   longest_s,
 });
@@ -102,6 +105,15 @@ describe("counters", () => {
     expect(percent(3, 12.4)).toBe("12 %");
     expect(percent(1, 100)).toBe("100 %");
     expect(percentNumber({ ...NONE, count: 3, percent: 12.4 })).toBe("12");
+  });
+
+  it("tells what stayed on from what flickered", () => {
+    const comp = { ...activity(40, 60, 1), held_percent: 0 };
+    expect(stayedOn(comp)).toBe(false);
+    expect(formatHeld(comp)).toBe("0\u00a0%");
+    const stuck = { ...activity(2, 60, 1.2), held_percent: 0.04 };
+    expect(stayedOn(stuck)).toBe(true);
+    expect(formatHeld(stuck)).toBe("<1\u00a0%");
   });
 
   it("keeps the clip count short", () => {

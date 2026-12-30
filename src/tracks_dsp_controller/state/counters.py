@@ -15,8 +15,9 @@ nothing is missed while a tab is hidden or a phone asleep. In memory only.
 * A stretch that began before the period, but was still going on in it, counts: for its part inside
   the period.
 * The **percentage** is the share of the time with sound (level above ``SOUND_DB``), so that the
-  sound check and the breaks do not water it down. It tells a compressor that flickers from one that
-  stays on, which the count does not.
+  sound check and the breaks do not water it down.
+* **Held**: on for more than ``HELD_S`` at a stretch. On music, a compressor that flickers can be on
+  most of the time too: what tells it from one that stays on is that it goes off between two hits.
 * After ``MAX_GAP_S`` without meters (the DSP was away), nothing is known of the time between: it is
   not counted, and no stretch goes on across it.
 """
@@ -34,6 +35,7 @@ from typing import Any
 from tracks_dsp_controller.protocol.meters import MeterReading
 
 MAX_GAP_S = 2.5  # the slowest meter rate is 1 Hz
+HELD_S = 1.0  # longer than this at a stretch: it stays on, it does not flicker
 SOUND_DB = -60.0  # as SIG by default; an unconnected input reads about -86 dBu
 WINDOW_DEFAULT_S = 60
 WINDOW_RANGE_S = (10, 3600)
@@ -48,15 +50,24 @@ class Activity:
     count: int
     total_s: float
     longest_s: float
+    held_s: float  # in stretches longer than HELD_S
 
     def as_dict(self, sound_s: float) -> dict[str, Any]:
-        percent = 100 * self.total_s / sound_s if sound_s > 0 else 0.0
+        def percent(seconds: float) -> float:
+            return round(min(100.0, 100 * seconds / sound_s), 1) if sound_s > 0 else 0.0
+
         return {
             "count": self.count,
-            "percent": round(min(100.0, percent), 1),
+            "percent": percent(self.total_s),
+            "held_percent": percent(self.held_s),
             "total_s": round(self.total_s, 1),
             "longest_s": round(self.longest_s, 1),
         }
+
+
+def _held(length: float) -> float:
+    """The part of a stretch that counts as held: all of it, or nothing."""
+    return length if length > HELD_S + 1e-6 else 0.0  # five polls of 0.2 s are not more than 1 s
 
 
 class Stretches:
@@ -68,14 +79,20 @@ class Stretches:
         self._starts: list[float] = []
         self._ends: list[float] = []
         self._lengths: list[float] = []
-        self._before: list[float] = []  # sum of the lengths of the previous ones
+        # Sums over the previous ones: of their lengths, and of those of the held ones.
+        self._before: list[float] = []
+        self._held_before: list[float] = []
 
     def begin(self, start: float, end: float) -> None:
         if self._ends and self._ends[0] < end - 1.1 * WINDOW_RANGE_S[1]:  # in blocks
             old = bisect_right(self._ends, end - WINDOW_RANGE_S[1])
-            for values in (self._starts, self._ends, self._lengths, self._before):
+            for values in (
+                self._starts, self._ends, self._lengths, self._before, self._held_before
+            ):  # fmt: skip
                 del values[:old]
-        self._before.append(self._before[-1] + self._lengths[-1] if self._before else 0.0)
+        last = self._lengths[-1] if self._lengths else 0.0
+        self._before.append(self._before[-1] + last if self._before else 0.0)
+        self._held_before.append(self._held_before[-1] + _held(last) if self._held_before else 0.0)
         self._starts.append(start)
         self._ends.append(end)
         self._lengths.append(end - start)
@@ -89,11 +106,14 @@ class Stretches:
         first = bisect_right(self._ends, since)
         count = len(self._ends) - first
         if count == 0:
-            return Activity(0, 0.0, 0.0)
+            return Activity(0, 0.0, 0.0, 0.0)
         cut = max(0.0, since - self._starts[first])  # the part of the first one before the period
         total = self._before[-1] + self._lengths[-1] - self._before[first] - cut
+        held = self._held_before[-1] + _held(self._lengths[-1]) - self._held_before[first]
+        if _held(self._lengths[first]):
+            held -= cut
         longest = max(self._lengths[first + 1 :], default=0.0)
-        return Activity(count, total, max(longest, self._lengths[first] - cut))
+        return Activity(count, total, max(longest, self._lengths[first] - cut), held)
 
 
 class Peaks:
@@ -129,6 +149,7 @@ class Indicator:
     count: int = 0
     total_s: float = 0.0
     longest_s: float = 0.0
+    held_s: float = 0.0  # in stretches longer than HELD_S, the one under way excepted
     last_at: float | None = None  # when it last came on (Unix time)
     counted: bool = False  # the stretch under way is in `count`
     run_s: float = 0.0  # its length
@@ -152,15 +173,18 @@ class Indicator:
         self.longest_s = max(self.longest_s, self.run_s)
 
     def stop(self) -> None:
+        self.held_s += _held(self.run_s)
         self.lit = self.counted = False
         self.run_s = 0.0
 
     def reset(self) -> None:
-        self.count, self.total_s, self.longest_s, self.last_at = 0, 0.0, 0.0, None
+        self.count, self.last_at = 0, None
+        self.total_s = self.longest_s = self.held_s = 0.0
         self.counted, self.run_s = False, 0.0  # still on: it came on since the reset
 
     def as_dict(self, sound_s: float) -> dict[str, Any]:
-        activity = Activity(self.count, self.total_s, self.longest_s)
+        held = self.held_s + _held(self.run_s)
+        activity = Activity(self.count, self.total_s, self.longest_s, held)
         return {**activity.as_dict(sound_s), "last_at": self.last_at}
 
 

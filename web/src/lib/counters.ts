@@ -44,6 +44,7 @@ function mergeActivity(a: Activity, b: Activity): Activity {
   return {
     count: Math.max(a.count, b.count),
     percent: Math.max(a.percent, b.percent),
+    held_percent: Math.max(a.held_percent, b.held_percent),
     total_s: Math.max(a.total_s, b.total_s),
     longest_s: Math.max(a.longest_s, b.longest_s),
   };
@@ -80,9 +81,21 @@ export function shortDuration(seconds: number): string {
   return `${Math.floor(s / 3600)}h${two(Math.floor((s % 3600) / 60))}`;
 }
 
+/** It stayed on for more than a second at a stretch, at least once; else it only flickered
+ * (HELD_S in state/counters.py). */
+export function stayedOn({ longest_s }: Activity): boolean {
+  return longest_s > 1;
+}
+
 /** How much of the time an indicator was on: "0 %", "<1 %", "12 %". */
 export function formatPercent(activity: Activity): string {
   return `${percentNumber(activity)}\u00a0%`;
+}
+
+/** How much of the time it stayed on for more than a second at a stretch. */
+export function formatHeld(activity: Activity): string {
+  if (!stayedOn(activity)) return "0\u00a0%";
+  return formatPercent({ ...activity, percent: activity.held_percent });
 }
 
 /** The same without its unit, for a very narrow place. */

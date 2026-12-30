@@ -116,8 +116,9 @@ so meters only flow for the DSP a tab shows. Parameters are not linked across DS
   value never hides the whole DSP.
 - **Counters** (`state/counters.py`, one `MeterCounters` per DSP): per channel, the highest level
   (of each second, for the sliding period), and for CLIP, the limiter and the compressor, how many times it came on, for how long in all and the longest at a stretch, and the percentage of the
-  time with sound (level above −60 dBu), so that breaks do not water it down: it tells a compressor that
-  flickers, just under the limit, from one that stays on, which the count does not. Two periods: since the channel's last reset, and a sliding one
+  time with sound (level above −60 dBu), so that breaks do not water it down; and `held_percent`, the same for
+  the stretches longer than 1 s alone (`HELD_S`). On music, a compressor that flickers, just under the limit, can be
+  on most of the time: only the held stretches tell it from one that stays on. Two periods: since the channel's last reset, and a sliding one
   (`counters_window_s`, 10 s to 1 h, 1 min by default, a setting of the DSP shared by its clients), which a reset does
   not touch. Fed by every meter poll, whether or not a client is connected. A stretch is a run of
   polls with the indicator on; the count is the number of stretches, not of polls. The stretches of
@@ -324,7 +325,7 @@ finds the DSP again when it is plugged back in.
   level since the last reset, from the server's counters (§3), hidden while the white one is at or
   above it. The CLIP indicator of the channel page
   and of All-in-one gives the number of clips since the reset; the Live indicators give the percentage of the
-  sliding period. `PeaksView.svelte` (More › Peaks) is
+  sliding period, with an outline when CMP or LIM was held in it. `PeaksView.svelte` (More › Peaks) is
   one table of every channel, over one period at a time (`peaksview.svelte.ts`, remembered per browser);
   a tap on a row unfolds both (`ChannelCounters.svelte`, also at the bottom of the channel page). `PeriodSelect.svelte` sets the length of the
   sliding period, there and in Settings. With *Merge linked channels*, a group shows the highest value of its members, not their
@@ -474,7 +475,7 @@ JSON messages `{type, ...}`:
 | S→C | `snapshot` | `rev`, full `state` (device info, presets, channels, `modified`: the live setup changed since the last recall or store, `null` when unknown) |
 | S→C | `patch` | `rev`, `changes: [{path, value}]`, `origin` (client_id or `device`) |
 | S→C | `meters` | `seq`, `levels` (12 values in dB or `null`; the whole field is `null` when the poll failed), `clip` (12 bools), `limit` (8 bools or `null`), `comp` (8 bools or `null`), `input_clip` |
-| S→C | `counters` | `inputs`, `outputs`: per channel (§3) `since` and `by` (when and by whom it was last reset; `null`: nobody), `peak_db`, `peak_at`, `sound_s` (the time with sound, what the percentages are of), then `clip`, `limit`, `comp`: `{count, percent, total_s, longest_s, last_at}` since that reset, and `recent`: `{peak_db, peak_at, sound_s, clip, limit, comp}`, each of the last three `{count, percent, total_s, longest_s}`, over the sliding period. Unix times; `limit` and `comp` are `null` on an input. Whole each time; sent on connect, then once per second at most, when something changed |
+| S→C | `counters` | `inputs`, `outputs`: per channel (§3) `since` and `by` (when and by whom it was last reset; `null`: nobody), `peak_db`, `peak_at`, `sound_s` (the time with sound, what the percentages are of), then `clip`, `limit`, `comp`: `{count, percent, held_percent, total_s, longest_s, last_at}` since that reset, and `recent`: `{peak_db, peak_at, sound_s, clip, limit, comp}`, each of the last three `{count, percent, held_percent, total_s, longest_s}`, over the sliding period. Unix times; `limit` and `comp` are `null` on an input. Whole each time; sent on connect, then once per second at most, when something changed |
 | S→C | `device` | `status` (`connecting`, `initialising`, `online`, `offline`, `locked`: waits for its code, `stopped`), `error?`, `model`, `firmware`, `identity`, `model_tested`, `interrupted_import` (name of the preset file that stopped loading half-way, §4; else `null`) |
 | S→C | `devices` | every DSP: `{id, target, demo, removable, status, error, model, active_slot, preset_name, modified}` (`removable`: added with `device.add`; sent on connect and when one of these changes) |
 | S→C | `mute_all` | Mute all: `active`; while there is something to restore, `by` (a name), `at` (Unix time) and `dsps`: `[{id, status}]`, `status` being `muting`, `waiting` (offline: muted when it is back), `muted` or `partly` (some inputs are back on). Sent on connect and on every change |

@@ -74,7 +74,8 @@
       (with markers at the compressor <em>C</em> and limiter <em>L</em> thresholds and a white
       peak line, held 3 s, and a pink one at the highest level since the last reset; no marker for a compressor at 1:1 or a threshold at +20 dBu, which count as off), the gain fader and MUTE. Tap a channel's name to open its page.
       The percentage under CLIP, CMP and LIM is how much of the time with sound each was on lately (the last minute by default,
-      see <em>More › Peaks</em>); CLIP stays outlined in red once the channel clipped, until the next reset.
+      see <em>More › Peaks</em>); CMP and LIM are outlined when they stayed on for more than a second
+      at a stretch: without the outline, they only flickered, whatever the percentage. CLIP stays outlined in red once the channel clipped, until the next reset.
     </dd>
     <dt>🎚 Params</dt>
     <dd>
@@ -120,9 +121,10 @@
     <dt>⋯ More › Peaks</dt>
     <dd>
       What happened during the show, for every channel: its highest level, then for CLIP, CMP (compressor) and LIM
-      (limiter) how much of the time it was on (counting only the time with sound), and the longest at a stretch. The compressor coming
-      on in short bursts is the sweet spot, just under the limit: a few percent, a short <em>max</em>. A high percentage or a
-      long <em>max</em> means that the system was pushed too hard; the limiter and CLIP should stay at 0. Two periods are
+      (limiter) how much of the time it was on (counting only the time with sound), how many times it came on, and the longest at a stretch (<em>max</em>). A compressor that
+      flickers is the sweet spot, just under the limit: it comes on often, and <em>max</em> stays under 1 second, even with a high
+      percentage. When <em>max</em> is longer, it stayed on: the system was pushed too hard, and the cell gets stronger; <em>&gt; 1 s</em>, in
+      the details, says for how much of the time. The limiter and CLIP should stay at 0. Two periods are
       counted: a sliding one (the last minute by default), whose length is set at the top of the page or in
       Settings, and since the last reset; the switch at the top picks the one shown. The server counts, so nothing is missed while a phone sleeps, and everyone
       sees the same numbers. Tap a channel to unfold both

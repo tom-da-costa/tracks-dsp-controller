@@ -84,7 +84,8 @@
       grands voyants CLIP / CMP / LIM, un vumètre (avec des repères aux seuils du compresseur <em>C</em> et du limiteur
       <em>L</em>, un trait blanc de crête, tenu 3 s, et un trait rose au niveau le plus haut depuis la dernière remise à zéro ; pas de repère pour un compresseur à 1:1 ou un seuil à +20 dBu, considérés comme désactivés), le fader de gain et MUTE. Touchez le nom d'une
       voie pour ouvrir sa page. Le pourcentage sous CLIP, CMP et LIM dit quelle part du temps avec du son chacun
-      était allumé dernièrement (la dernière minute par défaut, voir <em>Plus › Crêtes</em>) ; CLIP garde un contour rouge
+      était allumé dernièrement (la dernière minute par défaut, voir <em>Plus › Crêtes</em>) ; CMP et LIM ont un contour de couleur quand ils sont
+      restés allumés plus d'une seconde d'affilée : sans contour, ils n'ont fait que clignoter, quel que soit le pourcentage. CLIP garde un contour rouge
       dès que la voie a saturé, jusqu'à la prochaine remise à zéro.
     </dd>
     <dt>🎚 Paramètres</dt>
@@ -138,9 +139,10 @@
     <dt>⋯ Plus › Crêtes</dt>
     <dd>
       Ce qui s'est passé pendant le concert, pour chaque voie : son niveau le plus haut, puis pour CLIP, CMP
-      (compresseur) et LIM (limiteur) la part du temps où il était allumé (en ne comptant que le temps avec du son) et la plus longue durée d'affilée. Un compresseur
-      qui s'allume par à-coups, c'est le bon réglage, juste sous la limite : quelques pour cent, un <em>max</em> court. Un
-      pourcentage élevé ou un long <em>max</em> veut dire que le système a été trop poussé ; le limiteur et CLIP doivent
+      (compresseur) et LIM (limiteur) la part du temps où il était allumé (en ne comptant que le temps avec du son), le nombre d'allumages et la plus longue durée d'affilée (<em>max</em>). Un
+      compresseur qui clignote, c'est le bon réglage, juste sous la limite : il s'allume souvent et <em>max</em> reste sous 1 seconde,
+      même avec un pourcentage élevé. Quand <em>max</em> est plus long, il est resté allumé : le système a été trop poussé, et la case
+      se colore davantage ; <em>&gt; 1 s</em>, dans le détail, dit pendant quelle part du temps. Le limiteur et CLIP doivent
       rester à 0. Deux périodes sont comptées : une période glissante (la dernière minute par défaut), dont la longueur se
       règle en haut de la page ou dans Réglages, et depuis la dernière remise à zéro ; le bouton du haut choisit celle affichée. C'est le serveur qui compte :
       rien n'est manqué pendant qu'un téléphone est en veille, et tout le monde voit les mêmes chiffres. Touchez

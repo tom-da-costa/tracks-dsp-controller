@@ -4,7 +4,7 @@
   // CMP and LIM were on, over the sliding period and since the last reset. At the bottom of the
   // channel page and, with `open`, unfolded under a channel of the Peaks tab.
   import { app } from "../lib/app.svelte";
-  import { formatPercent, formatTime, shortDuration, windowLabel } from "../lib/counters";
+  import { formatHeld, formatPercent, formatTime, shortDuration, windowLabel } from "../lib/counters";
   import { links } from "../lib/links.svelte";
   import { nav } from "../lib/nav.svelte";
   import { COMP_COLOR, formatDb, LIMIT_COLOR } from "../lib/scale";
@@ -55,20 +55,23 @@
         <th scope="col" title={t("peaks.percent_title")}>%</th>
         {#if last}<th scope="col" title={t("peaks.total_title")}>{t("peaks.total")}</th>{/if}
         <th scope="col" title={t("peaks.longest_title")}>{t("peaks.longest")}</th>
-        {#if last}<th scope="col" title={t("peaks.last_title")}>{t("peaks.last")}</th>{/if}
+        <th scope="col" title={t("peaks.held_title")}>&gt; 1 s</th>
       </tr>
     </thead>
     <tbody>
       {#each rows(of) as { label, title, color, activity } (label)}
         <tr class:on={activity.count > 0} style:--c={color}>
           <th scope="row" {title}>{label}</th>
-          <td class="count">{activity.count}</td>
+          <td
+            class="count"
+            title={"last_at" in activity && activity.last_at
+              ? `${t("peaks.last_title")}: ${time(activity.last_at)}`
+              : undefined}>{activity.count}</td
+          >
           <td class="count">{activity.count ? formatPercent(activity) : "—"}</td>
           {#if last}<td>{activity.count ? shortDuration(activity.total_s) : "—"}</td>{/if}
           <td>{activity.count ? shortDuration(activity.longest_s) : "—"}</td>
-          {#if last}
-            <td>{"last_at" in activity && activity.last_at ? time(activity.last_at) : "—"}</td>
-          {/if}
+          <td>{activity.count ? formatHeld(activity) : "—"}</td>
         </tr>
       {/each}
     </tbody>
