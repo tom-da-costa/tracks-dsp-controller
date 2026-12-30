@@ -5,10 +5,9 @@
   // phase); at the top its name and signal path; then its response graph and EQ, beside its level
   // history and counters; at the bottom its other settings. On a smaller screen: ChannelDetail.
   import { app } from "../lib/app.svelte";
-  import type { BlockKey } from "../lib/chain";
   import { setDeskLayout } from "../lib/layout";
   import { links } from "../lib/links.svelte";
-  import { nav, slotLabel } from "../lib/nav.svelte";
+  import { slotLabel } from "../lib/nav.svelte";
   import type { InputChannel, OutputChannel } from "../lib/types";
   import ChannelCounters from "./ChannelCounters.svelte";
   import CrossoverSection from "./CrossoverSection.svelte";
@@ -50,38 +49,13 @@
   const linkedNames = $derived(
     (channel?.linked ?? []).map((i) => slotLabel(`${isOutput ? "outputs" : "inputs"}.${i}`)).join(", "),
   );
-
-  let strip = $state<HTMLElement>();
-  let eq = $state<HTMLElement>();
-
-  /** The card of each block of the signal path; gain, mute and phase are in the strip. */
-  const CARDS: Partial<Record<BlockKey, string>> = {
-    matrix: "routing",
-    filters: "crossover",
-    geq: "geq",
-    gate: "gate",
-    delay: "delay",
-    comp: "compressor",
-    limit: "limiter",
-  };
-
-  /** Points at the settings of a block of the signal path. */
-  function show(block: BlockKey) {
-    if (block === "matrix" && !isOutput) {
-      nav.selectParam("matrix"); // an input's routing is set on the outputs' side
-      return;
-    }
-    const id = CARDS[block];
-    const card = id ? document.getElementById(`section-${id}`) : block === "eq" ? eq : strip;
-    card?.animate([{ boxShadow: "0 0 0 3px var(--accent)" }, { boxShadow: "0 0 0 3px transparent" }], 900);
-  }
 </script>
 
 {#if !channel}
   <p class="muted">{t("channel.none")}</p>
 {:else}
   <div class="desk" style:--ch={app.color(path)}>
-    <div class="strip" bind:this={strip}>
+    <div class="strip">
       <!-- Another channel: not the peak and the CLIP held for the previous one. -->
       {#key path}<LiveStrip {path} page />{/key}
     </div>
@@ -114,12 +88,12 @@
           </div>
         </Popover>
       </div>
-      <SignalChain {channel} {path} onpick={show} />
+      <SignalChain {channel} {path} />
     </div>
 
     <div class="main">
       <div class="column">
-        <div class="eq" bind:this={eq}><EqChannel {path} id="peq" /></div>
+        <div class="eq"><EqChannel {path} id="peq" /></div>
         {#if input}
           <div class="settings">
             <CrossoverSection {channel} {path} />
@@ -199,10 +173,6 @@
     grid-area: 1 / 1 / -1 / 2;
     --strip-w: 100%;
     display: flex;
-  }
-  .strip,
-  .eq {
-    border-radius: var(--radius); /* of the outline drawn by show() */
   }
   .head {
     display: flex;

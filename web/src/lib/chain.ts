@@ -2,6 +2,7 @@
 // (SignalChain.svelte). The order is the block diagram's of the manual (docs/PROTOCOL.md §8).
 
 import { type TextKey, tn } from "./i18n/index.svelte";
+import type { Param } from "./nav.svelte";
 import { usesGain } from "./response";
 import { formatDb } from "./scale";
 import { activeThresholds, crossoverText, delayText, thresholdText } from "./summary";
@@ -55,6 +56,21 @@ const LABELS = {
   comp: "param.comp",
   limit: "param.limit",
 } as const satisfies Record<Exclude<BlockKey, "matrix">, TextKey>;
+
+/** The sub-tab of Params where each block is set: mute and phase are on the strips of Gain. */
+export const BLOCK_PARAM: Record<BlockKey, Param> = {
+  matrix: "matrix",
+  gain: "gain",
+  gate: "gate",
+  mute: "gain",
+  filters: "filters",
+  geq: "geq",
+  eq: "eq",
+  phase: "gain",
+  delay: "delay",
+  comp: "comp",
+  limit: "limit",
+};
 
 export interface Block {
   key: BlockKey;

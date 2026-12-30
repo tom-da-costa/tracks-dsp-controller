@@ -67,6 +67,7 @@
       {/if}
       <section
         class="strip"
+        data-path={path}
         class:muted={channel.mute}
         style:--ch={app.color(path)}
       >

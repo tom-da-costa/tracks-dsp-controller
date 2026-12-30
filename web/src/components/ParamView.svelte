@@ -4,6 +4,7 @@
   // picked with the button at the top right (one choice for every setting, the same as Live's,
   // remembered in this browser). Link and Routing are edited for a whole side or the whole
   // system: every channel is shown.
+  import { tick } from "svelte";
   import { app } from "../lib/app.svelte";
   import { links } from "../lib/links.svelte";
   import { nav, PARAM_SCOPE } from "../lib/nav.svelte";
@@ -30,6 +31,16 @@
   /** The setting exists on one side only (compressor on outputs, gate on inputs…). */
   const side = $derived(scope === "all" ? undefined : scope);
   const paths = $derived(selection.shown.filter((p) => !side || p.startsWith(`${side}.`)));
+
+  // Opened from a channel's page: that channel in view (its link group's, when merging), if shown.
+  $effect(() => {
+    if (nav.reveal === null) return;
+    const path = links.lead(nav.reveal);
+    nav.reveal = null;
+    void tick().then(() =>
+      document.querySelector(`[data-path="${path}"]`)?.scrollIntoView({ block: "start", inline: "nearest" }),
+    );
+  });
 
   function title(path: string): string {
     return `${links.slot(path)} · ${links.name(path)}${links.mark(path)}`;
@@ -59,7 +70,7 @@
 {:else if nav.param === "eq"}
   <div class="graphs">
     {#each paths as path (path)}
-      <div class="graph-block" style:--ch={app.color(path)}>
+      <div class="graph-block" data-path={path} style:--ch={app.color(path)}>
         <EqChannel {path} title={title(path)} compact />
       </div>
     {:else}
@@ -69,7 +80,7 @@
 {:else if nav.param === "geq"}
   <div>
     {#each paths as path (path)}
-      <div class="block" style:--ch={app.color(path)}>
+      <div class="block" data-path={path} style:--ch={app.color(path)}>
         <ParamBlock param="geq" {path} title={title(path)} />
       </div>
     {:else}

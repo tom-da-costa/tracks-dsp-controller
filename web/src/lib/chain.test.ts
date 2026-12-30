@@ -1,5 +1,5 @@
-import { describe, expect, it } from "vitest";
-import { type BlockKey, channelChain, routedText } from "./chain";
+import { describe, expect, it, vi } from "vitest";
+import { BLOCK_PARAM, type BlockKey, channelChain, routedText } from "./chain";
 import type { InputChannel, OutputChannel } from "./types";
 
 const flat = { freq_hz: 1000, gain_db: 0, q: 3, type: 0, bypass: false };
@@ -50,6 +50,17 @@ describe("signal path of a channel", () => {
     expect(channelChain(output, ctx).map((b) => b.key)).toEqual([
       "matrix", "filters", "eq", "gain", "mute", "comp", "limit", "phase", "delay",
     ]); // prettier-ignore
+  });
+
+  it("leads to settings that exist on that side of the DSP", async () => {
+    vi.stubGlobal("location", { hash: "" });
+    const { PARAM_SCOPE } = await import("./nav.svelte");
+    for (const [channel, side] of [[input, "inputs"], [output, "outputs"]] as const) {
+      for (const { key } of channelChain(channel, ctx)) {
+        if (key === "matrix") continue; // an input's routing is set on the outputs' side
+        expect([side, "all"]).toContain(PARAM_SCOPE[BLOCK_PARAM[key]]);
+      }
+    }
   });
 
   it("lights nothing on a neutral channel but its routing", () => {

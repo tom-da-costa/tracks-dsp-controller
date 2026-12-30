@@ -76,6 +76,17 @@ describe("navigation", () => {
     expect([nav.menu, nav.tab, nav.param]).toEqual([null, "params", "delay"]);
   });
 
+  it("opens a setting from a channel, and back returns to the channel", async () => {
+    const nav = await load("#channels/outputs.2");
+    nav.openParam("comp", "outputs.2");
+    expect([nav.tab, nav.menu, nav.param, nav.reveal]).toEqual(["params", "params", "comp", "outputs.2"]);
+    expect(location.hash).toBe("#params/comp");
+    expect(replaced).toEqual([]); // an entry of its own in the history
+    location.hash = "#channels/outputs.2"; // back
+    nav.fromHash();
+    expect([nav.tab, nav.channel]).toEqual(["channels", "outputs.2"]);
+  });
+
   it("unfolds the menu of the view opened by its address, and folds it on another tab", async () => {
     const nav = await load("#more/limiter");
     expect(nav.menu).toBe("more");

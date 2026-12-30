@@ -98,6 +98,8 @@ class Nav {
   channel = $state("inputs.0");
   /** The menu unfolded in the rail, one at most; it can be another one than the current tab's. */
   menu = $state<Menu | null>(null);
+  /** The channel to bring into view in Params, once (openParam). */
+  reveal = $state<string | null>(null);
   /** Open/closed state of collapsible sections, by section id. */
   sections = $state<Record<string, boolean>>({});
 
@@ -200,6 +202,16 @@ class Nav {
     this.tab = "channels";
     this.menu = null;
     this.channel = path;
+    this.go(true);
+  }
+
+  /** Jump from a channel to one of its settings in Params, with the channel in view; "back"
+   * returns to the channel. */
+  openParam(param: Param, path: string): void {
+    if (this.frozen) return;
+    this.tab = this.menu = "params";
+    this.param = param;
+    this.reveal = path;
     this.go(true);
   }
 
