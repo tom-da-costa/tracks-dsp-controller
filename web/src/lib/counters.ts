@@ -81,10 +81,13 @@ export function shortDuration(seconds: number): string {
   return `${Math.floor(s / 3600)}h${two(Math.floor((s % 3600) / 60))}`;
 }
 
-/** It stayed on for more than a second at a stretch, at least once; else it only flickered
- * (HELD_S in state/counters.py). */
+/** On for longer than this at a stretch, in seconds: it stays on, it does not flicker (the same as
+ * HELD_S in state/counters.py). */
+export const HELD_S = 2;
+
+/** It stayed on at least once; else it only flickered. */
 export function stayedOn({ longest_s }: Activity): boolean {
-  return longest_s > 1;
+  return longest_s > HELD_S;
 }
 
 /** How much of the time an indicator was on: "0 %", "<1 %", "12 %". */
@@ -92,7 +95,7 @@ export function formatPercent(activity: Activity): string {
   return `${percentNumber(activity)}\u00a0%`;
 }
 
-/** How much of the time it stayed on for more than a second at a stretch. */
+/** How much of the time it stayed on for more than HELD_S at a stretch. */
 export function formatHeld(activity: Activity): string {
   if (!stayedOn(activity)) return "0\u00a0%";
   return formatPercent({ ...activity, percent: activity.held_percent });

@@ -4,7 +4,14 @@
   // CMP and LIM were on, over the sliding period and since the last reset. At the bottom of the
   // channel page and, with `open`, unfolded under a channel of the Peaks tab.
   import { app } from "../lib/app.svelte";
-  import { formatHeld, formatPercent, formatTime, shortDuration, windowLabel } from "../lib/counters";
+  import {
+    formatHeld,
+    formatPercent,
+    formatTime,
+    HELD_S,
+    shortDuration,
+    windowLabel,
+  } from "../lib/counters";
   import { links } from "../lib/links.svelte";
   import { nav } from "../lib/nav.svelte";
   import { COMP_COLOR, formatDb, LIMIT_COLOR } from "../lib/scale";
@@ -55,7 +62,7 @@
         <th scope="col" title={t("peaks.percent_title")}>%</th>
         {#if last}<th scope="col" title={t("peaks.total_title")}>{t("peaks.total")}</th>{/if}
         <th scope="col" title={t("peaks.longest_title")}>{t("peaks.longest")}</th>
-        <th scope="col" title={t("peaks.held_title")}>&gt; 1 s</th>
+        <th scope="col" title={t("peaks.held_title")}>&gt; {HELD_S} s</th>
       </tr>
     </thead>
     <tbody>

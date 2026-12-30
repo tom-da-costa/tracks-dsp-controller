@@ -108,10 +108,10 @@ describe("counters", () => {
   });
 
   it("tells what stayed on from what flickered", () => {
-    const comp = { ...activity(40, 60, 1), held_percent: 0 };
+    const comp = { ...activity(40, 60, 2), held_percent: 0 };
     expect(stayedOn(comp)).toBe(false);
     expect(formatHeld(comp)).toBe("0\u00a0%");
-    const stuck = { ...activity(2, 60, 1.2), held_percent: 0.04 };
+    const stuck = { ...activity(2, 60, 2.2), held_percent: 0.04 };
     expect(stayedOn(stuck)).toBe(true);
     expect(formatHeld(stuck)).toBe("<1\u00a0%");
   });

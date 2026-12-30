@@ -482,7 +482,7 @@ export const zh: Messages = {
   "peaks.total_title": "亮起总时长",
   "peaks.longest": "最长",
   "peaks.longest_title": "最长连续亮起时长",
-  "peaks.held_title": "有声时间中连续亮起超过一秒的比例",
+  "peaks.held_title": "有声时间中连续亮起超过两秒的比例",
   "peaks.flickered": "闪烁（{n} 次，最长连续 {time}）",
   "peaks.stayed": "最长连续亮起 {time}（{n} 次）",
   "peaks.last_title": "最近一次亮起的时间",
@@ -490,7 +490,7 @@ export const zh: Messages = {
   "peaks.since_reset": "自重置以来",
   "peaks.mixed": "各通道重置时间不同：点击通道查看。",
   "peaks.legend":
-    "CLIP、CMP、LIM：在有声时间中亮起的百分比、亮起次数和最长连续时长（max）。CMP 频繁亮起且 max 不到 1 秒即为闪烁：无论百分比多少，都刚好低于极限。超过 1 秒则是持续亮起：过响，单元格颜色加深。点击通道查看详情。",
+    "CLIP、CMP、LIM：在有声时间中亮起的百分比、亮起次数和最长连续时长（max）。CMP 频繁亮起且 max 不到 2 秒即为闪烁：无论百分比多少，都刚好低于极限。超过 2 秒则是持续亮起：过响，单元格颜色加深。点击通道查看详情。",
   "peaks.title": "峰值与削波",
   "peaks.sound": "有声 {time}",
   "peaks.percent_title": "有声时间中亮起的比例",

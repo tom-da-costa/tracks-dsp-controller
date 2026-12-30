@@ -494,7 +494,7 @@ export const fr: Messages = {
   "peaks.total_title": "Durée totale d'allumage",
   "peaks.longest": "Max",
   "peaks.longest_title": "Plus longue durée d'allumage d'affilée",
-  "peaks.held_title": "Part du temps avec du son où il est resté allumé plus d'une seconde d'affilée",
+  "peaks.held_title": "Part du temps avec du son où il est resté allumé plus de deux secondes d'affilée",
   "peaks.flickered": "clignote ({n}×, {time} au plus d'affilée)",
   "peaks.stayed": "resté allumé jusqu'à {time} d'affilée ({n}×)",
   "peaks.last_title": "Dernier allumage",
@@ -502,7 +502,7 @@ export const fr: Messages = {
   "peaks.since_reset": "Depuis le reset",
   "peaks.mixed": "Pas toutes remises à zéro en même temps : touchez une voie.",
   "peaks.legend":
-    "CLIP, CMP, LIM : pourcentage du temps avec du son où chacun était allumé, nombre d'allumages et plus longue durée d'affilée (max). Un CMP qui s'allume souvent avec un max sous 1 s clignote : on est juste sous la limite, quel que soit le pourcentage. Au-delà d'1 s, il reste allumé : trop fort, et la case se colore davantage. Touchez une voie pour le détail.",
+    "CLIP, CMP, LIM : pourcentage du temps avec du son où chacun était allumé, nombre d'allumages et plus longue durée d'affilée (max). Un CMP qui s'allume souvent avec un max sous 2 s clignote : on est juste sous la limite, quel que soit le pourcentage. Au-delà de 2 s, il reste allumé : trop fort, et la case se colore davantage. Touchez une voie pour le détail.",
   "peaks.title": "Crêtes et clips",
   "peaks.sound": "{time} de son",
   "peaks.percent_title": "Part du temps avec du son pendant laquelle il était allumé",

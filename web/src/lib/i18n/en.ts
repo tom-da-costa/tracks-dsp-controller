@@ -498,7 +498,7 @@ export const en = {
   "peaks.total_title": "How long it was on, in all",
   "peaks.longest": "Longest",
   "peaks.longest_title": "Longest time on at a stretch",
-  "peaks.held_title": "How much of the time with sound it stayed on for more than a second at a stretch",
+  "peaks.held_title": "How much of the time with sound it stayed on for more than two seconds at a stretch",
   "peaks.flickered": "flickers ({n}×, {time} at most at a stretch)",
   "peaks.stayed": "stayed on for up to {time} at a stretch ({n}×)",
   "peaks.last_title": "When it last came on",
@@ -506,7 +506,7 @@ export const en = {
   "peaks.since_reset": "Since reset",
   "peaks.mixed": "Not all reset at the same time: tap a channel.",
   "peaks.legend":
-    "CLIP, CMP, LIM: how much of the time with sound each was on, how many times it came on, and the longest at a stretch (max). CMP that comes on often with a max under 1 s flickers: just under the limit, whatever the percentage. Over 1 s, it stays on: too loud, and the cell gets stronger. Tap a channel for the details.",
+    "CLIP, CMP, LIM: how much of the time with sound each was on, how many times it came on, and the longest at a stretch (max). CMP that comes on often with a max under 2 s flickers: just under the limit, whatever the percentage. Over 2 s, it stays on: too loud, and the cell gets stronger. Tap a channel for the details.",
   "peaks.title": "Peaks and clips",
   "peaks.sound": "{time} with sound",
   "peaks.percent_title": "How much of the time with sound it was on",

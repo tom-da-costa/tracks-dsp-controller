@@ -494,7 +494,7 @@ export const de: Messages = {
   "peaks.total_title": "Wie lange sie insgesamt an war",
   "peaks.longest": "Max.",
   "peaks.longest_title": "Längste Dauer am Stück",
-  "peaks.held_title": "Anteil der Zeit mit Ton, in der die Anzeige länger als eine Sekunde am Stück an war",
+  "peaks.held_title": "Anteil der Zeit mit Ton, in der die Anzeige länger als zwei Sekunden am Stück an war",
   "peaks.flickered": "blinkt ({n}×, höchstens {time} am Stück)",
   "peaks.stayed": "bis zu {time} am Stück an ({n}×)",
   "peaks.last_title": "Wann sie zuletzt anging",
@@ -502,7 +502,7 @@ export const de: Messages = {
   "peaks.since_reset": "Seit Zurücksetzen",
   "peaks.mixed": "Nicht alle gleichzeitig zurückgesetzt: einen Kanal antippen.",
   "peaks.legend":
-    "CLIP, CMP, LIM: Anteil der Zeit mit Ton, in der die Anzeige an war, wie oft sie anging und die längste Dauer am Stück (max). CMP, das oft angeht und dessen max unter 1 s liegt, blinkt: knapp unter der Grenze, egal bei welchem Prozentwert. Über 1 s bleibt es an: zu laut, und das Feld wird kräftiger. Einen Kanal für Details antippen.",
+    "CLIP, CMP, LIM: Anteil der Zeit mit Ton, in der die Anzeige an war, wie oft sie anging und die längste Dauer am Stück (max). CMP, das oft angeht und dessen max unter 2 s liegt, blinkt: knapp unter der Grenze, egal bei welchem Prozentwert. Über 2 s bleibt es an: zu laut, und das Feld wird kräftiger. Einen Kanal für Details antippen.",
   "peaks.title": "Spitzenpegel und Clips",
   "peaks.sound": "{time} mit Ton",
   "peaks.percent_title": "Anteil der Zeit mit Ton, in der die Anzeige an war",

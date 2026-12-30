@@ -35,7 +35,7 @@ from typing import Any
 from tracks_dsp_controller.protocol.meters import MeterReading
 
 MAX_GAP_S = 2.5  # the slowest meter rate is 1 Hz
-HELD_S = 1.0  # longer than this at a stretch: it stays on, it does not flicker
+HELD_S = 2.0  # longer than this at a stretch: it stays on, it does not flicker
 SOUND_DB = -60.0  # as SIG by default; an unconnected input reads about -86 dBu
 WINDOW_DEFAULT_S = 60
 WINDOW_RANGE_S = (10, 3600)
@@ -67,7 +67,7 @@ class Activity:
 
 def _held(length: float) -> float:
     """The part of a stretch that counts as held: all of it, or nothing."""
-    return length if length > HELD_S + 1e-6 else 0.0  # five polls of 0.2 s are not more than 1 s
+    return length if length > HELD_S + 1e-6 else 0.0  # ten polls of 0.2 s are not more than 2 s
 
 
 class Stretches:

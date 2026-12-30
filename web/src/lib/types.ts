@@ -163,7 +163,7 @@ export interface Activity {
   count: number;
   /** How much of the time with sound it was on. */
   percent: number;
-  /** The same, for the stretches longer than 1 s alone: it stayed on, it did not flicker. */
+  /** The same, for the stretches longer than 2 s alone: it stayed on, it did not flicker. */
   held_percent: number;
   total_s: number;
   /** The longest time it stayed on. */

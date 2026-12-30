@@ -43,7 +43,7 @@
   }
 </script>
 
-<!-- The more it stayed on (over a second at a stretch), the stronger the colour. A compressor that
+<!-- The more it stayed on (over two seconds at a stretch), the stronger the colour. A compressor that
      only flickers is fine: it stays faint; a clip or the limiter never is. -->
 {#snippet cell(activity: Activity | null, color: string, faintest = 20)}
   <td

@@ -117,7 +117,7 @@ so meters only flow for the DSP a tab shows. Parameters are not linked across DS
 - **Counters** (`state/counters.py`, one `MeterCounters` per DSP): per channel, the highest level
   (of each second, for the sliding period), and for CLIP, the limiter and the compressor, how many times it came on, for how long in all and the longest at a stretch, and the percentage of the
   time with sound (level above −60 dBu), so that breaks do not water it down; and `held_percent`, the same for
-  the stretches longer than 1 s alone (`HELD_S`). On music, a compressor that flickers, just under the limit, can be
+  the stretches longer than 2 s alone (`HELD_S`). On music, a compressor that flickers, just under the limit, can be
   on most of the time: only the held stretches tell it from one that stays on. Two periods: since the channel's last reset, and a sliding one
   (`counters_window_s`, 10 s to 1 h, 1 min by default, a setting of the DSP shared by its clients), which a reset does
   not touch. Fed by every meter poll, whether or not a client is connected. A stretch is a run of

@@ -84,7 +84,7 @@
       und Limiter <em>L</em>, einer weißen Spitzenwertlinie, 3 s gehalten, und einer rosa Linie beim höchsten Pegel seit dem letzten Zurücksetzen; keine Markierung bei einem Kompressor auf 1:1 oder einer Schwelle von +20 dBu, die als aus gelten), der Gain-Fader und MUTE. Den
       Kanalnamen antippen öffnet die Seite des Kanals. Der Prozentwert unter CLIP, CMP und LIM gibt an,
       welchen Anteil der Zeit mit Ton die Anzeige zuletzt an war (standardmäßig in der letzten Minute, siehe
-      <em>Mehr › Spitzen</em>); CMP und LIM sind umrandet, wenn sie länger als eine Sekunde am
+      <em>Mehr › Spitzen</em>); CMP und LIM sind umrandet, wenn sie länger als zwei Sekunden am
       Stück an waren: Ohne Umrandung haben sie nur geblinkt, egal bei welchem Prozentwert. CLIP bleibt rot umrandet, sobald der Kanal übersteuert hat, bis zum nächsten Zurücksetzen.
     </dd>
     <dt>🎚 Parameter</dt>
@@ -137,9 +137,9 @@
     <dd>
       Was während der Show passiert ist, für jeden Kanal: der höchste Pegel, dann für CLIP, CMP (Kompressor) und LIM
       (Limiter), welchen Anteil der Zeit die Anzeige an war (nur die Zeit mit Ton zählt), wie oft sie anging und wie lange höchstens am Stück (<em>max</em>). Ein
-      Kompressor, der blinkt, ist ideal, knapp unter der Grenze: Er geht oft an, und <em>max</em> bleibt unter 1 Sekunde, auch bei
+      Kompressor, der blinkt, ist ideal, knapp unter der Grenze: Er geht oft an, und <em>max</em> bleibt unter 2 Sekunden, auch bei
       einem hohen Prozentwert. Ist <em>max</em> länger, blieb er an: Das System wurde zu stark belastet, und das Feld wird kräftiger;
-      <em>&gt; 1 s</em> in den Details sagt, für welchen Anteil der Zeit. Limiter und CLIP sollten bei 0 bleiben. Gezählt
+      <em>&gt; 2 s</em> in den Details sagt, für welchen Anteil der Zeit. Limiter und CLIP sollten bei 0 bleiben. Gezählt
       wird über zwei Zeiträume: einen gleitenden (standardmäßig die letzte Minute), dessen Länge oben auf der
       Seite oder in den Einstellungen gewählt wird, und seit dem letzten Zurücksetzen; der Umschalter oben wählt den angezeigten. Der Server zählt: Nichts geht
       verloren, während ein Telefon schläft, und alle sehen dieselben Zahlen. Einen Kanal antippen zeigt

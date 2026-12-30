@@ -191,13 +191,13 @@ def test_held_tells_a_compressor_that_stays_on_from_one_that_flickers(rig: Rig) 
         flickers, stays = of(rig.output(0))["comp"], of(rig.output(1))["comp"]
         assert (flickers["percent"], flickers["held_percent"]) == (83.3, 0)
         assert (stays["percent"], stays["held_percent"]) == (80, 80)
-    # Under way: held as soon as it lasts for more than a second.
-    for _ in range(5):
+    # Under way: held as soon as it lasts for more than two seconds.
+    for _ in range(10):
         rig.poll(0, 0, 0, 0, comp=(True, False))
     assert rig.output(0)["comp"]["held_percent"] == 0
     rig.poll(0, 0, 0, 0, comp=(True, False))
-    assert rig.output(0)["comp"]["held_percent"] == 9.1  # 1.2 s of 13.2 s
-    assert rig.output(0)["recent"]["comp"]["held_percent"] == 9.1
+    assert rig.output(0)["comp"]["held_percent"] == 15.5  # 2.2 s of 14.2 s
+    assert rig.output(0)["recent"]["comp"]["held_percent"] == 15.5
 
 
 def test_a_longer_period_shows_what_happened_before_it_was_set(rig: Rig) -> None:
@@ -249,7 +249,7 @@ def test_the_sliding_period_agrees_with_a_plain_count_over_hours(rig: Rig) -> No
         rig.poll(13 if on else 0, after=1)
     runs = [len(run) for run in "".join("x" if p else " " for p in polls[-3600:]).split()]
     assert recent(rig.input()) == activity(len(runs), sum(runs), max(runs))
-    held = sum(run for run in runs if run > 1)
+    held = sum(run for run in runs if run > 2)
     percent = rig.input()["recent"]["clip"]["held_percent"] * rig.input()["recent"]["sound_s"]
     assert percent == pytest.approx(100 * held, rel=0.01)
 

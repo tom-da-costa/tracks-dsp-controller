@@ -217,7 +217,7 @@
     border-color: var(--danger);
     color: var(--danger);
   }
-  /* It stayed on for more than a second lately; without this outline, it only flickered. */
+  /* It stayed on for more than two seconds lately; without this outline, it only flickered. */
   .led.held {
     border-color: var(--c);
     color: var(--c);
