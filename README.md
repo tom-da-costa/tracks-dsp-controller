@@ -32,7 +32,7 @@ In a web browser on a computer:
 
 | Live | Channel page |
 | :---: | :---: |
-| <img src="docs/screenshots/desktop-live.png" width="400" alt="Live view: settings summary, meters, faders and mute for the inputs and outputs"> | <img src="docs/screenshots/desktop-channel.png" width="400" alt="Channel page of Out 1: level history, frequency response graph and settings"> |
+| <img src="docs/screenshots/desktop-live.png" width="400" alt="Live view: settings summary, meters, faders and mute for the inputs and outputs"> | <img src="docs/screenshots/desktop-channel.png" width="400" alt="Channel page of Out 1: strip, frequency response, every setting and the level history on one screen"> |
 | **All-in-one** | **Params: delay** |
 | <img src="docs/screenshots/desktop-all-in-one.png" width="400" alt="All-in-one view: one column per channel with a tiny frequency curve, the routing and the compressor with its curve"> | <img src="docs/screenshots/desktop-delay.png" width="400" alt="Params view, delay: every channel on one time axis, in ms and metres"> |
 | **Presets** | **Limiter calculator** |
@@ -335,7 +335,10 @@ Other commands, for diagnostics (`tracks-dsp-controller <command> --help` for th
   the gate show their curve (level in → level out, with the compressor's knee), here and in the next two views.
 - **Channels** view: every setting of one channel, with the path of its signal block by block (those
   that change it are lit; a tap goes to their settings), its frequency response and the history
-  of its level (last 10 s, 1 min or 5 min) with lines at the compressor and limiter thresholds.
+  of its level (last 10 s, 1 min or 5 min) with lines at the compressor and limiter thresholds. On a
+  computer or a large tablet in landscape it fits the screen without scrolling: the channel's strip
+  at the left, the frequency response, and the settings under it, all at once or in tabs depending on
+  the room.
 - **All-in-one** view: one column per channel with the settings you pick, in the order a system
   is set up (name, link, routing, filters, compressor, limiter, gain, EQ, delay, then the
   inputs' gate and GEQ), with the level over the last minute and a tiny EQ + filter curve on top and MUTE under each meter.

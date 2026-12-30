@@ -1,6 +1,7 @@
 <script lang="ts">
   import { t, tn } from "../lib/i18n/index.svelte";
-  // Every setting of one channel (the "Channels" tab).
+  // Every setting of one channel (the "Channels" tab), as a scrolling page. On a large screen:
+  // ChannelDesk.
   import { tick } from "svelte";
   import { app } from "../lib/app.svelte";
   import type { BlockKey } from "../lib/chain";

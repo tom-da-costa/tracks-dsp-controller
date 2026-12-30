@@ -365,7 +365,10 @@ export const en = {
   "channel.channel": "Channel",
   "channel.none": "No such channel.",
   "channel.merged":
-    "🔗 Linked channels, shown as one: every change applies to all of them (the DSP does it), except the name and the routing, set per channel below.",
+    "🔗 Linked channels, shown as one: every change applies to all of them (the DSP does it), except the name and the routing, set per channel.",
+  "channel.settings": "Settings",
+  "channel.levels": "Levels",
+  "channel.rename": "Rename",
   "channel.phase": "Ø Phase",
   "chain.title": "Signal path",
   "section.unverified": "unverified",

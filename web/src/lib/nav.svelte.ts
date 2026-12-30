@@ -5,6 +5,7 @@
 // their sub-tabs.
 
 import { app } from "./app.svelte";
+import type { Pane } from "./desk";
 import type { TextKey } from "./i18n/index.svelte";
 
 /** The tabs: key, label (i18n key), icon. */
@@ -96,6 +97,8 @@ class Nav {
   param = $state<Param>("gain");
   tool = $state<Tool>("loud");
   channel = $state("inputs.0");
+  /** The tab picked on the channel page of a large screen; kept from one channel to the next. */
+  pane = $state<Pane>("eq");
   /** The menu unfolded in the rail, one at most; it can be another one than the current tab's. */
   menu = $state<Menu | null>(null);
   /** Open/closed state of collapsible sections, by section id. */

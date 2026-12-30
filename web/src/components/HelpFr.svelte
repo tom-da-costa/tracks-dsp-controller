@@ -112,6 +112,10 @@
       courbe de réponse en fréquence (avec les courbes d'autres voies par-dessus si vous les
       choisissez sous <em>Comparer avec</em>), tous ses réglages, et en bas ses crêtes et ses clips (voir <em>Plus › Crêtes</em>). Choisissez la voie dans la
       rangée du haut.
+      Sur un ordinateur ou une grande tablette en paysage, tout tient à l'écran sans défiler : le
+      vumètre, le fader, MUTE et la phase restent à gauche, la réponse en fréquence au milieu, et
+      les réglages en dessous, dans des onglets quand ils ne tiennent pas tous. Touchez le nom de
+      la voie (✎) pour le changer.
     </dd>
     <dt>▥ Tout-en-un</dt>
     <dd>
@@ -227,6 +231,8 @@
       sur les côtés pour sa fréquence et vers le haut / bas pour son gain ; avec une souris,
       tournez la molette dessus pour changer son Q. Les points gris sont des bandes sans effet
       (désactivées, ou à 0 dB).
+      La courbe est calculée à partir des réglages, sans le gain de la voie, la dynamique ni le
+      délai ; celle du DSP peut différer légèrement.
     </dd>
     <dt>Badges</dt>
     <dd>
@@ -423,7 +429,7 @@
       ils répartissent le son entre les enceintes (filtrage actif). La pente indique la raideur
       de la coupure (6 à 48 dB par octave) et sa forme : BW (Butterworth), BL (Bessel) ou LR
       (Linkwitz-Riley, le choix habituel pour raccorder deux enceintes). <em>Off</em> désactive
-      le filtre.
+      le filtre et garde sa pente pour quand il est réactivé.
     </dd>
     <dt>EQ (égaliseur paramétrique)</dt>
     <dd>

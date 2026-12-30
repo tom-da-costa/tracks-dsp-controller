@@ -6,6 +6,7 @@ import { getContext, setContext } from "svelte";
 
 const STRIP = Symbol("strip-layout");
 const UPRIGHT = Symbol("upright-fields");
+const DESK = Symbol("desk-layout");
 
 export function setStripLayout(on = true): void {
   setContext(STRIP, on);
@@ -23,4 +24,14 @@ export function setUprightFields(): void {
 /** Fields are columns with a vertical slider: in a strip, or where asked for. */
 export function uprightFields(): boolean {
   return inStrip() || (getContext<boolean | undefined>(UPRIGHT) ?? false);
+}
+
+/** The channel page fitted to a large screen (ChannelDesk): cards do not fold, and the graphs and
+ * sliders take the height that their card has instead of a fixed one. */
+export function setDeskLayout(): void {
+  setContext(DESK, true);
+}
+
+export function inDesk(): boolean {
+  return getContext<boolean | undefined>(DESK) ?? false;
 }

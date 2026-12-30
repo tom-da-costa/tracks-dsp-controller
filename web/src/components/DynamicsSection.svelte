@@ -4,7 +4,7 @@
   // beside it, with vertical sliders: `upright`).
   import { untrack } from "svelte";
   import { app } from "../lib/app.svelte";
-  import { inStrip, setUprightFields } from "../lib/layout";
+  import { inDesk, inStrip, setUprightFields } from "../lib/layout";
   import type { Limits, OutputChannel } from "../lib/types";
   import DynamicsGraph from "./DynamicsGraph.svelte";
   import Field from "./Field.svelte";
@@ -48,6 +48,7 @@
   } as const satisfies Record<FieldKey, TextKey>;
 
   const strip = inStrip();
+  const desk = inDesk();
   if (untrack(() => upright)) setUprightFields();
   const limits = $derived(app.hello?.limits);
   const ratios = $derived(app.hello?.profile.ratios ?? []);
@@ -74,11 +75,11 @@
       >
     {/if}
   {/snippet}
-  <div class="box" class:upright>
+  <div class="box" class:upright class:desk>
   <div class="parts">
   <div class="curve">
   {#if kind === "gate"}
-    <DynamicsGraph {kind} gate={{ threshold_db: values.threshold_db ?? 0 }} />
+    <DynamicsGraph {kind} gate={{ threshold_db: values.threshold_db ?? 0 }} fill={upright} />
   {:else if output}
     <DynamicsGraph {kind} compressor={output.compressor} limiter={output.limiter} fill={upright} />
   {/if}
@@ -183,6 +184,26 @@
       grid-auto-columns: 76px;
     }
   }
+  /* Large screen (ChannelDesk): always side by side, as tall as the card. */
+  .upright.desk,
+  .desk > .parts {
+    height: 100%;
+  }
+  .desk > .parts {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    gap: 12px;
+  }
+  .desk .curve {
+    display: flex;
+    flex-direction: column;
+    min-height: 0;
+  }
+  .desk.upright .fields {
+    grid-auto-columns: 70px;
+    height: 100%;
+    min-height: 0;
+  }
   .choice {
     display: grid;
     grid-template-columns: minmax(80px, 120px) 1fr;
@@ -195,6 +216,9 @@
   .choice select {
     min-height: 36px;
     color: var(--text);
+  }
+  .desk .choice {
+    grid-template-columns: auto minmax(0, 1fr);
   }
   /* Strips of a width set on a phone (ParamStrips): the select takes what is left. */
   :global(.sized) .choice {

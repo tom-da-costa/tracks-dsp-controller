@@ -3,8 +3,10 @@
   // Frequency response of one channel (filters + PEQ + GEQ), computed from its settings, with
   // the total curves of other channels picked in the "Compare with" row. The PEQ bands are
   // edited on the graph: drag a band's marker (horizontally: frequency, vertically: gain, for
-  // peak and shelf bands), turn the mouse wheel over it for its Q.
+  // peak and shelf bands), turn the mouse wheel over it for its Q. On the channel page of a large
+  // screen it takes the height left, and "Compare with" opens in a panel with the note.
   import { app } from "../lib/app.svelte";
+  import { inDesk } from "../lib/layout";
   import { links } from "../lib/links.svelte";
   import { overlays } from "../lib/overlays.svelte";
   import { channelResponse, F_MAX, F_MIN, usesGain } from "../lib/response";
@@ -13,6 +15,7 @@
   import type { Channel, InputChannel, OutputChannel, PeqBand } from "../lib/types";
   import { pointIn } from "../lib/zoom";
   import ChipBar from "./ChipBar.svelte";
+  import Popover from "./Popover.svelte";
 
   interface Props {
     path: string;
@@ -205,7 +208,9 @@
   );
 
   let width = $state(600);
-  const HEIGHT = 240;
+  const desk = inDesk();
+  let measured = $state(240);
+  const HEIGHT = $derived(desk ? Math.max(84, measured) : 240);
   const PAD = { left: 34, right: 16, top: 8, bottom: 20 };
   const BOTTOM_DB = -30;
   const topDb = $derived(
@@ -262,7 +267,18 @@
   );
 </script>
 
-<section class="graph">
+{#snippet compare()}
+  <ChipBar
+    items={allChannels
+      .filter(([p]) => p !== path)
+      .map(([p]) => ({ key: p, label: links.slot(p), color: app.color(p) }))}
+    selected={overlays.paths.filter((p) => p !== path)}
+    onselect={(p) => overlays.toggle(p)}
+    label={t("graph.overlay")}
+  />
+{/snippet}
+
+<section class="graph" class:desk>
   <header>
     <h2>{title ?? t("graph.title")}</h2>
     <span class="legend">
@@ -272,21 +288,23 @@
       {#if response?.geq}<span class="key geq"></span>GEQ{/if}
       {#each others as o (o.path)}<span class="key" style:background={o.color}></span><span style:color={o.color}>{o.name}</span>{/each}
     </span>
+    {#if desk}
+      <div class="comparing">
+        <Popover right title={t("graph.overlay")}>
+          {#snippet button()}{t("graph.compare")} ▾{/snippet}
+          {@render compare()}
+          <p class="note muted">{t("graph.note")}</p>
+        </Popover>
+      </div>
+    {/if}
   </header>
-  {#if !compact}
+  {#if !compact && !desk}
   <div class="compare">
     <span class="muted">{t("graph.compare")}</span>
-    <ChipBar
-      items={allChannels
-        .filter(([p]) => p !== path)
-        .map(([p]) => ({ key: p, label: links.slot(p), color: app.color(p) }))}
-      selected={overlays.paths.filter((p) => p !== path)}
-      onselect={(p) => overlays.toggle(p)}
-      label={t("graph.overlay")}
-    />
+    {@render compare()}
   </div>
   {/if}
-  <div class="plot" bind:clientWidth={width}>
+  <div class="plot" bind:clientWidth={width} bind:clientHeight={measured}>
     {#if response}
       <svg
         bind:this={svg}
@@ -354,7 +372,7 @@
       </svg>
     {/if}
   </div>
-  {#if !compact}
+  {#if !compact && !desk}
   <p class="note muted">{t("graph.note")}</p>
   {/if}
 </section>
@@ -370,6 +388,43 @@
   h2 {
     margin: 0 0 6px;
     font-size: 1rem;
+  }
+  .desk {
+    flex: 1;
+    min-height: 0;
+    display: flex;
+    flex-direction: column;
+  }
+  .desk header {
+    align-items: center;
+    margin-bottom: 6px;
+  }
+  .desk h2 {
+    margin: 0;
+  }
+  .desk .legend {
+    margin-left: auto;
+  }
+  .comparing :global(.opener) {
+    min-height: 32px;
+    padding: 0 10px;
+    font-size: 0.8rem;
+  }
+  .comparing :global(.chips) {
+    flex-wrap: wrap;
+    margin-bottom: 0;
+  }
+  .comparing .note {
+    width: min(640px, 100%);
+  }
+  /* The graph is as tall as the plot, not the reverse. */
+  .desk .plot {
+    position: relative;
+    flex: 1;
+    min-height: 84px;
+  }
+  .desk svg {
+    position: absolute;
   }
   .legend {
     display: flex;

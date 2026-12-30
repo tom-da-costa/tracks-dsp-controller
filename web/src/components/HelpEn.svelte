@@ -97,6 +97,10 @@
       show when CLIP, LIM or CMP lit, the lines <em>C</em> and <em>L</em> are the compressor and limiter thresholds), its frequency
       response graph (with other channels' curves on top if you pick them under
       <em>Compare with</em>), all its settings, and at the bottom its peaks and clips (see <em>More › Peaks</em>). Pick the channel in the row at the top.
+      On a computer or a large tablet held sideways, everything fits on the screen without
+      scrolling: the meter, the fader, MUTE and the phase stay at the left, the frequency response
+      in the middle, and the settings under it, in tabs when they do not all fit. Tap the channel's
+      name (✎) to change it.
     </dd>
     <dt>▥ All-in-one</dt>
     <dd>
@@ -203,7 +207,8 @@
     <dd>
       Each EQ band has a numbered dot on the frequency graph: drag it sideways for its
       frequency and up / down for its gain; with a mouse, turn the wheel over it to change its
-      Q. Grey dots are bands that do nothing (off, or at 0 dB).
+      Q. Grey dots are bands that do nothing (off, or at 0 dB). The curve is computed from the
+      settings, without the channel's gain, dynamics and delay; the DSP's exact one may differ slightly.
     </dd>
     <dt>Badges</dt>
     <dd>
@@ -384,7 +389,7 @@
       sent to a sub). Together they split the sound between speakers (crossover). The slope
       says how steep the cut is (6 to 48 dB per octave) and its shape: BW (Butterworth), BL
       (Bessel) or LR (Linkwitz-Riley, the usual choice to join two speakers). <em>Off</em>
-      disables the filter.
+      disables the filter and keeps its slope for when it is turned back on.
     </dd>
     <dt>EQ (parametric equaliser)</dt>
     <dd>

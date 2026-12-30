@@ -1,6 +1,7 @@
 <script lang="ts">
   import { t } from "../lib/i18n/index.svelte";
   import { app } from "../lib/app.svelte";
+  import { inDesk } from "../lib/layout";
   import { formatDb, formatGeqFreq, GEQ_FREQS, snap } from "../lib/scale";
   import type { InputChannel } from "../lib/types";
   import Field from "./Field.svelte";
@@ -17,6 +18,7 @@
 
   let { channel, path, id = "geq", title, startOpen = true }: Props = $props();
 
+  const desk = inDesk();
   let selected = $state(17); // 1 kHz
   let confirmFlat = $state(false);
 
@@ -51,7 +53,7 @@
   {/snippet}
   {#if limits}
     {@const [min, max] = limits.eq_gain_db}
-    <div class="bands" role="group" aria-label={t("geq.bands")}>
+    <div class="bands" class:desk role="group" aria-label={t("geq.bands")}>
       {#each channel.geq as gain, n (n)}
         <div class="band" class:selected={selected === n}>
           <button class="val" onclick={() => (selected = n)} aria-label={t("geq.select", { band: label(n) })}
@@ -136,6 +138,9 @@
   }
   .slot {
     height: 180px;
+  }
+  .desk .slot {
+    height: 146px;
   }
   .freq {
     font-size: 0.7rem;

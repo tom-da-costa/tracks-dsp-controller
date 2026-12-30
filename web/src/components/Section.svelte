@@ -4,7 +4,7 @@
   // strip (lib/layout.ts) only the badge, the actions and the content are shown.
   import type { Snippet } from "svelte";
   import { app } from "../lib/app.svelte";
-  import { inStrip } from "../lib/layout";
+  import { inDesk, inStrip } from "../lib/layout";
   import { nav } from "../lib/nav.svelte";
 
   interface Props {
@@ -23,7 +23,9 @@
   let { id, title, kind, startOpen = true, fixed = false, actions, children }: Props = $props();
 
   const bare = inStrip();
-  const open = $derived(fixed || nav.isOpen(id, startOpen));
+  const desk = inDesk();
+  const plain = $derived(fixed || desk);
+  const open = $derived(plain || nav.isOpen(id, startOpen));
   const unverified = $derived(kind !== undefined && !app.verified(kind));
   const blocked = $derived(unverified && !app.hello?.experimental);
 </script>
@@ -47,9 +49,9 @@
     {@render children()}
   </div>
 {:else}
-<section class="card" id={`section-${id}`}>
+<section class="card" class:desk id={`section-${id}`}>
   <header>
-    {#if fixed}
+    {#if plain}
       <h3 class="title">{title}</h3>
     {:else}
       <button class="title" onclick={() => nav.toggle(id, startOpen)} aria-expanded={open}>
@@ -68,6 +70,20 @@
     padding: 4px 12px;
     break-inside: avoid;
     margin-bottom: 10px;
+  }
+  /* As tall as its place in the page, its content too. */
+  .desk {
+    display: flex;
+    flex-direction: column;
+    min-height: 0;
+    margin: 0;
+  }
+  .desk header {
+    min-height: 42px;
+  }
+  .desk .body {
+    flex: 1;
+    min-height: 0;
   }
   header {
     display: flex;

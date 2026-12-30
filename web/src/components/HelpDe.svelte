@@ -108,6 +108,10 @@
       wann CLIP, LIM oder CMP geleuchtet haben, die Linien <em>C</em> und <em>L</em> sind die Schwellen von Kompressor und Limiter),
       Frequenzgang (mit
       den Kurven anderer Kanäle darüber, wenn Sie sie unter <em>Vergleichen mit</em> wählen), alle Einstellungen und ganz unten Spitzenpegel und Clips (siehe <em>Mehr › Spitzen</em>). Den Kanal in der oberen Reihe wählen.
+      Auf einem Computer oder einem großen Tablet im Querformat passt alles ohne Scrollen auf den
+      Bildschirm: Pegelanzeige, Fader, MUTE und Phase bleiben links, der Frequenzgang in der Mitte
+      und die Einstellungen darunter, in Registerkarten, wenn nicht alle Platz haben. Den Namen
+      des Kanals (✎) antippen, um ihn zu ändern.
     </dd>
     <dt>▥ Gesamtansicht</dt>
     <dd>
@@ -226,6 +230,8 @@
       Jedes EQ-Band hat einen nummerierten Punkt im Frequenzgang: seitlich ziehen für die
       Frequenz, nach oben / unten für die Verstärkung; mit einer Maus das Mausrad darüber drehen,
       um den Q-Wert zu ändern. Graue Punkte sind Bänder ohne Wirkung (aus oder bei 0 dB).
+      Die Kurve wird aus den Einstellungen berechnet, ohne Kanal-Gain, Dynamik und Delay; die
+      genaue Kurve des DSP kann leicht abweichen.
     </dd>
     <dt>Kennzeichen</dt>
     <dd>
@@ -419,7 +425,8 @@
       den Klang auf die Lautsprecher (Frequenzweiche). Die Flankensteilheit (slope) sagt, wie
       steil abgeschnitten wird (6 bis 48 dB pro Oktave), und die Charakteristik: BW
       (Butterworth), BL (Bessel) oder LR (Linkwitz-Riley, die übliche Wahl, um zwei
-      Lautsprecher zu verbinden). <em>Aus</em> schaltet den Filter ab.
+      Lautsprecher zu verbinden). <em>Aus</em> schaltet den Filter ab;
+      seine Flankensteilheit bleibt für das Wiedereinschalten erhalten.
     </dd>
     <dt>EQ (parametrischer Equalizer)</dt>
     <dd>

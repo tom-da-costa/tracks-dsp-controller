@@ -1,7 +1,7 @@
 <script lang="ts">
   import { i18n, t } from "../lib/i18n/index.svelte";
   // What one channel did (issue #68): its highest level, then how many times and how long CLIP,
-  // CMP and LIM were on, over the sliding period and since the last reset. At the bottom of the
+  // CMP and LIM were on, over the sliding period and since the last reset. On the
   // channel page and, with `open`, unfolded under a channel of the Peaks tab.
   import { app } from "../lib/app.svelte";
   import {

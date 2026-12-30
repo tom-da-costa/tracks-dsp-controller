@@ -294,6 +294,17 @@ finds the DSP again when it is plugged back in.
 - **Graduations** of the sliders and faders (`web/src/lib/ticks.ts`, `Ticks.svelte`): round values
   on the slider's own scale, as dense as the measured length of its track allows. Narrow strips and
   the graphic EQ have marks without numbers; Params › Delay draws its common time axis instead.
+- **Channel page** (`ChannelsView.svelte`): two layouts of the same sections, picked from the room
+  measured for the page (`deskLayout` in `web/src/lib/desk.ts`). With at least 900 × 650 layout px,
+  `ChannelDesk.svelte` fits the page to the screen, without scrolling: the channel's strip
+  (`LiveStrip.svelte` with `page`), its response graph, which takes the height left, and under it the
+  settings, one tab at a time or, from 1700 × 1040, all at once; from 2100 wide, the levels have a
+  column of their own. Smaller, `ChannelDetail.svelte` is a scrolling column of cards that fold. The
+  context of `setDeskLayout` (`web/src/lib/layout.ts`) tells the shared sections to fill their card
+  instead of using a fixed height. The layout does not change while a text field has the focus: the
+  on-screen keyboard shrinks the page (Android app), and the field would be removed. What can still
+  scroll in its card: the 31 bands of the GEQ on a tablet (narrower, they would be too small for a
+  finger) and the routing of a large merged group.
 - **PEQ on the response graph** (`ResponseGraph.svelte`, on the channel page and, one graph per
   channel, in Params › EQ): every band has a marker, greyed when it does nothing (off, a peak or
   shelf at 0 dB, or the whole EQ bypassed). A drag that starts on a marker sets the band's frequency (x, snapped to the
@@ -327,13 +338,13 @@ finds the DSP again when it is plugged back in.
   and of All-in-one gives the number of clips since the reset; the Live indicators give the percentage of the
   sliding period, with an outline when CMP or LIM was held in it. `PeaksView.svelte` (More › Peaks) is
   one table of every channel, over one period at a time (`peaksview.svelte.ts`, remembered per browser);
-  a tap on a row unfolds both (`ChannelCounters.svelte`, also at the bottom of the channel page). `PeriodSelect.svelte` sets the length of the
+  a tap on a row unfolds both (`ChannelCounters.svelte`, also on the channel page). `PeriodSelect.svelte` sets the length of the
   sliding period, there and in Settings. With *Merge linked channels*, a group shows the highest value of its members, not their
   sum: they clip together.
 - **Signal path** (`web/src/lib/chain.ts`, `SignalChain.svelte` at the top of the channel page): the
   blocks a channel's signal goes through, in the order of [PROTOCOL.md §8](PROTOCOL.md), up to the
   outputs for an input, from the inputs for an output. A block that changes the signal is lit, with
-  its main setting; a tap only scrolls to its settings.
+  its main setting; a tap only leads to its settings (scrolls to them, or opens their tab).
 - **Dynamics that are off** (`activeThresholds` in `web/src/lib/summary.ts`): a compressor at 1:1 or
   with its threshold at +20 dBu, a limiter with its threshold at +20 dBu. The Live meters and the
   level history then do not mark their threshold; the CMP/LIM line of the Live strips stays.
